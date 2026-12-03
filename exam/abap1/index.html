@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAP1 실기평가 구간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* Layout: one narrow column, a notice header, then two plain cards. Tiers use one blue ramp (dark = 최상) so no tier reads as a warning. */
+  :root {
+    --bg: #f6f5fb;
+    --panel: #ffffff;
+    --ink: #1b1d2b;
+    --muted: #5f6378;
+    --line: #e3e1ef;
+    --t1: #6d3fe0;
+    --t2: #0b8fd6;
+    --t3: #12a372;
+    --t4: #f08c1a;
+    --t1-ink: #ffffff;
+    --t2-ink: #ffffff;
+    --t3-ink: #ffffff;
+    --t4-ink: #ffffff;
+    --t1-soft: #efe9fd;
+    --t2-soft: #e3f3fc;
+    --t3-soft: #e2f6ee;
+    --t4-soft: #fdf0de;
+    --gold: #e8b10c;
+    --silver: #9aa3b5;
+    --bronze: #c27a3d;
+    --medal-ink: #1b1d2b;
+    --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "D2Coding", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13121c; --panel: #1d1c2a; --ink: #ecebf5; --muted: #a3a2b8; --line: #2f2d42;
+      --t1: #a487ff; --t2: #4cc0f5; --t3: #3fd39d; --t4: #ffad4d;
+      --t1-ink: #16122a; --t2-ink: #0c1b26; --t3-ink: #0c2119; --t4-ink: #2a1806;
+      --t1-soft: #2a2347; --t2-soft: #16303f; --t3-soft: #163329; --t4-soft: #3a2a17;
+      --gold: #f2c53d; --silver: #b7bfcf; --bronze: #d9965c; --medal-ink: #16151f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13121c; --panel: #1d1c2a; --ink: #ecebf5; --muted: #a3a2b8; --line: #2f2d42;
+    --t1: #a487ff; --t2: #4cc0f5; --t3: #3fd39d; --t4: #ffad4d;
+    --t1-ink: #16122a; --t2-ink: #0c1b26; --t3-ink: #0c2119; --t4-ink: #2a1806;
+    --t1-soft: #2a2347; --t2-soft: #16303f; --t3-soft: #163329; --t4-soft: #3a2a17;
+    --gold: #f2c53d; --silver: #b7bfcf; --bronze: #d9965c; --medal-ink: #16151f;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+  .page {
+    max-width: 44rem; margin-inline: auto; display: grid; gap: 1.5rem;
+    padding-block: 2rem 3rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .head { display: grid; gap: 0.4rem; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+  h1 { font-size: 1.6rem; font-weight: 700; margin: 0; text-wrap: balance; line-height: 1.3; }
+  .lede { margin: 0; color: var(--ink); max-width: 38rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; display: grid; gap: 1rem; min-width: 0; border-top: 4px solid var(--accent, var(--t2)); }
+  .card-top { --accent: var(--t1); }
+  .card-dist { --accent: var(--t2); }
+  .card-team { --accent: var(--t3); }
+  .stripe { display: grid; grid-template-columns: 2fr 8fr 10fr 8fr; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 0.4rem; }
+  .stripe i { display: block; }
+  h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+  .note { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+  .tiers { display: grid; gap: 0.75rem; }
+  h3 { font-size: 0.92rem; font-weight: 500; margin: 0; color: var(--muted); }
+  .spread-box { display: grid; gap: 0.5rem; }
+  .spread { display: block; max-width: 100%; height: auto; overflow: visible; }
+  .spread .ax { stroke: var(--line); stroke-width: 2; }
+  .spread .avg { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .spread .lbl { fill: var(--muted); font-size: 11px; font-family: var(--font-body); }
+  .spread circle { stroke: var(--panel); stroke-width: 1.5; }
+  .spread .grid { stroke: var(--line); stroke-width: 1; }
+  .spread .nm { fill: var(--muted); font-size: 9.5px; font-family: var(--font-body); }
+  .spread .f1 { fill: var(--t1); }
+  .spread .f2 { fill: var(--t2); }
+  .spread .f3 { fill: var(--t3); }
+  .spread .f4 { fill: var(--t4); }
+  .tier { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; align-items: center; padding: 0.5rem 0.6rem; border-radius: 8px; }
+  .tier-1 { background: var(--t1-soft); }
+  .tier-2 { background: var(--t2-soft); }
+  .tier-3 { background: var(--t3-soft); }
+  .tier-4 { background: var(--t4-soft); }
+  .tier-1 .tier-name b { color: var(--t1); }
+  .tier-2 .tier-name b { color: var(--t2); }
+  .tier-3 .tier-name b { color: var(--t3); }
+  .tier-4 .tier-name b { color: var(--t4); }
+  .tier-name { display: grid; gap: 0; }
+  .tier-name b { font-size: 1rem; }
+  .tier-name span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
+  .count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
+  .c1 { background: var(--t1); color: var(--t1-ink); }
+  .c2 { background: var(--t2); color: var(--t2-ink); }
+  .c3 { background: var(--t3); color: var(--t3-ink); }
+  .c4 { background: var(--t4); color: var(--t4-ink); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.82rem; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+  .legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .teams { display: grid; gap: 0.6rem; }
+  .team { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.75rem; align-items: center; }
+  .team-name { font-weight: 500; }
+  .bar-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; min-width: 0; }
+  .seg { height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; }
+  .seg.empty { background: transparent; border: 1px dashed var(--line); }
+
+  .rule { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.88rem; }
+  .rule li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.5rem; }
+  .rule b { font-weight: 700; }
+  .foot { color: var(--muted); font-size: 0.85rem; margin: 0; }
+  .top-tbl-wrap { overflow-x: auto; }
+  .top-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .top-tbl th, .top-tbl td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  .top-tbl th { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+  .top-tbl td.num, .top-tbl th.num { text-align: right; font-family: var(--font-mono); }
+  .top-tbl tbody tr:last-child td { border-bottom: none; }
+  .top-tbl tbody tr:nth-child(odd) td { background: var(--t1-soft); }
+  .rank.m1 { background: var(--gold); color: var(--medal-ink); }
+  .rank.m2 { background: var(--silver); color: var(--medal-ink); }
+  .rank.m3 { background: var(--bronze); color: var(--medal-ink); }
+  .rank { display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; font-family: var(--font-mono); font-size: 0.8rem; }
+
+  .card-prob { --accent: var(--t1); }
+  .card-miss { --accent: var(--t4); }
+  .card-rule { --accent: var(--t4); }
+  h2 { font-size: 1.1rem; margin: 0; }
+  h3 { font-size: 0.92rem; margin: 0; color: var(--muted); font-weight: 500; }
+  .sub { margin: 0; color: var(--muted); font-size: 0.82rem; }
+  .callout { margin: 0; padding: 0.7rem 0.9rem; border-radius: 8px; background: var(--t1-soft); font-size: 0.92rem; }
+  .pbars { display: grid; gap: 0.75rem; }
+  .prow { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.15rem 0.9rem; align-items: center; }
+  .pname { display: grid; line-height: 1.3; }
+  .pname b { font-size: 0.92rem; }
+  .pname span { font-size: 0.75rem; color: var(--muted); }
+  .pbar { display: grid; grid-template-columns: 1fr 2.8rem; gap: 0.5rem; align-items: center; min-width: 0; }
+  .ptrack { position: relative; height: 14px; border-radius: 7px; background: var(--line); }
+  .ptrack i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--t2); }
+  .ptrack em { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+  .pval { font-family: var(--font-mono); font-size: 0.85rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .pmeta { grid-column: 2; font-size: 0.75rem; color: var(--muted); }
+  .miss { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  .miss li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; font-size: 0.9rem; }
+  .miss b { font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; display: grid; gap: 0.1rem; }
+  .tile .k { font-size: 0.8rem; color: var(--muted); }
+  .tile .v { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile .n { font-size: 0.75rem; color: var(--muted); }
+  .wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+  th, td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  th { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+  .l { text-align: left; }
+  .mut { color: var(--muted); font-size: 0.78rem; }
+  .heat td { padding: 0.3rem 0.2rem; min-width: 3.1rem; border: 2px solid var(--panel); border-radius: 6px; }
+  .heat td b { display: block; font-family: var(--font-mono); font-size: 0.9rem; }
+  .heat td span { display: block; font-size: 0.65rem; opacity: 0.8; }
+  .heat td.l { border: none; }
+  .heat td.na { background: transparent; }
+  .heat .h0 { background: color-mix(in srgb, var(--t2) 6%, var(--panel)); color: var(--muted); }
+  .heat .h1 { background: color-mix(in srgb, var(--t2) 22%, var(--panel)); }
+  .heat .h2 { background: color-mix(in srgb, var(--t2) 40%, var(--panel)); }
+  .heat .h3 { background: color-mix(in srgb, var(--t2) 58%, var(--panel)); color: var(--t2-ink); }
+  .heat .h4 { background: color-mix(in srgb, var(--t2) 78%, var(--panel)); color: var(--t2-ink); }
+  .heat .h5 { background: var(--t2); color: var(--t2-ink); }
+  .find { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; font-size: 0.9rem; }
+  .find li { display: grid; grid-template-columns: 3.6rem 1fr; gap: 0.7rem; align-items: start; }
+  .tag { font-weight: 700; font-size: 0.78rem; text-align: center; border-radius: 6px; padding: 0.1rem 0; }
+  .tag.warn { background: var(--t2-soft); color: var(--t2); }
+  .tag.bad { background: var(--t4-soft); color: var(--t4); }
+  .tag.ok { background: var(--t3-soft); color: var(--t3); }
+  @media (max-width: 560px) {
+    .prow { grid-template-columns: 1fr; }
+    .pmeta { grid-column: 1; }
+    .miss li { grid-template-columns: 1fr; gap: 0.1rem; }
+  }
+  @media print { body { background: #fff; } .card { break-inside: avoid; } }
+
+  .card-top { --accent: var(--t1); }
+  .top { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+  .top li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.6rem; align-items: center;
+            border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--t1-soft, var(--panel)); }
+  .top .rk { grid-row: span 2; font-family: var(--font-mono); font-weight: 700; font-size: 1.3rem; color: var(--t1); }
+  .top .nm { font-weight: 700; }
+  .top .sc { font-family: var(--font-mono); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .top .sc small { font-size: 0.7rem; color: var(--muted); margin-left: 0.15rem; }
+  .spread .mark { stroke: var(--t1); stroke-width: 1.5; }
+</style></head><body><main class="page">
+<header class="head">
+  <p class="eyebrow">CODE 2기 부산반 · ABAP1 실기평가 2026-11-30</p>
+  <h1>ABAP1 실기평가 성적 구간</h1>
+  <div class="stripe" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+  <p class="lede">실기와 필기를 합친 최종 점수로 28명을 네 구간으로 나눠 공개합니다. 점수 숫자는 공개하지 않고, 개인 점수와 구간은 DM으로 안내합니다.</p>
+</header>
+
+<section class="card card-dist" aria-labelledby="dist-title">
+  <h2 id="dist-title">📊 반 전체 분포</h2>
+  <p class="note">점 하나가 학생 한 명이고, 점 색은 최종 구간입니다. 점 사이 거리가 실제 점수 차이이며, 점수 숫자는 표시하지 않습니다.</p>
+  <h3>① 실제 점수 그대로 (실기 650 제한 없음)</h3>
+  <div class="spread-box"><svg class="spread" viewBox="0 0 640 114" width="100%" role="img" aria-label="28명의 합계 위치"><line x1="14" x2="626" y1="88" y2="88" class="ax"/><line x1="388.5" x2="388.5" y1="14" y2="88" class="avg"/><text x="388.5" y="10" class="lbl" text-anchor="middle">반 평균</text><circle cx="61.8" cy="79.0" r="7" class="f4"></circle><circle cx="183.7" cy="79.0" r="7" class="f4"></circle><circle cx="250.1" cy="79.0" r="7" class="f4"></circle><circle cx="281.1" cy="79.0" r="7" class="f4"></circle><circle cx="286.0" cy="63.0" r="7" class="f4"></circle><circle cx="291.9" cy="47.0" r="7" class="f4"></circle><circle cx="297.2" cy="79.0" r="7" class="f4"></circle><circle cx="303.9" cy="63.0" r="7" class="f4"></circle><circle cx="311.0" cy="47.0" r="7" class="f4"></circle><circle cx="339.5" cy="79.0" r="7" class="f3"></circle><circle cx="340.0" cy="63.0" r="7" class="f3"></circle><circle cx="351.8" cy="47.0" r="7" class="f3"></circle><circle cx="361.1" cy="79.0" r="7" class="f3"></circle><circle cx="377.6" cy="79.0" r="7" class="f3"></circle><circle cx="382.3" cy="63.0" r="7" class="f3"></circle><circle cx="387.4" cy="47.0" r="7" class="f3"></circle><circle cx="397.9" cy="79.0" r="7" class="f3"></circle><circle cx="398.3" cy="63.0" r="7" class="f3"></circle><circle cx="419.0" cy="79.0" r="7" class="f2"></circle><circle cx="437.4" cy="79.0" r="7" class="f2"></circle><circle cx="446.4" cy="63.0" r="7" class="f1"></circle><circle cx="450.1" cy="47.0" r="7" class="f2"></circle><circle cx="452.0" cy="31.0" r="7" class="f1"></circle><circle cx="469.2" cy="79.0" r="7" class="f1"></circle><circle cx="552.0" cy="79.0" r="7" class="f1"></circle><circle cx="553.8" cy="63.0" r="7" class="f1"></circle><circle cx="560.3" cy="47.0" r="7" class="f1"></circle><circle cx="608.5" cy="79.0" r="7" class="f1"></circle><text x="14" y="106" class="lbl">낮음</text><text x="626" y="106" class="lbl" text-anchor="end">높음</text></svg>
+  <p class="note">실기(보너스 포함)와 필기를 그대로 더한 분포입니다. 실기를 많이 푼 학생일수록 오른쪽으로 멀리 떨어집니다.</p></div>
+  <h3>② 최종 점수 (시험 시간을 고려한 기준)</h3>
+  <div class="spread-box"><svg class="spread" viewBox="0 0 640 194" width="100%" role="img" aria-label="28명의 합계 위치"><line x1="14" x2="626" y1="168" y2="168" class="ax"/><line x1="528.0" x2="528.0" y1="14" y2="168" class="avg"/><text x="528.0" y="10" class="lbl" text-anchor="middle">반 평균</text><circle cx="84.4" cy="159.0" r="7" class="f4"></circle><circle cx="263.1" cy="159.0" r="7" class="f4"></circle><circle cx="360.4" cy="159.0" r="7" class="f4"></circle><circle cx="406.3" cy="159.0" r="7" class="f4"></circle><circle cx="413.6" cy="143.0" r="7" class="f4"></circle><circle cx="422.2" cy="159.0" r="7" class="f4"></circle><circle cx="430.2" cy="143.0" r="7" class="f4"></circle><circle cx="440.0" cy="159.0" r="7" class="f4"></circle><circle cx="450.4" cy="143.0" r="7" class="f4"></circle><circle cx="492.0" cy="159.0" r="7" class="f3"></circle><circle cx="492.6" cy="143.0" r="7" class="f3"></circle><circle cx="510.3" cy="159.0" r="7" class="f3"></circle><circle cx="523.8" cy="143.0" r="7" class="f3"></circle><circle cx="547.7" cy="159.0" r="7" class="f3"></circle><circle cx="555.0" cy="143.0" r="7" class="f3"></circle><circle cx="562.4" cy="127.0" r="7" class="f3"></circle><circle cx="577.7" cy="159.0" r="7" class="f3"></circle><circle cx="578.3" cy="143.0" r="7" class="f3"></circle><circle cx="608.9" cy="159.0" r="7" class="f2"></circle><circle cx="618.0" cy="143.0" r="7" class="f2"></circle><circle cx="622.3" cy="127.0" r="7" class="f2"></circle><circle cx="626.0" cy="159.0" r="7" class="f1"></circle><circle cx="626.0" cy="111.0" r="7" class="f1"></circle><circle cx="626.0" cy="95.0" r="7" class="f1"></circle><circle cx="626.0" cy="79.0" r="7" class="f1"></circle><circle cx="626.0" cy="63.0" r="7" class="f1"></circle><circle cx="626.0" cy="47.0" r="7" class="f1"></circle><circle cx="626.0" cy="31.0" r="7" class="f1"></circle><text x="14" y="186" class="lbl">낮음</text><text x="626" y="186" class="lbl" text-anchor="end">높음</text></svg>
+  <p class="note">시험 시간 안에 모든 문제를 풀 수 없는 시험이라, 실기는 기준 점수(650점)만 되어도 만점으로 보고 넘은 부분은 1/5만 더 인정했습니다. 오른쪽 끝에 모인 7명이 최종 100점입니다.</p></div>
+  <h3>구간별 인원</h3>
+  <div class="tiers"><div class="tier tier-1"><div class="tier-name"><b>최상</b><span>100점</span></div><div class="dots" aria-label="최상 7명"><i class="dot c1"></i><i class="dot c1"></i><i class="dot c1"></i><i class="dot c1"></i><i class="dot c1"></i><i class="dot c1"></i><i class="dot c1"></i><span class="count">7명</span></div></div><div class="tier tier-2"><div class="tier-name"><b>상</b><span>8~10등</span></div><div class="dots" aria-label="상 3명"><i class="dot c2"></i><i class="dot c2"></i><i class="dot c2"></i><span class="count">3명</span></div></div><div class="tier tier-3"><div class="tier-name"><b>중</b><span>11~19등</span></div><div class="dots" aria-label="중 9명"><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><i class="dot c3"></i><span class="count">9명</span></div></div><div class="tier tier-4"><div class="tier-name"><b>하</b><span>20~28등</span></div><div class="dots" aria-label="하 9명"><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><i class="dot c4"></i><span class="count">9명</span></div></div></div>
+  <p class="note">최종 100점이 최상입니다. 그 아래는 점수 간격이 크게 벌어지는 곳을 기준으로 나눴습니다. 같은 점수는 같은 등수입니다.</p>
+</section>
+
+<section class="card card-top" aria-labelledby="top-title">
+  <h2 id="top-title">🏆 실기 최상위</h2>
+  <p class="note">실기 점수(1,490점 만점, 보너스 문제 제외)가 가장 높은 네 명입니다. 5등과는 155점 이상 차이가 납니다.</p>
+  <ol class="top"><li><span class="rk">1</span><span class="nm">김성식</span><span class="sc">890.5<small>점</small></span></li><li><span class="rk">2</span><span class="nm">김성연</span><span class="sc">804<small>점</small></span></li><li><span class="rk">3</span><span class="nm">강민서</span><span class="sc">792<small>점</small></span></li><li><span class="rk">4</span><span class="nm">이수연</span><span class="sc">774.3<small>점</small></span></li></ol>
+</section>
+
+<section class="card card-prob" aria-labelledby="prob-title">
+  <h2 id="prob-title">📘 실기 문제별 반 득점률</h2>
+  <p class="note">막대는 28명 전체의 득점률입니다. "시도"는 그 문제에서 점수를 받은 학생 수, 시간은 문제지의 예상 시간입니다.</p>
+  <div class="pbars"><div class="prow"><div class="pname"><b>문제 1</b><span>구구단 · 35분</span></div><div class="pbar"><div class="ptrack"><i style="width:69%"></i></div><span class="pval">69%</span></div><span class="pmeta">시도 28명</span></div><div class="prow"><div class="pname"><b>문제 2</b><span>비행시간 계산 · 30분</span></div><div class="pbar"><div class="ptrack"><i style="width:80%"></i></div><span class="pval">80%</span></div><span class="pmeta">시도 26명</span></div><div class="prow"><div class="pname"><b>문제 3</b><span>예약률 계산기 · 60분</span></div><div class="pbar"><div class="ptrack"><i style="width:69%"></i></div><span class="pval">69%</span></div><span class="pmeta">시도 27명</span></div><div class="prow"><div class="pname"><b>문제 4</b><span>노선 안내 · 115분</span></div><div class="pbar"><div class="ptrack"><i style="width:23%"></i></div><span class="pval">23%</span></div><span class="pmeta">시도 18명</span></div><div class="prow"><div class="pname"><b>문제 5</b><span>좌석 현황(목록) · 105분</span></div><div class="pbar"><div class="ptrack"><i style="width:29%"></i></div><span class="pval">29%</span></div><span class="pmeta">시도 16명</span></div><div class="prow"><div class="pname"><b>문제 6</b><span>좌석 현황(ALV) · 70분</span></div><div class="pbar"><div class="ptrack"><i style="width:20%"></i></div><span class="pval">20%</span></div><span class="pmeta">시도 13명</span></div><div class="prow"><div class="pname"><b>문제 7</b><span>고객 예약 조회 · 155분</span></div><div class="pbar"><div class="ptrack"><i style="width:1%"></i></div><span class="pval">1%</span></div><span class="pmeta">시도 3명</span></div><div class="prow"><div class="pname"><b>문제 8</b><span>승무원 관리 · 80분</span></div><div class="pbar"><div class="ptrack"><i style="width:39%"></i></div><span class="pval">39%</span></div><span class="pmeta">시도 14명</span></div></div>
+  <p class="callout">손을 댄 Task에서는 배점의 <b>81%</b>를 받았습니다. 점수 차이는 정확도보다 <b>어디까지 풀었는지</b>에서 더 크게 났습니다.</p>
+</section>
+
+<section class="card card-prob" aria-labelledby="wr-title">
+  <h2 id="wr-title">📝 필기평가</h2>
+  <p class="note">11/30 9~10시에 본 이론 33문항입니다. 27명이 응시했고, 반 전체 정답률은 <b>78%</b>입니다.</p>
+  <h3>정답률이 낮았던 개념</h3>
+  <div class="pbars"><div class="prow"><div class="pname"><b>Radio Button</b><span>선택하면 같은 그룹의 나머지가 해제되는 것</span></div><div class="pbar"><div class="ptrack"><i style="width:44%"></i></div><span class="pval">44%</span></div></div><div class="prow"><div class="pname"><b>Where-used list</b><span>정보 시스템에서 부르는 사용처 목록</span></div><div class="pbar"><div class="ptrack"><i style="width:44%"></i></div><span class="pval">44%</span></div></div><div class="prow"><div class="pname"><b>Field Label과 Data Element</b><span>Field Label은 Data Element에 있음</span></div><div class="pbar"><div class="ptrack"><i style="width:52%"></i></div><span class="pval">52%</span></div></div><div class="prow"><div class="pname"><b>Selection Screen 문장</b><span>PARAMETERS · SELECT-OPTIONS</span></div><div class="pbar"><div class="ptrack"><i style="width:56%"></i></div><span class="pval">56%</span></div></div><div class="prow"><div class="pname"><b>Primary index</b><span>처음 Activate할 때 자동으로 생기는 Index</span></div><div class="pbar"><div class="ptrack"><i style="width:56%"></i></div><span class="pval">56%</span></div></div></div>
+</section>
+
+<section class="card card-miss" aria-labelledby="miss-title">
+  <h2 id="miss-title">✅ 많이 놓친 부분</h2>
+  <ul class="miss">
+    <li><b>지시한 출력 모양</b><span>구구단 Task 3은 가로 출력이었습니다. 세로로 출력한 답안이 많았습니다.</span></li>
+    <li><b>입력 점검 위치</b><span>입력 점검은 AT SELECTION-SCREEN에서 합니다. START-OF-SELECTION에서 점검하면 오류 메시지 뒤 입력을 고칠 수 없습니다.</span></li>
+    <li><b>0 점검 순서</b><span>Function Module에서 나누기 전에 0인지 먼저 점검합니다.</span></li>
+    <li><b>Transaction 종류</b><span>Selection Screen이 있는 프로그램은 Report Transaction으로 만듭니다.</span></li>
+    <li><b>Selection Text</b><span>Dictionary 필드를 참조한 항목은 Dictionary Ref.를 체크해 가져옵니다.</span></li>
+    <li><b>캡처 제출</b><span>채점은 제출한 캡처 기준입니다. 소스가 맞아도 필요한 캡처가 없으면 감점됩니다.</span></li>
+  </ul>
+</section>
+
+<section class="card card-team" aria-labelledby="team-title">
+  <h2 id="team-title">📂 조별 구성</h2>
+  <ul class="legend"><li><i class="sw c1"></i>최상</li><li><i class="sw c2"></i>상</li><li><i class="sw c3"></i>중</li><li><i class="sw c4"></i>하</li></ul><div class="teams"><div class="team"><span class="team-name">1조</span><div class="bar-track" aria-label="1조: 최상 1, 상 1, 중 1, 하 2"><span class="seg c1">최상</span><span class="seg c2">상</span><span class="seg c3">중</span><span class="seg c4">하</span><span class="seg c4">하</span></div></div><div class="team"><span class="team-name">2조</span><div class="bar-track" aria-label="2조: 최상 1, 중 1, 하 3"><span class="seg c1">최상</span><span class="seg c3">중</span><span class="seg c4">하</span><span class="seg c4">하</span><span class="seg c4">하</span></div></div><div class="team"><span class="team-name">3조</span><div class="bar-track" aria-label="3조: 최상 1, 중 2, 하 2"><span class="seg c1">최상</span><span class="seg c3">중</span><span class="seg c3">중</span><span class="seg c4">하</span><span class="seg c4">하</span></div></div><div class="team"><span class="team-name">4조</span><div class="bar-track" aria-label="4조: 최상 2, 중 2, 하 1"><span class="seg c1">최상</span><span class="seg c1">최상</span><span class="seg c3">중</span><span class="seg c3">중</span><span class="seg c4">하</span></div></div><div class="team"><span class="team-name">5조</span><div class="bar-track" aria-label="5조: 최상 1, 상 1, 중 1, 하 1"><span class="seg c1">최상</span><span class="seg c2">상</span><span class="seg c3">중</span><span class="seg c4">하</span><span class="seg empty" aria-hidden="true"></span></div></div><div class="team"><span class="team-name">6조</span><div class="bar-track" aria-label="6조: 최상 1, 상 1, 중 2"><span class="seg c1">최상</span><span class="seg c2">상</span><span class="seg c3">중</span><span class="seg c3">중</span><span class="seg empty" aria-hidden="true"></span></div></div></div>
+  <p class="note">칸 하나가 학생 한 명입니다. 5조와 6조는 4명입니다.</p>
+</section>
+
+<section class="card card-rule" aria-labelledby="rule-title">
+  <h2 id="rule-title">⚠ 출제 오류와 점수 계산</h2>
+  <ul class="miss">
+    <li><b>문제 5</b><span>Task 6 항공사 조건(AA~LH / NG~UA)은 어느 쪽으로 풀어도 소스로 정답을 판단했습니다. 조건 변경 때문에 Task 3 캡처를 다른 조건으로 찍은 경우도 감점하지 않았습니다.</span></li>
+    <li><b>문제 8</b><span>Function Group 이름이 길이 제한을 넘어 각자 줄여 만든 이름은 모두 인정했습니다.</span></li>
+    <li><b>배점</b><span>안내한 대로 채점을 마친 뒤 문제별 양·난이도·예상 시간을 기준으로 배점을 정했습니다.</span></li>
+    <li><b>최종 점수</b><span>실기(약 7시간)와 필기(1시간)를 시험 시간 비율로 합쳤습니다. 실기는 시간 안에 다 풀 수 없는 시험이라 기준 점수를 넘으면 만점으로 보고, 넘은 부분도 일부 더 인정했습니다.</span></li>
+  </ul>
+</section>
+
+<p class="foot">자기 점수와 구간은 DM으로 안내합니다.</p>
+</main></body></html>
