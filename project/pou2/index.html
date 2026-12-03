@@ -206,7 +206,8 @@ function graph(g, mode){
 }
 function renderEr(g, mode){
   const gr = graph(g, mode);
-  $('#er').innerHTML = erSvg(gr.nodes, gr.edges);
+  const er = $('#er'); er.innerHTML = erSvg(gr.nodes, gr.edges);
+  requestAnimationFrame(() => { er.scrollLeft = Math.max(0, (er.scrollWidth - er.clientWidth) / 2); });
   const nm = id => (gr.nodes.find(n => n.id === id) || { label: id }).label;
   $('#erRows').innerHTML = gr.edges.map(e => `<tr><td class="mono" data-l="부모">${esc(nm(e.t))}</td><td class="mono" data-l="자식">${esc(nm(e.f))}</td><td class="mono" data-l="연결 필드">${esc(e.v)}</td><td data-l="카디널리티">${esc(e.c)}</td></tr>`).join('') || '<tr><td colspan="4">관계가 없습니다.</td></tr>';
   $('#erCount').textContent = gr.edges.length;
