@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ABAP 프로그래밍 기초 랩 · 한 줄씩 배우는 13단계</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,7 +102,7 @@ code,pre,.mono{
 }
 .brand{display:flex;align-items:center;gap:14px;}
 .brand-mark{
-  width:38px;height:38px;border-radius:10px;
+  min-width:38px;height:38px;padding:0 7px;border-radius:10px;flex-shrink:0;
   background:var(--sap-chrome);color:var(--sap-chrome-fg);
   display:flex;align-items:center;justify-content:center;
   font-weight:700;font-size:14px;letter-spacing:-0.02em;
@@ -580,7 +581,7 @@ body.view-all .module{display:block;margin-bottom:32px;}
 .modal-backdrop.open{display:flex;}
 .modal-card{
   background:var(--surface);color:var(--ink);border:1px solid var(--line);
-  border-radius:16px;padding:24px 26px;width:430px;
+  border-radius:16px;padding:24px 26px;width:430px;max-width:calc(100vw - 32px);
   box-shadow:0 16px 40px rgba(0,0,0,0.24);
 }
 .modal-title{margin:0 0 8px;font-size:17px;font-weight:700;}
@@ -733,7 +734,7 @@ body.view-all .module{display:block;margin-bottom:32px;}
 .flow-legend-swatch{display:inline-block;width:18px;height:0;border-top:3px solid var(--good);}
 .flow-legend-swatch.bad{border-top-color:var(--bad);}
 .flow-legend-swatch.skip{border-top:2px dashed var(--muted);}
-.m10-split{display:grid;grid-template-columns:1.05fr 0.95fr;gap:16px;align-items:start;}
+.m13-split{display:grid;grid-template-columns:1.05fr 0.95fr;gap:16px;align-items:start;}
 .m10-flow-box{border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--surface);}
 .branch-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
 .branch-row{
@@ -783,8 +784,8 @@ details.fold[open] summary::after{content:"접기 −";}
   -webkit-touch-callout:none;cursor:default;
 }
 .concept-card.done .concept-quote{border-color:var(--good);background:var(--good-soft);}
-.concept-input-row{display:flex;gap:10px;align-items:center;margin-top:12px;}
-.concept-input{flex:1;min-width:0;font-family:var(--font-mono);font-size:14px;padding:9px 12px;}
+.concept-input-row{display:flex;gap:10px;align-items:flex-start;margin-top:12px;}
+.concept-input{flex:1;min-width:0;font-family:var(--font-mono);font-size:14px;line-height:1.6;padding:9px 12px;resize:none;overflow:hidden;display:block;}
 .concept-msg{margin-top:8px;font-size:13px;font-weight:600;min-height:20px;color:var(--muted);}
 .concept-msg.bad{color:var(--bad);}
 .concept-msg.warn{color:var(--warn);}
@@ -823,6 +824,35 @@ details.fold[open] summary::after{content:"접기 −";}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important;}
 }
+@media (max-width:1000px){
+  .app-shell{grid-template-columns:minmax(0,1fr);padding:16px 14px 60px;gap:16px;}
+  .rail{position:static;padding:12px;min-width:0;}
+  .rail-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;}
+  .rail-item{width:auto;flex:0 0 auto;}
+  .rail-label{white-space:nowrap;}
+  .code-out-split,.out-cmp-grid,.dir-warn-grid,.hline-compare,.flow-compare,.f5-split,.m13-split,.cl-grid,.chain-cmp{grid-template-columns:minmax(0,1fr) !important;}
+  .code-out-split>*,.f5-split>*,.m13-split>*,.hline-compare>*,.flow-compare>*{min-width:0;}
+  pre.code{overflow-x:auto;}
+  .code-parts,.trap-grid{grid-template-columns:repeat(2,1fr);}
+  .chain-rules{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  body{font-size:14px;}
+  .topbar{flex-wrap:wrap;padding:10px 14px;}
+  .brand p{display:none;}
+  .top-actions{flex-wrap:wrap;}
+  .calc-grid{grid-template-columns:1fr;}
+  .numline{grid-template-columns:repeat(7,1fr);}
+  .sap-logon-grid{grid-template-columns:90px 1fr;}
+  .next-lab-box{flex-direction:column;align-items:flex-start;}
+  .step-nav{flex-wrap:wrap;gap:8px;}
+  .concept-input-row{flex-direction:column;align-items:stretch;}
+  .concept-input-row .concept-input{flex:none;width:100%;max-width:none;}
+  .sscr-row{display:flex;flex-wrap:wrap;}
+  .sscr-input{min-width:0;width:100%;max-width:220px;}
+  .sscr-lbl{min-width:0;}
+  .step-code-row{flex-wrap:wrap;}
+}
 @media print{
   .topbar,.rail,.step-nav,.copy-btn{display:none !important;}
   .app-shell{display:block;max-width:none;padding:0;}
@@ -860,14 +890,14 @@ details.fold[open] summary::after{content:"접기 −";}
       <button class="rail-item" data-goto="07" type="button"><span class="rail-num">07</span><span class="rail-label">자기 변수 덮어쓰기 (+1)</span><span class="rail-dot">·</span></button>
       <button class="rail-item" data-goto="08" type="button"><span class="rail-num">08</span><span class="rail-label">변수의 모양 TYPE (i/p/t/c)</span><span class="rail-dot">·</span></button>
       <button class="rail-item" data-goto="09" type="button"><span class="rail-num">09</span><span class="rail-label">조건문 기초 (IF / ELSE)</span><span class="rail-dot">·</span></button>
-      <button class="rail-item" data-goto="10" type="button"><span class="rail-num">10</span><span class="rail-label">흐름 끊기 (ELSE / RETURN)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="10" type="button"><span class="rail-num">10</span><span class="rail-label">0 나누기 막기 (RETURN / ELSE)</span><span class="rail-dot">·</span></button>
       <button class="rail-item" data-goto="11" type="button"><span class="rail-num">11</span><span class="rail-label">경계 기호(&gt;=)와 AND/OR</span><span class="rail-dot">·</span></button>
       <button class="rail-item" data-goto="12" type="button"><span class="rail-num">12</span><span class="rail-label">IF / ELSEIF 순서</span><span class="rail-dot">·</span></button>
       <button class="rail-item" data-goto="13" type="button"><span class="rail-num">13</span><span class="rail-label">DO 반복문과 점검표</span><span class="rail-dot">·</span></button>
     </nav>
     <div class="rail-foot">
       <button class="btn ghost" id="resetProgressBtn" type="button">진행 기록 초기화</button>
-      <p class="rail-note">각 단계에서 코드를 직접 바꿔 보고 결과를 확인하면 자동으로 완료(✓) 표시가 켜집니다.</p>
+      <p class="rail-note">각 단계에서 실습을 체험하고 핵심 개념 문장을 직접 입력하면 완료(✓) 표시가 켜집니다.</p>
     </div>
   </aside>
 
@@ -935,13 +965,14 @@ details.fold[open] summary::after{content:"접기 −";}
             </div>
             <div class="sapscreen sscr-stack">
               <label class="sscr-row" for="s01Name">
-                <span class="sscr-lbl">pa_name</span>
+                <span class="sscr-lbl">PA_NAME</span>
                 <span class="sscr-colon">:</span>
                 <input class="sscr-input" id="s01Name" type="text" maxlength="20" disabled placeholder="LENGTH 먼저 입력">
               </label>
               <div class="sscr-err" id="s01Err"></div>
             </div>
           </div>
+          <div class="len-why" style="margin-top:12px;"><strong>실제 SAP 선택 화면에서는</strong> ① 입력 칸 길이가 <code>LENGTH</code>와 같아서 그보다 긴 글자는 아예 입력되지 않고, ② 영문은 <strong>대문자로 바뀌어</strong> 저장되며(<code>LOWER CASE</code> 옵션을 붙이면 그대로 유지), ③ 선택 텍스트(Selection Texts)를 등록하지 않으면 라벨에 변수 이름이 대문자(<code>PA_NAME</code>)로 표시됩니다.</div>
         </div>
 
         <div class="stage-card">
@@ -954,15 +985,15 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 변수가 무엇인가요?</summary>
+            <summary>힌트 ① · 변수가 무엇인가요?</summary>
             <div class="fold-body">프로그램이 실행되는 동안 값을 기억해 두는 <strong>이름이 붙은 저장 공간(변수)</strong>입니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · 입력 후 왜 출력 화면이 안 나오나요?</summary>
+            <summary>힌트 ② 왜 그럴까요? · 입력 후 왜 출력 화면이 안 나오나요?</summary>
             <div class="fold-body"><code>PARAMETERS</code>는 값을 변수에 담기만 합니다. 화면 출력(<code>WRITE</code>)은 <strong>02단계</strong>에서 배웁니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · PARAMETERS의 두 가지 역할</summary>
+            <summary>힌트 ③ 해설 · PARAMETERS의 두 가지 역할</summary>
             <div class="fold-body">① <code>pa_name</code> 변수를 만들고, ② 입력 화면을 띄워 <strong>▶ 실행 (F8)</strong> 시 값을 변수에 넣습니다.</div>
           </details>
         </div>
@@ -1008,7 +1039,7 @@ details.fold[open] summary::after{content:"접기 −";}
             </div>
             <div class="sapscreen sscr-stack">
               <label class="sscr-row" for="s02Name">
-                <span class="sscr-lbl">pa_name</span>
+                <span class="sscr-lbl">PA_NAME</span>
                 <span class="sscr-colon">:</span>
                 <input class="sscr-input" id="s02Name" type="text" maxlength="20" placeholder="홍길동 또는 본인 이름">
               </label>
@@ -1050,16 +1081,16 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · '홍길동'을 넣으면 왜 같아 보일까요?</summary>
+            <summary>힌트 ① · '홍길동'을 넣으면 왜 같아 보일까요?</summary>
             <div class="fold-body">직접 적은 <code>'홍길동'</code>과 입력한 <code>'홍길동'</code>이 우연히 같을 때만 같아 보입니다. 다른 이름을 입력하고 실행해 보세요.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · 'pa_name'에 따옴표를 치면 안 되는 이유</summary>
+            <summary>힌트 ② 왜 그럴까요? · 'pa_name'에 따옴표를 치면 안 되는 이유</summary>
             <div class="fold-body">작은따옴표 <code>'...'</code>는 값을 꺼내지 말고 글자 그대로 찍으라는 뜻입니다. 변수 값을 꺼내려면 따옴표 없이 <code>pa_name</code>을 적습니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · / (줄바꿈) 유무</summary>
-            <div class="fold-body"><code>WRITE /</code>는 새 줄, <code>WRITE pa_name.</code>은 같은 줄 옆에 이어서 출력합니다.</div>
+            <summary>힌트 ③ 해설 · / (줄바꿈) 유무</summary>
+            <div class="fold-body"><code>WRITE /</code>는 새 줄, <code>WRITE pa_name.</code>은 같은 줄 옆에 한 칸 띄우고 이어서 출력합니다.<br>실제 SAP 목록 출력에서는 변수마다 정해진 칸 폭을 차지합니다. 문자(<code>c</code>)는 <code>LENGTH</code>만큼 차지해 뒤에 빈칸이 생기고, 정수(<code>i</code>)는 11칸 안에서 오른쪽 정렬됩니다. 이 랩의 숫자 출력은 보기 쉽게 빈칸을 줄여 보여 줍니다(13단계 <code>sy-index</code>는 실제 폭 그대로).<br>(심화) 문자열 템플릿 <code>WRITE / |내 이름은 { pa_name } 입니다.|.</code>를 쓰면 이름 뒤 빈칸 없이 붙여 출력됩니다.</div>
           </details>
         </div>
 
@@ -1078,8 +1109,8 @@ details.fold[open] summary::after{content:"접기 −";}
       <div class="mod-head">
         <div>
           <span class="mod-kicker">STEP 03</span>
-          <h2 class="mod-title">콜론(:)으로 여러 줄을 한 문장으로 묶기 (WRITE:)</h2>
-          <p class="mod-desc">반복되는 앞 명령어 뒤에 <code>:</code>을 붙이고 <code>,</code>로 이어 한 문장으로 줄입니다.</p>
+          <h2 class="mod-title">콜론(:)으로 같은 명령어를 묶어 줄여 쓰기 (WRITE:)</h2>
+          <p class="mod-desc">반복되는 앞 명령어 뒤에 <code>:</code>을 붙이고 <code>,</code>로 이어 줄여 씁니다. 겉보기엔 하나로 묶였지만 <strong>실제로는 앞부분이 같은 여러 문장</strong>입니다(체인 문장).</p>
         </div>
         <span class="mod-status" data-status="03">체험 전</span>
       </div>
@@ -1128,7 +1159,7 @@ details.fold[open] summary::after{content:"접기 −";}
             </div>
             <div class="sapwin" id="s03cOutWin">
               <div class="sapbar">
-                <span>출력 · 3줄 vs WRITE: 한 문장</span>
+                <span>출력 · 3문장 vs WRITE: 체인 문장</span>
                 <span class="saptag">Chain (:)</span>
               </div>
               <div class="sapbody" id="s03cOut"></div>
@@ -1150,7 +1181,7 @@ details.fold[open] summary::after{content:"접기 −";}
             </div>
             <div class="chain-eq">=<span>100% 동일</span></div>
             <div>
-              <div style="font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:6px;">콜론(:)으로 묶어 쓰기 (1문장)</div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:6px;">콜론(:)으로 묶어 쓰기 (겉보기 1줄 = 실제 2문장)</div>
               <div class="code-box">
                 <button class="copy-btn" type="button">복사</button>
                 <pre class="code" id="s03cParamChain"></pre>
@@ -1162,16 +1193,16 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 콜론(:)과 쉼표(,)가 세트인 이유</summary>
+            <summary>힌트 ① · 콜론(:)과 쉼표(,)가 세트인 이유</summary>
             <div class="fold-body"><code>WRITE:</code>처럼 콜론(:)으로 묶어야 뒤 항목을 쉼표(,)로 이어 쓸 수 있습니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · 줄바꿈과 마침표(.)의 차이</summary>
+            <summary>힌트 ② 왜 그럴까요? · 줄바꿈과 마침표(.)의 차이</summary>
             <div class="fold-body">ABAP은 줄바꿈이 아니라 마침표(<code>.</code>)에서 문장이 끝납니다. 중간 마침표는 문장을 끊어 오류를 일으킵니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · PARAMETERS: / DATA: 동일 원리</summary>
-            <div class="fold-body"><code>PARAMETERS:</code>, <code>DATA:</code>도 같은 키워드를 <code>:</code>과 <code>,</code>로 묶은 표현입니다.</div>
+            <summary>힌트 ③ 해설 · PARAMETERS: / DATA: 동일 원리</summary>
+            <div class="fold-body"><code>PARAMETERS:</code>, <code>DATA:</code>도 같은 키워드를 <code>:</code>과 <code>,</code>로 묶은 표현입니다. 콜론 문장은 실행될 때 콜론 앞부분(<code>WRITE</code>)을 쉼표마다 다시 붙인 <strong>여러 문장으로 펼쳐집니다</strong>. 그래서 <code>WRITE: / '내 이름은', pa_name, '입니다.'.</code>에서 줄바꿈 <code>/</code>는 첫 항목 앞에만 적용됩니다.</div>
           </details>
         </div>
 
@@ -1210,17 +1241,17 @@ details.fold[open] summary::after{content:"접기 −";}
               <div class="sap-logon-grid">
                 <span class="sap-logon-lbl">Client</span>
                 <div><span class="sap-logon-ro">100</span></div>
-                <label class="sap-logon-lbl" for="m03User">User</label>
+                <label class="sap-logon-lbl" for="m04User">User</label>
                 <div>
-                  <input class="sscr-input" id="m03User" type="text" maxlength="12" value="RCODE-G-01" placeholder="아이디 입력">
+                  <input class="sscr-input" id="m04User" type="text" maxlength="12" value="RCODE-G-01" placeholder="아이디 입력">
                 </div>
                 <span class="sap-logon-lbl">Password</span>
                 <div><span class="sap-logon-ro" style="min-width:220px;">••••••••••</span></div>
               </div>
             </div>
           </div>
-          <div class="flow-bridge" id="s03Flow" style="margin-top:14px;"></div>
-          <div class="mem-grid" id="s03Mem"></div>
+          <div class="flow-bridge" id="s04Flow" style="margin-top:14px;"></div>
+          <div class="mem-grid" id="s04Mem"></div>
         </div>
 
         <div class="stage-card" id="s04Stage2">
@@ -1237,35 +1268,35 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="ctrl-row">
             <span class="ctrl-lbl">날짜:</span>
             <div class="cand-group">
-              <button class="cand-btn bad active" type="button" data-m03a="lit"><span id="m03LitDateLbl">'YYYYMMDD'</span><span class="cand-sub">글자 고정</span></button>
-              <button class="cand-btn ok" type="button" data-m03a="sys">sy-datum<span class="cand-sub">시스템 날짜</span></button>
+              <button class="cand-btn bad active" type="button" data-m04a="lit"><span id="m04LitDateLbl">'YYYYMMDD'</span><span class="cand-sub">글자 고정</span></button>
+              <button class="cand-btn ok" type="button" data-m04a="sys">sy-datum<span class="cand-sub">시스템 날짜</span></button>
             </div>
           </div>
           <div class="ctrl-row spot-dim-row">
             <span class="ctrl-lbl">계정:</span>
             <div class="cand-group">
-              <button class="cand-btn bad active" type="button" data-m03b="lit">'RCODE-G-01'<span class="cand-sub">글자 고정</span></button>
-              <button class="cand-btn ok" type="button" data-m03b="sys">sy-uname<span class="cand-sub">로그인 계정</span></button>
+              <button class="cand-btn bad active" type="button" data-m04b="lit">'RCODE-G-01'<span class="cand-sub">글자 고정</span></button>
+              <button class="cand-btn ok" type="button" data-m04b="sys">sy-uname<span class="cand-sub">로그인 계정</span></button>
             </div>
           </div>
           <div class="code-out-split">
             <div class="code-box">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s03Code"></pre>
+              <pre class="code" id="s04Code"></pre>
             </div>
             <div class="code-out-right spot-dim-row">
               <div class="ctrl-row" style="margin:0;">
                 <span class="ctrl-lbl" style="min-width:74px;">실행 날짜:</span>
-                <button class="preset-btn active" type="button" id="m03TodayBtn" data-m03date="today">오늘</button>
-                <button class="preset-btn" type="button" id="m03TomorrowBtn" data-m03date="tomorrow">내일</button>
-                <input class="sscr-input" id="m03DatePick" type="date" style="min-width:150px;">
+                <button class="preset-btn active" type="button" id="m04TodayBtn" data-m04date="today">오늘</button>
+                <button class="preset-btn" type="button" id="m04TomorrowBtn" data-m04date="tomorrow">내일</button>
+                <input class="sscr-input" id="m04DatePick" type="date" style="min-width:150px;">
               </div>
-              <div class="sapwin" id="s03OutWin">
+              <div class="sapwin" id="s04OutWin">
                 <div class="sapbar">
                   <span>출력</span>
                   <span class="saptag">SYST</span>
                 </div>
-                <div class="sapbody" id="s03Out"></div>
+                <div class="sapbody" id="s04Out"></div>
               </div>
             </div>
           </div>
@@ -1273,16 +1304,16 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · sy-는 직접 선언해야 하나요?</summary>
-            <div class="fold-body">아니요. <code>sy-datum</code>, <code>sy-uname</code>, <code>sy-uzeit</code>, <code>sy-index</code>는 프로그램 시작 시 이미 준비되어 있는 시스템 변수입니다.</div>
+            <summary>힌트 ① · sy-는 직접 선언해야 하나요?</summary>
+            <div class="fold-body">아니요. <code>sy-datum</code>, <code>sy-uname</code>, <code>sy-uzeit</code> 등은 SAP가 미리 채워 두는 시스템 변수라 선언 없이 바로 씁니다(<code>sy-index</code>는 13단계의 <code>DO</code> 반복문 안에서 값이 생깁니다). 시스템 변수는 읽기만 하고 직접 값을 넣지 않습니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · 고정 날짜가 틀리는 이유</summary>
+            <summary>힌트 ② 왜 그럴까요? · 고정 날짜가 틀리는 이유</summary>
             <div class="fold-body">특정 날짜를 글자로 직접 적으면 내일 실행해도 옛날 날짜 그대로 출력됩니다. <code>sy-datum</code>을 써야 실행 날짜를 따라갑니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · 자주 쓰는 sy- 변수</summary>
-            <div class="fold-body"><code>sy-datum</code>(날짜), <code>sy-uzeit</code>(시각), <code>sy-uname</code>(사용자 ID), <code>sy-index</code>(반복차수)</div>
+            <summary>힌트 ③ 해설 · 자주 쓰는 sy- 변수</summary>
+            <div class="fold-body"><code>sy-datum</code>(서버 날짜), <code>sy-datlo</code>(사용자 현지 날짜), <code>sy-uzeit</code>(서버 시각), <code>sy-uname</code>(사용자 ID), <code>sy-index</code>(DO 반복차수)<br>날짜(<code>d</code> 타입)를 <code>WRITE</code>하면 내부값 <code>20261204</code>가 사용자 설정 형식(예: <code>2026.12.04</code>)으로 바뀌어 출력됩니다.</div>
           </details>
         </div>
 
@@ -1313,12 +1344,12 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-tag"><span class="stage-num">1</span>기본 선언 1줄</span>
           </div>
           <div class="anno-wrap" id="s05Anno">
-            <svg class="anno-svg" id="s05bSvg" aria-hidden="true"></svg>
-            <div class="code-box" id="s05bCodeBox">
+            <svg class="anno-svg" id="s05Svg" aria-hidden="true"></svg>
+            <div class="code-box" id="s05CodeBox">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s05bCode"></pre>
+              <pre class="code" id="s05Code"></pre>
             </div>
-            <div class="code-parts" id="s05bParts"></div>
+            <div class="code-parts" id="s05Parts"></div>
           </div>
         </div>
 
@@ -1360,8 +1391,8 @@ details.fold[open] summary::after{content:"접기 −";}
               </div>
             </div>
             <div class="code-out-right">
-              <div class="flow-bridge" id="s05bFlow" style="margin-bottom:0;"></div>
-              <div id="s05bMem"></div>
+              <div class="flow-bridge" id="s05Flow" style="margin-bottom:0;"></div>
+              <div id="s05Mem"></div>
             </div>
           </div>
           <div class="dir-warn-grid">
@@ -1378,15 +1409,15 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · PARAMETERS와 DATA의 차이</summary>
+            <summary>힌트 ① · PARAMETERS와 DATA의 차이</summary>
             <div class="fold-body"><code>PARAMETERS</code>는 화면 입력 칸을 만들고, <code>DATA</code>는 프로그램 내부 계산용 변수만 만듭니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · 덧쓰면 기존 값은 어떻게 되나요?</summary>
+            <summary>힌트 ② 왜 그럴까요? · 덧쓰면 기존 값은 어떻게 되나요?</summary>
             <div class="fold-body">변수 하나에는 값 1개만 남으므로, 새 값을 대입하면 기존 값은 지워지고 새 값으로 바뀝니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · = 방향과 CLEAR</summary>
+            <summary>힌트 ③ 해설 · = 방향과 CLEAR</summary>
             <div class="fold-body"><code>=</code>는 왼쪽 변수 ← 오른쪽 값 방향이며, <code>CLEAR</code>는 변수를 초기값(숫자는 <code>0</code>)으로 되돌립니다.</div>
           </details>
         </div>
@@ -1421,7 +1452,7 @@ details.fold[open] summary::after{content:"접기 −";}
             <svg class="anno-svg" id="s06Svg" aria-hidden="true"></svg>
             <div class="code-box">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s04TopCode"></pre>
+              <pre class="code" id="s06TopCode"></pre>
             </div>
             <div class="code-parts" id="s06Parts"></div>
           </div>
@@ -1437,21 +1468,21 @@ details.fold[open] summary::after{content:"접기 −";}
               <span class="saptag">1000</span>
             </div>
             <div class="sscr-toolbar">
-              <button class="btn primary" id="m04ExecBtn" type="button">▶ 실행 (F8)</button>
-              <span class="sscr-run-state" id="m04RunState"></span>
+              <button class="btn primary" id="m06ExecBtn" type="button">▶ 실행 (F8)</button>
+              <span class="sscr-run-state" id="m06RunState"></span>
             </div>
             <div class="sapscreen sscr-stack">
-              <label class="sscr-row" for="m04Max">
-                <span class="sscr-lbl">pa_max</span><span class="sscr-colon">:</span>
-                <input class="sscr-input num-in" id="m04Max" type="number" placeholder="300">
+              <label class="sscr-row" for="m06Max">
+                <span class="sscr-lbl">PA_MAX</span><span class="sscr-colon">:</span>
+                <input class="sscr-input num-in" id="m06Max" type="number" placeholder="300">
                 <span class="sscr-hint">전체 좌석</span>
               </label>
-              <label class="sscr-row" for="m04Occ">
-                <span class="sscr-lbl">pa_occ</span><span class="sscr-colon">:</span>
-                <input class="sscr-input num-in" id="m04Occ" type="number" placeholder="180">
+              <label class="sscr-row" for="m06Occ">
+                <span class="sscr-lbl">PA_OCC</span><span class="sscr-colon">:</span>
+                <input class="sscr-input num-in" id="m06Occ" type="number" placeholder="180">
                 <span class="sscr-hint">예약 좌석</span>
               </label>
-              <div class="sscr-err" id="m04Err"></div>
+              <div class="sscr-err" id="m06Err"></div>
             </div>
           </div>
         </div>
@@ -1469,37 +1500,37 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-tag"><span class="stage-num">4</span>실수 vs 정답 · 출력</span>
           </div>
           <div class="cand-group" style="margin-bottom:14px;">
-            <button class="cand-btn bad active" type="button" data-m04="empty">gv_free = gv_max - gv_occ.<span class="cand-sub">실수 ① · 선언 직후 초기값(0) 변수 사용</span></button>
-            <button class="cand-btn bad" type="button" data-m04="rev">pa_max - pa_occ = gv_free.<span class="cand-sub">실수 ② · = 방향 반대</span></button>
-            <button class="cand-btn ok" type="button" data-m04="ok">gv_free = pa_max - pa_occ.<span class="cand-sub">정답</span></button>
+            <button class="cand-btn bad active" type="button" data-m06="empty">gv_free = gv_max - gv_occ.<span class="cand-sub">실수 ① · 선언 직후 초기값(0) 변수 사용</span></button>
+            <button class="cand-btn bad" type="button" data-m06="rev">pa_max - pa_occ = gv_free.<span class="cand-sub">실수 ② · = 방향 반대</span></button>
+            <button class="cand-btn ok" type="button" data-m06="ok">gv_free = pa_max - pa_occ.<span class="cand-sub">정답</span></button>
           </div>
           <div id="s06TrapMem"></div>
           <div class="code-out-split">
             <div class="code-box">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s04Code"></pre>
+              <pre class="code" id="s06Code"></pre>
             </div>
-            <div class="sapwin" id="s04OutWin">
+            <div class="sapwin" id="s06OutWin">
               <div class="sapbar">
                 <span>출력</span>
                 <span class="saptag">List Output</span>
               </div>
-              <div class="sapbody" id="s04Out"></div>
+              <div class="sapbody" id="s06Out"></div>
             </div>
           </div>
         </div>
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 한 줄씩 세로 출력과 실행 (F8) 시점</summary>
+            <summary>힌트 ① · 한 줄씩 세로 출력과 실행 (F8) 시점</summary>
             <div class="fold-body"><code>PARAMETERS</code>는 한 줄에 1칸씩 세로로 생성되며, <strong>▶ 실행 (F8)</strong>을 누른 직후 로직 실행 직전에 화면 값이 변수로 들어갑니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · gv_max와 gv_occ가 0인 이유</summary>
+            <summary>힌트 ② 왜 그럴까요? · gv_max와 gv_occ가 0인 이유</summary>
             <div class="fold-body"><code>PARAMETERS pa_max</code>에 입력한 값이 <code>DATA gv_max</code>로 자동 복사되지는 않습니다. 값을 넣지 않은 숫자형 <code>DATA</code> 변수는 선언한 직후 초기값 <code>0</code>을 가집니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · = 방향과 변수 이름 관례 (pa_ / gv_)</summary>
+            <summary>힌트 ③ 해설 · = 방향과 변수 이름 관례 (pa_ / gv_)</summary>
             <div class="fold-body"><code>=</code> 왼쪽에는 결과 변수 이름 1개만 둘 수 있습니다. 실무에선 화면 입력용 <code>pa_</code>와 내부 계산용 <code>gv_</code>를 구분합니다.</div>
           </details>
         </div>
@@ -1534,7 +1565,7 @@ details.fold[open] summary::after{content:"접기 −";}
             <svg class="anno-svg" id="s07Svg" aria-hidden="true"></svg>
             <div class="code-box">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s05Code"></pre>
+              <pre class="code" id="s07Code"></pre>
             </div>
             <div class="code-parts" id="s07Parts"></div>
           </div>
@@ -1548,23 +1579,23 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="stage-label">
             <span class="stage-tag"><span class="stage-num">2</span>변수(gv_cnt) 변화 · 줄별 실행 기록</span>
           </div>
-          <div class="mem-grid" id="s05Mem"></div>
-          <div class="trace-steps" id="s05Trace"></div>
-          <div class="log-pills" id="s05Logs"></div>
+          <div class="mem-grid" id="s07Mem"></div>
+          <div class="trace-steps" id="s07Trace"></div>
+          <div class="log-pills" id="s07Logs"></div>
         </div>
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 실행을 두 번 누르면 gv_cnt가 어떻게 되나요?</summary>
+            <summary>힌트 ① · 실행을 두 번 누르면 gv_cnt가 어떻게 되나요?</summary>
             <div class="fold-body">처음엔 초기값 <code>0</code>에서 시작해 1번째 줄에서 <code>0 + 1 = 1</code>, 2번째 줄에서 기존 <code>1</code>을 꺼내 <code>1 + 1 = 2</code>로 덮어씁니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · 왜 같은 변수 이름을 양쪽에 써도 괜찮을까요?</summary>
+            <summary>힌트 ② 왜 그럴까요? · 왜 같은 변수 이름을 양쪽에 써도 괜찮을까요?</summary>
             <div class="fold-body">컴퓨터는 한 문장을 실행할 때 <strong>오른쪽 계산을 먼저 끝낸 뒤</strong>, 마지막에 왼쪽 변수에 새 값을 덮어쓰기 때문입니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · 합계 누적(gv_sum = gv_sum + lv_amt.)도 같은 원리</summary>
-            <div class="fold-body">1씩 더하면 건수 세기(<code>gv_cnt = gv_cnt + 1.</code>), 좌석 수를 계속 더하면 총합(<code>gv_sum = gv_sum + gv_seats.</code>)이 됩니다.</div>
+            <summary>힌트 ③ 해설 · 합계 누적(gv_sum = gv_sum + gv_seats.)도 같은 원리</summary>
+            <div class="fold-body">1씩 더하면 건수 세기(<code>gv_cnt = gv_cnt + 1.</code>), 좌석 수를 계속 더하면 총합(<code>gv_sum = gv_sum + gv_seats.</code>)이 됩니다. (ABAP 7.54 이상에서는 <code>gv_cnt += 1.</code>로 줄여 쓸 수도 있습니다.)</div>
           </details>
         </div>
 
@@ -1584,7 +1615,7 @@ details.fold[open] summary::after{content:"접기 −";}
         <div>
           <span class="mod-kicker">STEP 08 · 변수마다 담을 수 있는 모양이 달라요</span>
           <h2 class="mod-title">변수의 모양 — TYPE (i, p, t, c)</h2>
-          <p class="mod-desc">소수점을 다루려면 <code>p DECIMALS</code>, 시간은 <code>t</code>, 글자는 충분한 <code>LENGTH</code>가 필요해요. 3가지 케이스를 모두 올바른 <code>TYPE</code>으로 고쳐 보세요.</p>
+          <p class="mod-desc">소수점을 다루려면 <code>p DECIMALS</code>, 날짜는 <code>d</code>, 시간은 <code>t</code>, 글자는 충분한 <code>LENGTH</code>가 필요해요. 3가지 케이스를 모두 올바른 <code>TYPE</code>으로 고쳐 보세요.</p>
         </div>
         <span class="mod-status" data-status="08">체험 전</span>
       </div>
@@ -1593,12 +1624,12 @@ details.fold[open] summary::after{content:"접기 −";}
         <div class="stage-card">
           <div class="stage-label">
             <span class="stage-tag"><span class="stage-num">1</span>케이스 고르기 (3가지 모두 해결해 보세요)</span>
-            <span class="stage-hint" id="m06ProgText">0 / 3 케이스 해결</span>
+            <span class="stage-hint" id="m08ProgText">0 / 3 케이스 해결</span>
           </div>
           <div class="ctrl-row">
-            <button class="preset-btn active" type="button" data-m06case="ratio">케이스 A · 소수점 비율 (180 / 300 * 100 등)</button>
-            <button class="preset-btn" type="button" data-m06case="time">케이스 B · 시간 계산 (sy-uzeit)</button>
-            <button class="preset-btn" type="button" data-m06case="char">케이스 C · 문자 길이 (LENGTH)</button>
+            <button class="preset-btn active" type="button" data-m08case="ratio">케이스 A · 소수점 비율 (275 / 300 * 100)</button>
+            <button class="preset-btn" type="button" data-m08case="time">케이스 B · 시간 계산 (1시간 뒤)</button>
+            <button class="preset-btn" type="button" data-m08case="char">케이스 C · 문자 길이 (LENGTH)</button>
           </div>
         </div>
 
@@ -1606,20 +1637,20 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="stage-label">
             <span class="stage-tag"><span class="stage-num">2</span>TYPE 바꿔 보기 &amp; 실시간 결과 비교</span>
           </div>
-          <div class="cand-group" id="m06Cands" style="margin-bottom:4px;"></div>
+          <div class="cand-group" id="m08Cands" style="margin-bottom:4px;"></div>
           <div class="code-out-split">
             <div class="code-box">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s06Code"></pre>
+              <pre class="code" id="s08Code"></pre>
             </div>
             <div class="code-out-right">
-              <div class="mem-grid" id="s06Mem"></div>
-              <div class="sapwin" id="s06OutWin">
+              <div class="mem-grid" id="s08Mem"></div>
+              <div class="sapwin" id="s08OutWin">
                 <div class="sapbar">
                   <span>출력 · TYPE 선택에 따른 결과 차이</span>
                   <span class="saptag">TYPE</span>
                 </div>
-                <div class="sapbody" id="s06Out"></div>
+                <div class="sapbody" id="s08Out"></div>
               </div>
             </div>
           </div>
@@ -1627,16 +1658,16 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 275 / 300 * 100 은 얼마인가요?</summary>
-            <div class="fold-body">정확히는 <code>91.67</code>인데, 정수 변수(<code>TYPE i</code>)에 넣으면 소수점이 사라지고 반올림된 정수만 남아요. 소수가 필요하면 <code>TYPE p DECIMALS 2</code>를 써야 합니다.</div>
+            <summary>힌트 ① · 275 / 300 * 100 은 얼마인가요?</summary>
+            <div class="fold-body">수학적으로는 <code>91.67</code>이지만, 정수(<code>TYPE i</code>)끼리 계산하면 <strong>나눗셈을 할 때마다 그 자리에서 반올림</strong>됩니다. <code>275 / 300 = 0.916…</code> → <code>1</code>, <code>1 × 100 = 100</code>. 곱하기를 먼저(<code>275 * 100 / 300</code>) 쓰면 <code>92</code>가 되지만 소수점은 여전히 사라집니다. 소수가 필요하면 결과 변수를 <code>TYPE p DECIMALS 2</code>로 선언하세요.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · c LENGTH 2 에 '홍길동'을 넣으면 왜 '홍길'만 남을까요?</summary>
+            <summary>힌트 ② 왜 그럴까요? · c LENGTH 2 에 '홍길동'을 넣으면 왜 '홍길'만 남을까요?</summary>
             <div class="fold-body"><code>TYPE c LENGTH 2</code>는 딱 2글자만 들어가는 작은 변수예요. 넘치는 뒤쪽 글자는 변수에 못 들어가고 잘려 나갑니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · ABAP 기본 4대 TYPE 한눈 정리</summary>
-            <div class="fold-body"><code>i</code> (정수, 소수 불가) · <code>p DECIMALS n</code> (소수/금액) · <code>t</code> (시각 HHMMSS, 앞 2자리 시 + 다음 2자리 분) · <code>c LENGTH n</code> (고정 길이 문자)</div>
+            <summary>힌트 ③ 해설 · ABAP 기본 TYPE 한눈 정리</summary>
+            <div class="fold-body"><code>i</code> (정수, 소수 불가) · <code>p DECIMALS n</code> (소수/금액) · <code>d</code> (날짜 YYYYMMDD, 4단계 <code>sy-datum</code>) · <code>t</code> (시각 HHMMSS, 계산은 초 단위) · <code>c LENGTH n</code> (고정 길이 문자) · <code>string</code> (길이 제한 없는 문자)<br>참고: 소수 값은 숫자 그대로 쓸 수 없어서 <code>'91.67'</code>처럼 따옴표로 감싸 씁니다.</div>
           </details>
         </div>
 
@@ -1666,13 +1697,13 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="stage-label">
             <span class="stage-tag"><span class="stage-num">1</span>IF 조건 1줄 이해하기</span>
           </div>
-          <div class="anno-wrap" id="s09aAnno">
-            <svg class="anno-svg" id="s09aSvg" aria-hidden="true"></svg>
+          <div class="anno-wrap" id="s09Anno">
+            <svg class="anno-svg" id="s09Svg" aria-hidden="true"></svg>
             <div class="code-box">
               <button class="copy-btn" type="button">복사</button>
-              <pre class="code" id="s09aTopCode"></pre>
+              <pre class="code" id="s09TopCode"></pre>
             </div>
-            <div class="code-parts" id="s09aParts"></div>
+            <div class="code-parts" id="s09Parts"></div>
           </div>
         </div>
 
@@ -1682,7 +1713,7 @@ details.fold[open] summary::after{content:"접기 −";}
           </div>
           <div class="code-box" style="margin-bottom:14px;">
             <button class="copy-btn" type="button">복사</button>
-            <pre class="code" id="s09aCode"></pre>
+            <pre class="code" id="s09Code"></pre>
           </div>
           <div class="sapwin">
             <div class="sapbar">
@@ -1690,16 +1721,16 @@ details.fold[open] summary::after{content:"접기 −";}
               <span class="saptag">1000</span>
             </div>
             <div class="sscr-toolbar">
-              <button class="btn primary" id="m09aExecBtn" type="button">▶ 실행 (F8)</button>
-              <span class="sscr-run-state" id="m09aRunState"></span>
+              <button class="btn primary" id="m09ExecBtn" type="button">▶ 실행 (F8)</button>
+              <span class="sscr-run-state" id="m09RunState"></span>
             </div>
             <div class="sapscreen sscr-stack">
-              <label class="sscr-row" for="m09aNum">
-                <span class="sscr-lbl">pa_num</span><span class="sscr-colon">:</span>
-                <input class="sscr-input num-in" id="m09aNum" type="number" placeholder="0 또는 5">
+              <label class="sscr-row" for="m09Num">
+                <span class="sscr-lbl">PA_NUM</span><span class="sscr-colon">:</span>
+                <input class="sscr-input num-in" id="m09Num" type="number" placeholder="0 또는 5">
                 <span class="sscr-hint">정수 입력</span>
               </label>
-              <div class="sscr-err" id="m09aErr"></div>
+              <div class="sscr-err" id="m09Err"></div>
             </div>
           </div>
         </div>
@@ -1708,28 +1739,28 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="stage-label">
             <span class="stage-tag"><span class="stage-num">3</span>실행 결과 · 참/거짓 분기 확인</span>
           </div>
-          <div class="flow-bridge" id="s09aFlow"></div>
-          <div class="log-pills" id="s09aBranchBadges" style="margin:0 0 14px;"></div>
+          <div class="flow-bridge" id="s09Flow"></div>
+          <div class="log-pills" id="s09BranchBadges" style="margin:0 0 14px;"></div>
           <div class="sapwin">
             <div class="sapbar">
               <span>출력</span>
               <span class="saptag">List Output</span>
             </div>
-            <div class="sapbody" id="s09aOut"></div>
+            <div class="sapbody" id="s09Out"></div>
           </div>
         </div>
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 대입(=)과 IF 안의 (=) 차이</summary>
+            <summary>힌트 ① · 대입(=)과 IF 안의 (=) 차이</summary>
             <div class="fold-body"><code>gv_a = 2.</code>는 값을 저장하라는 뜻이고, <code>IF pa_num = 0.</code>의 <code>=</code>는 "둘이 같은가?"를 비교하는 뜻입니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · IF와 ELSE가 동시에 실행될 수 있나요?</summary>
+            <summary>힌트 ② 왜 그럴까요? · IF와 ELSE가 동시에 실행될 수 있나요?</summary>
             <div class="fold-body">조건은 참 또는 거짓 중 하나이므로, <code>IF</code> 쪽과 <code>ELSE</code> 쪽 중 <strong>반드시 한 갈래만</strong> 실행됩니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · IF ~ ELSE ~ ENDIF. 짝 맞추기</summary>
+            <summary>힌트 ③ 해설 · IF ~ ELSE ~ ENDIF. 짝 맞추기</summary>
             <div class="fold-body"><code>IF</code>로 조건문을 열면 반드시 <code>ENDIF.</code>로 끝을 닫아 주어야 합니다.</div>
           </details>
         </div>
@@ -1740,7 +1771,7 @@ details.fold[open] summary::after{content:"접기 −";}
       <div class="step-nav">
         <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
         <span class="step-pos">9 / 13</span>
-        <button class="btn primary" type="button" data-next>다음 단계 (흐름 끊기 ELSE / RETURN) →</button>
+        <button class="btn primary" type="button" data-next>다음 단계 (0 나누기 막기) →</button>
       </div>
     </section>
 
@@ -1749,7 +1780,7 @@ details.fold[open] summary::after{content:"접기 −";}
       <div class="mod-head">
         <div>
           <span class="mod-kicker">STEP 10</span>
-          <h2 class="mod-title">흐름 끊기 (ELSE / RETURN · 0 나누기)</h2>
+          <h2 class="mod-title">0 나누기 막기 (RETURN으로 끊기 · ELSE로 피하기)</h2>
           <p class="mod-desc">분자(<code>10</code>)를 분모(<code>0</code>)로 나누는 백분율 계산에서 <code>RETURN</code>과 <code>ELSE</code>가 흐름을 어떻게 제어하는지 한 줄씩 비교해 보세요.</p>
         </div>
         <span class="mod-status" data-status="10">체험 전</span>
@@ -1761,9 +1792,9 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-tag"><span class="stage-num">1</span>코드 구조 선택 &amp; 한 줄씩 실행 (F5)</span>
           </div>
           <div class="cand-group" style="margin-bottom:14px;">
-            <button class="cand-btn bad active" type="button" data-m07="cont">1. IF ~ ENDIF (RETURN 없음)<span class="cand-sub">ENDIF 아래 백분율 계산에서 오류 발생</span></button>
-            <button class="cand-btn ok" type="button" data-m07="ret">2. IF ~ RETURN ~ ENDIF<span class="cand-sub">분모 0이면 계산하지 않고 즉시 종료</span></button>
-            <button class="cand-btn ok" type="button" data-m07="else">3. IF ~ ELSE ~ ENDIF<span class="cand-sub">RETURN 몰라도 ELSE에 계산 로직 작성</span></button>
+            <button class="cand-btn bad active" type="button" data-m10="cont">1. IF ~ ENDIF (RETURN 없음)<span class="cand-sub">ENDIF 아래 백분율 계산에서 오류 발생</span></button>
+            <button class="cand-btn ok" type="button" data-m10="ret">2. IF ~ RETURN ~ ENDIF<span class="cand-sub">분모 0이면 계산하지 않고 즉시 종료</span></button>
+            <button class="cand-btn ok" type="button" data-m10="else">3. IF ~ ELSE ~ ENDIF<span class="cand-sub">RETURN 몰라도 ELSE에 계산 로직 작성</span></button>
           </div>
           <div class="ctrl-row" style="margin:0 0 14px;">
             <button class="btn primary" id="f5StepBtn" type="button">한 줄씩 실행 (F5)</button>
@@ -1775,18 +1806,18 @@ details.fold[open] summary::after{content:"접기 −";}
             <div>
               <div class="code-box">
                 <button class="copy-btn" type="button">복사</button>
-                <pre class="code" id="m07Code"></pre>
+                <pre class="code" id="m10Code"></pre>
               </div>
-              <div class="arrow-box" id="m07Arrow"></div>
+              <div class="arrow-box" id="m10Arrow"></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:14px;">
-              <div class="mem-grid" id="m07Mem"></div>
+              <div class="mem-grid" id="m10Mem"></div>
               <div class="sapwin">
                 <div class="sapbar">
                   <span>실행 로그</span>
                   <span class="saptag">F5 Trace</span>
                 </div>
-                <div class="sapbody" id="m07Out"></div>
+                <div class="sapbody" id="m10Out"></div>
               </div>
             </div>
           </div>
@@ -1794,16 +1825,16 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · gv_den = 0일 때 ENDIF 다음 줄이 실행되나요?</summary>
+            <summary>힌트 ① · gv_den = 0일 때 ENDIF 다음 줄이 실행되나요?</summary>
             <div class="fold-body"><code>RETURN</code>이 없으면 <code>IF gv_den = 0.</code> ~ <code>ENDIF.</code> 아래에 있는 <code>gv_rate = gv_num / gv_den * 100.</code>까지 그대로 실행되어 0 나누기 오류(<code>CX_SY_ZERODIVIDE</code>)가 납니다.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · RETURN과 ELSE로 흐름을 끊는 2가지 방법</summary>
+            <summary>힌트 ② 왜 그럴까요? · 0 나누기를 막는 2가지 방법 (RETURN으로 끊기 · ELSE로 피하기)</summary>
             <div class="fold-body"><code>RETURN</code>을 쓰면 분모(<code>gv_den</code>)가 <code>0</code>일 때 백분율 계산 로직을 수행하지 않고 즉시 종료합니다. 반대로 <code>RETURN</code>을 모르더라도 계산 로직을 <code>ELSE.</code> 안에 넣어 두면 <code>gv_den = 0</code>일 때 계산을 건너뛰고 <code>ENDIF.</code> 이후로 안전하게 진행합니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · 세 가지 코드 구조 한눈에 정리</summary>
-            <div class="fold-body">1) <code>IF ~ ENDIF</code>만 쓰면 아래 나눗셈까지 진행해 오류 발생 · 2) <code>IF ~ RETURN ~ ENDIF</code>는 즉시 종료로 안전 · 3) <code>IF ~ ELSE ~ ENDIF</code>는 계산을 <code>ELSE</code> 안으로 분리해 안전하게 진행합니다.</div>
+            <summary>힌트 ③ 해설 · 세 가지 코드 구조 한눈에 정리</summary>
+            <div class="fold-body">1) <code>IF ~ ENDIF</code>만 쓰면 아래 나눗셈까지 진행해 오류 발생 · 2) <code>IF ~ RETURN ~ ENDIF</code>는 즉시 종료로 안전 · 3) <code>IF ~ ELSE ~ ENDIF</code>는 계산을 <code>ELSE</code> 안으로 분리해 안전하게 진행합니다.<br><code>RETURN</code>은 지금 실행 중인 처리 블록만 끝냅니다. 그 전에 <code>WRITE</code>한 안내 문구는 그대로 화면에 출력됩니다.</div>
           </details>
         </div>
 
@@ -1835,16 +1866,16 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-hint">특히 경계값 8시간에서 어떻게 달라지는지 보세요.</span>
           </div>
           <div class="ctrl-row">
-            <label class="sscr-row" for="m08Hour">
-              <span class="sscr-lbl">pa_hour</span><span class="sscr-colon">:</span>
-              <input class="sscr-input num-in" id="m08Hour" type="number" min="0" max="16" value="8">
+            <label class="sscr-row" for="m11Hour">
+              <span class="sscr-lbl">PA_HOUR</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m11Hour" type="number" min="0" max="16" value="8">
             </label>
-            <button class="preset-btn" type="button" data-m08h="3">3시간</button>
-            <button class="preset-btn" type="button" data-m08h="4">4시간</button>
-            <button class="preset-btn" type="button" data-m08h="7">7시간</button>
-            <button class="preset-btn active" type="button" data-m08h="8">8시간 (경계!)</button>
-            <button class="preset-btn" type="button" data-m08h="9">9시간</button>
-            <button class="preset-btn" type="button" data-m08h="14">14시간 (12 초과)</button>
+            <button class="preset-btn" type="button" data-m11h="3">3시간</button>
+            <button class="preset-btn" type="button" data-m11h="4">4시간</button>
+            <button class="preset-btn" type="button" data-m11h="7">7시간</button>
+            <button class="preset-btn active" type="button" data-m11h="8">8시간 (경계!)</button>
+            <button class="preset-btn" type="button" data-m11h="9">9시간</button>
+            <button class="preset-btn" type="button" data-m11h="14">14시간 (12 초과)</button>
           </div>
         </div>
 
@@ -1855,20 +1886,20 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="ctrl-row">
             <span class="ctrl-lbl">최소 기준:</span>
             <div class="cand-group">
-              <button class="cand-btn bad active" type="button" data-m08op="gt">pa_hour &gt; 8<span class="cand-sub">8 초과 (8은 탈락)</span></button>
-              <button class="cand-btn ok" type="button" data-m08op="ge">pa_hour &gt;= 8<span class="cand-sub">8 이상 (8 포함)</span></button>
+              <button class="cand-btn bad active" type="button" data-m11op="gt">pa_hour &gt; 8<span class="cand-sub">8 초과 (8은 탈락)</span></button>
+              <button class="cand-btn ok" type="button" data-m11op="ge">pa_hour &gt;= 8<span class="cand-sub">8 이상 (8 포함)</span></button>
             </div>
           </div>
           <div class="ctrl-row">
             <span class="ctrl-lbl">연결 방식:</span>
             <div class="cand-group">
-              <button class="cand-btn bad active" type="button" data-m08logic="OR">OR<span class="cand-sub">둘 중 하나만 맞아도 통과 (수평선 전체!)</span></button>
-              <button class="cand-btn ok" type="button" data-m08logic="AND">AND<span class="cand-sub">두 조건이 동시에 맞아야 통과</span></button>
+              <button class="cand-btn bad active" type="button" data-m11logic="OR">OR<span class="cand-sub">둘 중 하나만 맞아도 통과 (수평선 전체!)</span></button>
+              <button class="cand-btn ok" type="button" data-m11logic="AND">AND<span class="cand-sub">두 조건이 동시에 맞아야 통과</span></button>
             </div>
           </div>
           <div class="code-box" style="margin-top:10px;">
             <button class="copy-btn" type="button">복사</button>
-            <pre class="code" id="m08Code"></pre>
+            <pre class="code" id="m11Code"></pre>
           </div>
         </div>
 
@@ -1881,28 +1912,28 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="hline-legend-item"><span class="hl-dot solid"></span>채운 원 = 경계 포함 (&gt;=, &lt;=)</span>
             <span class="hline-legend-item"><span class="hl-pin-swatch"></span>세로 점선 = 현재 pa_hour</span>
           </div>
-          <div class="hline-compare" id="m08HLineCompare"></div>
+          <div class="hline-compare" id="m11HLineCompare"></div>
           <div class="numline" id="numLine"></div>
           <div class="sapwin" style="margin-top:16px;">
             <div class="sapbar">
               <span>출력 · 현재 입력값 판정</span>
               <span class="saptag">IF Condition</span>
             </div>
-            <div class="sapbody" id="m08Out"></div>
+            <div class="sapbody" id="m11Out"></div>
           </div>
         </div>
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 왜 OR 을 쓰면 3시간도 통과될까요?</summary>
+            <summary>힌트 ① · 왜 OR 을 쓰면 3시간도 통과될까요?</summary>
             <div class="fold-body"><code>3시간</code>은 <code>&gt;= 8</code>은 거짓이지만 <code>&lt;= 12</code>가 참입니다. <code>OR</code>는 둘 중 <strong>하나만 참이어도</strong> 전체를 통과시키기 때문에 모든 숫자가 통과돼 버려요!</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · &gt; 8 과 &gt;= 8 의 한 글자 차이</summary>
+            <summary>힌트 ② 왜 그럴까요? · &gt; 8 과 &gt;= 8 의 한 글자 차이</summary>
             <div class="fold-body"><code>&gt;</code>는 "~보다 크다(초과)"라서 딱 <code>8</code>일 때 거짓이 됩니다. 문제에 "8시간 이상"이라고 적혀 있으면 반드시 <code>&gt;= 8</code>을 써야 해요.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · 범위 조건은 언제나 AND (또는 BETWEEN)</summary>
+            <summary>힌트 ③ 해설 · 범위 조건은 언제나 AND (또는 BETWEEN)</summary>
             <div class="fold-body"><code>IF pa_hour &gt;= 8 AND pa_hour &lt;= 12.</code> 처럼 양쪽 끝을 <code>AND</code>로 묶어야 가운데 구간만 정확히 걸러집니다. (<code>pa_hour BETWEEN 8 AND 12.</code> 도 같은 뜻이에요!)</div>
           </details>
         </div>
@@ -1934,19 +1965,19 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-tag"><span class="stage-num">1</span>좌석 점유율 테스트</span>
           </div>
           <div class="ctrl-row">
-            <label class="sscr-row" for="m09Max">
-              <span class="sscr-lbl">pa_max</span><span class="sscr-colon">:</span>
-              <input class="sscr-input num-in" id="m09Max" type="number" value="100">
+            <label class="sscr-row" for="m12Max">
+              <span class="sscr-lbl">PA_MAX</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m12Max" type="number" value="100">
             </label>
-            <label class="sscr-row" for="m09Occ">
-              <span class="sscr-lbl">pa_occ</span><span class="sscr-colon">:</span>
-              <input class="sscr-input num-in" id="m09Occ" type="number" value="95">
+            <label class="sscr-row" for="m12Occ">
+              <span class="sscr-lbl">PA_OCC</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m12Occ" type="number" value="95">
             </label>
-            <button class="preset-btn active" type="button" data-m09pre="100,95">100 · 95 (95% 만석 임박)</button>
-            <button class="preset-btn" type="button" data-m09pre="100,90">100 · 90 (90% 주의)</button>
-            <button class="preset-btn" type="button" data-m09pre="300,285">300 · 285 (95%)</button>
-            <button class="preset-btn" type="button" data-m09pre="300,300">300 · 300 (100%)</button>
-            <button class="preset-btn" type="button" data-m09pre="100,60">100 · 60 (60% 여유)</button>
+            <button class="preset-btn active" type="button" data-m12pre="100,95">100 · 95 (95% 만석 임박)</button>
+            <button class="preset-btn" type="button" data-m12pre="100,90">100 · 90 (90% 주의)</button>
+            <button class="preset-btn" type="button" data-m12pre="300,285">300 · 285 (95%)</button>
+            <button class="preset-btn" type="button" data-m12pre="300,300">300 · 300 (100%)</button>
+            <button class="preset-btn" type="button" data-m12pre="100,60">100 · 60 (60% 여유)</button>
           </div>
         </div>
 
@@ -1955,13 +1986,14 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-tag"><span class="stage-num">2</span>조건 순서 골라 보기</span>
           </div>
           <div class="cand-group" style="margin-bottom:14px;">
-            <button class="cand-btn bad active" type="button" data-m09="wide">넓은 조건(80% 이상) 먼저<span class="cand-sub">95%여도 80% 이상에 먼저 걸림</span></button>
-            <button class="cand-btn ok" type="button" data-m09="narrow">좁은 조건(95% 이상) 먼저<span class="cand-sub">95% 이상 → 80% 이상 순으로 내려감</span></button>
+            <button class="cand-btn bad active" type="button" data-m12="wide">넓은 조건(80% 이상) 먼저<span class="cand-sub">95%여도 80% 이상에 먼저 걸림</span></button>
+            <button class="cand-btn ok" type="button" data-m12="narrow">좁은 조건(95% 이상) 먼저<span class="cand-sub">95% 이상 → 80% 이상 순으로 내려감</span></button>
           </div>
           <div class="code-box">
             <button class="copy-btn" type="button">복사</button>
-            <pre class="code" id="m09Code"></pre>
+            <pre class="code" id="m12Code"></pre>
           </div>
+          <div class="len-why" style="margin-top:12px;"><code>gv_rate</code>는 <code>TYPE p DECIMALS 1</code>로 선언하고 곱하기를 먼저 합니다. 정수(<code>i</code>)로 <code>pa_occ / pa_max * 100</code>을 계산하면 <code>95 / 100</code>이 먼저 <code>1</code>로 반올림되어 50% 이상은 모두 100%가 됩니다(8단계 함정). 전체 좌석에 <strong>0</strong>을 넣어 0 나누기 방지도 확인해 보세요.</div>
         </div>
 
         <div class="stage-card">
@@ -1973,28 +2005,28 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="hline-legend-item"><span class="flow-legend-swatch bad"></span>위 조건에 먼저 걸린 경로 (오판정)</span>
             <span class="hline-legend-item"><span class="flow-legend-swatch skip"></span>도달 못 함 (건너뜀)</span>
           </div>
-          <div class="flow-compare" id="m09FlowCompare"></div>
-          <div class="branch-list" id="m09Flow"></div>
+          <div class="flow-compare" id="m12FlowCompare"></div>
+          <div class="branch-list" id="m12Flow"></div>
           <div class="sapwin" style="margin-top:16px;">
             <div class="sapbar">
               <span>출력 · 등급 판정 결과</span>
               <span class="saptag">ELSEIF</span>
             </div>
-            <div class="sapbody" id="m09Out"></div>
+            <div class="sapbody" id="m12Out"></div>
           </div>
         </div>
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · 95% 는 '80% 이상' 에도 참인가요?</summary>
+            <summary>힌트 ① · 95% 는 '80% 이상' 에도 참인가요?</summary>
             <div class="fold-body">네! 수학적으로 95는 80보다 크거나 같기 때문에 <code>gv_rate &gt;= 80</code> 조건이 <code>TRUE</code>가 됩니다. 그래서 맨 위에 있으면 무조건 거기서 끝나요.</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · IF ~ ELSEIF 의 핵심 규칙</summary>
+            <summary>힌트 ② 왜 그럴까요? · IF ~ ELSEIF 의 핵심 규칙</summary>
             <div class="fold-body"><code>IF ~ ELSEIF</code> 블록은 여러 칸 중 <strong>딱 1칸만</strong> 실행하는 구조입니다. 한 번 TRUE가 걸리면 아래 남은 <code>ELSEIF</code>는 아예 검사조차 하지 않고 <code>ENDIF.</code>로 빠져나갑니다.</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · 높은 숫자(좁은 조건)부터 내려오기</summary>
+            <summary>힌트 ③ 해설 · 높은 숫자(좁은 조건)부터 내려오기</summary>
             <div class="fold-body">이상(<code>&gt;=</code>) 조건을 계단식으로 나눌 때는 항상 <strong>큰 기준(95) → 중간 기준(80) → 나머지(ELSE)</strong> 순서로 위에서 아래로 좁혀 내려와야 합니다.</div>
           </details>
         </div>
@@ -2028,20 +2060,20 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="ctrl-row">
             <span class="ctrl-lbl">반복 횟수:</span>
             <div class="cand-group">
-              <button class="cand-btn bad active" type="button" data-m10t="lit">DO 5 TIMES.<span class="cand-sub">횟수를 5로 고정</span></button>
-              <button class="cand-btn ok" type="button" data-m10t="var">DO pa_cnt TIMES.<span class="cand-sub">입력 변수만큼 반복</span></button>
+              <button class="cand-btn bad active" type="button" data-m13t="lit">DO 5 TIMES.<span class="cand-sub">횟수를 5로 고정</span></button>
+              <button class="cand-btn ok" type="button" data-m13t="var">DO pa_cnt TIMES.<span class="cand-sub">입력 변수만큼 반복</span></button>
             </div>
           </div>
           <div class="ctrl-row">
             <span class="ctrl-lbl">출력 번호:</span>
             <div class="cand-group">
-              <button class="cand-btn bad active" type="button" data-m10w="lit">WRITE / '1번 좌석'.<span class="cand-sub">매번 '1번'만 나옴</span></button>
-              <button class="cand-btn ok" type="button" data-m10w="sys">NEW-LINE. · WRITE sy-index. · WRITE '번 좌석'.<span class="cand-sub">반복차수 변수 sy-index로 나눠 출력</span></button>
+              <button class="cand-btn bad active" type="button" data-m13w="lit">WRITE / '1번 좌석'.<span class="cand-sub">매번 '1번'만 나옴</span></button>
+              <button class="cand-btn ok" type="button" data-m13w="sys">WRITE: / sy-index, '번 좌석'.<span class="cand-sub">3단계 콜론(:) + 반복차수 sy-index</span></button>
             </div>
           </div>
           <div class="code-box" style="margin-top:10px;">
             <button class="copy-btn" type="button">복사</button>
-            <pre class="code" id="m10Code"></pre>
+            <pre class="code" id="m13Code"></pre>
           </div>
         </div>
 
@@ -2051,20 +2083,20 @@ details.fold[open] summary::after{content:"접기 −";}
             <span class="stage-hint">0회나 음수를 넣으면 어떻게 되는지도 눌러 보세요!</span>
           </div>
           <div class="ctrl-row">
-            <label class="sscr-row" for="m10Cnt">
-              <span class="sscr-lbl">pa_cnt</span><span class="sscr-colon">:</span>
-              <input class="sscr-input num-in" id="m10Cnt" type="number" min="-5" max="12" value="3">
+            <label class="sscr-row" for="m13Cnt">
+              <span class="sscr-lbl">PA_CNT</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m13Cnt" type="number" min="-5" max="12" value="3">
             </label>
-            <button class="preset-btn active" type="button" data-m10pre="3">3회</button>
-            <button class="preset-btn" type="button" data-m10pre="5">5회</button>
-            <button class="preset-btn" type="button" data-m10pre="7">7회</button>
-            <button class="preset-btn" type="button" data-m10pre="0">0회 (경계)</button>
-            <button class="preset-btn" type="button" data-m10pre="-2">-2회 (음수)</button>
+            <button class="preset-btn active" type="button" data-m13pre="3">3회</button>
+            <button class="preset-btn" type="button" data-m13pre="5">5회</button>
+            <button class="preset-btn" type="button" data-m13pre="7">7회</button>
+            <button class="preset-btn" type="button" data-m13pre="0">0회 (경계)</button>
+            <button class="preset-btn" type="button" data-m13pre="-2">-2회 (음수)</button>
           </div>
           <div class="ctrl-row" style="margin-top:12px;">
-            <button class="btn primary" id="m10Step" type="button">한 바퀴씩 돌기 (+1회)</button>
-            <button class="btn ghost" id="m10Play" type="button">자동 실행</button>
-            <button class="btn ghost" id="m10Reset" type="button">처음으로</button>
+            <button class="btn primary" id="m13Step" type="button">한 바퀴씩 돌기 (+1회)</button>
+            <button class="btn ghost" id="m13Play" type="button">자동 실행</button>
+            <button class="btn ghost" id="m13Reset" type="button">처음으로</button>
           </div>
         </div>
 
@@ -2072,16 +2104,16 @@ details.fold[open] summary::after{content:"접기 −";}
           <div class="stage-label">
             <span class="stage-tag"><span class="stage-num">3</span>실행 결과 · 반복 순서도 &amp; 누적 출력</span>
           </div>
-          <div class="m10-split">
-            <div class="m10-flow-box" id="m10Flow"></div>
+          <div class="m13-split">
+            <div class="m13-flow-box" id="m13Flow"></div>
             <div style="display:flex;flex-direction:column;gap:14px;">
-              <div class="mem-grid" id="m10Mem"></div>
+              <div class="mem-grid" id="m13Mem"></div>
               <div class="sapwin">
                 <div class="sapbar">
                   <span>출력 · 반복 실행 결과</span>
                   <span class="saptag">DO ~ ENDDO</span>
                 </div>
-                <div class="sapbody" id="m10Out"></div>
+                <div class="sapbody" id="m13Out"></div>
               </div>
             </div>
           </div>
@@ -2089,15 +2121,15 @@ details.fold[open] summary::after{content:"접기 −";}
 
         <div class="fold-group">
           <details class="fold">
-            <summary>1단계 힌트 · DO 0 TIMES. 나 음수(-2)가 들어가면 오류가 나나요?</summary>
+            <summary>힌트 ① · DO 0 TIMES. 나 음수(-2)가 들어가면 오류가 나나요?</summary>
             <div class="fold-body">오류는 안 나고, 반복문 안쪽(<code>WRITE</code>)을 <strong>0번(한 번도 안 돔)</strong> 실행한 채 조용히 <code>ENDDO.</code> 다음 줄로 지나갑니다!</div>
           </details>
           <details class="fold">
-            <summary>2단계 왜 그럴까요? · sy-index 는 어디서 숫자가 올라가나요?</summary>
-            <div class="fold-body"><code>DO</code> 줄을 지날 때마다 SAP가 자동으로 <code>sy-index</code> 변수를 <code>1 → 2 → 3 ...</code>으로 올려 주고, <code>ENDDO.</code>를 빠져나가면 초기화합니다.</div>
+            <summary>힌트 ② 왜 그럴까요? · sy-index 는 어디서 숫자가 올라가나요?</summary>
+            <div class="fold-body"><code>DO</code> 줄을 지날 때마다 SAP가 자동으로 <code>sy-index</code> 변수를 <code>1 → 2 → 3 ...</code>으로 올려 주고, <code>ENDDO.</code>를 빠져나가면 <strong>반복문에 들어가기 전 값으로 되돌립니다</strong>(반복문이 겹쳐 있어도 바깥 반복의 순번이 그대로 유지됩니다).</div>
           </details>
           <details class="fold">
-            <summary>3단계 해설 · 입력 변수(pa_cnt)와 시스템 변수(sy-index)의 콤비</summary>
+            <summary>힌트 ③ 해설 · 입력 변수(pa_cnt)와 시스템 변수(sy-index)의 콤비</summary>
             <div class="fold-body">몇 번 돌지는 <code>pa_cnt</code> 변수에서, 지금 몇 번째인지는 <code>sy-index</code> 변수에서 꺼내면 입력이 바뀌어도 매번 알맞은 번호가 출력됩니다.</div>
           </details>
         </div>
@@ -2117,8 +2149,8 @@ details.fold[open] summary::after{content:"접기 −";}
             <label class="cl-item"><input type="checkbox" data-k="bk1"><span><strong>1.</strong> <code>PARAMETERS</code>는 입력 칸과 변수를 함께 만들고, <code>WRITE</code>에서 따옴표 없이 써야 값을 꺼내며 반복 명령은 콜론(<code>:</code>)과 쉼표(<code>,</code>)로 묶는다.</span></label>
             <label class="cl-item"><input type="checkbox" data-k="bk2"><span><strong>2.</strong> 오늘 날짜·로그인 계정은 글자로 직접 적지 않고 <code>sy-datum</code>, <code>sy-uname</code> 시스템 변수를 쓴다.</span></label>
             <label class="cl-item"><input type="checkbox" data-k="bk3"><span><strong>3.</strong> <code>=</code>는 오른쪽 값을 왼쪽 변수에 담는 대입이며, <code>gv_cnt = gv_cnt + 1.</code>은 누적 증가이다.</span></label>
-            <label class="cl-item"><input type="checkbox" data-k="bk4"><span><strong>4.</strong> 소수는 <code>p DECIMALS</code>, 정수는 <code>i</code>, 시간은 <code>t</code>, 글자는 <code>c LENGTH</code>로 맞춘다.</span></label>
-            <label class="cl-item"><input type="checkbox" data-k="bk5"><span><strong>5.</strong> 0 나누기 경고 뒤에는 <code>ELSE</code>나 <code>RETURN</code>으로 흐름을 끊고, 범위 조건은 <code>&gt;=</code>와 <code>AND</code>를 쓴다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk4"><span><strong>4.</strong> 소수는 <code>p DECIMALS</code>, 정수는 <code>i</code>, 날짜는 <code>d</code>, 시간은 <code>t</code>, 글자는 <code>c LENGTH</code>로 맞추고, 정수끼리 나누면 중간에 반올림된다는 점을 기억한다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk5"><span><strong>5.</strong> 분모가 0인지 먼저 확인해 <code>RETURN</code>이나 <code>ELSE</code>로 계산을 피하고, 범위 조건은 <code>&gt;=</code>와 <code>AND</code>를 쓴다.</span></label>
             <label class="cl-item"><input type="checkbox" data-k="bk6"><span><strong>6.</strong> <code>IF ~ ELSEIF</code>는 좁은 조건을 먼저 쓰고, <code>DO pa_cnt TIMES.</code> 안에서는 <code>sy-index</code>로 반복차수를 꺼낸다.</span></label>
           </div>
           <div class="next-lab-box">
@@ -2141,6 +2173,15 @@ details.fold[open] summary::after{content:"접기 −";}
   </main>
 </div>
 
+<div class="modal-backdrop" id="pasteModal" role="alertdialog" aria-modal="true" aria-labelledby="pasteModalTitle" aria-describedby="pasteModalDesc">
+  <div class="modal-card">
+    <h3 class="modal-title" id="pasteModalTitle">붙여넣기를 할 수 없습니다</h3>
+    <p class="modal-desc" id="pasteModalDesc">이 입력 필드는 <strong>직접 입력</strong>해야 합니다.<br>위 핵심 개념 문장을 보면서 한 글자씩 입력해 주세요.</p>
+    <div class="modal-actions">
+      <button class="btn primary" id="pasteModalOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m05Modal" role="dialog" aria-modal="true" aria-labelledby="m05ModalTitle">
   <div class="modal-card">
     <h3 class="modal-title" id="m05ModalTitle">3번째 줄에 넣을 숫자 정하기</h3>
@@ -2313,6 +2354,14 @@ details.fold[open] summary::after{content:"접기 −";}
     '</div>';
   }
 
+  /* WRITE 출력 폭 흉내: c 필드는 LENGTH만큼, i 필드는 11칸 오른쪽 정렬 */
+  function padC(v, len){ const a = Array.from(String(v)); return a.length >= len ? a.slice(0, len).join('') : a.join('') + ' '.repeat(len - a.length); }
+  function padI(n){ return String(n).padStart(11, ' '); }
+  /* ABAP은 음수를 5- 처럼 숫자 뒤에 부호를 붙여 출력 */
+  function fmtI(n){ return (typeof n === 'number' && n < 0) ? (Math.abs(n) + '-') : String(n); }
+  /* d 타입 WRITE: 내부값 YYYYMMDD → 사용자 날짜 형식(여기서는 YYYY.MM.DD) */
+  function fmtD(ymd){ return ymd.slice(0,4) + '.' + ymd.slice(4,6) + '.' + ymd.slice(6,8); }
+
   /* Theme & Progress */
   const themeBtn = $('#themeBtn');
   function applyTheme(t){
@@ -2332,19 +2381,19 @@ details.fold[open] summary::after{content:"접기 −";}
     el.classList.add('flash-update');
   }
   const CONCEPTS = {
-    '01': 'PARAMETERS는 입력 화면과 변수를 함께 만든다.',
-    '02': 'WRITE에서 변수 이름을 따옴표 없이 써야 값이 출력된다.',
-    '03': '콜론(:)을 붙이면 쉼표(,)로 이어 한 문장으로 묶을 수 있다.',
-    '04': '오늘 날짜는 sy-datum, 로그인 계정은 sy-uname 변수를 쓴다.',
-    '05': 'DATA는 내부 변수를 선언하고, =는 오른쪽 값을 왼쪽 변수에 넣는다.',
-    '06': '입력받은 PARAMETERS 변수를 식에 써야 계산 결과가 반영된다.',
-    '07': 'gv_cnt = gv_cnt + 1.은 오른쪽을 먼저 계산해 왼쪽에 덮어쓴다.',
-    '08': '정수는 i, 소수는 p DECIMALS, 시간은 t, 문자는 c LENGTH를 쓴다.',
-    '09': 'IF 조건이 참이면 위 블록, 거짓이면 ELSE 블록을 실행한다.',
-    '10': '분모가 0일 때는 RETURN으로 종료하거나 ELSE로 계산을 건너뛴다.',
-    '11': '이상은 >=를 쓰고, 두 조건이 동시에 맞을 때는 AND로 연결한다.',
-    '12': 'IF와 ELSEIF는 위에서 먼저 참인 하나만 실행하므로 좁은 조건을 먼저 쓴다.',
-    '13': 'DO pa_cnt TIMES. 안에서는 sy-index로 현재 반복차수를 꺼낸다.'
+    '01': "PARAMETERS는 Selection Screen(선택 화면)의 입력 칸과 같은 이름의 변수를 함께 만들고, 실행(F8)을 누르면 입력한 값이 변수에 담긴다.",
+    '02': "WRITE에서 작은따옴표(')를 앞뒤로 감싼 것은 글자 그대로 출력되고, 따옴표 없이 쓴 변수 이름은 그 변수에 담긴 값이 출력된다. WRITE /는 새 줄에서 출력을 시작한다.",
+    '03': "같은 명령어가 이어지면 명령어 뒤에 콜론(:)을 붙이고 쉼표(,)로 이어 쓰며, 마침표(.)는 맨 끝에 한 번만 찍는다. 콜론 문장은 줄여 쓴 표기일 뿐, 실제로는 쉼표(,) 또는 마침표(.)마다 각각 한 줄씩 실행되는 것과 같다.",
+    '04': "날짜나 계정을 글자로 직접 적지 말고, SAP가 실행할 때 자동으로 채워 주는 sy-datum(실행 날짜)과 sy-uname(로그인 계정)을 쓴다. 시스템 변수는 읽기만 하고 값을 넣지 않는다.",
+    '05': "DATA는 PARAMETERS와 다르게 입력 칸 없이 변수만 선언하고, =는 오른쪽 값을 왼쪽 변수에 넣는다. 새 값을 넣으면 이전 값은 사라지고, CLEAR는 변수를 초기값(숫자는 0)으로 되돌린다.",
+    '06': "변수들의 이름이 비슷해도 관련이 전혀 없다. 즉, PARAMETERS 변수의 값은 이름이 비슷한 DATA 변수로 자동으로 옮겨지지 않는다. 입력받은 PARAMETERS 변수를 사용해야 입력에 따른 결과를 볼 수 있다.",
+    '07': "gv_cnt = gv_cnt + 1.은 오른쪽을 먼저 계산해 왼쪽에 덮어쓴다.",
+    '08': "정수(i)끼리 나눌 때마다 자동으로 반올림되므로 소수는 p DECIMALS를 쓴다. 날짜는 d, 시각은 t로 담아야 날짜·시간으로 계산되고, 문자는 c LENGTH를 넉넉히 정해야 뒤쪽 글자가 잘리지 않는다.",
+    '09': "IF ~ ELSE ~ ENDIF 구조로 작성하고, ELSE는 생략이 가능하다. 조건이 참이면 IF와 ELSE 사이 문장들을, 아니면 ELSE와 ENDIF 사이 문장들을 실행한다. ELSE가 생략되면, 거짓일 때는 실행되는 문장이 없다.",
+    '10': "0으로 나누면 덤프(CX_SY_ZERODIVIDE)가 발생하므로, 나누기 전에 IF로 분모가 0인지 확인하고 RETURN으로 끝내거나 계산을 ELSE 안에 넣는다. IF ~ ENDIF만 쓰면 ENDIF 아래의 나눗셈은 그대로 실행된다.",
+    '11': ">는 초과, >=는 이상이다. AND는 두 조건이 모두 참일 때만, OR는 하나만 참이어도 통과시키므로 범위 조건은 >=와 AND로 연결한다. 참고로 pa_hour >= 8 AND pa_hour <= 12는 pa_hour BETWEEN 8 AND 12와 같다.",
+    '12': "IF와 ELSEIF는 위에서 먼저 참인 하나만 실행하므로 좁은 범위의 조건을 먼저 쓴다.",
+    '13': "DO pa_cnt TIMES. ~ ENDDO.는 입력한 횟수만큼 사이의 문장을 반복하고, 0 이하이면 한 번도 실행하지 않는다. 반복하는 동안 현재 몇 번째인지는 sy-index로 꺼내며, ENDDO를 빠져나가면 sy-index는 반복 전 값으로 돌아간다."
   };
   const pracState = {};
   const conceptState = {};
@@ -2393,6 +2442,7 @@ details.fold[open] summary::after{content:"접기 −";}
         if(inp){
           inp.disabled = conceptOk;
           if(conceptOk && !inp.value) inp.value = CONCEPTS[m];
+          fitConceptInput(inp);
         }
         if(btn){
           btn.disabled = conceptOk;
@@ -2416,6 +2466,39 @@ details.fold[open] summary::after{content:"접기 −";}
       refreshProgress();
     }
   }
+  /* 붙여넣기 시도 안내 팝업 */
+  const pasteModal = $('#pasteModal');
+  const pasteModalOk = $('#pasteModalOk');
+  let pasteReturnFocus = null;
+  function showPasteBlocked(inp){
+    if(!pasteModal || pasteModal.classList.contains('open')) return;
+    pasteReturnFocus = inp || null;
+    pasteModal.classList.add('open');
+    try{ pasteModalOk && pasteModalOk.focus(); }catch(e){}
+  }
+  function closePasteBlocked(){
+    if(!pasteModal) return;
+    pasteModal.classList.remove('open');
+    try{ pasteReturnFocus && pasteReturnFocus.focus(); }catch(e){}
+    pasteReturnFocus = null;
+  }
+  if(pasteModalOk) pasteModalOk.addEventListener('click', closePasteBlocked);
+  if(pasteModal){
+    pasteModal.addEventListener('click', e=>{ if(e.target === pasteModal) closePasteBlocked(); });
+    /* 포커스가 다른 곳(예: 4단계 스포트라이트 버튼)으로 옮겨져도 Esc·Enter로 닫히도록 문서 전체에서 처리 */
+    document.addEventListener('keydown', e=>{
+      if(!pasteModal.classList.contains('open')) return;
+      if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); closePasteBlocked(); }
+    }, true);
+  }
+  /* 개념 문장이 다른 영역 선택(Ctrl+A 등)에 섞여 복사되지 않도록 차단 */
+  document.addEventListener('copy', e=>{
+    const sel = window.getSelection && window.getSelection();
+    if(!sel || sel.rangeCount === 0) return;
+    const hit = $$('.concept-quote').some(q=>sel.containsNode && sel.containsNode(q, true));
+    if(hit){ e.preventDefault(); }
+  });
+
   function checkConcept(m){
     const target = CONCEPTS[m] || '';
     const inp = $('#conceptIn-'+m);
@@ -2435,6 +2518,13 @@ details.fold[open] summary::after{content:"접기 −";}
     while(diff < minLen && val[diff] === target[diff]) diff++;
     setConceptMsg(m, '문장이 일치하지 않습니다. ' + (diff + 1) + '번째 글자 부근(띄어쓰기·기호 포함)을 다시 확인해 주세요.', 'bad');
   }
+  function fitConceptInput(inp){
+    if(!inp || inp.tagName !== 'TEXTAREA') return;
+    inp.style.height = 'auto';
+    inp.style.height = inp.scrollHeight + 2 + 'px';
+  }
+  function fitAllConceptInputs(){ $$('.concept-input').forEach(fitConceptInput); }
+  if(typeof window.addEventListener === 'function') window.addEventListener('resize', fitAllConceptInputs);
   function initConceptCards(){
     MODS.forEach(m=>{
       const card = $('[data-concept-mod="'+m+'"]');
@@ -2449,7 +2539,7 @@ details.fold[open] summary::after{content:"접기 −";}
         '</div>' +
         '<div class="concept-quote" id="conceptQuote-'+m+'">'+esc(CONCEPTS[m])+'</div>' +
         '<div class="concept-input-row">' +
-          '<input class="sscr-input concept-input" id="conceptIn-'+m+'" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="위 핵심 개념 문장을 그대로 직접 입력하세요">' +
+          '<textarea class="sscr-input concept-input" id="conceptIn-'+m+'" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="위 핵심 개념 문장을 그대로 직접 입력하세요"></textarea>' +
           '<button class="btn primary concept-check-btn" id="conceptBtn-'+m+'" type="button">개념 입력 확인</button>' +
         '</div>' +
         '<div class="concept-msg" id="conceptMsg-'+m+'"></div>';
@@ -2465,23 +2555,26 @@ details.fold[open] summary::after{content:"접기 −";}
         }));
       }
       if(inp){
+        inp.addEventListener('input', ()=>fitConceptInput(inp));
+        /* 붙여넣기 차단: Ctrl/Cmd+V, Shift+Insert, 우클릭·길게 눌러 붙여넣기, 끌어다 놓기 → 팝업 안내 */
         ['paste','drop'].forEach(ev=>inp.addEventListener(ev, e=>{
           if(e && e.preventDefault) e.preventDefault();
-          setConceptMsg(m, '직접 입력하셔야 합니다.', 'bad');
+          showPasteBlocked(inp);
         }));
+        inp.addEventListener('dragover', e=>{ if(e && e.preventDefault) e.preventDefault(); });
         inp.addEventListener('beforeinput', e=>{
           const tp = e && e.inputType ? String(e.inputType) : '';
-          if(tp.indexOf('insertFromPaste')===0 || tp.indexOf('insertFromDrop')===0){
+          if(tp.indexOf('insertFromPaste')===0 || tp.indexOf('insertFromDrop')===0 || tp === 'insertReplacementText'){
             if(e && e.preventDefault) e.preventDefault();
-            setConceptMsg(m, '직접 입력하셔야 합니다.', 'bad');
+            showPasteBlocked(inp);
           }
         });
         inp.addEventListener('keydown', e=>{
           if(!e) return;
           const k = String(e.key || '').toLowerCase();
-          if(((e.ctrlKey || e.metaKey) && k==='v') || (e.shiftKey && e.key==='Insert')){
+          if(((e.ctrlKey || e.metaKey) && (k==='v' || e.code==='KeyV')) || (e.shiftKey && e.key==='Insert')){
             if(e.preventDefault) e.preventDefault();
-            setConceptMsg(m, '직접 입력하셔야 합니다.', 'bad');
+            showPasteBlocked(inp);
             return;
           }
           if(e.key === 'Enter'){
@@ -2515,12 +2608,14 @@ details.fold[open] summary::after{content:"접기 −";}
     $('#viewAllBtn').textContent = '한 번에 보기';
     $$('.module').forEach(el=>el.classList.toggle('active', el.dataset.mod===m));
     $$('.rail-item').forEach(el=>el.classList.toggle('active', el.dataset.goto===m));
+    try{ const ar = $('.rail-item.active'); if(ar && window.innerWidth <= 1000 && ar.scrollIntoView) ar.scrollIntoView({block:'nearest', inline:'center'}); }catch(e){}
     lsSet('cur-mod', m);
     try{
       if(window.history && window.history.replaceState) window.history.replaceState(null, '', '#step-' + m);
       else if(window.location) window.location.hash = 'step-' + m;
     }catch(e){}
     scheduleAllAnnoWires();
+    fitAllConceptInputs();
     if(!opts || opts.scroll !== false){
       try{ window.scrollTo({top:0, behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }catch(e){}
       if(typeof reset04ScrollGuard === 'function' && m === '04') reset04ScrollGuard(500, true);
@@ -2545,6 +2640,7 @@ details.fold[open] summary::after{content:"접기 −";}
     const on = document.body.classList.toggle('view-all');
     $('#viewAllBtn').textContent = on ? '단계별로 보기' : '한 번에 보기';
     scheduleAllAnnoWires();
+    fitAllConceptInputs();
   });
 
   /* Copy buttons */
@@ -2564,7 +2660,7 @@ details.fold[open] summary::after{content:"접기 −";}
   const s01Code = $('#s01Code');
   const s01Name = $('#s01Name');
   const s01ExecBtn = $('#s01ExecBtn');
-  let s01Executed = false, s01Dirty = false, s01RanVal = '', s01ErrMsg = '';
+  let s01Executed = false, s01Dirty = false, s01RanVal = '', s01ErrMsg = '', s01Upper = false;
   function render01(userActed){
     const rawLen = parseInt(s01Len.value, 10);
     const hasLen = Number.isInteger(rawLen) && rawLen >= 1;
@@ -2604,11 +2700,13 @@ details.fold[open] summary::after{content:"접기 −";}
 
     $('#s01LenTok').textContent = 'LENGTH ' + len;
     $('#s01LenMean').textContent = len + '칸 크기';
-    $('#s01LenSub').textContent = len + '글자 변수';
+    $('#s01LenSub').textContent = '최대 ' + len + '글자까지 입력';
     s01Name.disabled = false;
     s01ExecBtn.disabled = false;
-    s01Name.maxLength = 20;
-    s01Name.placeholder = '글자 입력 (예: 홍길동)';
+    /* 실제 선택 화면처럼 LENGTH를 넘는 입력은 처음부터 막는다 */
+    s01Name.maxLength = len;
+    if(Array.from(s01Name.value).length > len) s01Name.value = Array.from(s01Name.value).slice(0, len).join('');
+    s01Name.placeholder = '최대 ' + len + '글자 (예: 홍길동)';
 
     if(!s01Executed){
       runStateEl.className = 'sscr-run-state';
@@ -2632,9 +2730,9 @@ details.fold[open] summary::after{content:"접기 −";}
     } else if(s01Dirty){
       $('#s01Flow').textContent = '수정됨 · 다시 실행 (F8) 전까지 직전 값("' + stored + '") 유지';
     } else if(truncated){
-      $('#s01Flow').textContent = '실행(F8) → LENGTH ' + len + ' 초과 잘림 → "' + stored + '" 저장!';
+      $('#s01Flow').textContent = 'LENGTH가 ' + len + '(으)로 줄었습니다 → 입력 칸도 ' + len + '칸으로 줄어듦 · 다시 실행 (F8)';
     } else {
-      $('#s01Flow').textContent = '실행(F8) → pa_name ← "' + stored + '" 저장 완료!';
+      $('#s01Flow').textContent = '실행(F8) → pa_name ← "' + stored + '" 저장 완료!' + (s01Upper ? ' (영문 소문자는 대문자로 바뀌어 저장)' : '');
     }
 
     let slots = '';
@@ -2656,26 +2754,30 @@ details.fold[open] summary::after{content:"접기 −";}
         '<div class="slot-strip">' + slots + '</div>' +
         '<div class="slot-meta">' +
           '<span>보관 중인 글자: ' + chars.length + '칸 / 남은 자리: ' + (len - chars.length) + '칸 (총 ' + len + '칸)</span>' +
-          '<span>' + (hasVal ? (truncated ? len + '칸 초과 잘림' : '보관 완료 ✓') : '실행 (F8) 대기') + '</span>' +
+          '<span>' + (hasVal ? (truncated ? '다시 실행 (F8) 필요' : '보관 완료 ✓') : '실행 (F8) 대기') + '</span>' +
         '</div>' +
       '</div>';
     if(hasVal && userActed) markDone('01');
     scheduleAllAnnoWires();
   }
   bindAnnoHover($('#s01Anno'));
-  s01Len.addEventListener('input', ()=>{ s01ErrMsg = ''; render01(true); });
+  s01Len.addEventListener('input', ()=>{ s01ErrMsg = ''; if(s01Executed) s01Dirty = true; render01(true); });
   s01Name.addEventListener('input', ()=>{
     s01ErrMsg = '';
     if(s01Executed) s01Dirty = true;
     render01(false);
   });
   s01ExecBtn.addEventListener('click', ()=>{
-    const val = s01Name.value.trim();
-    if(!val){
+    const raw = s01Name.value.trim();
+    if(!raw){
       s01ErrMsg = '글자를 입력한 뒤 ▶ 실행 (F8)을 눌러 주세요.';
       render01(false);
       return;
     }
+    /* LOWER CASE 옵션이 없는 PARAMETERS는 입력값을 대문자로 바꿔 담는다 */
+    const val = raw.toUpperCase();
+    s01Upper = (val !== raw);
+    s01Name.value = val;
     s01ErrMsg = '';
     s01RanVal = val;
     s01Executed = true;
@@ -2726,9 +2828,9 @@ details.fold[open] summary::after{content:"접기 −";}
     } else {
       bodyLines = "WRITE / '내 이름은'.\nWRITE pa_name.\nWRITE '입니다.'.";
       hlLines = [1, 2, 3];
-      actual = '내 이름은 ' + disp + ' 입니다.';
+      actual = '내 이름은 ' + padC(disp, 20) + ' 입니다.';
       noteCls = 'good';
-      noteMsg = "따옴표 없는 pa_name에서 '" + disp + "' 값을 꺼내 출력했습니다.";
+      noteMsg = "따옴표 없는 pa_name에서 '" + disp + "' 값을 꺼내 출력했습니다. 이름 뒤 빈칸은 pa_name(LENGTH 20)이 20칸을 모두 차지하기 때문이며, 실제 SAP 출력도 이렇게 나옵니다.";
     }
     setCode($('#s02Code'), "PARAMETERS pa_name TYPE c LENGTH 20.\n" + bodyLines, hlLines);
 
@@ -2738,7 +2840,7 @@ details.fold[open] summary::after{content:"접기 −";}
       const expected = '내 이름은 ' + s02RanName + ' 입니다.';
       $('#s02Out').innerHTML =
         cmpRow('지금 고른 코드', actual, m02Mode==='var' ? 'good' : 'bad') +
-        cmpRow('기대 출력', expected, '') +
+        cmpRow('의도한 문장', expected, '') +
         '<div class="sapfoot-note '+noteCls+'">'+esc(noteMsg)+'</div>';
       if(userActed) flashOut($('#s02OutWin'));
       if(m02Mode==='var' && userActed) markDone('02');
@@ -2750,7 +2852,8 @@ details.fold[open] summary::after{content:"접기 −";}
     render02(false);
   });
   s02ExecBtn.addEventListener('click', ()=>{
-    const val = s02Name.value.trim();
+    const val = s02Name.value.trim().toUpperCase();
+    s02Name.value = val;
     if(!val){
       s02ErrMsg = '이름을 입력한 뒤 ▶ 실행 (F8)을 눌러 주세요.';
       render02(false);
@@ -2761,7 +2864,7 @@ details.fold[open] summary::after{content:"접기 −";}
     s02Executed = true;
     s02Dirty = false;
     render02(true);
-    render03c(false);
+    render03(false);
   });
   $$('[data-m02]').forEach(btn=>btn.addEventListener('click', ()=>{
     m02Mode = btn.dataset.m02;
@@ -2775,9 +2878,9 @@ details.fold[open] summary::after{content:"접기 −";}
   setCode($('#s03cParamRaw'), "PARAMETERS pa_first TYPE c LENGTH 10.\nPARAMETERS pa_last  TYPE c LENGTH 10.", undefined);
   setCode($('#s03cParamChain'), "PARAMETERS: pa_first TYPE c LENGTH 10,\n            pa_last  TYPE c LENGTH 10.", undefined);
   let m03cMode = 'no_colon';
-  function render03c(userActed){
+  function render03(userActed){
     const nm = s02RanName || '홍길동';
-    const expected = '내 이름은 ' + nm + ' 입니다.';
+    const expected = '내 이름은 ' + padC(nm, 20) + ' 입니다.';
     let code = '', actual = '', cls = 'bad', noteCls = 'bad', note = '';
     if(m03cMode==='no_colon'){
       code = "WRITE / '내 이름은',  \" 콜론(:) 누락\n      pa_name,\n      '입니다.'.";
@@ -2791,12 +2894,12 @@ details.fold[open] summary::after{content:"접기 −";}
       code = "WRITE: / '내 이름은',\n       pa_name,\n       '입니다.'.";
       actual = expected;
       cls = 'good'; noteCls = 'good';
-      note = "한 줄(WRITE: / '내 이름은', pa_name, '입니다.'.)과 100% 동일합니다.";
+      note = "풀어서 쓴 3문장(WRITE / '내 이름은'. WRITE pa_name. WRITE '입니다.'.)과 100% 동일합니다. 콜론은 줄여 쓰는 표기일 뿐 실제로는 3문장입니다.";
       if(userActed) markDone('03');
     }
     setCode($('#s03cCode'), code, m03cMode==='ok' ? [0,1,2] : 0);
     $('#s03cOut').innerHTML =
-      cmpRow('풀어서 쓴 3줄', expected, '') +
+      cmpRow('풀어서 쓴 3문장', expected, '') +
       cmpRow('콜론 코드', actual, cls) +
       '<div class="sapfoot-note '+noteCls+'">'+esc(note)+'</div>';
     if(userActed) flashOut($('#s03cOutWin'));
@@ -2804,16 +2907,16 @@ details.fold[open] summary::after{content:"접기 −";}
   $$('[data-m03c]').forEach(btn=>btn.addEventListener('click', ()=>{
     m03cMode = btn.dataset.m03c;
     $$('[data-m03c]').forEach(b=>b.classList.toggle('active', b===btn));
-    render03c(true);
+    render03(true);
   }));
-  render03c(false);
+  render03(false);
 
   /* ==================== 04 ==================== */
-  const m03User = $('#m03User');
-  const m03LitDateLbl = $('#m03LitDateLbl');
-  const m03TodayBtn = $('#m03TodayBtn');
-  const m03TomorrowBtn = $('#m03TomorrowBtn');
-  const m03DatePick = $('#m03DatePick');
+  const m04User = $('#m04User');
+  const m04LitDateLbl = $('#m04LitDateLbl');
+  const m04TodayBtn = $('#m04TodayBtn');
+  const m04TomorrowBtn = $('#m04TomorrowBtn');
+  const m04DatePick = $('#m04DatePick');
   const s04Stage2 = $('#s04Stage2');
   const s04SpotBackdrop = $('#s04SpotBackdrop');
   const s04SpotPrompt = $('#s04SpotPrompt');
@@ -2825,15 +2928,15 @@ details.fold[open] summary::after{content:"접기 −";}
     const day = pad2(d.getDate());
     return { ymd: y + m + day, iso: y + '-' + m + '-' + day };
   }
-  const m03TodayDt = new Date();
-  const m03Today = fmtDateObj(m03TodayDt);
-  const m03Tomorrow = fmtDateObj(new Date(m03TodayDt.getFullYear(), m03TodayDt.getMonth(), m03TodayDt.getDate() + 1));
-  const m03FixedDate = m03Today.ymd;
-  let m03Date = m03Today.ymd, m03A = 'lit', m03B = 'lit';
-  if(m03LitDateLbl) m03LitDateLbl.textContent = "'" + m03FixedDate + "'";
-  if(m03TodayBtn) m03TodayBtn.textContent = '오늘 (' + m03Today.iso + ')';
-  if(m03TomorrowBtn) m03TomorrowBtn.textContent = '내일 (' + m03Tomorrow.iso + ')';
-  if(m03DatePick) m03DatePick.value = m03Today.iso;
+  const m04TodayDt = new Date();
+  const m04Today = fmtDateObj(m04TodayDt);
+  const m04Tomorrow = fmtDateObj(new Date(m04TodayDt.getFullYear(), m04TodayDt.getMonth(), m04TodayDt.getDate() + 1));
+  const m04FixedDate = m04Today.ymd;
+  let m04Date = m04Today.ymd, m04A = 'lit', m04B = 'lit';
+  if(m04LitDateLbl) m04LitDateLbl.textContent = "'" + m04FixedDate + "'";
+  if(m04TodayBtn) m04TodayBtn.textContent = '오늘 (' + m04Today.iso + ')';
+  if(m04TomorrowBtn) m04TomorrowBtn.textContent = '내일 (' + m04Tomorrow.iso + ')';
+  if(m04DatePick) m04DatePick.value = m04Today.iso;
   let m04SpotPlayed = false, m04SpotPrompting = false, m04SpotRunning = false, m04SpotTimer = null, m04SpotOrigA = 'lit';
   let m04LastScrollY = 0, m04IgnoreScrollUntil = 0;
   function getScrollY(){
@@ -2843,41 +2946,41 @@ details.fold[open] summary::after{content:"접기 −";}
     m04LastScrollY = zeroY ? 0 : getScrollY();
     m04IgnoreScrollUntil = Date.now() + (delayMs || 0);
   }
-  function render03(userActed){
-    $$('[data-m03a]').forEach(x=>x.classList.toggle('active', x.dataset.m03a === m03A));
-    const rawUser = m03User.value.trim().toUpperCase();
+  function render04(userActed){
+    $$('[data-m04a]').forEach(x=>x.classList.toggle('active', x.dataset.m04a === m04A));
+    const rawUser = m04User.value.trim().toUpperCase();
     const uname = rawUser || '(미입력)';
-    $('#s03Flow').textContent = rawUser
+    $('#s04Flow').textContent = rawUser
       ? '로그인 "' + uname + '" → sy-uname 자동 저장'
       : '위 User 칸에 아이디 입력';
-    $('#s03Mem').innerHTML =
-      memCard('sy-datum', 'D (날짜 8자리)', m03Date, '', 'sys') +
+    $('#s04Mem').innerHTML =
+      memCard('sy-datum', 'D (내부값 YYYYMMDD)', m04Date, 'WRITE 출력: ' + fmtD(m04Date), 'sys') +
       memCard('sy-uname', 'C (글자 12칸)', uname, '', rawUser ? 'sys changed' : 'sys empty');
-    const tokA = m03A==='sys' ? 'sy-datum' : "'" + m03FixedDate + "'";
-    const tokB = m03B==='sys' ? 'sy-uname' : "'RCODE-G-01'";
+    const tokA = m04A==='sys' ? 'sy-datum' : "'" + m04FixedDate + "'";
+    const tokB = m04B==='sys' ? 'sy-uname' : "'RCODE-G-01'";
     const codeRaw = "WRITE: / '실행일:', " + tokA + ".\nWRITE: / '작성자:', " + tokB + ".";
     if(m04SpotRunning){
-      const s03CodeEl = $('#s03Code');
-      s03CodeEl.dataset.raw = codeRaw;
-      s03CodeEl.innerHTML =
+      const s04CodeEl = $('#s04Code');
+      s04CodeEl.dataset.raw = codeRaw;
+      s04CodeEl.innerHTML =
         '<span class="line-wrap line-hl">' + hlAbap("WRITE: / '실행일:', ") + '<span class="spot-tok-hl">' + hlAbap(tokA) + '</span>.</span>' +
         '<span class="line-wrap">' + hlAbap("WRITE: / '작성자:', " + tokB + ".") + '</span>';
     } else {
-      setCode($('#s03Code'), codeRaw, undefined);
+      setCode($('#s04Code'), codeRaw, undefined);
     }
-    const outA = m03A==='sys' ? m03Date : m03FixedDate;
-    const outB = m03B==='sys' ? uname : 'RCODE-G-01';
+    const outA = m04A==='sys' ? fmtD(m04Date) : m04FixedDate;
+    const outB = m04B==='sys' ? uname : 'RCODE-G-01';
     const actual = '실행일: ' + outA + '\n작성자: ' + outB;
-    const expected = '실행일: ' + m03Date + '\n작성자: ' + uname;
-    const ok = (m03A==='sys' && m03B==='sys');
+    const expected = '실행일: ' + fmtD(m04Date) + '\n작성자: ' + uname;
+    const ok = (m04A==='sys' && m04B==='sys');
     const note = ok
-      ? 'sy-datum, sy-uname으로 로그인·날짜 변경이 자동 반영됩니다.'
-      : '고정 글자 대신 sy-datum, sy-uname을 연결해 보세요.';
-    $('#s03Out').innerHTML =
+      ? 'sy-datum, sy-uname으로 로그인·날짜 변경이 자동 반영됩니다. sy-datum은 내부에 ' + m04Date + '처럼 8자리로 저장되지만, WRITE는 사용자 설정 날짜 형식(예: ' + fmtD(m04Date) + ')으로 바꿔 출력합니다.'
+      : '고정 글자 대신 sy-datum, sy-uname을 연결해 보세요. 글자로 적은 날짜는 실행일을 따라가지 않고, 날짜 출력 형식도 적용되지 않습니다.';
+    $('#s04Out').innerHTML =
       cmpRow('지금 고른 코드', actual, ok ? 'good' : 'bad') +
       cmpRow('기대 출력', expected, '') +
       '<div class="sapfoot-note '+(ok?'good':'warn')+'">'+esc(note)+'</div>';
-    if(userActed && !m04SpotRunning) flashOut($('#s03OutWin'));
+    if(userActed && !m04SpotRunning) flashOut($('#s04OutWin'));
     if(ok && userActed && !m04SpotRunning) markDone('04');
   }
   function stop04Spotlight(restore){
@@ -2888,15 +2991,15 @@ details.fold[open] summary::after{content:"접기 −";}
     if(s04SpotPrompt) s04SpotPrompt.classList.remove('open');
     if(s04SpotBackdrop) s04SpotBackdrop.classList.remove('open');
     if(s04Stage2) s04Stage2.classList.remove('spotlight-focus');
-    if(restore) m03A = m04SpotOrigA;
-    render03(false);
+    if(restore) m04A = m04SpotOrigA;
+    render04(false);
   }
   function begin04SpotlightRun(){
     if(!m04SpotPrompting) return;
     m04SpotPrompting = false;
     m04SpotRunning = true;
     if(s04SpotPrompt) s04SpotPrompt.classList.remove('open');
-    render03(false);
+    render04(false);
     let ticks = 0;
     m04SpotTimer = setInterval(()=>{
       ticks++;
@@ -2904,15 +3007,15 @@ details.fold[open] summary::after{content:"접기 −";}
         stop04Spotlight(true);
         return;
       }
-      m03A = (m03A === 'lit' ? 'sys' : 'lit');
-      render03(false);
+      m04A = (m04A === 'lit' ? 'sys' : 'lit');
+      render04(false);
     }, 300);
   }
   function start04Spotlight(){
     if(m04SpotPlayed || m04SpotPrompting || m04SpotRunning || !s04Stage2 || !s04SpotBackdrop) return;
     m04SpotPlayed = true;
     m04SpotPrompting = true;
-    m04SpotOrigA = m03A;
+    m04SpotOrigA = m04A;
     s04SpotBackdrop.classList.add('open');
     s04Stage2.classList.add('spotlight-focus');
     if(s04SpotPrompt) s04SpotPrompt.classList.add('open');
@@ -2939,41 +3042,41 @@ details.fold[open] summary::after{content:"접기 −";}
   if(typeof window.addEventListener === 'function'){
     window.addEventListener('scroll', check04ScrollSpotlight, { passive: true });
   }
-  m03User.addEventListener('input', ()=>render03(true));
-  function sync03DateBtns(){
-    if(m03TodayBtn) m03TodayBtn.classList.toggle('active', m03Date === m03Today.ymd);
-    if(m03TomorrowBtn) m03TomorrowBtn.classList.toggle('active', m03Date === m03Tomorrow.ymd);
+  m04User.addEventListener('input', ()=>render04(true));
+  function sync04DateBtns(){
+    if(m04TodayBtn) m04TodayBtn.classList.toggle('active', m04Date === m04Today.ymd);
+    if(m04TomorrowBtn) m04TomorrowBtn.classList.toggle('active', m04Date === m04Tomorrow.ymd);
   }
-  $$('[data-m03date]').forEach(b=>b.addEventListener('click', ()=>{
-    const target = b.dataset.m03date === 'tomorrow' ? m03Tomorrow : m03Today;
-    m03Date = target.ymd;
-    if(m03DatePick) m03DatePick.value = target.iso;
-    sync03DateBtns();
-    render03(true);
+  $$('[data-m04date]').forEach(b=>b.addEventListener('click', ()=>{
+    const target = b.dataset.m04date === 'tomorrow' ? m04Tomorrow : m04Today;
+    m04Date = target.ymd;
+    if(m04DatePick) m04DatePick.value = target.iso;
+    sync04DateBtns();
+    render04(true);
   }));
-  if(m03DatePick){
-    const onPick03Date = ()=>{
-      const v = (m03DatePick.value || '').trim();
+  if(m04DatePick){
+    const onPick04Date = ()=>{
+      const v = (m04DatePick.value || '').trim();
       if(/^\d{4}-\d{2}-\d{2}$/.test(v)){
-        m03Date = v.replace(/-/g, '');
-        sync03DateBtns();
-        render03(true);
+        m04Date = v.replace(/-/g, '');
+        sync04DateBtns();
+        render04(true);
       }
     };
-    m03DatePick.addEventListener('input', onPick03Date);
-    m03DatePick.addEventListener('change', onPick03Date);
+    m04DatePick.addEventListener('input', onPick04Date);
+    m04DatePick.addEventListener('change', onPick04Date);
   }
-  $$('[data-m03a]').forEach(b=>b.addEventListener('click', ()=>{
+  $$('[data-m04a]').forEach(b=>b.addEventListener('click', ()=>{
     if(m04SpotPrompting || m04SpotRunning) stop04Spotlight(false);
-    m03A = b.dataset.m03a;
-    render03(true);
+    m04A = b.dataset.m04a;
+    render04(true);
   }));
-  $$('[data-m03b]').forEach(b=>b.addEventListener('click', ()=>{
-    m03B = b.dataset.m03b;
-    $$('[data-m03b]').forEach(x=>x.classList.toggle('active', x===b));
-    render03(true);
+  $$('[data-m04b]').forEach(b=>b.addEventListener('click', ()=>{
+    m04B = b.dataset.m04b;
+    $$('[data-m04b]').forEach(x=>x.classList.toggle('active', x===b));
+    render04(true);
   }));
-  render03(false);
+  render04(false);
 
   /* ==================== 05 : Simple DATA & = & CLEAR ==================== */
   const m05ResetBtn = $('#m05ResetBtn');
@@ -2996,8 +3099,8 @@ details.fold[open] summary::after{content:"접기 −";}
       { text:'TYPE', col:'2', mean:'자료형 지정', sub:'담을 값의 모양' },
       { text:'i.', col:'3', mean:'정수 + 마침표(.)', sub:'초기값 0, 문장 끝' }
     ];
-    renderAnnotatedCode($('#s05bCode'), [], parts, "DATA gv_a TYPE i.");
-    $('#s05bParts').innerHTML = parts.map((p, idx)=>
+    renderAnnotatedCode($('#s05Code'), [], parts, "DATA gv_a TYPE i.");
+    $('#s05Parts').innerHTML = parts.map((p, idx)=>
       '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
         '<div class="cp-tok">'+esc(p.text)+'</div>' +
         '<div class="cp-mean">'+esc(p.mean)+'</div>' +
@@ -3025,14 +3128,14 @@ details.fold[open] summary::after{content:"접기 −";}
     close05Modal();
     if(m05ModalMode === 'run1'){
       m05Line = 1;
-      render05b(true);
+      render05(true);
     } else {
       m05Line = 0;
-      render05b(false);
+      render05(false);
     }
   }
 
-  function render05b(userActed){
+  function render05(userActed){
     m05Line3Val.textContent = m05ValLocked ? String(m05Val) : '?';
     $$('[data-m05line]').forEach(row=>{
       const ln = parseInt(row.dataset.m05line, 10);
@@ -3071,8 +3174,8 @@ details.fold[open] summary::after{content:"접기 −";}
       if(userActed) markDone('05');
     }
 
-    $('#s05bFlow').textContent = flow;
-    $('#s05bMem').innerHTML =
+    $('#s05Flow').textContent = flow;
+    $('#s05Mem').innerHTML =
       '<div class="locker-card ' + cls + '">' +
         '<div class="locker-head">' +
           '<span class="locker-tag"><code>gv_a</code></span>' +
@@ -3092,7 +3195,7 @@ details.fold[open] summary::after{content:"접기 −";}
   });
   m05ResetBtn.addEventListener('click', ()=>{
     m05Line = 0; m05ValLocked = false; m05Warn = '';
-    render05b(false);
+    render05(false);
     open05Modal('reset');
   });
   $$('[data-m05line]').forEach(row=>row.addEventListener('click', ()=>{
@@ -3104,24 +3207,24 @@ details.fold[open] summary::after{content:"접기 −";}
     if(target === m05Line + 1){
       m05Line = target;
       m05Warn = '';
-      render05b(true);
+      render05(true);
     } else if(target > m05Line + 1){
       m05Warn = '순서대로 실행해야 해요! 지금은 ' + (m05Line + 1) + '번째 줄을 먼저 클릭해 주세요.';
-      render05b(false);
+      render05(false);
     } else {
       m05Warn = m05Line < 4
         ? '이미 실행한 줄이에요. ' + (m05Line + 1) + '번째 줄을 클릭하거나 처음부터 다시 실행해 보세요.'
         : '4줄 모두 실행을 마쳤어요! 처음부터 다시 실행을 누르면 새 값으로 다시 실행할 수 있습니다.';
-      render05b(false);
+      render05(false);
     }
   }));
-  render05b(false);
+  render05(false);
 
   /* ==================== 06 ==================== */
-  const m04Max = $('#m04Max'), m04Occ = $('#m04Occ'), m04ExecBtn = $('#m04ExecBtn');
-  let m04Mode = 'empty', m04Executed = false, m04Dirty = false, m04RanMax = null, m04RanOcc = null, m04ErrMsg = '';
-  function render04(userActed){
-    const freeExpected = m04Executed ? (m04RanMax - m04RanOcc) : null;
+  const m06Max = $('#m06Max'), m06Occ = $('#m06Occ'), m06ExecBtn = $('#m06ExecBtn');
+  let m06Mode = 'empty', m06Executed = false, m06Dirty = false, m06RanMax = null, m06RanOcc = null, m06ErrMsg = '';
+  function render06(userActed){
+    const freeExpected = m06Executed ? (m06RanMax - m06RanOcc) : null;
 
     // Stage 1: Full source code with SVG elbow callouts on the bottom formula line
     const prevLines = [
@@ -3132,12 +3235,12 @@ details.fold[open] summary::after{content:"접기 −";}
       ''
     ];
     const parts = [
-      { text:'gv_free', col:'1', mean:'결과 저장 변수', sub: m04Executed ? '남은 좌석 ' + freeExpected : '계산 결과 저장' },
+      { text:'gv_free', col:'1', mean:'결과 저장 변수', sub: m06Executed ? '남은 좌석 ' + freeExpected : '계산 결과 저장' },
       { text:'=', col:'0', mean:'오른쪽 → 왼쪽', sub:'계산 후 저장' },
-      { text:'pa_max', col:'2', mean:'입력값 ①', sub: m04Executed ? String(m04RanMax) : '전체 좌석' },
-      { text:'- pa_occ.', col:'3', mean:'입력값 ② 빼기', sub: m04Executed ? String(m04RanOcc) : '예약 좌석' }
+      { text:'pa_max', col:'2', mean:'입력값 ①', sub: m06Executed ? String(m06RanMax) : '전체 좌석' },
+      { text:'- pa_occ.', col:'3', mean:'입력값 ② 빼기', sub: m06Executed ? String(m06RanOcc) : '예약 좌석' }
     ];
-    renderAnnotatedCode($('#s04TopCode'), prevLines, parts,
+    renderAnnotatedCode($('#s06TopCode'), prevLines, parts,
       "PARAMETERS: pa_max TYPE i,\n            pa_occ TYPE i.\n\nDATA gv_free TYPE i.\n\ngv_free = pa_max - pa_occ.");
     $('#s06Parts').innerHTML = parts.map((p, idx)=>
       '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
@@ -3150,21 +3253,21 @@ details.fold[open] summary::after{content:"접기 −";}
     scheduleAllAnnoWires();
 
     // Stage 2: Execute toolbar state & inline error
-    const runStateEl = $('#m04RunState');
-    if(!m04Executed){
+    const runStateEl = $('#m06RunState');
+    if(!m06Executed){
       runStateEl.className = 'sscr-run-state';
       runStateEl.textContent = '입력 후 실행 (F8)';
-    } else if(m04Dirty){
+    } else if(m06Dirty){
       runStateEl.className = 'sscr-run-state warn';
       runStateEl.textContent = '수정됨 · 다시 실행 (F8)';
     } else {
       runStateEl.className = 'sscr-run-state good';
       runStateEl.textContent = '실행됨';
     }
-    $('#m04Err').textContent = m04ErrMsg;
+    $('#m06Err').textContent = m06ErrMsg;
 
     // Stage 3: Variable transfer & calculation after Execute (F8)
-    if(!m04Executed){
+    if(!m06Executed){
       $('#s06Flow').textContent = '실행 (F8) 대기 중';
       $('#s06Calc').innerHTML =
         memCard('pa_max', 'I', '대기 중', '', 'empty') +
@@ -3173,95 +3276,96 @@ details.fold[open] summary::after{content:"접기 −";}
         '<div class="calc-op arrow">→</div>' +
         memCard('gv_free', 'DATA · I', '대기 중', '', 'empty');
     } else {
-      $('#s06Flow').textContent = m04Dirty
+      $('#s06Flow').textContent = m06Dirty
         ? '수정됨 · 다시 실행 (F8) 전까지 직전 값 유지'
-        : '실행(F8) → pa_max(' + m04RanMax + ') − pa_occ(' + m04RanOcc + ') = ' + freeExpected + ' → gv_free';
+        : '실행(F8) → pa_max(' + m06RanMax + ') − pa_occ(' + m06RanOcc + ') = ' + freeExpected + ' → gv_free';
       $('#s06Calc').innerHTML =
-        memCard('pa_max', 'I', String(m04RanMax), '', m04Dirty ? '' : 'changed') +
+        memCard('pa_max', 'I', String(m06RanMax), '', m06Dirty ? '' : 'changed') +
         '<div class="calc-op">−</div>' +
-        memCard('pa_occ', 'I', String(m04RanOcc), '', m04Dirty ? '' : 'changed') +
+        memCard('pa_occ', 'I', String(m06RanOcc), '', m06Dirty ? '' : 'changed') +
         '<div class="calc-op arrow">→</div>' +
         memCard('gv_free', 'DATA · I', String(freeExpected), '', 'changed');
     }
 
     // Stage 4: Common mistake comparison + actual output
     let declBlock = 'DATA gv_free TYPE i.', line4 = '', hlIdx = 5, noteCls = 'bad', note = '', trapHtml = '';
-    if(m04Mode==='empty'){
+    if(m06Mode==='empty'){
       declBlock = "DATA: gv_max  TYPE i,\n      gv_occ  TYPE i,\n      gv_free TYPE i.";
       hlIdx = 7;
       line4 = 'gv_free = gv_max - gv_occ.  " 선언 직후 초기값(0)을 가진 변수';
       note = 'gv_max, gv_occ는 선언 직후 초기값(0)을 가진 변수라 0 - 0 = 0이 됩니다.';
-      if(m04Executed){
+      if(m06Executed){
         trapHtml =
           '<div class="trap-box">' +
             '<div class="trap-grid">' +
-              memCard('pa_max', '입력 (I)', String(m04RanMax), '', '') +
-              memCard('pa_occ', '입력 (I)', String(m04RanOcc), '', '') +
+              memCard('pa_max', '입력 (I)', String(m06RanMax), '', '') +
+              memCard('pa_occ', '입력 (I)', String(m06RanOcc), '', '') +
               memCard('gv_max', '초기값 (I)', '0', '', 'empty') +
               memCard('gv_occ', '초기값 (I)', '0', '', 'empty') +
             '</div>' +
           '</div>';
       }
-    } else if(m04Mode==='rev'){
+    } else if(m06Mode==='rev'){
       line4 = "pa_max - pa_occ = gv_free.  \" 문법 오류";
       note = '= 왼쪽에는 변수 이름 1개만 올 수 있습니다.';
     } else {
       line4 = "gv_free = pa_max - pa_occ.  \" 입력값 계산";
       noteCls = 'good';
-      if(m04Executed){
-        note = 'pa_max(' + m04RanMax + ') − pa_occ(' + m04RanOcc + ') = ' + freeExpected + ' → gv_free 저장 완료.';
+      if(m06Executed){
+        note = 'pa_max(' + m06RanMax + ') − pa_occ(' + m06RanOcc + ') = ' + freeExpected + ' → gv_free 저장 완료.';
         if(userActed) markDone('06');
       }
     }
     $('#s06TrapMem').innerHTML = trapHtml;
 
     const code = "PARAMETERS: pa_max TYPE i,\n            pa_occ TYPE i.\n\n" + declBlock + "\n\n" + line4 + "\nWRITE: / '남은 좌석:', gv_free.";
-    setCode($('#s04Code'), code, hlIdx);
-    if(!m04Executed){
-      $('#s04Out').innerHTML = '<div class="sapfoot-note warn">2번에서 숫자 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
+    setCode($('#s06Code'), code, hlIdx);
+    if(!m06Executed){
+      $('#s06Out').innerHTML = '<div class="sapfoot-note warn">2번에서 숫자 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
     } else {
-      const freeActual = m04Mode==='empty' ? 0 : (m04Mode==='rev' ? '(문법 오류)' : freeExpected);
-      $('#s04Out').innerHTML =
-        cmpRow('지금 고른 코드', m04Mode==='rev' ? '컴파일 오류: = 왼쪽에는 변수 이름만 가능합니다.' : '남은 좌석: ' + freeActual, m04Mode==='ok' ? 'good' : 'bad') +
-        cmpRow('기대 출력', '남은 좌석: ' + freeExpected, '') +
-        '<div class="sapfoot-note '+noteCls+'">'+esc(note)+'</div>';
+      const freeActual = m06Mode==='empty' ? 0 : (m06Mode==='rev' ? '(문법 오류)' : freeExpected);
+      $('#s06Out').innerHTML =
+        cmpRow('지금 고른 코드', m06Mode==='rev' ? '컴파일 오류: = 왼쪽에는 변수 이름만 가능합니다.' : '남은 좌석: ' + fmtI(freeActual), m06Mode==='ok' ? 'good' : 'bad') +
+        cmpRow('기대 출력', '남은 좌석: ' + fmtI(freeExpected), '') +
+        '<div class="sapfoot-note '+noteCls+'">'+esc(note)+'</div>' +
+        (freeExpected < 0 ? '<div class="sapfoot-note warn">예약 좌석이 전체 좌석보다 많아 음수가 나왔습니다. ABAP은 음수를 <strong>' + esc(fmtI(freeExpected)) + '</strong>처럼 숫자 뒤에 부호를 붙여 출력합니다. 이런 입력을 걸러내려면 9단계의 IF 조건문을 씁니다.</div>' : '');
     }
-    if(userActed) flashOut($('#s04OutWin'));
+    if(userActed) flashOut($('#s06OutWin'));
   }
-  function on04ScreenInput(){
-    m04ErrMsg = '';
-    if(m04Executed) m04Dirty = true;
-    render04(false);
+  function on06ScreenInput(){
+    m06ErrMsg = '';
+    if(m06Executed) m06Dirty = true;
+    render06(false);
   }
-  m04Max.addEventListener('input', on04ScreenInput);
-  m04Occ.addEventListener('input', on04ScreenInput);
-  m04ExecBtn.addEventListener('click', ()=>{
-    const rawMax = String(m04Max.value).trim();
-    const rawOcc = String(m04Occ.value).trim();
+  m06Max.addEventListener('input', on06ScreenInput);
+  m06Occ.addEventListener('input', on06ScreenInput);
+  m06ExecBtn.addEventListener('click', ()=>{
+    const rawMax = String(m06Max.value).trim();
+    const rawOcc = String(m06Occ.value).trim();
     const nMax = Number(rawMax);
     const nOcc = Number(rawOcc);
     if(rawMax === '' || rawOcc === '' || !Number.isInteger(nMax) || !Number.isInteger(nOcc)){
-      m04ErrMsg = '두 숫자를 모두 입력해 주세요.';
-      render04(false);
+      m06ErrMsg = '두 숫자를 모두 입력해 주세요.';
+      render06(false);
       return;
     }
-    m04ErrMsg = '';
-    m04RanMax = nMax;
-    m04RanOcc = nOcc;
-    m04Executed = true;
-    m04Dirty = false;
-    render04(true);
+    m06ErrMsg = '';
+    m06RanMax = nMax;
+    m06RanOcc = nOcc;
+    m06Executed = true;
+    m06Dirty = false;
+    render06(true);
   });
-  $$('[data-m04]').forEach(b=>b.addEventListener('click', ()=>{
-    m04Mode = b.dataset.m04;
-    $$('[data-m04]').forEach(x=>x.classList.toggle('active', x===b));
-    render04(true);
+  $$('[data-m06]').forEach(b=>b.addEventListener('click', ()=>{
+    m06Mode = b.dataset.m06;
+    $$('[data-m06]').forEach(x=>x.classList.toggle('active', x===b));
+    render06(true);
   }));
-  render04(false);
+  render06(false);
 
   /* ==================== 07 : Self-overwrite (+1) ==================== */
   let cntVal = 0, cntPrev = null, cntSteps = 0, cntLogs = [];
-  function render05(){
+  function render07(){
     const parts = [
       { text:'gv_cnt', col:'1', mean:'② 왼쪽: 새 값 덮어쓰기', sub:'계산 결과(' + (cntSteps===0 ? '1' : cntVal) + ') 저장' },
       { text:'=', col:'0', mean:'대입 (←)', sub:'오른쪽 계산 후 왼쪽 저장' },
@@ -3274,7 +3378,7 @@ details.fold[open] summary::after{content:"접기 −";}
     }
     const lineCount = Math.max(1, cntSteps);
     const rawCode = 'DATA gv_cnt TYPE i.\n\n' + Array(lineCount).fill('gv_cnt = gv_cnt + 1.').join('\n');
-    renderAnnotatedCode($('#s05Code'), prevLines, parts, rawCode);
+    renderAnnotatedCode($('#s07Code'), prevLines, parts, rawCode);
     $('#cntStepBtn').textContent = cntSteps === 0 ? '실행 (+1)' : '한 번 더 실행 (+1)';
     $('#s07Parts').innerHTML = parts.map((p, idx)=>
       '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
@@ -3286,61 +3390,66 @@ details.fold[open] summary::after{content:"접기 −";}
     bindAnnoHover($('#s07Anno'));
     scheduleAllAnnoWires();
 
-    $('#s05Mem').innerHTML = memCard('gv_cnt', 'DATA · I', String(cntVal), cntSteps===0 ? '선언 직후 초기값 0' : cntSteps + '번째 줄 실행 후 값', cntSteps>0 ? 'changed' : '');
+    $('#s07Mem').innerHTML = memCard('gv_cnt', 'DATA · I', String(cntVal), cntSteps===0 ? '선언 직후 초기값 0' : cntSteps + '번째 줄 실행 후 값', cntSteps>0 ? 'changed' : '');
     if(cntSteps===0){
-      $('#s05Trace').innerHTML = '<div class="trace-pill">실행 전 · 위 <strong>실행 (+1)</strong> 버튼을 눌러 보세요.</div>';
+      $('#s07Trace').innerHTML = '<div class="trace-pill">실행 전 · 위 <strong>실행 (+1)</strong> 버튼을 눌러 보세요.</div>';
     } else {
-      $('#s05Trace').innerHTML =
+      $('#s07Trace').innerHTML =
         '<div class="trace-pill"><strong>' + cntSteps + '번째 줄</strong> 실행</div>' +
         '<span>→</span>' +
         '<div class="trace-pill">① 오른쪽 읽기: <strong>gv_cnt('+cntPrev+') + 1 = '+cntVal+'</strong></div>' +
         '<span>→</span>' +
         '<div class="trace-pill">② 왼쪽 덮어쓰기: <strong>gv_cnt ← '+cntVal+'</strong></div>';
     }
-    $('#s05Logs').innerHTML = cntLogs.map((l,idx)=>'<span class="log-pill">'+(idx+1)+'번째 줄: '+esc(l)+'</span>').join('');
+    $('#s07Logs').innerHTML = cntLogs.map((l,idx)=>'<span class="log-pill">'+(idx+1)+'번째 줄: '+esc(l)+'</span>').join('');
   }
   $('#cntStepBtn').addEventListener('click', ()=>{
     cntPrev = cntVal;
     cntVal = cntPrev + 1;
     cntSteps++;
     cntLogs.push(cntPrev + ' → ' + cntVal);
-    render05();
+    render07();
     if(cntSteps >= 2) markDone('07');
   });
   $('#cntResetBtn').addEventListener('click', ()=>{
     cntVal = 0; cntPrev = null; cntSteps = 0; cntLogs = [];
-    render05();
+    render07();
   });
-  render05();
+  render07();
 
   /* ==================== 08 ==================== */
-  const M06_DATA = {
+  const M08_DATA = {
     ratio: {
       cands: [
-        { k:'bad', code:'DATA gv_rate TYPE i.', sub:'정수(i) 변수 — 소수점이 사라짐', ok:false,
+        { k:'bad', code:'DATA gv_rate TYPE i.', sub:'정수(i) 변수 — 나누기에서 바로 반올림', ok:false,
           full:"DATA gv_rate TYPE i.\ngv_rate = 275 / 300 * 100.\nWRITE: / '점유율:', gv_rate.",
-          boxName:'gv_rate', boxType:'정수 (I)', boxVal:'92', boxSub:'소수점이 사라지고 반올림된 정수만 저장됨',
+          boxName:'gv_rate', boxType:'정수 (I)', boxVal:'100', boxSub:'275 / 300 = 0.916… → 1로 반올림 → 1 × 100 = 100',
+          actual:'점유율: 100', expected:'점유율: 91.67',
+          note:'정수끼리 계산하면 나눗셈을 할 때마다 그 자리에서 반올림됩니다. 275 / 300 = 0.916…이 먼저 1이 되고, 1 × 100 = 100이 저장됩니다. 92조차 아닌 100이 나오는 ABAP의 대표 함정입니다.' },
+        { k:'bad', code:'DATA gv_rate TYPE i.  (곱하기 먼저)', sub:'계산 순서만 바꿈 — 92, 소수점은 여전히 사라짐', ok:false,
+          full:"DATA gv_rate TYPE i.\ngv_rate = 275 * 100 / 300.  \" 곱하기 먼저\nWRITE: / '점유율:', gv_rate.",
+          boxName:'gv_rate', boxType:'정수 (I)', boxVal:'92', boxSub:'27500 / 300 = 91.67 → 한 번만 반올림 → 92',
           actual:'점유율: 92', expected:'점유율: 91.67',
-          note:'정수 변수(i)는 소수점을 보관할 수 없어서 91.666...을 반올림한 92만 들어갑니다.' },
+          note:'곱하기를 먼저 하면 27500 / 300 = 91.67이 한 번만 반올림되어 92가 됩니다. 중간 반올림 함정은 피했지만, 정수 변수라 소수점은 여전히 담을 수 없습니다.' },
         { k:'good', code:'DATA gv_rate TYPE p DECIMALS 2.', sub:'소수 2자리(p) 변수', ok:true,
           full:"DATA gv_rate TYPE p DECIMALS 2.\ngv_rate = 275 / 300 * 100.\nWRITE: / '점유율:', gv_rate.",
           boxName:'gv_rate', boxType:'소수 2자리 (P)', boxVal:'91.67', boxSub:'소수 둘째 자리까지 정확히 저장됨',
           actual:'점유율: 91.67', expected:'점유율: 91.67',
-          note:'TYPE p DECIMALS 2 변수 덕분에 소수점 둘째 자리까지 정확히 담겼습니다.' }
+          note:'결과 변수가 p이면 계산 전체가 p(소수) 방식으로 바뀌어 중간 반올림 없이 계산되고, 소수점 둘째 자리까지 정확히 담깁니다.' }
       ]
     },
     time: {
       cands: [
-        { k:'bad', code:'DATA gv_time TYPE i.', sub:'정수(i) 변수 — 시간이 아닌 일반 숫자로 취급', ok:false,
-          full:"DATA gv_time TYPE i.\ngv_time = '140530'.\nWRITE: / '시각:', gv_time.",
-          boxName:'gv_time', boxType:'정수 (I)', boxVal:'140530', boxSub:'값은 그대로 저장되지만 시간(14:05:30)이 아닌 정수 140,530으로 취급',
-          actual:'시각: 140,530', expected:'시각: 14:05:30',
-          note:'140530이 잘리거나 틀어지진 않지만, 개발자가 의도한 오후 2시 5분 30초(14:05:30)가 아니라 단순 정수 140,530으로 취급되어 의도와 일치하지 않습니다.' },
-        { k:'good', code:'DATA gv_time TYPE t.', sub:'시간 전용(t) 변수', ok:true,
-          full:"DATA gv_time TYPE t.\ngv_time = '140530'.\nWRITE: / '시각:', gv_time.",
-          boxName:'gv_time', boxType:'시간 6자리 (T)', boxVal:'140530', boxSub:'오후 2시 5분 30초(14:05:30) 시각으로 취급',
-          actual:'시각: 14:05:30', expected:'시각: 14:05:30',
-          note:'TYPE t 변수는 140530을 개발자 의도대로 오후 2시 5분 30초(14:05:30) 시각 형식으로 다루고 출력합니다.' }
+        { k:'bad', code:'DATA gv_time TYPE i.', sub:'정수(i) 변수 — 그냥 숫자로 더함', ok:false,
+          full:"DATA gv_time TYPE i.\ngv_time = '140530'.\ngv_time = gv_time + 3600.  \" 1시간(3600초) 뒤\nWRITE: / '시각:', gv_time.",
+          boxName:'gv_time', boxType:'정수 (I)', boxVal:'144130', boxSub:'140530 + 3600 = 144130 — 시각으로 읽으면 14:41:30',
+          actual:'시각: 144,130', expected:'시각: 15:05:30',
+          note:'정수(i)는 140530을 그냥 숫자로 보고 3600을 더해 144,130이 됩니다. 시각으로 읽어도 14:41:30이라 1시간 뒤(15:05:30)가 아닙니다.' },
+        { k:'good', code:'DATA gv_time TYPE t.', sub:'시간 전용(t) 변수 — 초 단위로 계산', ok:true,
+          full:"DATA gv_time TYPE t.\ngv_time = '140530'.\ngv_time = gv_time + 3600.  \" 1시간(3600초) 뒤\nWRITE: / '시각:', gv_time.",
+          boxName:'gv_time', boxType:'시간 6자리 (T)', boxVal:'150530', boxSub:'14:05:30 + 3600초 = 15:05:30',
+          actual:'시각: 15:05:30', expected:'시각: 15:05:30',
+          note:'TYPE t는 시각을 초 단위로 계산하므로 3600초(1시간)를 더하면 정확히 15:05:30이 되고, 출력도 HH:MM:SS 형식으로 나옵니다.' }
       ]
     },
     char: {
@@ -3358,128 +3467,128 @@ details.fold[open] summary::after{content:"접기 −";}
       ]
     }
   };
-  let m06Case = 'ratio', m06Sel = { ratio:0, time:0, char:0 }, m06Solved = { ratio:false, time:false, char:false };
-  function render06(userActed){
-    const spec = M06_DATA[m06Case];
-    const idx = m06Sel[m06Case];
+  let m08Case = 'ratio', m08Sel = { ratio:0, time:0, char:0 }, m08Solved = { ratio:false, time:false, char:false };
+  function render08(userActed){
+    const spec = M08_DATA[m08Case];
+    const idx = m08Sel[m08Case];
     const item = spec.cands[idx];
-    if(userActed && item.ok) m06Solved[m06Case] = true;
-    const solvedCnt = Object.values(m06Solved).filter(Boolean).length;
-    $('#m06ProgText').textContent = solvedCnt + ' / 3 케이스 해결';
+    if(userActed && item.ok) m08Solved[m08Case] = true;
+    const solvedCnt = Object.values(m08Solved).filter(Boolean).length;
+    $('#m08ProgText').textContent = solvedCnt + ' / 3 케이스 해결';
     if(solvedCnt === 3) markDone('08');
 
-    $('#m06Cands').innerHTML = spec.cands.map((c,i)=>
-      '<button class="cand-btn '+(c.ok?'ok':'bad')+(i===idx?' active':'')+'" type="button" data-m06idx="'+i+'">'+
+    $('#m08Cands').innerHTML = spec.cands.map((c,i)=>
+      '<button class="cand-btn '+(c.ok?'ok':'bad')+(i===idx?' active':'')+'" type="button" data-m08idx="'+i+'">'+
         esc(c.code)+'<span class="cand-sub">'+esc(c.sub)+'</span></button>'
     ).join('');
-    $$('[data-m06idx]').forEach(b=>b.addEventListener('click', ()=>{
-      m06Sel[m06Case] = parseInt(b.dataset.m06idx, 10);
-      render06(true);
+    $$('[data-m08idx]').forEach(b=>b.addEventListener('click', ()=>{
+      m08Sel[m08Case] = parseInt(b.dataset.m08idx, 10);
+      render08(true);
     }));
-    setCode($('#s06Code'), item.full, 0);
-    $('#s06Mem').innerHTML = memCard(item.boxName, item.boxType, item.boxVal, item.boxSub, item.ok ? 'changed' : 'empty');
-    $('#s06Out').innerHTML =
+    setCode($('#s08Code'), item.full, 0);
+    $('#s08Mem').innerHTML = memCard(item.boxName, item.boxType, item.boxVal, item.boxSub, item.ok ? 'changed' : 'empty');
+    $('#s08Out').innerHTML =
       cmpRow('지금 고른 코드', item.actual, item.ok ? 'good' : 'bad') +
       cmpRow('기대 출력', item.expected, '') +
       '<div class="sapfoot-note '+(item.ok?'good':'bad')+'">'+esc(item.note)+'</div>';
-    if(userActed) flashOut($('#s06OutWin'));
+    if(userActed) flashOut($('#s08OutWin'));
   }
-  $$('[data-m06case]').forEach(b=>b.addEventListener('click', ()=>{
-    m06Case = b.dataset.m06case;
-    $$('[data-m06case]').forEach(x=>x.classList.toggle('active', x===b));
-    render06(false);
+  $$('[data-m08case]').forEach(b=>b.addEventListener('click', ()=>{
+    m08Case = b.dataset.m08case;
+    $$('[data-m08case]').forEach(x=>x.classList.toggle('active', x===b));
+    render08(false);
   }));
-  render06(false);
+  render08(false);
 
   /* ==================== 09 : IF / ELSE Basics ==================== */
-  const m09aNum = $('#m09aNum'), m09aExecBtn = $('#m09aExecBtn');
-  let m09aExecuted = false, m09aDirty = false, m09aRanVal = null, m09aErrMsg = '', m09aSawTrue = false, m09aSawFalse = false;
-  (function init09aStage1(){
+  const m09Num = $('#m09Num'), m09ExecBtn = $('#m09ExecBtn');
+  let m09Executed = false, m09Dirty = false, m09RanVal = null, m09ErrMsg = '', m09SawTrue = false, m09SawFalse = false;
+  (function init09Stage1(){
     const parts = [
       { text:'IF', col:'0', mean:'조건 시작', sub:'조건 검사 시작' },
       { text:'pa_num', col:'1', mean:'비교할 변수', sub:'입력받은 숫자' },
       { text:'=', col:'2', mean:'같은지 비교', sub:'저장이 아닌 비교' },
       { text:'0.', col:'3', mean:'비교 기준값', sub:'0과 같으면 참' }
     ];
-    renderAnnotatedCode($('#s09aTopCode'), [], parts, "IF pa_num = 0.");
-    $('#s09aParts').innerHTML = parts.map((p, idx)=>
+    renderAnnotatedCode($('#s09TopCode'), [], parts, "IF pa_num = 0.");
+    $('#s09Parts').innerHTML = parts.map((p, idx)=>
       '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
         '<div class="cp-tok">'+esc(p.text)+'</div>' +
         '<div class="cp-mean">'+esc(p.mean)+'</div>' +
         '<div class="cp-sub">'+esc(p.sub)+'</div>' +
       '</div>'
     ).join('');
-    bindAnnoHover($('#s09aAnno'));
+    bindAnnoHover($('#s09Anno'));
     scheduleAllAnnoWires();
   })();
-  function render09a(userActed){
-    const runStateEl = $('#m09aRunState');
-    if(!m09aExecuted){
+  function render09(userActed){
+    const runStateEl = $('#m09RunState');
+    if(!m09Executed){
       runStateEl.className = 'sscr-run-state';
       runStateEl.textContent = '입력 후 실행 (F8)';
-    } else if(m09aDirty){
+    } else if(m09Dirty){
       runStateEl.className = 'sscr-run-state warn';
       runStateEl.textContent = '수정됨 · 다시 실행 (F8)';
     } else {
       runStateEl.className = 'sscr-run-state good';
       runStateEl.textContent = '실행됨';
     }
-    $('#m09aErr').textContent = m09aErrMsg;
+    $('#m09Err').textContent = m09ErrMsg;
 
     const fullCode = "PARAMETERS pa_num TYPE i.\n\nIF pa_num = 0.\n  WRITE / '0을 입력했습니다.'.\nELSE.\n  WRITE / '0이 아닌 숫자입니다.'.\nENDIF.";
-    const isZero = m09aExecuted && m09aRanVal === 0;
-    const hl = !m09aExecuted ? undefined : (isZero ? [2, 3, 6] : [2, 4, 5, 6]);
-    setCode($('#s09aCode'), fullCode, hl);
+    const isZero = m09Executed && m09RanVal === 0;
+    const hl = !m09Executed ? undefined : (isZero ? [2, 3, 6] : [2, 4, 5, 6]);
+    setCode($('#s09Code'), fullCode, hl);
 
-    $('#s09aBranchBadges').innerHTML =
-      '<span class="log-pill">' + (m09aSawTrue ? '✓ ' : '') + '참(0) 실행 확인</span>' +
-      '<span class="log-pill">' + (m09aSawFalse ? '✓ ' : '') + '거짓(0 아님) 실행 확인</span>';
+    $('#s09BranchBadges').innerHTML =
+      '<span class="log-pill">' + (m09SawTrue ? '✓ ' : '') + '참(0) 실행 확인</span>' +
+      '<span class="log-pill">' + (m09SawFalse ? '✓ ' : '') + '거짓(0 아님) 실행 확인</span>';
 
-    if(!m09aExecuted){
-      $('#s09aFlow').textContent = '실행 (F8) 대기 중';
-      $('#s09aOut').innerHTML = '<div class="sapfoot-note warn">2번에서 숫자(예: 0 또는 5) 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
+    if(!m09Executed){
+      $('#s09Flow').textContent = '실행 (F8) 대기 중';
+      $('#s09Out').innerHTML = '<div class="sapfoot-note warn">2번에서 숫자(예: 0 또는 5) 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
     } else {
       const msg = isZero ? '0을 입력했습니다.' : '0이 아닌 숫자입니다.';
-      $('#s09aFlow').textContent = isZero
+      $('#s09Flow').textContent = isZero
         ? 'pa_num(0) = 0 → 참(TRUE) → IF 안쪽 실행'
-        : 'pa_num(' + m09aRanVal + ') = 0 → 거짓(FALSE) → ELSE 안쪽 실행';
-      $('#s09aOut').innerHTML =
+        : 'pa_num(' + m09RanVal + ') = 0 → 거짓(FALSE) → ELSE 안쪽 실행';
+      $('#s09Out').innerHTML =
         cmpRow(isZero ? '참(IF) 실행' : '거짓(ELSE) 실행', msg, 'good') +
-        '<div class="sapfoot-note ' + (m09aSawTrue && m09aSawFalse ? 'good' : 'warn') + '">' +
-          (m09aSawTrue && m09aSawFalse
+        '<div class="sapfoot-note ' + (m09SawTrue && m09SawFalse ? 'good' : 'warn') + '">' +
+          (m09SawTrue && m09SawFalse
             ? '참(0)과 거짓(0 아님) 두 갈래를 모두 확인했습니다!'
-            : (m09aSawTrue ? '이번엔 0이 아닌 숫자(예: 5)를 넣어 ELSE 갈래도 확인해 보세요.' : '이번엔 0을 넣어 IF 갈래도 확인해 보세요.')) +
+            : (m09SawTrue ? '이번엔 0이 아닌 숫자(예: 5)를 넣어 ELSE 갈래도 확인해 보세요.' : '이번엔 0을 넣어 IF 갈래도 확인해 보세요.')) +
         '</div>';
-      if(userActed && m09aSawTrue && m09aSawFalse) markDone('09');
+      if(userActed && m09SawTrue && m09SawFalse) markDone('09');
     }
   }
-  m09aNum.addEventListener('input', ()=>{
-    m09aErrMsg = '';
-    if(m09aExecuted) m09aDirty = true;
-    render09a(false);
+  m09Num.addEventListener('input', ()=>{
+    m09ErrMsg = '';
+    if(m09Executed) m09Dirty = true;
+    render09(false);
   });
-  m09aExecBtn.addEventListener('click', ()=>{
-    const raw = String(m09aNum.value).trim();
+  m09ExecBtn.addEventListener('click', ()=>{
+    const raw = String(m09Num.value).trim();
     const num = Number(raw);
     if(raw === '' || !Number.isInteger(num)){
-      m09aErrMsg = '정수를 입력해 주세요.';
-      render09a(false);
+      m09ErrMsg = '정수를 입력해 주세요.';
+      render09(false);
       return;
     }
-    m09aErrMsg = '';
-    m09aRanVal = num;
-    m09aExecuted = true;
-    m09aDirty = false;
-    if(num === 0) m09aSawTrue = true;
-    else m09aSawFalse = true;
-    render09a(true);
+    m09ErrMsg = '';
+    m09RanVal = num;
+    m09Executed = true;
+    m09Dirty = false;
+    if(num === 0) m09SawTrue = true;
+    else m09SawFalse = true;
+    render09(true);
   });
-  render09a(false);
+  render09(false);
 
   /* ==================== 10 : Flow Control (ELSE / RETURN) ==================== */
-  let m07Mode = 'cont', f5PC = 4, f5Logs = [], f5Done = false, f5Dump = false;
+  let m10Mode = 'cont', f5PC = 4, f5Logs = [], f5Done = false, f5Dump = false;
   let f5NumVal = 0, f5DenVal = 0, f5RateStr = '0.00', f5NumSet = false, f5DenSet = false;
-  function get07Lines(){
+  function get10Lines(){
     const head = [
       "DATA: gv_num  TYPE i,             \" 분자",
       "      gv_den  TYPE i,             \" 분모",
@@ -3491,14 +3600,14 @@ details.fold[open] summary::after{content:"접기 −";}
       "IF gv_den = 0.",
       "  WRITE / '분모가 0이라 계산할 수 없습니다.'."
     ];
-    if(m07Mode==='cont'){
+    if(m10Mode==='cont'){
       return head.concat([
         "ENDIF.  \" RETURN이 없어 아래로 그대로 진행",
         "gv_rate = gv_num / gv_den * 100.",
         "WRITE: / '백분율:', gv_rate, '%'."
       ]);
     }
-    if(m07Mode==='ret'){
+    if(m10Mode==='ret'){
       return head.concat([
         "  RETURN.  \" 백분율 계산을 수행하지 않고 즉시 종료",
         "ENDIF.",
@@ -3513,7 +3622,7 @@ details.fold[open] summary::after{content:"접기 −";}
       "ENDIF."
     ]);
   }
-  function step07(){
+  function step10(){
     if(f5Done) return false;
     if(f5PC===4){
       f5NumVal = 10; f5NumSet = true;
@@ -3528,8 +3637,8 @@ details.fold[open] summary::after{content:"접기 −";}
       f5PC = 8;
     } else if(f5PC===8){
       f5Logs.push('화면 출력: 분모가 0이라 계산할 수 없습니다.');
-      f5PC = (m07Mode==='else') ? 12 : 9;
-    } else if(m07Mode==='cont'){
+      f5PC = (m10Mode==='else') ? 12 : 9;
+    } else if(m10Mode==='cont'){
       if(f5PC===9){
         f5Logs.push('ENDIF 통과 → RETURN이 없어 아래 백분율 계산으로 내려갑니다');
         f5PC = 10;
@@ -3537,66 +3646,66 @@ details.fold[open] summary::after{content:"접기 −";}
         f5Dump = true; f5Done = true;
         f5Logs.push('덤프 발생! 10 / 0 계산 중 오류 (CX_SY_ZERODIVIDE)');
       }
-    } else if(m07Mode==='ret'){
+    } else if(m10Mode==='ret'){
       f5Logs.push('RETURN 실행 — 백분율 계산을 수행하지 않고 즉시 종료!');
       f5Done = true; markDone('10');
     } else {
       f5Logs.push('ELSE의 백분율 계산을 건너뛰고 ENDIF 도달 — 안전하게 진행!');
       f5Done = true; markDone('10');
     }
-    render07();
+    render10();
     return true;
   }
-  function reset07(){
+  function reset10(){
     f5PC = 4; f5Logs = []; f5Done = false; f5Dump = false;
     f5NumVal = 0; f5DenVal = 0; f5RateStr = '0.00';
     f5NumSet = false; f5DenSet = false;
-    render07();
+    render10();
   }
-  function render07(){
-    const lines = get07Lines();
-    setCode($('#m07Code'), lines.join('\n'), f5Done ? undefined : f5PC);
-    const arrow = $('#m07Arrow');
+  function render10(){
+    const lines = get10Lines();
+    setCode($('#m10Code'), lines.join('\n'), f5Done ? undefined : f5PC);
+    const arrow = $('#m10Arrow');
     if(f5Dump){
       arrow.className = 'arrow-box bad';
       arrow.textContent = '덤프 발생! IF ~ ENDIF 사이에 RETURN이 없어 아래 백분율 계산(10 / 0)을 실행하다 오류가 발생했습니다.';
-    } else if(f5Done && m07Mode==='ret'){
+    } else if(f5Done && m10Mode==='ret'){
       arrow.className = 'arrow-box good';
       arrow.textContent = '정상 종료! RETURN으로 분모가 0일 때 백분율 계산을 수행하지 않고 즉시 종료했습니다.';
-    } else if(f5Done && m07Mode==='else'){
+    } else if(f5Done && m10Mode==='else'){
       arrow.className = 'arrow-box good';
       arrow.textContent = '정상 진행! RETURN을 쓰지 않아도 ELSE의 백분율 계산을 건너뛰고 ENDIF 이후로 안전하게 진행했습니다.';
     } else {
       arrow.className = 'arrow-box';
       arrow.textContent = '현재 줄: ' + lines[f5PC].trim();
     }
-    $('#m07Mem').innerHTML =
+    $('#m10Mem').innerHTML =
       memCard('gv_num', 'DATA · I (분자)', String(f5NumVal), f5NumSet ? '분자 = 10' : '초기값', f5NumSet ? 'changed' : 'empty') +
       memCard('gv_den', 'DATA · I (분모)', String(f5DenVal), f5DenSet ? '분모 = 0' : '초기값', f5DenSet ? 'empty changed' : 'empty') +
       memCard('gv_rate', 'DATA · P DECIMALS 2', f5Dump ? 'DUMP!' : f5RateStr, f5Dump ? '0으로 나누기 오류' : '초기값 (미계산)', 'empty');
-    $('#m07Out').innerHTML = f5Logs.length
+    $('#m10Out').innerHTML = f5Logs.length
       ? f5Logs.map((l,i)=>cmpRow((i+1)+'단계', l, l.indexOf('덤프')>=0?'bad':(l.indexOf('안전')>=0||l.indexOf('RETURN')>=0?'good':''))).join('')
       : '<div class="sapfoot-note"><strong>한 줄씩 실행 (F5)</strong> 또는 <strong>끝까지 실행</strong>을 눌러 실행 흐름을 확인해 보세요.</div>';
   }
-  $('#f5StepBtn').addEventListener('click', step07);
-  $('#f5AllBtn').addEventListener('click', ()=>{ let g=0; while(!f5Done && g<15){ if(!step07()) break; g++; } });
-  $('#f5ResetBtn').addEventListener('click', reset07);
-  $$('[data-m07]').forEach(b=>b.addEventListener('click', ()=>{
-    m07Mode = b.dataset.m07;
-    $$('[data-m07]').forEach(x=>x.classList.toggle('active', x===b));
-    reset07();
+  $('#f5StepBtn').addEventListener('click', step10);
+  $('#f5AllBtn').addEventListener('click', ()=>{ let g=0; while(!f5Done && g<15){ if(!step10()) break; g++; } });
+  $('#f5ResetBtn').addEventListener('click', reset10);
+  $$('[data-m10]').forEach(b=>b.addEventListener('click', ()=>{
+    m10Mode = b.dataset.m10;
+    $$('[data-m10]').forEach(x=>x.classList.toggle('active', x===b));
+    reset10();
   }));
-  render07();
+  render10();
 
   /* ==================== 08 ==================== */
-  const m08Hour = $('#m08Hour');
-  let m08Op = 'gt', m08Logic = 'OR';
-  function eval08(h){
-    const c1 = m08Op==='ge' ? (h >= 8) : (h > 8);
+  const m11Hour = $('#m11Hour');
+  let m11Op = 'gt', m11Logic = 'OR';
+  function eval11(h){
+    const c1 = m11Op==='ge' ? (h >= 8) : (h > 8);
     const c2 = (h <= 12);
-    return m08Logic==='AND' ? (c1 && c2) : (c1 || c2);
+    return m11Logic==='AND' ? (c1 && c2) : (c1 || c2);
   }
-  function build08HLineCard(logicType, sym, h, isSelected){
+  function build11HLineCard(logicType, sym, h, isSelected){
     const isGe = (sym === '>=');
     const isAnd = (logicType === 'AND');
     const c1 = isGe ? (h >= 8) : (h > 8);
@@ -3669,7 +3778,7 @@ details.fold[open] summary::after{content:"접기 −";}
         '<line x1="104" y1="166" x2="396" y2="166" stroke="var(--muted)" stroke-width="1.5"/>' +
         ticksSvg +
       '</svg>';
-    return '<div class="hline-card'+(isSelected?' active':'')+'" data-m08card="'+logicType+'">' +
+    return '<div class="hline-card'+(isSelected?' active':'')+'" data-m11card="'+logicType+'">' +
       '<div class="hline-head"><code>pa_hour '+esc(sym)+' 8 '+logicType+' pa_hour &lt;= 12.</code><span class="hline-pill '+pillCls+'">'+pillTxt+'</span></div>' +
       svg +
       '<div class="hline-foot">' +
@@ -3678,64 +3787,64 @@ details.fold[open] summary::after{content:"접기 −";}
       '</div>' +
     '</div>';
   }
-  function render08(userActed){
-    const rawH = parseInt(m08Hour.value, 10);
+  function render11(userActed){
+    const rawH = parseInt(m11Hour.value, 10);
     const h = Number.isNaN(rawH) ? 0 : rawH;
-    const sym = m08Op==='ge' ? '>=' : '>';
-    const code = "IF pa_hour " + sym + " 8 " + m08Logic + " pa_hour <= 12.\n  WRITE / '정상 근무 승인'.\nELSE.\n  WRITE / '근무 시간 기준 미달/초과'.\nENDIF.";
-    setCode($('#m08Code'), code, 0);
-    const hCmp = $('#m08HLineCompare');
+    const sym = m11Op==='ge' ? '>=' : '>';
+    const code = "IF pa_hour " + sym + " 8 " + m11Logic + " pa_hour <= 12.\n  WRITE / '정상 근무 승인'.\nELSE.\n  WRITE / '근무 시간 기준 미달/초과'.\nENDIF.";
+    setCode($('#m11Code'), code, 0);
+    const hCmp = $('#m11HLineCompare');
     if(hCmp){
-      hCmp.innerHTML = build08HLineCard('OR', sym, h, m08Logic==='OR') + build08HLineCard('AND', sym, h, m08Logic==='AND');
-      $$('[data-m08card]', hCmp).forEach(card=>card.addEventListener('click', ()=>{
-        m08Logic = card.dataset.m08card;
-        $$('[data-m08logic]').forEach(x=>x.classList.toggle('active', x.dataset.m08logic === m08Logic));
-        render08(true);
+      hCmp.innerHTML = build11HLineCard('OR', sym, h, m11Logic==='OR') + build11HLineCard('AND', sym, h, m11Logic==='AND');
+      $$('[data-m11card]', hCmp).forEach(card=>card.addEventListener('click', ()=>{
+        m11Logic = card.dataset.m11card;
+        $$('[data-m11logic]').forEach(x=>x.classList.toggle('active', x.dataset.m11logic === m11Logic));
+        render11(true);
       }));
     }
     let cells = '';
     for(let x=0; x<=12; x++){
-      const pass = eval08(x);
+      const pass = eval11(x);
       cells += '<div class="nl-cell '+(pass?'pass':'fail')+(x===h?' curr':'')+'">'+x+'h<span class="nl-sub">'+(pass?'승인':'반려')+'</span></div>';
     }
     $('#numLine').innerHTML = cells;
-    const okCfg = (m08Op==='ge' && m08Logic==='AND');
-    const curPass = eval08(h);
+    const okCfg = (m11Op==='ge' && m11Logic==='AND');
+    const curPass = eval11(h);
     const expectPass = (h >= 8 && h <= 12);
     const note = okCfg
       ? '정확해요! 8h부터 12h까지(8, 9, 10, 11, 12)만 승인되도록 딱 맞아떨어졌습니다.'
-      : (m08Logic==='OR' ? 'OR 때문에 0~7시간은 <= 12가 참, 13시간 이상은 ' + sym + ' 8이 참이라 수평선 전체가 통과돼 버렸어요!' : '8시간이 > 8에 걸려 반려되고 있어요. >= 8로 바꿔 보세요.');
-    $('#m08Out').innerHTML =
+      : (m11Logic==='OR' ? 'OR 때문에 0~7시간은 <= 12가 참, 13시간 이상은 ' + sym + ' 8이 참이라 수평선 전체가 통과돼 버렸어요!' : '8시간이 > 8에 걸려 반려되고 있어요. >= 8로 바꿔 보세요.');
+    $('#m11Out').innerHTML =
       cmpRow('지금 고른 코드 ('+h+'h)', curPass ? '정상 근무 승인' : '근무 시간 기준 미달/초과', curPass===expectPass && okCfg ? 'good' : (curPass!==expectPass?'bad':'warn')) +
       cmpRow('목표 기준 (8~12h)', expectPass ? '정상 근무 승인' : '근무 시간 기준 미달/초과', '') +
       '<div class="sapfoot-note '+(okCfg?'good':'warn')+'">'+esc(note)+'</div>';
     if(okCfg && userActed) markDone('11');
   }
-  m08Hour.addEventListener('input', ()=>{
-    $$('[data-m08h]').forEach(x=>x.classList.toggle('active', x.dataset.m08h === String(m08Hour.value).trim()));
-    render08(true);
+  m11Hour.addEventListener('input', ()=>{
+    $$('[data-m11h]').forEach(x=>x.classList.toggle('active', x.dataset.m11h === String(m11Hour.value).trim()));
+    render11(true);
   });
-  $$('[data-m08h]').forEach(b=>b.addEventListener('click', ()=>{
-    m08Hour.value = b.dataset.m08h;
-    $$('[data-m08h]').forEach(x=>x.classList.toggle('active', x===b));
-    render08(true);
+  $$('[data-m11h]').forEach(b=>b.addEventListener('click', ()=>{
+    m11Hour.value = b.dataset.m11h;
+    $$('[data-m11h]').forEach(x=>x.classList.toggle('active', x===b));
+    render11(true);
   }));
-  $$('[data-m08op]').forEach(b=>b.addEventListener('click', ()=>{
-    m08Op = b.dataset.m08op;
-    $$('[data-m08op]').forEach(x=>x.classList.toggle('active', x===b));
-    render08(true);
+  $$('[data-m11op]').forEach(b=>b.addEventListener('click', ()=>{
+    m11Op = b.dataset.m11op;
+    $$('[data-m11op]').forEach(x=>x.classList.toggle('active', x===b));
+    render11(true);
   }));
-  $$('[data-m08logic]').forEach(b=>b.addEventListener('click', ()=>{
-    m08Logic = b.dataset.m08logic;
-    $$('[data-m08logic]').forEach(x=>x.classList.toggle('active', x===b));
-    render08(true);
+  $$('[data-m11logic]').forEach(b=>b.addEventListener('click', ()=>{
+    m11Logic = b.dataset.m11logic;
+    $$('[data-m11logic]').forEach(x=>x.classList.toggle('active', x===b));
+    render11(true);
   }));
-  render08(false);
+  render11(false);
 
   /* ==================== 09 ==================== */
-  const m09Max = $('#m09Max'), m09Occ = $('#m09Occ');
-  let m09Order = 'wide';
-  function get09Branches(orderType, rate){
+  const m12Max = $('#m12Max'), m12Occ = $('#m12Occ');
+  let m12Order = 'wide';
+  function get12Branches(orderType, rate){
     return orderType==='wide'
       ? [
           { cond:'gv_rate >= 80', test:rate>=80, msg:'주의(80% 이상)' },
@@ -3748,8 +3857,8 @@ details.fold[open] summary::after{content:"접기 −";}
           { cond:'ELSE', test:true, msg:'여유' }
         ];
   }
-  function build09FlowCard(orderType, rate, isSelected){
-    const brs = get09Branches(orderType, rate);
+  function build12FlowCard(orderType, rate, isSelected){
+    const brs = get12Branches(orderType, rate);
     const hitIdx = brs[0].test ? 0 : (brs[1].test ? 1 : 2);
     const actualMsg = brs[hitIdx].msg;
     const isTrap = (orderType === 'wide' && rate >= 95);
@@ -3857,7 +3966,7 @@ details.fold[open] summary::after{content:"접기 −";}
         '<text x="126" y="279" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">ENDIF.</text>' +
       '</svg>';
 
-    return '<div class="flow-card'+(isSelected?' active':'')+'" data-m09card="'+orderType+'" data-path-state="'+pathState+'">' +
+    return '<div class="flow-card'+(isSelected?' active':'')+'" data-m12card="'+orderType+'" data-path-state="'+pathState+'">' +
       '<div class="hline-head"><code>'+esc(headExpr)+'</code><span class="hline-pill '+pillCls+'">'+pillTxt+'</span></div>' +
       svg +
       '<div class="hline-foot">' +
@@ -3866,29 +3975,45 @@ details.fold[open] summary::after{content:"접기 −";}
       '</div>' +
     '</div>';
   }
-  function render09(userActed){
-    const mx = Math.max(1, parseInt(m09Max.value, 10) || 100);
-    const oc = parseInt(m09Occ.value, 10) || 0;
-    const rate = Math.round(oc / mx * 1000) / 10;
-    const branches = get09Branches(m09Order, rate);
-    const code = "gv_rate = pa_occ / pa_max * 100. \" 현재 " + rate + "%\n" +
+  function render12(userActed){
+    const mxRaw = parseInt(m12Max.value, 10);
+    const mx = Number.isNaN(mxRaw) ? 100 : mxRaw;
+    const oc = parseInt(m12Occ.value, 10) || 0;
+    const head12 =
+      "PARAMETERS: pa_max TYPE i,\n            pa_occ TYPE i.\n" +
+      "DATA gv_rate TYPE p DECIMALS 1.  \" 정수(i)면 95 / 100이 1로 반올림 (8단계)\n\n" +
+      "IF pa_max <= 0.                   \" 0 나누기 방지 (10단계)\n" +
+      "  WRITE / '전체 좌석은 1 이상이어야 합니다.'.\n  RETURN.\nENDIF.\n\n";
+    if(mx <= 0){
+      setCode($('#m12Code'), head12 + "gv_rate = pa_occ * 100 / pa_max.\n\" ... (여기까지 오지 않음)", [4, 5, 6, 7]);
+      const fc = $('#m12FlowCompare');
+      if(fc) fc.innerHTML = '<div class="sapfoot-note warn" style="grid-column:1/-1;">PA_MAX가 0 이하라서 <code>IF pa_max &lt;= 0.</code>에서 <code>RETURN</code>으로 끝납니다. 등급 판정까지 내려가지 않습니다.</div>';
+      $('#m12Flow').innerHTML = '';
+      $('#m12Out').innerHTML =
+        cmpRow('지금 입력 (pa_max=' + mx + ')', '전체 좌석은 1 이상이어야 합니다.', 'warn') +
+        '<div class="sapfoot-note warn">이 검사가 없으면 pa_occ * 100 / 0을 계산하다 10단계와 같은 0 나누기 덤프(CX_SY_ZERODIVIDE)가 납니다.</div>';
+      return;
+    }
+    const rate = Math.round(oc * 1000 / mx) / 10;
+    const branches = get12Branches(m12Order, rate);
+    const code = head12 + "gv_rate = pa_occ * 100 / pa_max.  \" 현재 " + rate + "%\n" +
       "IF " + branches[0].cond + ".\n  WRITE / '" + branches[0].msg + "'.\n" +
       "ELSEIF " + branches[1].cond + ".\n  WRITE / '" + branches[1].msg + "'.\n" +
       "ELSE.\n  WRITE / '" + branches[2].msg + "'.\nENDIF.";
-    setCode($('#m09Code'), code, undefined);
+    setCode($('#m12Code'), code, undefined);
 
-    const flowCmp = $('#m09FlowCompare');
+    const flowCmp = $('#m12FlowCompare');
     if(flowCmp){
-      flowCmp.innerHTML = build09FlowCard('wide', rate, m09Order==='wide') + build09FlowCard('narrow', rate, m09Order==='narrow');
-      $$('[data-m09card]', flowCmp).forEach(card=>card.addEventListener('click', ()=>{
-        m09Order = card.dataset.m09card;
-        $$('[data-m09]').forEach(x=>x.classList.toggle('active', x.dataset.m09 === m09Order));
-        render09(true);
+      flowCmp.innerHTML = build12FlowCard('wide', rate, m12Order==='wide') + build12FlowCard('narrow', rate, m12Order==='narrow');
+      $$('[data-m12card]', flowCmp).forEach(card=>card.addEventListener('click', ()=>{
+        m12Order = card.dataset.m12card;
+        $$('[data-m12]').forEach(x=>x.classList.toggle('active', x.dataset.m12 === m12Order));
+        render12(true);
       }));
     }
 
     let hitFound = false, actualMsg = '';
-    $('#m09Flow').innerHTML = branches.map((br, idx)=>{
+    $('#m12Flow').innerHTML = branches.map((br, idx)=>{
       const kw = idx===0 ? 'IF ' : (idx===1 ? 'ELSEIF ' : '');
       if(hitFound){
         return '<div class="branch-row skip"><span>'+esc(kw + br.cond)+' → '+esc(br.msg)+'</span><span class="branch-badge">도달 못 함</span></div>';
@@ -3901,65 +4026,65 @@ details.fold[open] summary::after{content:"접기 −";}
     }).join('');
 
     const expectMsg = rate >= 95 ? '만석 임박(95% 이상)' : (rate >= 80 ? '주의(80% 이상)' : '여유');
-    const ok = (m09Order==='narrow');
+    const ok = (m12Order==='narrow');
     const note = ok
       ? '정확해요! 좁은 조건(95% 이상)이 위에 있어서 95%일 때도 만석 임박을 정확히 잡아냅니다.'
       : (rate>=95 ? '95%인데도 위의 >= 80이 먼저 TRUE가 되어 아래 95% 칸에는 영영 도달하지 못해요!' : '현재 점유율에서는 같아 보이지만 95%를 넣어 보면 넓은 조건을 먼저 둔 실수가 바로 드러납니다.');
-    $('#m09Out').innerHTML =
+    $('#m12Out').innerHTML =
       cmpRow('지금 고른 순서 ('+rate+'%)', actualMsg, ok ? 'good' : (actualMsg!==expectMsg?'bad':'warn')) +
       cmpRow('기대 출력', expectMsg, '') +
       '<div class="sapfoot-note '+(ok?'good':'warn')+'">'+esc(note)+'</div>';
     if(ok && userActed) markDone('12');
   }
-  m09Max.addEventListener('input', ()=>render09(true));
-  m09Occ.addEventListener('input', ()=>render09(true));
-  $$('[data-m09pre]').forEach(b=>b.addEventListener('click', ()=>{
-    const p = b.dataset.m09pre.split(',');
-    m09Max.value = p[0]; m09Occ.value = p[1];
-    $$('[data-m09pre]').forEach(x=>x.classList.toggle('active', x===b));
-    render09(true);
+  m12Max.addEventListener('input', ()=>render12(true));
+  m12Occ.addEventListener('input', ()=>render12(true));
+  $$('[data-m12pre]').forEach(b=>b.addEventListener('click', ()=>{
+    const p = b.dataset.m12pre.split(',');
+    m12Max.value = p[0]; m12Occ.value = p[1];
+    $$('[data-m12pre]').forEach(x=>x.classList.toggle('active', x===b));
+    render12(true);
   }));
-  $$('[data-m09]').forEach(b=>b.addEventListener('click', ()=>{
-    m09Order = b.dataset.m09;
-    $$('[data-m09]').forEach(x=>x.classList.toggle('active', x===b));
-    render09(true);
+  $$('[data-m12]').forEach(b=>b.addEventListener('click', ()=>{
+    m12Order = b.dataset.m12;
+    $$('[data-m12]').forEach(x=>x.classList.toggle('active', x===b));
+    render12(true);
   }));
-  render09(false);
+  render12(false);
 
   /* ==================== 10 ==================== */
-  const m10Cnt = $('#m10Cnt');
-  let m10T = 'lit', m10W = 'lit', m10Idx = 0, m10Lines = [], m10Timer = null;
-  function stop10Timer(){ if(m10Timer){ clearInterval(m10Timer); m10Timer=null; } }
-  function get10MaxLoops(){
-    const c = parseInt(m10Cnt.value, 10) || 0;
-    return m10T==='var' ? Math.max(0, c) : 5;
+  const m13Cnt = $('#m13Cnt');
+  let m13T = 'lit', m13W = 'lit', m13Idx = 0, m13Lines = [], m13Timer = null;
+  function stop13Timer(){ if(m13Timer){ clearInterval(m13Timer); m13Timer=null; } }
+  function get13MaxLoops(){
+    const c = parseInt(m13Cnt.value, 10) || 0;
+    return m13T==='var' ? Math.max(0, c) : 5;
   }
-  function step10(userActed){
-    const maxL = get10MaxLoops();
-    if(m10Idx >= maxL){ stop10Timer(); render10(); return; }
-    m10Idx++;
-    const line = m10W==='sys' ? (m10Idx + ' 번 좌석') : '1번 좌석';
-    m10Lines.push(line);
-    if(userActed && m10T==='var' && m10W==='sys') markDone('13');
-    render10();
+  function step13(userActed){
+    const maxL = get13MaxLoops();
+    if(m13Idx >= maxL){ stop13Timer(); render13(); return; }
+    m13Idx++;
+    const line = m13W==='sys' ? (padI(m13Idx) + ' 번 좌석') : '1번 좌석';
+    m13Lines.push(line);
+    if(userActed && m13T==='var' && m13W==='sys') markDone('13');
+    render13();
   }
-  function reset10(){ stop10Timer(); m10Idx=0; m10Lines=[]; render10(); }
-  function build10FlowSvg(c, maxL){
-    const loopState = maxL===0 ? 'zero' : (m10Idx===0 ? 'ready' : (m10Idx>=maxL ? 'done' : 'running'));
-    const nextIdx = m10Idx + 1;
+  function reset13(){ stop13Timer(); m13Idx=0; m13Lines=[]; render13(); }
+  function build13FlowSvg(c, maxL){
+    const loopState = maxL===0 ? 'zero' : (m13Idx===0 ? 'ready' : (m13Idx>=maxL ? 'done' : 'running'));
+    const nextIdx = m13Idx + 1;
     const isZero = loopState==='zero';
     const isRun = loopState==='running';
     const isDone = loopState==='done';
     const isReady = loopState==='ready';
 
-    const exprHead = m10T==='var' ? 'DO pa_cnt TIMES. ~ ENDDO.' : 'DO 5 TIMES. ~ ENDDO.';
+    const exprHead = m13T==='var' ? 'DO pa_cnt TIMES. ~ ENDDO.' : 'DO 5 TIMES. ~ ENDDO.';
     const pillCls = isZero ? 'warn' : (isDone ? 'good' : (isRun ? 'good' : 'warn'));
-    const pillTxt = isZero ? '0회 · 건너뜀' : (isReady ? '실행 전' : (isDone ? '반복 완료 ('+m10Idx+'/'+maxL+')' : m10Idx+' / '+maxL+' 바퀴 실행 중'));
+    const pillTxt = isZero ? '0회 · 건너뜀' : (isReady ? '실행 전' : (isDone ? '반복 완료 ('+m13Idx+'/'+maxL+')' : m13Idx+' / '+maxL+' 바퀴 실행 중'));
 
-    const startLbl = m10T==='var' ? 'DO pa_cnt ('+c+') TIMES.' : 'DO 5 TIMES.';
+    const startLbl = m13T==='var' ? 'DO pa_cnt ('+c+') TIMES.' : 'DO 5 TIMES.';
     const dCol = isZero ? 'var(--warn)' : (isDone ? 'var(--good)' : 'var(--accent)');
     const dBg = isZero ? 'var(--warn-soft)' : 'var(--surface)';
-    const trueActive = isRun || (isDone && m10Idx > 0);
+    const trueActive = isRun || (isDone && m13Idx > 0);
     const bodyCol = trueActive ? 'var(--accent)' : 'var(--line)';
     const bodyBg = trueActive ? 'var(--accent-soft)' : 'var(--surface-subtle)';
     const bodyTxt = trueActive ? 'var(--ink)' : 'var(--muted)';
@@ -3976,9 +4101,9 @@ details.fold[open] summary::after{content:"접기 −";}
     const loopBackW = loopBackActive ? '2.5' : '1.5';
     const loopBackDash = isZero ? ' stroke-dasharray="4,3"' : (loopBackActive ? '' : ' stroke-dasharray="4,3"');
 
-    const bodyCode = m10W==='sys' ? 'NEW-LINE. / WRITE sy-index.' : "WRITE / '1번 좌석'.";
-    const bodyOut = m10Idx>0
-      ? '방금 출력: "'+(m10W==='sys' ? (m10Idx+' 번 좌석') : '1번 좌석')+'"'
+    const bodyCode = m13W==='sys' ? "WRITE: / sy-index, '번 좌석'." : "WRITE / '1번 좌석'.";
+    const bodyOut = m13Idx>0
+      ? '방금 출력: "'+(m13W==='sys' ? (m13Idx+' 번 좌석') : '1번 좌석')+'"'
       : (isZero ? '실행되지 않고 통과' : '대기 중 (한 바퀴씩 돌기 클릭)');
     const condText = isZero ? (maxL===0 && c<0 ? c+'회 (0 이하)' : '0 <= 0 → FALSE') : (isDone ? '다음('+nextIdx+') <= '+maxL+'? FALSE' : '다음('+nextIdx+') <= '+maxL+'?');
     const footText = isZero
@@ -3987,7 +4112,7 @@ details.fold[open] summary::after{content:"접기 −";}
           ? '조건(1 <= '+maxL+')을 통과하면 안쪽 코드를 실행한 뒤 ENDDO.에서 다시 위로 올라갑니다.'
           : (isDone
               ? '총 '+maxL+'바퀴를 모두 돌아 조건('+(maxL+1)+' <= '+maxL+')이 거짓이 되어 ENDDO.로 종료했습니다.'
-              : m10Idx+'번째 바퀴를 실행하고 ENDDO.를 만나 다음 반복차수('+(m10Idx+1)+'회) 검사를 위해 위로 돌아갑니다.'));
+              : m13Idx+'번째 바퀴를 실행하고 ENDDO.를 만나 다음 반복차수('+(m13Idx+1)+'회) 검사를 위해 위로 돌아갑니다.'));
 
     const svg =
       '<svg class="flow-svg" viewBox="0 0 430 320" role="img" aria-label="'+esc(exprHead)+' 반복문 순서도">' +
@@ -4013,14 +4138,14 @@ details.fold[open] summary::after{content:"접기 −";}
 
         '<rect x="105" y="160" width="180" height="42" rx="8" fill="'+bodyBg+'" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2':'1.5')+'"'+bodyDash+'/>' +
         '<text x="195" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+bodyTxt+'">sy-index 자동 +1</text>' +
-        '<text x="195" y="193" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="'+(trueActive?'var(--accent)':'var(--muted)')+'">현재 sy-index = '+m10Idx+'</text>' +
+        '<text x="195" y="193" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="'+(trueActive?'var(--accent)':'var(--muted)')+'">현재 sy-index = '+m13Idx+'</text>' +
 
         '<line x1="195" y1="202" x2="195" y2="218" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2.5':'1.5')+'"'+bodyDash+'/>' +
         '<polygon points="195,222 191,215 199,215" fill="'+bodyCol+'"/>' +
 
         '<rect x="95" y="222" width="200" height="50" rx="8" fill="'+bodyBg+'" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2':'1.5')+'"'+bodyDash+'/>' +
         '<text x="195" y="242" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="'+bodyTxt+'">'+esc(bodyCode)+'</text>' +
-        '<text x="195" y="259" text-anchor="middle" font-size="10.5" font-weight="600" fill="'+(m10Idx>0?'var(--good)':'var(--muted)')+'">'+esc(bodyOut)+'</text>' +
+        '<text x="195" y="259" text-anchor="middle" font-size="10.5" font-weight="600" fill="'+(m13Idx>0?'var(--good)':'var(--muted)')+'">'+esc(bodyOut)+'</text>' +
 
         '<polyline points="195,272 195,295 44,295 44,96 108,96" fill="none" stroke="'+loopBackCol+'" stroke-width="'+loopBackW+'"'+loopBackDash+'/>' +
         '<polygon points="112,96 105,92 105,100" fill="'+loopBackCol+'"/>' +
@@ -4035,73 +4160,73 @@ details.fold[open] summary::after{content:"접기 −";}
         '<div class="hline-foot">'+esc(footText)+'</div>'
     };
   }
-  function render10(){
-    const c = parseInt(m10Cnt.value, 10) || 0;
-    const maxL = get10MaxLoops();
-    const doLine = m10T==='var' ? 'DO pa_cnt TIMES.' : 'DO 5 TIMES.';
-    const wrLine = m10W==='sys' ? "  NEW-LINE.\n  WRITE sy-index.\n  WRITE '번 좌석'." : "  WRITE / '1번 좌석'.";
-    const hlIdx = (m10Idx>0 && m10Idx<=maxL) ? (m10W==='sys' ? [2, 3, 4] : 2) : 1;
-    setCode($('#m10Code'), "PARAMETERS pa_cnt TYPE i.\n" + doLine + "\n" + wrLine + "\nENDDO.", hlIdx);
-    const flowEl = $('#m10Flow');
+  function render13(){
+    const c = parseInt(m13Cnt.value, 10) || 0;
+    const maxL = get13MaxLoops();
+    const doLine = m13T==='var' ? 'DO pa_cnt TIMES.' : 'DO 5 TIMES.';
+    const wrLine = m13W==='sys' ? "  WRITE: / sy-index, '번 좌석'." : "  WRITE / '1번 좌석'.";
+    const hlIdx = (m13Idx>0 && m13Idx<=maxL) ? 2 : 1;
+    setCode($('#m13Code'), "PARAMETERS pa_cnt TYPE i.\n" + doLine + "\n" + wrLine + "\nENDDO.", hlIdx);
+    const flowEl = $('#m13Flow');
     if(flowEl){
-      const flowRes = build10FlowSvg(c, maxL);
+      const flowRes = build13FlowSvg(c, maxL);
       flowEl.dataset.loopState = flowRes.state;
       flowEl.innerHTML = flowRes.html;
     }
-    $('#m10Mem').innerHTML =
+    $('#m13Mem').innerHTML =
       memCard('pa_cnt', '정수 (I)', String(c), c<=0 ? '0 이하이면 0번 반복(실행 안 함)' : '목표 반복 횟수', '') +
-      memCard('sy-index', '시스템 순번 (I)', String(m10Idx), m10Idx===0 ? '대기 중 (0)' : m10Idx+'번째 바퀴 실행 중', m10Idx>0 ? 'changed' : '');
-    const actualTxt = m10Lines.length ? m10Lines.join('\n') : (maxL===0 ? '(0번 반복 — 아무것도 출력되지 않음)' : '(아직 실행 전 · 위 실행 버튼을 눌러 보세요)');
+      memCard('sy-index', '시스템 순번 (I)', String(m13Idx), m13Idx===0 ? '대기 중 (0)' : m13Idx+'번째 바퀴 실행 중', m13Idx>0 ? 'changed' : '');
+    const actualTxt = m13Lines.length ? m13Lines.join('\n') : (maxL===0 ? '(0번 반복 — 아무것도 출력되지 않음)' : '(아직 실행 전 · 위 실행 버튼을 눌러 보세요)');
     const expCnt = Math.max(0, c);
     const expLines = [];
-    for(let k=1; k<=expCnt; k++) expLines.push(k + ' 번 좌석');
+    for(let k=1; k<=expCnt; k++) expLines.push(padI(k) + ' 번 좌석');
     const expTxt = expLines.length ? expLines.join('\n') : '(0번 반복 — 출력 없음)';
-    const okCfg = (m10T==='var' && m10W==='sys');
+    const okCfg = (m13T==='var' && m13W==='sys');
     const note = okCfg
-      ? (c<=0 ? '0 이하의 값을 넣으면 DO가 0번만 돌고 오류 없이 통과합니다!' : '완벽해요! 입력한 횟수(pa_cnt)만큼 돌면서 sy-index로 순번까지 매겼습니다.')
+      ? (c<=0 ? '0 이하의 값을 넣으면 DO가 0번만 돌고 오류 없이 통과합니다!' : '완벽해요! 입력한 횟수(pa_cnt)만큼 돌면서 sy-index로 순번까지 매겼습니다. 숫자 앞 빈칸은 sy-index가 정수(i)라 11칸 안에서 오른쪽 정렬되기 때문입니다(실제 SAP 출력과 같음).')
       : '횟수는 pa_cnt로, 출력 번호는 sy-index 변수로 바꿔 본 뒤 실행해 보세요!';
-    $('#m10Out').innerHTML =
-      cmpRow('지금 고른 코드 ('+m10Idx+'/'+maxL+'회)', actualTxt, okCfg ? 'good' : 'bad') +
+    $('#m13Out').innerHTML =
+      cmpRow('지금 고른 코드 ('+m13Idx+'/'+maxL+'회)', actualTxt, okCfg ? 'good' : 'bad') +
       cmpRow('기대 출력 (pa_cnt='+c+')', expTxt, '') +
       '<div class="sapfoot-note '+(okCfg?'good':'warn')+'">'+esc(note)+'</div>';
   }
-  $('#m10Step').addEventListener('click', ()=>step10(true));
-  $('#m10Play').addEventListener('click', ()=>{
-    reset10();
-    const maxL = get10MaxLoops();
+  $('#m13Step').addEventListener('click', ()=>step13(true));
+  $('#m13Play').addEventListener('click', ()=>{
+    reset13();
+    const maxL = get13MaxLoops();
     if(maxL===0){
-      if(m10T==='var' && m10W==='sys') markDone('13');
-      render10(); return;
+      if(m13T==='var' && m13W==='sys') markDone('13');
+      render13(); return;
     }
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduced){
-      while(m10Idx < maxL) step10(true);
+      while(m13Idx < maxL) step13(true);
       return;
     }
-    step10(true);
-    m10Timer = setInterval(()=>{
-      if(m10Idx >= get10MaxLoops()){ stop10Timer(); return; }
-      step10(true);
+    step13(true);
+    m13Timer = setInterval(()=>{
+      if(m13Idx >= get13MaxLoops()){ stop13Timer(); return; }
+      step13(true);
     }, 380);
   });
-  $('#m10Reset').addEventListener('click', reset10);
-  m10Cnt.addEventListener('input', reset10);
-  $$('[data-m10pre]').forEach(b=>b.addEventListener('click', ()=>{
-    m10Cnt.value = b.dataset.m10pre;
-    $$('[data-m10pre]').forEach(x=>x.classList.toggle('active', x===b));
-    reset10();
+  $('#m13Reset').addEventListener('click', reset13);
+  m13Cnt.addEventListener('input', reset13);
+  $$('[data-m13pre]').forEach(b=>b.addEventListener('click', ()=>{
+    m13Cnt.value = b.dataset.m13pre;
+    $$('[data-m13pre]').forEach(x=>x.classList.toggle('active', x===b));
+    reset13();
   }));
-  $$('[data-m10t]').forEach(b=>b.addEventListener('click', ()=>{
-    m10T = b.dataset.m10t;
-    $$('[data-m10t]').forEach(x=>x.classList.toggle('active', x===b));
-    reset10();
+  $$('[data-m13t]').forEach(b=>b.addEventListener('click', ()=>{
+    m13T = b.dataset.m13t;
+    $$('[data-m13t]').forEach(x=>x.classList.toggle('active', x===b));
+    reset13();
   }));
-  $$('[data-m10w]').forEach(b=>b.addEventListener('click', ()=>{
-    m10W = b.dataset.m10w;
-    $$('[data-m10w]').forEach(x=>x.classList.toggle('active', x===b));
-    reset10();
+  $$('[data-m13w]').forEach(b=>b.addEventListener('click', ()=>{
+    m13W = b.dataset.m13w;
+    $$('[data-m13w]').forEach(x=>x.classList.toggle('active', x===b));
+    reset13();
   }));
-  render10();
+  render13();
 
   /* Checklist */
   const clInputs = $$('#cl input[type="checkbox"]');
@@ -4136,17 +4261,17 @@ details.fold[open] summary::after{content:"접기 −";}
       pracState[m] = false;
       conceptState[m] = false;
       const inp = $('#conceptIn-'+m), btn = $('#conceptBtn-'+m);
-      if(inp){ inp.value = ''; inp.disabled = false; }
+      if(inp){ inp.value = ''; inp.disabled = false; fitConceptInput(inp); }
       if(btn){ btn.disabled = false; btn.textContent = '개념 입력 확인'; }
       setConceptMsg(m, '', '');
     });
     clInputs.forEach(inp=>{ inp.checked=false; lsDel(inp.dataset.k); });
-    m06Solved = { ratio:false, time:false, char:false };
-    m09aSawTrue = false; m09aSawFalse = false;
+    m08Solved = { ratio:false, time:false, char:false };
+    m09SawTrue = false; m09SawFalse = false;
     refreshProgress();
     refreshCl();
-    render06(false);
-    render09a(false);
+    render08(false);
+    render09(false);
   });
 
   initConceptCards();
