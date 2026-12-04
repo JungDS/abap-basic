@@ -1,0 +1,4158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ABAP 프로그래밍 기초 랩 · 한 줄씩 배우는 13단계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/joungkyun/font-d2coding/d2coding.css" rel="stylesheet">
+<style>
+:root{
+  --font-mono:"D2Coding","D2Coding ligature","Nanum Gothic Coding","JetBrains Mono",Consolas,ui-monospace,monospace;
+  --bg:#f5f4ef;
+  --rail:#eeece5;
+  --surface:#ffffff;
+  --surface-subtle:#f0eee8;
+  --ink:#161a20;
+  --muted:#555e6b;
+  --line:#dcd8ce;
+  --accent:#1b4f8a;
+  --accent-soft:#e6eef7;
+  --bad:#b5381f;
+  --bad-soft:#fbeae5;
+  --good:#156e43;
+  --good-soft:#e2f3ea;
+  --warn:#8a5c00;
+  --warn-soft:#fdf2d4;
+  --sap-chrome:#244266;
+  --sap-chrome-2:#315682;
+  --sap-chrome-fg:#f4f7fb;
+  --sap-sub:#e6ecf4;
+  --sap-sub-fg:#2c3f57;
+  --sap-paper:#fdfdf8;
+  --sap-paper-fg:#1a212b;
+  --sap-field:#fffef0;
+  --code-bg:#efede6;
+  --c-kw:#1b4f8a;
+  --c-str:#a43e1b;
+  --c-com:#5d6c50;
+  --c-num:#743a99;
+  --hl:#fff0a8;
+  --p0:#1b4f8a;--p1:#156e43;--p2:#743a99;--p3:#b5541f;--perr:#b5381f;
+  --shadow:0 2px 10px rgba(22,26,32,0.05);
+}
+html[data-theme="dark"]{
+  --bg:#0e1116;
+  --rail:#151921;
+  --surface:#1a1f28;
+  --surface-subtle:#222834;
+  --ink:#e6ebf2;
+  --muted:#9aa5b5;
+  --line:#2b3341;
+  --accent:#72b0f5;
+  --accent-soft:#192b42;
+  --bad:#f4826b;
+  --bad-soft:#341c17;
+  --good:#5bd392;
+  --good-soft:#142d21;
+  --warn:#f2c15b;
+  --warn-soft:#30250f;
+  --sap-chrome:#1d3552;
+  --sap-chrome-2:#28466b;
+  --sap-chrome-fg:#eef4fc;
+  --sap-sub:#212c3b;
+  --sap-sub-fg:#c4d2e4;
+  --sap-paper:#151921;
+  --sap-paper-fg:#e6ebf2;
+  --sap-field:#1e2430;
+  --p0:#72b0f5;--p1:#5bd392;--p2:#d19eff;--p3:#f39b7a;--perr:#f4826b;
+  --code-bg:#141820;
+  --c-kw:#7ab8ff;
+  --c-str:#f39b7a;
+  --c-com:#7fb084;
+  --c-num:#d19eff;
+  --hl:#3b3214;
+  --shadow:0 2px 12px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:15px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+code,pre,.mono{
+  font-family:var(--font-mono);
+  font-variant-ligatures:none;
+  tab-size:2;
+}
+
+/* Header */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--sap-chrome);color:var(--sap-chrome-fg);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;letter-spacing:-0.02em;
+}
+.brand h1{margin:0;font-size:17px;font-weight:700;line-height:1.25;}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted);}
+.top-actions{display:flex;align-items:center;gap:10px;}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:600;
+  background:var(--accent-soft);color:var(--accent);
+}
+.btn{
+  appearance:none;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);padding:7px 14px;border-radius:8px;
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{filter:brightness(1.07);color:#fff;}
+.btn.ghost{background:var(--surface-subtle);}
+.btn:disabled{opacity:0.45;cursor:not-allowed;}
+
+/* PC Workspace Shell */
+.app-shell{
+  max-width:1320px;margin:0 auto;
+  padding:28px 28px 80px;
+  display:grid;grid-template-columns:270px 1fr;gap:32px;
+  align-items:start;
+}
+.rail{
+  position:sticky;top:82px;
+  background:var(--rail);border:1px solid var(--line);
+  border-radius:14px;padding:16px 14px;
+}
+.rail-title{
+  font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:0.04em;
+  padding:4px 8px 10px;
+}
+.rail-list{display:flex;flex-direction:column;gap:4px;}
+.rail-item{
+  width:100%;text-align:left;border:1px solid transparent;
+  background:transparent;color:var(--ink);
+  padding:9px 10px;border-radius:9px;
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;gap:9px;
+  transition:background .15s,border-color .15s;
+}
+.rail-item:hover{background:var(--surface);}
+.rail-item.active{
+  background:var(--surface);border-color:var(--accent);
+  color:var(--accent);font-weight:700;box-shadow:var(--shadow);
+}
+.rail-num{
+  font-family:var(--font-mono);
+  font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:6px;
+  background:var(--surface-subtle);color:var(--muted);flex-shrink:0;
+}
+.rail-item.active .rail-num{background:var(--accent-soft);color:var(--accent);}
+.rail-item.done .rail-num{background:var(--good-soft);color:var(--good);}
+.rail-label{flex:1;line-height:1.3;}
+.rail-dot{font-size:12px;color:var(--muted);flex-shrink:0;}
+.rail-item.partial .rail-dot{color:var(--warn);font-weight:700;}
+.rail-item.done .rail-dot{color:var(--good);font-weight:700;}
+.rail-foot{
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:10px;
+}
+.rail-note{font-size:12px;color:var(--muted);line-height:1.5;margin:0;}
+
+/* Main Module Flow (generous breathing room) */
+.main-col{min-width:0;}
+.module{
+  display:none;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:32px 34px;box-shadow:var(--shadow);
+}
+.module.active{display:block;}
+body.view-all .module{display:block;margin-bottom:32px;}
+
+.mod-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+  padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid var(--line);
+}
+.mod-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);padding:4px 10px;border-radius:999px;
+  margin-bottom:10px;
+}
+.mod-title{margin:0;font-size:22px;font-weight:700;line-height:1.3;}
+.mod-desc{margin:10px 0 0;font-size:15px;color:var(--muted);max-width:820px;}
+.mod-status{
+  flex-shrink:0;padding:6px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:700;
+  background:var(--surface-subtle);color:var(--muted);border:1px solid var(--line);
+}
+.mod-status.partial{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);}
+.mod-status.done{background:var(--good-soft);color:var(--good);border-color:var(--good);}
+
+/* Generous vertical stage flow */
+.stage-stack{display:flex;flex-direction:column;gap:24px;}
+.stage-card{
+  background:var(--surface-subtle);border:1px solid var(--line);
+  border-radius:12px;padding:20px 22px;
+}
+.stage-label{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:12px;
+}
+.stage-tag{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:13px;font-weight:700;color:var(--ink);
+}
+.stage-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:999px;
+  background:var(--sap-chrome);color:var(--sap-chrome-fg);
+  font-size:12px;font-weight:700;
+}
+.stage-hint{font-size:12.5px;color:var(--muted);}
+
+/* Code Editor Box */
+.code-box{
+  position:relative;background:var(--code-bg);border:1px solid var(--line);
+  border-radius:10px;padding:16px 18px;overflow-x:auto;
+}
+.code-box pre.code{
+  margin:0;font-family:var(--font-mono);font-variant-ligatures:none;font-size:14px;line-height:1.65;white-space:pre;color:var(--ink);
+}
+.copy-btn{
+  position:absolute;top:10px;right:10px;
+  padding:4px 10px;font-size:11.5px;border-radius:6px;
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  cursor:pointer;font-family:inherit;font-weight:600;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);}
+.kw{color:var(--c-kw);font-weight:600;}
+.str{color:var(--c-str);}
+.com{color:var(--c-com);font-style:italic;}
+.num{color:var(--c-num);}
+.line-wrap{display:block;padding:1px 8px;margin:0 -8px;border-radius:6px;}
+.line-wrap.line-gap{height:10px;padding:0;}
+.line-hl{background:var(--hl);font-weight:600;}
+
+/* SAP GUI Selection Screen & Combined Output Window */
+.sapwin{
+  border:1px solid var(--sap-chrome-2);border-radius:10px;
+  overflow:hidden;background:var(--sap-paper);box-shadow:var(--shadow);
+}
+.sapbar{
+  background:linear-gradient(90deg,var(--sap-chrome),var(--sap-chrome-2));
+  color:var(--sap-chrome-fg);
+  padding:8px 14px;font-size:12.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.saptag{
+  font-size:11px;padding:2px 8px;border-radius:4px;
+  background:rgba(255,255,255,0.16);color:#fff;font-weight:700;
+}
+.sapscreen{
+  padding:18px 20px;background:var(--sap-paper);color:var(--sap-paper-fg);
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;
+}
+.sscr-row{display:inline-flex;align-items:center;gap:10px;font-size:14px;}
+.sscr-lbl{
+  font-family:var(--font-mono);
+  font-weight:700;color:var(--accent);min-width:86px;
+}
+.sscr-colon{font-weight:700;color:var(--muted);}
+.sscr-input{
+  font-family:var(--font-mono);
+  font-size:14px;padding:8px 12px;border-radius:6px;
+  border:1.5px solid var(--sap-chrome-2);
+  background:var(--sap-field);color:var(--sap-paper-fg);
+  min-width:220px;outline:none;
+}
+.sscr-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.sscr-input.num-in{min-width:110px;width:110px;text-align:right;}
+.sap-logon-wrap{padding:20px 22px;background:var(--sap-paper);color:var(--sap-paper-fg);}
+.sap-logon-grid{display:grid;grid-template-columns:120px 1fr;gap:12px 16px;align-items:center;max-width:560px;}
+.sap-logon-lbl{font-size:13.5px;font-weight:700;color:var(--sap-sub-fg);}
+.sap-logon-ro{
+  display:inline-block;font-family:var(--font-mono);
+  font-size:13.5px;padding:7px 12px;border-radius:6px;
+  border:1px solid var(--line);background:var(--surface-subtle);
+  color:var(--muted);min-width:100px;
+}
+.sap-logon-hint{font-size:12px;color:var(--muted);margin-top:4px;}
+
+.sapbody{padding:16px 20px;display:flex;flex-direction:column;gap:12px;}
+.out-cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.code-out-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-top:12px;}
+.code-out-split .code-box{height:100%;}
+.code-out-right{display:flex;flex-direction:column;gap:12px;min-width:0;}
+@keyframes flashBorder{
+  0%{box-shadow:0 0 0 4px var(--accent);}
+  100%{box-shadow:var(--shadow);}
+}
+.flash-update{animation:flashBorder .55s ease-out;}
+.out-cmp-row{
+  border:1px solid var(--line);border-radius:9px;padding:12px 15px;
+  background:var(--surface);
+  display:flex;align-items:flex-start;gap:14px;
+}
+.out-cmp-grid .out-cmp-row{flex-direction:column;gap:8px;}
+.out-cmp-row.bad{background:var(--bad-soft);border-color:var(--bad);}
+.out-cmp-row.good{background:var(--good-soft);border-color:var(--good);}
+.out-cmp-row.warn{background:var(--warn-soft);border-color:var(--warn);}
+.out-pill{
+  flex-shrink:0;font-size:11.5px;font-weight:700;
+  padding:3px 9px;border-radius:6px;
+  background:var(--surface-subtle);color:var(--ink);
+}
+.out-cmp-row.bad .out-pill{background:var(--bad);color:#fff;}
+.out-cmp-row.good .out-pill{background:var(--good);color:#fff;}
+.out-cmp-row.warn .out-pill{background:var(--warn);color:#fff;}
+.out-text{
+  font-family:var(--font-mono);
+  font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--sap-paper-fg);flex:1;
+}
+.sapfoot-note{
+  font-size:13px;padding:10px 14px;border-radius:8px;
+  background:var(--surface-subtle);color:var(--ink);line-height:1.55;
+}
+.sapfoot-note.warn{background:var(--warn-soft);color:var(--warn);font-weight:600;}
+.sapfoot-note.good{background:var(--good-soft);color:var(--good);font-weight:600;}
+.sapfoot-note.bad{background:var(--bad-soft);color:var(--bad);font-weight:600;}
+
+/* Memory Boxes */
+.mem-grid{display:flex;flex-wrap:wrap;gap:14px;}
+.mem-box{
+  min-width:210px;flex:1;
+  background:var(--surface);border:2px solid var(--accent);
+  border-radius:11px;padding:14px 16px;
+  transition:border-color .15s,background .15s;
+}
+.mem-box.sys{border-style:dashed;border-color:var(--sap-chrome-2);}
+.mem-box.empty{border-color:var(--warn);background:var(--warn-soft);}
+.mem-box.changed{box-shadow:0 0 0 3px var(--accent-soft);}
+.mem-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.mem-name{
+  font-family:var(--font-mono);
+  font-size:13.5px;font-weight:700;color:var(--accent);
+}
+.mem-type{
+  font-family:var(--font-mono);
+  font-size:11px;padding:2px 7px;border-radius:5px;
+  background:var(--surface-subtle);color:var(--muted);border:1px solid var(--line);
+}
+.mem-val{
+  font-family:var(--font-mono);
+  font-size:17px;font-weight:700;color:var(--ink);word-break:break-all;
+}
+.mem-sub{font-size:12px;color:var(--muted);margin-top:5px;}
+
+/* Step 01 Beginner-Friendly Code Parts & Storage Locker */
+.code-parts{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;
+}
+.cp-card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:9px;padding:11px 13px;
+}
+.cp-tok{
+  font-family:var(--font-mono);
+  font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px;
+}
+.cp-mean{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.cp-sub{font-size:12px;color:var(--muted);line-height:1.45;}
+
+/* Annotated code wires (Step 05) */
+.anno-wrap{position:relative;}
+.anno-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;}
+.anno-wrap .code-parts{margin-top:52px;position:relative;z-index:3;}
+.anno-tok{
+  display:inline-block;padding:0 3px 1px;border-bottom:2.5px solid var(--p0);
+  border-radius:3px 3px 0 0;cursor:pointer;transition:opacity .15s,background .15s;
+}
+.anno-tok[data-col="0"]{border-bottom-color:var(--p0);}
+.anno-tok[data-col="1"]{border-bottom-color:var(--p1);}
+.anno-tok[data-col="2"]{border-bottom-color:var(--p2);}
+.anno-tok[data-col="3"]{border-bottom-color:var(--p3);}
+.anno-tok[data-col="err"]{border-bottom-color:var(--perr);background:var(--bad-soft);}
+.anno-card{border-top:3px solid var(--line);cursor:pointer;transition:transform .15s,opacity .15s,box-shadow .15s;}
+.anno-card[data-col="0"]{border-top-color:var(--p0);} .anno-card[data-col="0"] .cp-tok{color:var(--p0);}
+.anno-card[data-col="1"]{border-top-color:var(--p1);} .anno-card[data-col="1"] .cp-tok{color:var(--p1);}
+.anno-card[data-col="2"]{border-top-color:var(--p2);} .anno-card[data-col="2"] .cp-tok{color:var(--p2);}
+.anno-card[data-col="3"]{border-top-color:var(--p3);} .anno-card[data-col="3"] .cp-tok{color:var(--p3);}
+.anno-card[data-col="err"]{border-top-color:var(--perr);} .anno-card[data-col="err"] .cp-tok{color:var(--perr);}
+.anno-wire{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s,stroke-width .15s;}
+.anno-dot{transition:opacity .15s;}
+.anno-wrap[data-hover="0"] .anno-tok:not([data-part="0"]),
+.anno-wrap[data-hover="0"] .anno-card:not([data-part="0"]),
+.anno-wrap[data-hover="0"] .anno-wire:not([data-part="0"]),
+.anno-wrap[data-hover="0"] .anno-dot:not([data-part="0"]),
+.anno-wrap[data-hover="1"] .anno-tok:not([data-part="1"]),
+.anno-wrap[data-hover="1"] .anno-card:not([data-part="1"]),
+.anno-wrap[data-hover="1"] .anno-wire:not([data-part="1"]),
+.anno-wrap[data-hover="1"] .anno-dot:not([data-part="1"]),
+.anno-wrap[data-hover="2"] .anno-tok:not([data-part="2"]),
+.anno-wrap[data-hover="2"] .anno-card:not([data-part="2"]),
+.anno-wrap[data-hover="2"] .anno-wire:not([data-part="2"]),
+.anno-wrap[data-hover="2"] .anno-dot:not([data-part="2"]),
+.anno-wrap[data-hover="3"] .anno-tok:not([data-part="3"]),
+.anno-wrap[data-hover="3"] .anno-card:not([data-part="3"]),
+.anno-wrap[data-hover="3"] .anno-wire:not([data-part="3"]),
+.anno-wrap[data-hover="3"] .anno-dot:not([data-part="3"]){opacity:0.25;}
+.anno-wrap[data-hover="0"] .anno-wire[data-part="0"],
+.anno-wrap[data-hover="1"] .anno-wire[data-part="1"],
+.anno-wrap[data-hover="2"] .anno-wire[data-part="2"],
+.anno-wrap[data-hover="3"] .anno-wire[data-part="3"]{stroke-width:3.2;}
+.anno-wrap[data-hover="0"] .anno-card[data-part="0"],
+.anno-wrap[data-hover="1"] .anno-card[data-part="1"],
+.anno-wrap[data-hover="2"] .anno-card[data-part="2"],
+.anno-wrap[data-hover="3"] .anno-card[data-part="3"]{box-shadow:var(--shadow);transform:translateY(-2px);}
+
+.flow-bridge{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:9px 16px;margin:0 0 14px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:13px;font-weight:700;
+}
+.locker-card{
+  background:var(--surface);border:2px solid var(--accent);
+  border-radius:14px;padding:18px 20px;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.locker-card.empty{
+  border-style:dashed;border-color:var(--warn);background:var(--warn-soft);
+}
+.locker-card.filled{
+  border-color:var(--good);box-shadow:0 0 0 3px var(--good-soft);
+}
+.locker-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.locker-tag{
+  font-size:13.5px;font-weight:700;color:var(--ink);
+}
+.locker-tag code{
+  font-size:14px;color:var(--accent);background:var(--accent-soft);
+  padding:2px 8px;border-radius:6px;margin-left:4px;
+}
+.locker-cap{
+  font-size:12px;font-weight:600;color:var(--muted);
+  background:var(--surface-subtle);border:1px solid var(--line);
+  padding:3px 10px;border-radius:999px;
+}
+.locker-body{
+  margin:14px 0 12px;padding:14px 16px;border-radius:10px;
+  background:var(--surface-subtle);border:1px dashed var(--line);
+}
+.locker-kicker{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+.locker-val{
+  font-family:var(--font-mono);
+  font-size:20px;font-weight:700;color:var(--ink);word-break:break-all;
+}
+.locker-card.empty .locker-val{
+  font-family:"IBM Plex Sans KR",sans-serif;
+  font-size:16px;font-weight:600;color:var(--muted);font-style:italic;
+}
+.slot-strip{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;
+}
+.slot-cell{
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  border-radius:6px;border:1px dashed var(--line);background:var(--surface);
+  font-family:var(--font-mono);font-size:12px;color:var(--muted);
+}
+.slot-cell.used{
+  background:var(--accent-soft);border:1.5px solid var(--accent);
+  color:var(--accent);font-weight:700;
+}
+.slot-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:12.5px;color:var(--muted);margin-top:10px;font-weight:600;
+}
+.code-len-in{
+  width:74px;padding:2px 8px;margin:0 2px;
+  border:2px solid var(--accent);border-radius:6px;
+  background:var(--sap-field);color:var(--accent);
+  font-family:var(--font-mono);
+  font-size:14px;font-weight:700;text-align:center;outline:none;
+}
+.code-len-in:focus{box-shadow:0 0 0 3px var(--accent-soft);}
+.len-why{
+  margin-top:12px;padding:10px 14px;border-radius:9px;
+  background:var(--accent-soft);border-left:4px solid var(--accent);
+  font-size:13px;color:var(--ink);line-height:1.55;
+}
+.len-why strong{color:var(--accent);}
+
+/* Interactive Candidate Buttons & Controls */
+.ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;}
+.ctrl-lbl{font-size:13px;font-weight:700;color:var(--muted);min-width:110px;}
+.cand-group{display:flex;flex-wrap:wrap;gap:10px;}
+.cand-btn{
+  appearance:none;text-align:left;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:9px 14px;border-radius:9px;
+  font-family:var(--font-mono);font-variant-ligatures:none;font-size:13px;line-height:1.5;
+  transition:border-color .15s,background .15s;
+}
+.cand-btn:hover{border-color:var(--accent);}
+.cand-btn.active{border-color:var(--accent);background:var(--accent-soft);font-weight:700;}
+.cand-btn.ok.active{border-color:var(--good);background:var(--good-soft);color:var(--good);}
+.cand-btn.bad.active{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);}
+.cand-sub{
+  display:block;font-family:"IBM Plex Sans KR",sans-serif;
+  font-size:11.5px;color:var(--muted);font-weight:500;margin-top:3px;
+}
+.chain-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.chain-cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;}
+.chain-eq{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:8px 12px;border-radius:10px;background:var(--good-soft);
+  border:1.5px solid var(--good);color:var(--good);font-weight:700;font-size:18px;line-height:1.1;
+}
+.chain-eq span{font-size:11px;white-space:nowrap;}
+
+.preset-btn{
+  appearance:none;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);padding:6px 12px;border-radius:7px;font:inherit;
+  font-size:12.5px;font-weight:600;cursor:pointer;
+}
+.preset-btn:hover{border-color:var(--accent);color:var(--accent);}
+.preset-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* Step 05 Full-Source Line Runner & Direction Comparison */
+.step-code-list{
+  display:flex;flex-direction:column;gap:6px;
+  background:var(--code-bg);border:1px solid var(--line);
+  border-radius:10px;padding:14px 16px;
+}
+.step-code-row{
+  display:flex;align-items:center;gap:12px;padding:9px 12px;
+  border-radius:8px;cursor:pointer;border:1.5px solid transparent;
+  transition:background .15s,border-color .15s,opacity .15s;
+}
+.step-code-row:hover{background:var(--surface);}
+.step-code-row.active{background:var(--hl);border-color:var(--accent);font-weight:700;}
+.step-code-row.done-row{opacity:0.78;}
+.step-code-row.next-row{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px var(--accent-soft);}
+.step-code-row.locked-row{opacity:0.5;cursor:not-allowed;}
+.step-code-row.locked-row:hover{background:transparent;}
+.step-badge{
+  font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+  white-space:nowrap;background:var(--surface-subtle);color:var(--muted);
+}
+.step-code-row.next-row .step-badge{background:var(--accent);color:#fff;}
+.step-code-row.active .step-badge{background:var(--good);color:#fff;}
+.step-code-row.done-row .step-badge{background:var(--good-soft);color:var(--good);}
+.step-ln{
+  font-family:var(--font-mono);
+  font-size:12px;font-weight:700;color:var(--muted);min-width:24px;
+}
+.step-src{
+  font-family:var(--font-mono);
+  font-size:14px;color:var(--ink);display:flex;align-items:center;gap:4px;
+}
+.step-com{margin-left:auto;font-size:12.5px;color:var(--muted);}
+.dir-warn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.locked-val{
+  display:inline-block;padding:1px 8px;border-radius:5px;
+  background:var(--surface-subtle);border:1px solid var(--line);
+  color:var(--c-num);font-family:var(--font-mono);font-weight:700;
+}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,20,30,0.52);
+  display:none;align-items:center;justify-content:center;z-index:100;
+}
+.modal-backdrop.open{display:flex;}
+.modal-card{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:16px;padding:24px 26px;width:430px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.24);
+}
+.modal-title{margin:0 0 8px;font-size:17px;font-weight:700;}
+.modal-desc{margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.55;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+/* 04 Scroll Spotlight Demo */
+.spot-backdrop{
+  position:fixed;inset:0;background:rgba(15,20,30,0.48);
+  backdrop-filter:grayscale(88%) blur(1px);
+  opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:80;
+}
+.spot-backdrop.open{opacity:1;pointer-events:auto;}
+#s04Stage2{
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,background .35s ease,border-color .35s ease;
+}
+#s04Stage2.spotlight-focus{
+  position:relative;z-index:90;background:var(--surface);
+  border-color:var(--accent);transform:scale(1.025) translateY(-6px);
+  box-shadow:0 22px 54px rgba(10,20,40,0.34),0 0 0 3px var(--accent);
+}
+#s04Stage2.spotlight-focus .spot-dim-row{opacity:0.42;transition:opacity .25s ease;}
+.spot-tok-hl{
+  display:inline-block;padding:0 5px;border-radius:5px;
+  background:var(--accent-soft);outline:2px solid var(--accent);font-weight:700;
+}
+.spot-prompt{
+  display:none;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 15px;margin-bottom:14px;border-radius:10px;
+  background:var(--accent-soft);border:1.5px solid var(--accent);
+  color:var(--ink);font-size:13.5px;line-height:1.55;
+}
+.spot-prompt.open{display:flex;}
+.spot-prompt-msg strong{color:var(--accent);}
+
+/* 05 Assignment trace */
+.trace-steps{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;}
+.trace-pill{
+  padding:9px 14px;border-radius:9px;background:var(--surface);
+  border:1px solid var(--line);font-size:13px;font-weight:600;
+}
+.trace-pill strong{color:var(--accent);}
+.log-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.log-pill{
+  font-family:var(--font-mono);
+  font-size:12px;padding:4px 10px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+}
+
+/* 06 Visual Calculation Grid & Trap Box */
+.calc-grid{
+  display:grid;grid-template-columns:1fr auto 1fr auto 1fr;
+  gap:12px;align-items:center;margin-top:12px;
+}
+.calc-op{
+  width:38px;height:38px;border-radius:999px;display:grid;place-items:center;
+  background:var(--surface);border:1.5px solid var(--line);
+  font-family:var(--font-mono);
+  font-size:18px;font-weight:700;color:var(--accent);
+}
+.calc-op.arrow{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+.trap-box{
+  margin-bottom:14px;padding:12px 15px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:13px;line-height:1.55;
+}
+.trap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;}
+.trap-grid .mem-box{min-width:0;padding:10px 12px;}
+.sscr-hint{font-size:12.5px;color:var(--muted);}
+.sscr-toolbar{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 18px;background:var(--surface-subtle);border-bottom:1px solid var(--line);
+}
+.sscr-run-state{font-size:12.5px;color:var(--muted);font-weight:600;}
+.sscr-run-state.warn{color:var(--warn);}
+.sscr-run-state.good{color:var(--good);}
+.sapscreen.sscr-stack{flex-direction:column;align-items:flex-start;gap:12px;}
+.sscr-stack .sscr-row{display:flex;align-items:center;gap:10px;}
+.sscr-err{font-size:12.5px;font-weight:600;color:var(--bad);margin-top:2px;}
+.sscr-err:empty{display:none;}
+
+/* 07 F5 Split */
+.f5-split{display:grid;grid-template-columns:1.15fr 0.85fr;gap:22px;align-items:start;}
+.arrow-box{
+  margin-top:12px;padding:12px 15px;border-radius:9px;
+  background:var(--surface);border-left:4px solid var(--accent);
+  font-size:13.5px;line-height:1.55;
+}
+.arrow-box.bad{border-left-color:var(--bad);background:var(--bad-soft);}
+.arrow-box.good{border-left-color:var(--good);background:var(--good-soft);}
+
+/* 08 Number Line */
+.hline-legend{
+  display:flex;align-items:center;flex-wrap:wrap;gap:16px;
+  font-size:12.5px;color:var(--muted);margin:6px 0 4px;
+}
+.hline-legend-item{display:inline-flex;align-items:center;gap:6px;}
+.hl-dot{display:inline-block;width:11px;height:11px;border-radius:50%;}
+.hl-dot.open{background:var(--surface);border:2.5px solid var(--accent);}
+.hl-dot.solid{background:var(--accent);border:2px solid var(--accent);}
+.hl-pin-swatch{display:inline-block;width:0;height:13px;border-left:2px dashed var(--ink);}
+.hline-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 14px;}
+.hline-card{
+  border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;
+  background:var(--surface);cursor:pointer;
+  transition:border-color .15s, box-shadow .15s;
+}
+.hline-card:hover{border-color:var(--accent);}
+.hline-card.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.hline-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:8px;font-size:12.5px;
+}
+.hline-head code{
+  font-family:var(--font-mono);font-weight:700;font-size:12.5px;
+}
+.hline-pill{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;flex-shrink:0;
+}
+.hline-pill.bad{background:var(--bad-soft);color:var(--bad);}
+.hline-pill.warn{background:var(--warn-soft);color:var(--warn);}
+.hline-pill.good{background:var(--good-soft);color:var(--good);}
+.hline-svg{display:block;width:100%;height:auto;}
+.hline-foot{
+  font-size:12.5px;color:var(--muted);line-height:1.5;
+  margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+}
+.hline-verdict{margin-top:3px;font-weight:700;color:var(--ink);}
+.numline{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;margin-top:10px;}
+.nl-cell{
+  text-align:center;padding:9px 4px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface);
+  font-family:var(--font-mono);font-size:13px;font-weight:700;
+}
+.nl-cell.pass{background:var(--good-soft);border-color:var(--good);color:var(--good);}
+.nl-cell.fail{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);opacity:0.78;}
+.nl-cell.curr{outline:3px solid var(--accent);opacity:1;}
+.nl-sub{display:block;font-size:10px;font-weight:600;margin-top:2px;}
+
+/* 09 Branch Flow */
+.flow-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 14px;}
+.flow-card{
+  border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;
+  background:var(--surface);cursor:pointer;
+  transition:border-color .15s, box-shadow .15s;
+}
+.flow-card:hover{border-color:var(--accent);}
+.flow-card.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.flow-svg{display:block;width:100%;height:auto;}
+.flow-legend-swatch{display:inline-block;width:18px;height:0;border-top:3px solid var(--good);}
+.flow-legend-swatch.bad{border-top-color:var(--bad);}
+.flow-legend-swatch.skip{border-top:2px dashed var(--muted);}
+.m10-split{display:grid;grid-template-columns:1.05fr 0.95fr;gap:16px;align-items:start;}
+.m10-flow-box{border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--surface);}
+.branch-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.branch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 14px;border-radius:9px;
+  background:var(--surface);border:1px solid var(--line);font-size:13.5px;
+}
+.branch-row > span:first-child{font-family:var(--font-mono);}
+.branch-row.hit{background:var(--good-soft);border-color:var(--good);font-weight:700;}
+.branch-row.miss{opacity:0.6;}
+.branch-row.skip{background:var(--surface-subtle);opacity:0.65;text-decoration:line-through;}
+.branch-badge{
+  font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:var(--surface-subtle);color:var(--muted);flex-shrink:0;
+}
+.branch-row.hit .branch-badge{background:var(--good);color:#fff;}
+
+/* 3-Step Fold Details */
+.fold-group{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+details.fold{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:11px 15px;
+}
+details.fold summary{
+  cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent);
+  list-style:none;display:flex;align-items:center;justify-content:space-between;
+}
+details.fold summary::-webkit-details-marker{display:none;}
+details.fold summary::after{content:"열어보기 +";font-size:12px;color:var(--muted);font-weight:600;}
+details.fold[open] summary::after{content:"접기 −";}
+.fold-body{margin-top:10px;font-size:14px;color:var(--ink);line-height:1.65;}
+
+/* Concept Typing Gate */
+.concept-card{border-left:4px solid var(--accent);background:var(--surface);}
+.concept-card.done{border-left-color:var(--good);}
+.concept-reqs{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.concept-req{
+  font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:var(--surface-subtle);color:var(--muted);border:1px solid var(--line);
+}
+.concept-req.done{background:var(--good-soft);color:var(--good);border-color:var(--good);}
+.concept-quote{
+  padding:13px 15px;border-radius:9px;
+  background:var(--surface-subtle);border:1.5px dashed var(--accent);
+  font-family:var(--font-mono);font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6;
+  user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;
+  -webkit-touch-callout:none;cursor:default;
+}
+.concept-card.done .concept-quote{border-color:var(--good);background:var(--good-soft);}
+.concept-input-row{display:flex;gap:10px;align-items:center;margin-top:12px;}
+.concept-input{flex:1;min-width:0;font-family:var(--font-mono);font-size:14px;padding:9px 12px;}
+.concept-msg{margin-top:8px;font-size:13px;font-weight:600;min-height:20px;color:var(--muted);}
+.concept-msg.bad{color:var(--bad);}
+.concept-msg.warn{color:var(--warn);}
+.concept-msg.good{color:var(--good);}
+
+/* 10 Checklist */
+.cl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.cl-bar-wrap{height:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px;}
+.cl-bar{height:100%;width:0%;background:var(--good);transition:width .2s;}
+.cl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cl-item{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  cursor:pointer;font-size:13.5px;
+}
+.cl-item input{margin-top:3px;width:16px;height:16px;accent-color:var(--good);cursor:pointer;}
+.cl-item.checked{background:var(--good-soft);border-color:var(--good);}
+
+/* Step Navigator */
+.step-nav{
+  margin-top:28px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.step-pos{font-size:13px;font-weight:700;color:var(--muted);}
+
+.next-lab-box{
+  margin-top:18px;padding:16px 20px;border-radius:12px;
+  background:var(--accent-soft);border:1px solid var(--accent);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.next-lab-box a{
+  text-decoration:none;background:var(--accent);color:#fff;
+  padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;flex-shrink:0;
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important;}
+}
+@media print{
+  .topbar,.rail,.step-nav,.copy-btn{display:none !important;}
+  .app-shell{display:block;max-width:none;padding:0;}
+  .module{display:block !important;page-break-inside:avoid;margin-bottom:24px;box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">ABAP</div>
+    <div>
+      <h1>ABAP 프로그래밍 기초 랩</h1>
+      <p>한 줄씩 천천히 · 변수 선언부터 반복문까지 13단계 자습 랩</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="badge" id="labDoneCount">0 / 13 완료</span>
+    <button class="btn ghost" id="viewAllBtn" type="button">한 번에 보기</button>
+    <button class="btn" id="themeBtn" type="button">다크 모드</button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="rail">
+    <div class="rail-title">13단계 커리큘럼</div>
+    <nav class="rail-list" id="railList">
+      <button class="rail-item active" data-goto="01" type="button"><span class="rail-num">01</span><span class="rail-label">변수와 PARAMETERS</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="02" type="button"><span class="rail-num">02</span><span class="rail-label">변수 값 꺼내 쓰기 (WRITE)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="03" type="button"><span class="rail-num">03</span><span class="rail-label">콜론(:)으로 묶어 쓰기 (WRITE:)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="04" type="button"><span class="rail-num">04</span><span class="rail-label">SAP 시스템 변수 (sy-)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="05" type="button"><span class="rail-num">05</span><span class="rail-label">DATA로 변수 만들고 넣기 (=)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="06" type="button"><span class="rail-num">06</span><span class="rail-label">입력받은 값으로 계산해 담기</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="07" type="button"><span class="rail-num">07</span><span class="rail-label">자기 변수 덮어쓰기 (+1)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="08" type="button"><span class="rail-num">08</span><span class="rail-label">변수의 모양 TYPE (i/p/t/c)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="09" type="button"><span class="rail-num">09</span><span class="rail-label">조건문 기초 (IF / ELSE)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="10" type="button"><span class="rail-num">10</span><span class="rail-label">흐름 끊기 (ELSE / RETURN)</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="11" type="button"><span class="rail-num">11</span><span class="rail-label">경계 기호(&gt;=)와 AND/OR</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="12" type="button"><span class="rail-num">12</span><span class="rail-label">IF / ELSEIF 순서</span><span class="rail-dot">·</span></button>
+      <button class="rail-item" data-goto="13" type="button"><span class="rail-num">13</span><span class="rail-label">DO 반복문과 점검표</span><span class="rail-dot">·</span></button>
+    </nav>
+    <div class="rail-foot">
+      <button class="btn ghost" id="resetProgressBtn" type="button">진행 기록 초기화</button>
+      <p class="rail-note">각 단계에서 코드를 직접 바꿔 보고 결과를 확인하면 자동으로 완료(✓) 표시가 켜집니다.</p>
+    </div>
+  </aside>
+
+  <main class="main-col" id="mainCol">
+
+    <!-- ==================== MODULE 01 ==================== -->
+    <section class="module active" data-mod="01">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 01</span>
+          <h2 class="mod-title">변수 만들기와 PARAMETERS</h2>
+          <p class="mod-desc"><code>PARAMETERS</code> 한 줄로 입력 칸과 문자 변수를 만들고, <strong>실행 (F8)</strong> 시 값이 들어갑니다.</p>
+        </div>
+        <span class="mod-status" data-status="01">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>소스 코드 · LENGTH 채우기</span>
+          </div>
+          <div class="anno-wrap" id="s01Anno">
+            <svg class="anno-svg" id="s01Svg" aria-hidden="true"></svg>
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s01Code"><span class="line-wrap line-hl"><span class="anno-tok" data-part="0" data-col="0"><span class="kw">PARAMETERS</span></span> <span class="anno-tok" data-part="1" data-col="1">pa_name</span> <span class="anno-tok" data-part="2" data-col="2"><span class="kw">TYPE</span> c</span> <span class="anno-tok" data-part="3" data-col="3"><span class="kw">LENGTH</span> <input class="code-len-in" id="s01Len" type="number" min="1" max="20" placeholder="숫자"></span>.</span></pre>
+            </div>
+            <div class="code-parts">
+              <div class="cp-card anno-card" data-part="0" data-col="0">
+                <div class="cp-tok">PARAMETERS</div>
+                <div class="cp-mean">입력 칸 + 변수</div>
+                <div class="cp-sub">화면 입력 칸과 변수 생성</div>
+              </div>
+              <div class="cp-card anno-card" data-part="1" data-col="1">
+                <div class="cp-tok">pa_name</div>
+                <div class="cp-mean">변수 이름</div>
+                <div class="cp-sub">값을 꺼내 쓸 이름</div>
+              </div>
+              <div class="cp-card anno-card" data-part="2" data-col="2">
+                <div class="cp-tok">TYPE c</div>
+                <div class="cp-mean">문자 전용</div>
+                <div class="cp-sub">글자를 담는 형식</div>
+              </div>
+              <div class="cp-card anno-card" data-part="3" data-col="3">
+                <div class="cp-tok" id="s01LenTok">LENGTH [ ? ]</div>
+                <div class="cp-mean" id="s01LenMean">변수 칸 수</div>
+                <div class="cp-sub" id="s01LenSub">1~20 사이 숫자 입력</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>입력 화면 (Selection Screen)</span>
+          </div>
+          <div class="sapwin">
+            <div class="sapbar">
+              <span>Selection Screen</span>
+              <span class="saptag">1000</span>
+            </div>
+            <div class="sscr-toolbar">
+              <button class="btn primary" id="s01ExecBtn" type="button" disabled>▶ 실행 (F8)</button>
+              <span class="sscr-run-state" id="s01RunState"></span>
+            </div>
+            <div class="sapscreen sscr-stack">
+              <label class="sscr-row" for="s01Name">
+                <span class="sscr-lbl">pa_name</span>
+                <span class="sscr-colon">:</span>
+                <input class="sscr-input" id="s01Name" type="text" maxlength="20" disabled placeholder="LENGTH 먼저 입력">
+              </label>
+              <div class="sscr-err" id="s01Err"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>변수 (pa_name)</span>
+          </div>
+          <div class="flow-bridge" id="s01Flow"></div>
+          <div id="s01Mem"></div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 변수가 무엇인가요?</summary>
+            <div class="fold-body">프로그램이 실행되는 동안 값을 기억해 두는 <strong>이름이 붙은 저장 공간(변수)</strong>입니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · 입력 후 왜 출력 화면이 안 나오나요?</summary>
+            <div class="fold-body"><code>PARAMETERS</code>는 값을 변수에 담기만 합니다. 화면 출력(<code>WRITE</code>)은 <strong>02단계</strong>에서 배웁니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · PARAMETERS의 두 가지 역할</summary>
+            <div class="fold-body">① <code>pa_name</code> 변수를 만들고, ② 입력 화면을 띄워 <strong>▶ 실행 (F8)</strong> 시 값을 변수에 넣습니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="01"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev disabled>← 이전 단계</button>
+        <span class="step-pos">1 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (꺼내 쓰기) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 02 ==================== -->
+    <section class="module" data-mod="02">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 02</span>
+          <h2 class="mod-title">변수에 담은 값 꺼내 쓰기 (WRITE)</h2>
+          <p class="mod-desc">새 프로그램에서 <code>PARAMETERS</code>로 입력받고 <strong>실행 (F8)</strong> 후 <code>WRITE</code>로 출력합니다.</p>
+        </div>
+        <span class="mod-status" data-status="02">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>선언 &amp; 입력 화면 (Selection Screen)</span>
+          </div>
+          <div class="code-box" style="margin-bottom:14px;">
+            <button class="copy-btn" type="button">복사</button>
+            <pre class="code" data-abap>PARAMETERS pa_name TYPE c LENGTH 20.</pre>
+          </div>
+          <div class="sapwin">
+            <div class="sapbar">
+              <span>Selection Screen</span>
+              <span class="saptag">1000</span>
+            </div>
+            <div class="sscr-toolbar">
+              <button class="btn primary" id="s02ExecBtn" type="button">▶ 실행 (F8)</button>
+              <span class="sscr-run-state" id="s02RunState"></span>
+            </div>
+            <div class="sapscreen sscr-stack">
+              <label class="sscr-row" for="s02Name">
+                <span class="sscr-lbl">pa_name</span>
+                <span class="sscr-colon">:</span>
+                <input class="sscr-input" id="s02Name" type="text" maxlength="20" placeholder="홍길동 또는 본인 이름">
+              </label>
+              <div class="sscr-err" id="s02Err"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>실행 직후 변수 (pa_name)</span>
+          </div>
+          <div class="mem-grid" id="s02Mem"></div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>WRITE 코드 선택 &amp; 실시간 출력 비교</span>
+          </div>
+          <div class="cand-group" style="margin-bottom:4px;">
+            <button class="cand-btn bad active" type="button" data-m02="lit">WRITE / '내 이름은 홍길동 입니다.'.<span class="cand-sub">글자를 직접 고정</span></button>
+            <button class="cand-btn bad" type="button" data-m02="quote">WRITE / '내 이름은 pa_name 입니다.'.<span class="cand-sub">변수 이름에 따옴표 사용</span></button>
+            <button class="cand-btn ok" type="button" data-m02="var">WRITE / '내 이름은'.<br>WRITE pa_name.<br>WRITE '입니다.'.<span class="cand-sub">정답 · 따옴표 없이 변수 지정</span></button>
+          </div>
+          <div class="code-out-split">
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s02Code"></pre>
+            </div>
+            <div class="sapwin" id="s02OutWin">
+              <div class="sapbar">
+                <span>출력</span>
+                <span class="saptag">List Output</span>
+              </div>
+              <div class="sapbody" id="s02Out"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · '홍길동'을 넣으면 왜 같아 보일까요?</summary>
+            <div class="fold-body">직접 적은 <code>'홍길동'</code>과 입력한 <code>'홍길동'</code>이 우연히 같을 때만 같아 보입니다. 다른 이름을 입력하고 실행해 보세요.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · 'pa_name'에 따옴표를 치면 안 되는 이유</summary>
+            <div class="fold-body">작은따옴표 <code>'...'</code>는 값을 꺼내지 말고 글자 그대로 찍으라는 뜻입니다. 변수 값을 꺼내려면 따옴표 없이 <code>pa_name</code>을 적습니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · / (줄바꿈) 유무</summary>
+            <div class="fold-body"><code>WRITE /</code>는 새 줄, <code>WRITE pa_name.</code>은 같은 줄 옆에 이어서 출력합니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="02"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">2 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (콜론 : 으로 묶어 쓰기) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 03 ==================== -->
+    <section class="module" data-mod="03">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 03</span>
+          <h2 class="mod-title">콜론(:)으로 여러 줄을 한 문장으로 묶기 (WRITE:)</h2>
+          <p class="mod-desc">반복되는 앞 명령어 뒤에 <code>:</code>을 붙이고 <code>,</code>로 이어 한 문장으로 줄입니다.</p>
+        </div>
+        <span class="mod-status" data-status="03">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>풀어서 쓴 3줄 → 콜론(:) 규칙</span>
+          </div>
+          <div class="code-box">
+            <button class="copy-btn" type="button">복사</button>
+            <pre class="code" id="s03cBase"></pre>
+          </div>
+          <div class="chain-rules">
+            <div class="cp-card">
+              <div class="cp-tok">① WRITE:</div>
+              <div class="cp-mean">뒤에 콜론(:)</div>
+              <div class="cp-sub">앞 명령어 1번만 작성</div>
+            </div>
+            <div class="cp-card">
+              <div class="cp-tok">② . → ,</div>
+              <div class="cp-mean">중간은 쉼표(,)</div>
+              <div class="cp-sub">이어지는 항목 구분</div>
+            </div>
+            <div class="cp-card">
+              <div class="cp-tok">③ 마지막 .</div>
+              <div class="cp-mean">끝에만 마침표(.)</div>
+              <div class="cp-sub">문장 끝에 딱 1번</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>콜론(:) 문장 선택 &amp; 실시간 출력 비교</span>
+          </div>
+          <div class="cand-group" style="margin-bottom:4px;">
+            <button class="cand-btn bad active" type="button" data-m03c="no_colon">WRITE / '내 이름은',<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_name,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'입니다.'.<span class="cand-sub">콜론(:) 누락</span></button>
+            <button class="cand-btn bad" type="button" data-m03c="mid_dot">WRITE: / '내 이름은'.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_name,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'입니다.'.<span class="cand-sub">중간 마침표(.) 오류</span></button>
+            <button class="cand-btn ok" type="button" data-m03c="ok">WRITE: / '내 이름은',<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_name,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'입니다.'.<span class="cand-sub">정답 · : + , + 마지막 .</span></button>
+          </div>
+          <div class="code-out-split">
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s03cCode"></pre>
+            </div>
+            <div class="sapwin" id="s03cOutWin">
+              <div class="sapbar">
+                <span>출력 · 3줄 vs WRITE: 한 문장</span>
+                <span class="saptag">Chain (:)</span>
+              </div>
+              <div class="sapbody" id="s03cOut"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>PARAMETERS도 똑같이 묶을 수 있어요</span>
+          </div>
+          <div class="chain-cmp">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">풀어서 쓰기 (2문장)</div>
+              <div class="code-box">
+                <button class="copy-btn" type="button">복사</button>
+                <pre class="code" id="s03cParamRaw"></pre>
+              </div>
+            </div>
+            <div class="chain-eq">=<span>100% 동일</span></div>
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:6px;">콜론(:)으로 묶어 쓰기 (1문장)</div>
+              <div class="code-box">
+                <button class="copy-btn" type="button">복사</button>
+                <pre class="code" id="s03cParamChain"></pre>
+              </div>
+            </div>
+          </div>
+          <div class="len-why"><strong>같은 소스 · 같은 의미 · 같은 결과</strong> — 어느 쪽으로 써도 똑같이 <code>pa_first</code>, <code>pa_last</code> 입력 칸 2개가 만들어집니다.</div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 콜론(:)과 쉼표(,)가 세트인 이유</summary>
+            <div class="fold-body"><code>WRITE:</code>처럼 콜론(:)으로 묶어야 뒤 항목을 쉼표(,)로 이어 쓸 수 있습니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · 줄바꿈과 마침표(.)의 차이</summary>
+            <div class="fold-body">ABAP은 줄바꿈이 아니라 마침표(<code>.</code>)에서 문장이 끝납니다. 중간 마침표는 문장을 끊어 오류를 일으킵니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · PARAMETERS: / DATA: 동일 원리</summary>
+            <div class="fold-body"><code>PARAMETERS:</code>, <code>DATA:</code>도 같은 키워드를 <code>:</code>과 <code>,</code>로 묶은 표현입니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="03"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">3 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (SAP 시스템 변수) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 04 ==================== -->
+    <section class="module" data-mod="04">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 04</span>
+          <h2 class="mod-title">SAP 시스템 변수 (sy-datum, sy-uname)</h2>
+          <p class="mod-desc">SAP가 로그인·실행 시 자동으로 채워 두는 시스템 변수(<code>sy-</code>)를 써 봅니다.</p>
+        </div>
+        <span class="mod-status" data-status="04">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>SAP GUI 로그인 · sy-uname</span>
+          </div>
+          <div class="sapwin">
+            <div class="sapbar">
+              <span>SAP GUI Logon</span>
+              <span class="saptag">SAP GUI</span>
+            </div>
+            <div class="sap-logon-wrap">
+              <div class="sap-logon-grid">
+                <span class="sap-logon-lbl">Client</span>
+                <div><span class="sap-logon-ro">100</span></div>
+                <label class="sap-logon-lbl" for="m03User">User</label>
+                <div>
+                  <input class="sscr-input" id="m03User" type="text" maxlength="12" value="RCODE-G-01" placeholder="아이디 입력">
+                </div>
+                <span class="sap-logon-lbl">Password</span>
+                <div><span class="sap-logon-ro" style="min-width:220px;">••••••••••</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="flow-bridge" id="s03Flow" style="margin-top:14px;"></div>
+          <div class="mem-grid" id="s03Mem"></div>
+        </div>
+
+        <div class="stage-card" id="s04Stage2">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>코드 선택 &amp; 실시간 출력 · 실행 날짜 변경</span>
+          </div>
+          <div class="spot-prompt" id="s04SpotPrompt" role="status">
+            <div class="spot-prompt-msg">
+              <strong>지금부터 아래 <code>WRITE</code> 문의 변화를 잘 살펴보세요!</strong><br>
+              날짜를 바꿀 때 <code>WRITE</code>에는 어떤 걸 적는 게 좋을지 확인해 봅시다.
+            </div>
+            <button class="btn primary" id="s04SpotOkBtn" type="button">확인</button>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">날짜:</span>
+            <div class="cand-group">
+              <button class="cand-btn bad active" type="button" data-m03a="lit"><span id="m03LitDateLbl">'YYYYMMDD'</span><span class="cand-sub">글자 고정</span></button>
+              <button class="cand-btn ok" type="button" data-m03a="sys">sy-datum<span class="cand-sub">시스템 날짜</span></button>
+            </div>
+          </div>
+          <div class="ctrl-row spot-dim-row">
+            <span class="ctrl-lbl">계정:</span>
+            <div class="cand-group">
+              <button class="cand-btn bad active" type="button" data-m03b="lit">'RCODE-G-01'<span class="cand-sub">글자 고정</span></button>
+              <button class="cand-btn ok" type="button" data-m03b="sys">sy-uname<span class="cand-sub">로그인 계정</span></button>
+            </div>
+          </div>
+          <div class="code-out-split">
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s03Code"></pre>
+            </div>
+            <div class="code-out-right spot-dim-row">
+              <div class="ctrl-row" style="margin:0;">
+                <span class="ctrl-lbl" style="min-width:74px;">실행 날짜:</span>
+                <button class="preset-btn active" type="button" id="m03TodayBtn" data-m03date="today">오늘</button>
+                <button class="preset-btn" type="button" id="m03TomorrowBtn" data-m03date="tomorrow">내일</button>
+                <input class="sscr-input" id="m03DatePick" type="date" style="min-width:150px;">
+              </div>
+              <div class="sapwin" id="s03OutWin">
+                <div class="sapbar">
+                  <span>출력</span>
+                  <span class="saptag">SYST</span>
+                </div>
+                <div class="sapbody" id="s03Out"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · sy-는 직접 선언해야 하나요?</summary>
+            <div class="fold-body">아니요. <code>sy-datum</code>, <code>sy-uname</code>, <code>sy-uzeit</code>, <code>sy-index</code>는 프로그램 시작 시 이미 준비되어 있는 시스템 변수입니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · 고정 날짜가 틀리는 이유</summary>
+            <div class="fold-body">특정 날짜를 글자로 직접 적으면 내일 실행해도 옛날 날짜 그대로 출력됩니다. <code>sy-datum</code>을 써야 실행 날짜를 따라갑니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · 자주 쓰는 sy- 변수</summary>
+            <div class="fold-body"><code>sy-datum</code>(날짜), <code>sy-uzeit</code>(시각), <code>sy-uname</code>(사용자 ID), <code>sy-index</code>(반복차수)</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="04"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">4 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (DATA와 = 기초) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 05 (NEW SIMPLE DATA & =) ==================== -->
+    <section class="module" data-mod="05">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 05</span>
+          <h2 class="mod-title">DATA로 변수 만들고 넣기 (=)</h2>
+          <p class="mod-desc"><code>DATA</code>는 화면 입력 칸 없는 내부 <strong>변수</strong>를 선언하고, <code>=</code>는 오른쪽 값을 왼쪽 변수에 대입합니다.</p>
+        </div>
+        <span class="mod-status" data-status="05">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>기본 선언 1줄</span>
+          </div>
+          <div class="anno-wrap" id="s05Anno">
+            <svg class="anno-svg" id="s05bSvg" aria-hidden="true"></svg>
+            <div class="code-box" id="s05bCodeBox">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s05bCode"></pre>
+            </div>
+            <div class="code-parts" id="s05bParts"></div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>4줄 순서대로 클릭 실행 &amp; gv_a 실시간 변화</span>
+          </div>
+          <div class="code-out-split" style="grid-template-columns:1.15fr 0.85fr;margin-top:0;">
+            <div>
+              <div class="step-code-list" id="s05RunList">
+                <div class="step-code-row" data-m05line="1">
+                  <span class="step-ln">1</span>
+                  <span class="step-src"><span class="kw">DATA</span> gv_a <span class="kw">TYPE</span> i.</span>
+                  <span class="step-com">변수 선언 (초기값 0)</span>
+                  <span class="step-badge" data-m05badge="1"></span>
+                </div>
+                <div class="step-code-row" data-m05line="2">
+                  <span class="step-ln">2</span>
+                  <span class="step-src">gv_a = <span class="num">2</span>.</span>
+                  <span class="step-com">2 저장</span>
+                  <span class="step-badge" data-m05badge="2"></span>
+                </div>
+                <div class="step-code-row" data-m05line="3">
+                  <span class="step-ln">3</span>
+                  <span class="step-src">gv_a = <span class="locked-val" id="m05Line3Val">?</span>.</span>
+                  <span class="step-com">팝업 값 덮어쓰기</span>
+                  <span class="step-badge" data-m05badge="3"></span>
+                </div>
+                <div class="step-code-row" data-m05line="4">
+                  <span class="step-ln">4</span>
+                  <span class="step-src"><span class="kw">CLEAR</span> gv_a.</span>
+                  <span class="step-com">초기값 0으로 초기화</span>
+                  <span class="step-badge" data-m05badge="4"></span>
+                </div>
+              </div>
+              <div class="ctrl-row" style="margin:12px 0 0;">
+                <button class="btn ghost" id="m05ResetBtn" type="button">↺ 처음부터 다시 실행</button>
+                <span id="m05OrderWarn" style="font-size:13px;font-weight:700;color:var(--bad);"></span>
+              </div>
+            </div>
+            <div class="code-out-right">
+              <div class="flow-bridge" id="s05bFlow" style="margin-bottom:0;"></div>
+              <div id="s05bMem"></div>
+            </div>
+          </div>
+          <div class="dir-warn-grid">
+            <div class="out-cmp-row good">
+              <span class="out-pill">올바른 방향</span>
+              <div class="out-text">gv_a = 2.  (오른쪽 2 → 왼쪽 변수)</div>
+            </div>
+            <div class="out-cmp-row bad">
+              <span class="out-pill">거꾸로 쓴 실수</span>
+              <div class="out-text">2 = gv_a.  (문법 오류! 숫자 2엔 못 넣음)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · PARAMETERS와 DATA의 차이</summary>
+            <div class="fold-body"><code>PARAMETERS</code>는 화면 입력 칸을 만들고, <code>DATA</code>는 프로그램 내부 계산용 변수만 만듭니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · 덧쓰면 기존 값은 어떻게 되나요?</summary>
+            <div class="fold-body">변수 하나에는 값 1개만 남으므로, 새 값을 대입하면 기존 값은 지워지고 새 값으로 바뀝니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · = 방향과 CLEAR</summary>
+            <div class="fold-body"><code>=</code>는 왼쪽 변수 ← 오른쪽 값 방향이며, <code>CLEAR</code>는 변수를 초기값(숫자는 <code>0</code>)으로 되돌립니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="05"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">5 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (입력받은 값으로 계산해 담기) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 06 ==================== -->
+    <section class="module" data-mod="06">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 06</span>
+          <h2 class="mod-title">입력받은 값으로 계산해 DATA 변수에 담기</h2>
+          <p class="mod-desc">화면에서 입력받은 <code>pa_max</code>, <code>pa_occ</code>를 빼서 <code>gv_free</code>에 담습니다.</p>
+        </div>
+        <span class="mod-status" data-status="06">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>소스 코드</span>
+          </div>
+          <div class="anno-wrap" id="s06Anno">
+            <svg class="anno-svg" id="s06Svg" aria-hidden="true"></svg>
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s04TopCode"></pre>
+            </div>
+            <div class="code-parts" id="s06Parts"></div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>입력 화면 (Selection Screen)</span>
+          </div>
+          <div class="sapwin">
+            <div class="sapbar">
+              <span>Selection Screen</span>
+              <span class="saptag">1000</span>
+            </div>
+            <div class="sscr-toolbar">
+              <button class="btn primary" id="m04ExecBtn" type="button">▶ 실행 (F8)</button>
+              <span class="sscr-run-state" id="m04RunState"></span>
+            </div>
+            <div class="sapscreen sscr-stack">
+              <label class="sscr-row" for="m04Max">
+                <span class="sscr-lbl">pa_max</span><span class="sscr-colon">:</span>
+                <input class="sscr-input num-in" id="m04Max" type="number" placeholder="300">
+                <span class="sscr-hint">전체 좌석</span>
+              </label>
+              <label class="sscr-row" for="m04Occ">
+                <span class="sscr-lbl">pa_occ</span><span class="sscr-colon">:</span>
+                <input class="sscr-input num-in" id="m04Occ" type="number" placeholder="180">
+                <span class="sscr-hint">예약 좌석</span>
+              </label>
+              <div class="sscr-err" id="m04Err"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>실행 직후 변수 변화</span>
+          </div>
+          <div class="flow-bridge" id="s06Flow"></div>
+          <div class="calc-grid" id="s06Calc"></div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">4</span>실수 vs 정답 · 출력</span>
+          </div>
+          <div class="cand-group" style="margin-bottom:14px;">
+            <button class="cand-btn bad active" type="button" data-m04="empty">gv_free = gv_max - gv_occ.<span class="cand-sub">실수 ① · 선언 직후 초기값(0) 변수 사용</span></button>
+            <button class="cand-btn bad" type="button" data-m04="rev">pa_max - pa_occ = gv_free.<span class="cand-sub">실수 ② · = 방향 반대</span></button>
+            <button class="cand-btn ok" type="button" data-m04="ok">gv_free = pa_max - pa_occ.<span class="cand-sub">정답</span></button>
+          </div>
+          <div id="s06TrapMem"></div>
+          <div class="code-out-split">
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s04Code"></pre>
+            </div>
+            <div class="sapwin" id="s04OutWin">
+              <div class="sapbar">
+                <span>출력</span>
+                <span class="saptag">List Output</span>
+              </div>
+              <div class="sapbody" id="s04Out"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 한 줄씩 세로 출력과 실행 (F8) 시점</summary>
+            <div class="fold-body"><code>PARAMETERS</code>는 한 줄에 1칸씩 세로로 생성되며, <strong>▶ 실행 (F8)</strong>을 누른 직후 로직 실행 직전에 화면 값이 변수로 들어갑니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · gv_max와 gv_occ가 0인 이유</summary>
+            <div class="fold-body"><code>PARAMETERS pa_max</code>에 입력한 값이 <code>DATA gv_max</code>로 자동 복사되지는 않습니다. 값을 넣지 않은 숫자형 <code>DATA</code> 변수는 선언한 직후 초기값 <code>0</code>을 가집니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · = 방향과 변수 이름 관례 (pa_ / gv_)</summary>
+            <div class="fold-body"><code>=</code> 왼쪽에는 결과 변수 이름 1개만 둘 수 있습니다. 실무에선 화면 입력용 <code>pa_</code>와 내부 계산용 <code>gv_</code>를 구분합니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="06"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">6 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (자기 변수 덮어쓰기) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 07 ==================== -->
+    <section class="module" data-mod="07">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 07</span>
+          <h2 class="mod-title">자기 변수에 덮어쓰기 (gv_cnt = gv_cnt + 1.)</h2>
+          <p class="mod-desc">오른쪽을 먼저 계산한 뒤 왼쪽 같은 변수(<code>gv_cnt</code>)에 덮어씁니다.</p>
+        </div>
+        <span class="mod-status" data-status="07">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>소스 코드 · 누를 때마다 줄 증가</span>
+          </div>
+          <div class="anno-wrap" id="s07Anno">
+            <svg class="anno-svg" id="s07Svg" aria-hidden="true"></svg>
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s05Code"></pre>
+            </div>
+            <div class="code-parts" id="s07Parts"></div>
+          </div>
+          <div class="ctrl-row" style="margin-top:16px;">
+            <button class="btn primary" id="cntStepBtn" type="button">실행 (+1)</button>
+            <button class="btn ghost" id="cntResetBtn" type="button">초기화</button>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>변수(gv_cnt) 변화 · 줄별 실행 기록</span>
+          </div>
+          <div class="mem-grid" id="s05Mem"></div>
+          <div class="trace-steps" id="s05Trace"></div>
+          <div class="log-pills" id="s05Logs"></div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 실행을 두 번 누르면 gv_cnt가 어떻게 되나요?</summary>
+            <div class="fold-body">처음엔 초기값 <code>0</code>에서 시작해 1번째 줄에서 <code>0 + 1 = 1</code>, 2번째 줄에서 기존 <code>1</code>을 꺼내 <code>1 + 1 = 2</code>로 덮어씁니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · 왜 같은 변수 이름을 양쪽에 써도 괜찮을까요?</summary>
+            <div class="fold-body">컴퓨터는 한 문장을 실행할 때 <strong>오른쪽 계산을 먼저 끝낸 뒤</strong>, 마지막에 왼쪽 변수에 새 값을 덮어쓰기 때문입니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · 합계 누적(gv_sum = gv_sum + lv_amt.)도 같은 원리</summary>
+            <div class="fold-body">1씩 더하면 건수 세기(<code>gv_cnt = gv_cnt + 1.</code>), 좌석 수를 계속 더하면 총합(<code>gv_sum = gv_sum + gv_seats.</code>)이 됩니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="07"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">7 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (변수의 모양 TYPE) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 08 ==================== -->
+    <section class="module" data-mod="08">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 08 · 변수마다 담을 수 있는 모양이 달라요</span>
+          <h2 class="mod-title">변수의 모양 — TYPE (i, p, t, c)</h2>
+          <p class="mod-desc">소수점을 다루려면 <code>p DECIMALS</code>, 시간은 <code>t</code>, 글자는 충분한 <code>LENGTH</code>가 필요해요. 3가지 케이스를 모두 올바른 <code>TYPE</code>으로 고쳐 보세요.</p>
+        </div>
+        <span class="mod-status" data-status="08">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>케이스 고르기 (3가지 모두 해결해 보세요)</span>
+            <span class="stage-hint" id="m06ProgText">0 / 3 케이스 해결</span>
+          </div>
+          <div class="ctrl-row">
+            <button class="preset-btn active" type="button" data-m06case="ratio">케이스 A · 소수점 비율 (180 / 300 * 100 등)</button>
+            <button class="preset-btn" type="button" data-m06case="time">케이스 B · 시간 계산 (sy-uzeit)</button>
+            <button class="preset-btn" type="button" data-m06case="char">케이스 C · 문자 길이 (LENGTH)</button>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>TYPE 바꿔 보기 &amp; 실시간 결과 비교</span>
+          </div>
+          <div class="cand-group" id="m06Cands" style="margin-bottom:4px;"></div>
+          <div class="code-out-split">
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s06Code"></pre>
+            </div>
+            <div class="code-out-right">
+              <div class="mem-grid" id="s06Mem"></div>
+              <div class="sapwin" id="s06OutWin">
+                <div class="sapbar">
+                  <span>출력 · TYPE 선택에 따른 결과 차이</span>
+                  <span class="saptag">TYPE</span>
+                </div>
+                <div class="sapbody" id="s06Out"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 275 / 300 * 100 은 얼마인가요?</summary>
+            <div class="fold-body">정확히는 <code>91.67</code>인데, 정수 변수(<code>TYPE i</code>)에 넣으면 소수점이 사라지고 반올림된 정수만 남아요. 소수가 필요하면 <code>TYPE p DECIMALS 2</code>를 써야 합니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · c LENGTH 2 에 '홍길동'을 넣으면 왜 '홍길'만 남을까요?</summary>
+            <div class="fold-body"><code>TYPE c LENGTH 2</code>는 딱 2글자만 들어가는 작은 변수예요. 넘치는 뒤쪽 글자는 변수에 못 들어가고 잘려 나갑니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · ABAP 기본 4대 TYPE 한눈 정리</summary>
+            <div class="fold-body"><code>i</code> (정수, 소수 불가) · <code>p DECIMALS n</code> (소수/금액) · <code>t</code> (시각 HHMMSS, 앞 2자리 시 + 다음 2자리 분) · <code>c LENGTH n</code> (고정 길이 문자)</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="08"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">8 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (IF / ELSE 기초) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 09 : IF / ELSE BASICS ==================== -->
+    <section class="module" data-mod="09">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 09</span>
+          <h2 class="mod-title">조건문 기초 (IF / ELSE / ENDIF)</h2>
+          <p class="mod-desc">입력한 숫자가 0인지 비교해 참(<code>IF</code>)과 거짓(<code>ELSE</code>) 두 갈래로 나눕니다.</p>
+        </div>
+        <span class="mod-status" data-status="09">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>IF 조건 1줄 이해하기</span>
+          </div>
+          <div class="anno-wrap" id="s09aAnno">
+            <svg class="anno-svg" id="s09aSvg" aria-hidden="true"></svg>
+            <div class="code-box">
+              <button class="copy-btn" type="button">복사</button>
+              <pre class="code" id="s09aTopCode"></pre>
+            </div>
+            <div class="code-parts" id="s09aParts"></div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>전체 코드 &amp; 입력 화면 (Selection Screen)</span>
+          </div>
+          <div class="code-box" style="margin-bottom:14px;">
+            <button class="copy-btn" type="button">복사</button>
+            <pre class="code" id="s09aCode"></pre>
+          </div>
+          <div class="sapwin">
+            <div class="sapbar">
+              <span>Selection Screen</span>
+              <span class="saptag">1000</span>
+            </div>
+            <div class="sscr-toolbar">
+              <button class="btn primary" id="m09aExecBtn" type="button">▶ 실행 (F8)</button>
+              <span class="sscr-run-state" id="m09aRunState"></span>
+            </div>
+            <div class="sapscreen sscr-stack">
+              <label class="sscr-row" for="m09aNum">
+                <span class="sscr-lbl">pa_num</span><span class="sscr-colon">:</span>
+                <input class="sscr-input num-in" id="m09aNum" type="number" placeholder="0 또는 5">
+                <span class="sscr-hint">정수 입력</span>
+              </label>
+              <div class="sscr-err" id="m09aErr"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>실행 결과 · 참/거짓 분기 확인</span>
+          </div>
+          <div class="flow-bridge" id="s09aFlow"></div>
+          <div class="log-pills" id="s09aBranchBadges" style="margin:0 0 14px;"></div>
+          <div class="sapwin">
+            <div class="sapbar">
+              <span>출력</span>
+              <span class="saptag">List Output</span>
+            </div>
+            <div class="sapbody" id="s09aOut"></div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 대입(=)과 IF 안의 (=) 차이</summary>
+            <div class="fold-body"><code>gv_a = 2.</code>는 값을 저장하라는 뜻이고, <code>IF pa_num = 0.</code>의 <code>=</code>는 "둘이 같은가?"를 비교하는 뜻입니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · IF와 ELSE가 동시에 실행될 수 있나요?</summary>
+            <div class="fold-body">조건은 참 또는 거짓 중 하나이므로, <code>IF</code> 쪽과 <code>ELSE</code> 쪽 중 <strong>반드시 한 갈래만</strong> 실행됩니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · IF ~ ELSE ~ ENDIF. 짝 맞추기</summary>
+            <div class="fold-body"><code>IF</code>로 조건문을 열면 반드시 <code>ENDIF.</code>로 끝을 닫아 주어야 합니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="09"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">9 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (흐름 끊기 ELSE / RETURN) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 10 ==================== -->
+    <section class="module" data-mod="10">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 10</span>
+          <h2 class="mod-title">흐름 끊기 (ELSE / RETURN · 0 나누기)</h2>
+          <p class="mod-desc">분자(<code>10</code>)를 분모(<code>0</code>)로 나누는 백분율 계산에서 <code>RETURN</code>과 <code>ELSE</code>가 흐름을 어떻게 제어하는지 한 줄씩 비교해 보세요.</p>
+        </div>
+        <span class="mod-status" data-status="10">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>코드 구조 선택 &amp; 한 줄씩 실행 (F5)</span>
+          </div>
+          <div class="cand-group" style="margin-bottom:14px;">
+            <button class="cand-btn bad active" type="button" data-m07="cont">1. IF ~ ENDIF (RETURN 없음)<span class="cand-sub">ENDIF 아래 백분율 계산에서 오류 발생</span></button>
+            <button class="cand-btn ok" type="button" data-m07="ret">2. IF ~ RETURN ~ ENDIF<span class="cand-sub">분모 0이면 계산하지 않고 즉시 종료</span></button>
+            <button class="cand-btn ok" type="button" data-m07="else">3. IF ~ ELSE ~ ENDIF<span class="cand-sub">RETURN 몰라도 ELSE에 계산 로직 작성</span></button>
+          </div>
+          <div class="ctrl-row" style="margin:0 0 14px;">
+            <button class="btn primary" id="f5StepBtn" type="button">한 줄씩 실행 (F5)</button>
+            <button class="btn ghost" id="f5AllBtn" type="button">끝까지 실행</button>
+            <button class="btn ghost" id="f5ResetBtn" type="button">초기화</button>
+          </div>
+
+          <div class="f5-split">
+            <div>
+              <div class="code-box">
+                <button class="copy-btn" type="button">복사</button>
+                <pre class="code" id="m07Code"></pre>
+              </div>
+              <div class="arrow-box" id="m07Arrow"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="mem-grid" id="m07Mem"></div>
+              <div class="sapwin">
+                <div class="sapbar">
+                  <span>실행 로그</span>
+                  <span class="saptag">F5 Trace</span>
+                </div>
+                <div class="sapbody" id="m07Out"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · gv_den = 0일 때 ENDIF 다음 줄이 실행되나요?</summary>
+            <div class="fold-body"><code>RETURN</code>이 없으면 <code>IF gv_den = 0.</code> ~ <code>ENDIF.</code> 아래에 있는 <code>gv_rate = gv_num / gv_den * 100.</code>까지 그대로 실행되어 0 나누기 오류(<code>CX_SY_ZERODIVIDE</code>)가 납니다.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · RETURN과 ELSE로 흐름을 끊는 2가지 방법</summary>
+            <div class="fold-body"><code>RETURN</code>을 쓰면 분모(<code>gv_den</code>)가 <code>0</code>일 때 백분율 계산 로직을 수행하지 않고 즉시 종료합니다. 반대로 <code>RETURN</code>을 모르더라도 계산 로직을 <code>ELSE.</code> 안에 넣어 두면 <code>gv_den = 0</code>일 때 계산을 건너뛰고 <code>ENDIF.</code> 이후로 안전하게 진행합니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · 세 가지 코드 구조 한눈에 정리</summary>
+            <div class="fold-body">1) <code>IF ~ ENDIF</code>만 쓰면 아래 나눗셈까지 진행해 오류 발생 · 2) <code>IF ~ RETURN ~ ENDIF</code>는 즉시 종료로 안전 · 3) <code>IF ~ ELSE ~ ENDIF</code>는 계산을 <code>ELSE</code> 안으로 분리해 안전하게 진행합니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="10"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">10 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (경계 기호와 AND/OR) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 11 ==================== -->
+    <section class="module" data-mod="11">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 11 · 이상(&gt;=) vs 초과(&gt;), 그리고 AND vs OR</span>
+          <h2 class="mod-title">경계 기호(&gt; vs &gt;=)와 AND / OR</h2>
+          <p class="mod-desc">목표: <strong>근무 시간이 8시간 이상이면서 12시간 이하(<code>8 ~ 12</code>)일 때만 정상 승인</strong>하도록 수평선 구간을 보며 고쳐 보세요.</p>
+        </div>
+        <span class="mod-status" data-status="11">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>테스트 시간 넣어 보기 (pa_hour)</span>
+            <span class="stage-hint">특히 경계값 8시간에서 어떻게 달라지는지 보세요.</span>
+          </div>
+          <div class="ctrl-row">
+            <label class="sscr-row" for="m08Hour">
+              <span class="sscr-lbl">pa_hour</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m08Hour" type="number" min="0" max="16" value="8">
+            </label>
+            <button class="preset-btn" type="button" data-m08h="3">3시간</button>
+            <button class="preset-btn" type="button" data-m08h="4">4시간</button>
+            <button class="preset-btn" type="button" data-m08h="7">7시간</button>
+            <button class="preset-btn active" type="button" data-m08h="8">8시간 (경계!)</button>
+            <button class="preset-btn" type="button" data-m08h="9">9시간</button>
+            <button class="preset-btn" type="button" data-m08h="14">14시간 (12 초과)</button>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>경계 기호와 논리 연결어 고르기</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">최소 기준:</span>
+            <div class="cand-group">
+              <button class="cand-btn bad active" type="button" data-m08op="gt">pa_hour &gt; 8<span class="cand-sub">8 초과 (8은 탈락)</span></button>
+              <button class="cand-btn ok" type="button" data-m08op="ge">pa_hour &gt;= 8<span class="cand-sub">8 이상 (8 포함)</span></button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">연결 방식:</span>
+            <div class="cand-group">
+              <button class="cand-btn bad active" type="button" data-m08logic="OR">OR<span class="cand-sub">둘 중 하나만 맞아도 통과 (수평선 전체!)</span></button>
+              <button class="cand-btn ok" type="button" data-m08logic="AND">AND<span class="cand-sub">두 조건이 동시에 맞아야 통과</span></button>
+            </div>
+          </div>
+          <div class="code-box" style="margin-top:10px;">
+            <button class="copy-btn" type="button">복사</button>
+            <pre class="code" id="m08Code"></pre>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>수평선으로 보는 OR vs AND 비교 &amp; 출력</span>
+          </div>
+          <div class="hline-legend">
+            <span class="hline-legend-item"><span class="hl-dot open"></span>빈 원 = 경계 미포함 (&gt;)</span>
+            <span class="hline-legend-item"><span class="hl-dot solid"></span>채운 원 = 경계 포함 (&gt;=, &lt;=)</span>
+            <span class="hline-legend-item"><span class="hl-pin-swatch"></span>세로 점선 = 현재 pa_hour</span>
+          </div>
+          <div class="hline-compare" id="m08HLineCompare"></div>
+          <div class="numline" id="numLine"></div>
+          <div class="sapwin" style="margin-top:16px;">
+            <div class="sapbar">
+              <span>출력 · 현재 입력값 판정</span>
+              <span class="saptag">IF Condition</span>
+            </div>
+            <div class="sapbody" id="m08Out"></div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 왜 OR 을 쓰면 3시간도 통과될까요?</summary>
+            <div class="fold-body"><code>3시간</code>은 <code>&gt;= 8</code>은 거짓이지만 <code>&lt;= 12</code>가 참입니다. <code>OR</code>는 둘 중 <strong>하나만 참이어도</strong> 전체를 통과시키기 때문에 모든 숫자가 통과돼 버려요!</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · &gt; 8 과 &gt;= 8 의 한 글자 차이</summary>
+            <div class="fold-body"><code>&gt;</code>는 "~보다 크다(초과)"라서 딱 <code>8</code>일 때 거짓이 됩니다. 문제에 "8시간 이상"이라고 적혀 있으면 반드시 <code>&gt;= 8</code>을 써야 해요.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · 범위 조건은 언제나 AND (또는 BETWEEN)</summary>
+            <div class="fold-body"><code>IF pa_hour &gt;= 8 AND pa_hour &lt;= 12.</code> 처럼 양쪽 끝을 <code>AND</code>로 묶어야 가운데 구간만 정확히 걸러집니다. (<code>pa_hour BETWEEN 8 AND 12.</code> 도 같은 뜻이에요!)</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="11"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">11 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (IF / ELSEIF 순서) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 12 ==================== -->
+    <section class="module" data-mod="12">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 12 · 위에서 먼저 걸리면 아래는 못 가요</span>
+          <h2 class="mod-title">IF / ELSEIF 순서 — 좁은 조건 먼저!</h2>
+          <p class="mod-desc"><code>IF ~ ELSEIF</code>는 위에서부터 검사하다가 <strong>처음으로 TRUE인 칸 하나만 실행하고 끝납니다</strong>. 95% 좌석일 때 왜 넓은 조건(80%)을 먼저 쓰면 안 되는지 직접 보세요.</p>
+        </div>
+        <span class="mod-status" data-status="12">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>좌석 점유율 테스트</span>
+          </div>
+          <div class="ctrl-row">
+            <label class="sscr-row" for="m09Max">
+              <span class="sscr-lbl">pa_max</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m09Max" type="number" value="100">
+            </label>
+            <label class="sscr-row" for="m09Occ">
+              <span class="sscr-lbl">pa_occ</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m09Occ" type="number" value="95">
+            </label>
+            <button class="preset-btn active" type="button" data-m09pre="100,95">100 · 95 (95% 만석 임박)</button>
+            <button class="preset-btn" type="button" data-m09pre="100,90">100 · 90 (90% 주의)</button>
+            <button class="preset-btn" type="button" data-m09pre="300,285">300 · 285 (95%)</button>
+            <button class="preset-btn" type="button" data-m09pre="300,300">300 · 300 (100%)</button>
+            <button class="preset-btn" type="button" data-m09pre="100,60">100 · 60 (60% 여유)</button>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>조건 순서 골라 보기</span>
+          </div>
+          <div class="cand-group" style="margin-bottom:14px;">
+            <button class="cand-btn bad active" type="button" data-m09="wide">넓은 조건(80% 이상) 먼저<span class="cand-sub">95%여도 80% 이상에 먼저 걸림</span></button>
+            <button class="cand-btn ok" type="button" data-m09="narrow">좁은 조건(95% 이상) 먼저<span class="cand-sub">95% 이상 → 80% 이상 순으로 내려감</span></button>
+          </div>
+          <div class="code-box">
+            <button class="copy-btn" type="button">복사</button>
+            <pre class="code" id="m09Code"></pre>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>넓은 조건 vs 좁은 조건 순서도 비교 &amp; 출력</span>
+          </div>
+          <div class="hline-legend">
+            <span class="hline-legend-item"><span class="flow-legend-swatch"></span>실제 실행 경로 (정상 판정)</span>
+            <span class="hline-legend-item"><span class="flow-legend-swatch bad"></span>위 조건에 먼저 걸린 경로 (오판정)</span>
+            <span class="hline-legend-item"><span class="flow-legend-swatch skip"></span>도달 못 함 (건너뜀)</span>
+          </div>
+          <div class="flow-compare" id="m09FlowCompare"></div>
+          <div class="branch-list" id="m09Flow"></div>
+          <div class="sapwin" style="margin-top:16px;">
+            <div class="sapbar">
+              <span>출력 · 등급 판정 결과</span>
+              <span class="saptag">ELSEIF</span>
+            </div>
+            <div class="sapbody" id="m09Out"></div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · 95% 는 '80% 이상' 에도 참인가요?</summary>
+            <div class="fold-body">네! 수학적으로 95는 80보다 크거나 같기 때문에 <code>gv_rate &gt;= 80</code> 조건이 <code>TRUE</code>가 됩니다. 그래서 맨 위에 있으면 무조건 거기서 끝나요.</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · IF ~ ELSEIF 의 핵심 규칙</summary>
+            <div class="fold-body"><code>IF ~ ELSEIF</code> 블록은 여러 칸 중 <strong>딱 1칸만</strong> 실행하는 구조입니다. 한 번 TRUE가 걸리면 아래 남은 <code>ELSEIF</code>는 아예 검사조차 하지 않고 <code>ENDIF.</code>로 빠져나갑니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · 높은 숫자(좁은 조건)부터 내려오기</summary>
+            <div class="fold-body">이상(<code>&gt;=</code>) 조건을 계단식으로 나눌 때는 항상 <strong>큰 기준(95) → 중간 기준(80) → 나머지(ELSE)</strong> 순서로 위에서 아래로 좁혀 내려와야 합니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="12"></div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">12 / 13</span>
+        <button class="btn primary" type="button" data-next>다음 단계 (DO 반복문과 점검표) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 13 ==================== -->
+    <section class="module" data-mod="13">
+      <div class="mod-head">
+        <div>
+          <span class="mod-kicker">STEP 13 · 반복과 순번 변수 + 기초 점검표</span>
+          <h2 class="mod-title">반복문(DO)과 순번 변수(sy-index)</h2>
+          <p class="mod-desc">같은 일을 여러 번 할 때는 <code>DO 횟수 TIMES. ~ ENDDO.</code>를 씁니다. 한 바퀴 돌 때마다 SAP가 <code>sy-index</code> 변수에 <code>1, 2, 3...</code> 번호를 자동으로 올려 줘요.</p>
+        </div>
+        <span class="mod-status" data-status="13">체험 전</span>
+      </div>
+
+      <div class="stage-stack">
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">1</span>소스 코드 구성 (횟수 · 순번 선택)</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">반복 횟수:</span>
+            <div class="cand-group">
+              <button class="cand-btn bad active" type="button" data-m10t="lit">DO 5 TIMES.<span class="cand-sub">횟수를 5로 고정</span></button>
+              <button class="cand-btn ok" type="button" data-m10t="var">DO pa_cnt TIMES.<span class="cand-sub">입력 변수만큼 반복</span></button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-lbl">출력 번호:</span>
+            <div class="cand-group">
+              <button class="cand-btn bad active" type="button" data-m10w="lit">WRITE / '1번 좌석'.<span class="cand-sub">매번 '1번'만 나옴</span></button>
+              <button class="cand-btn ok" type="button" data-m10w="sys">NEW-LINE. · WRITE sy-index. · WRITE '번 좌석'.<span class="cand-sub">반복차수 변수 sy-index로 나눠 출력</span></button>
+            </div>
+          </div>
+          <div class="code-box" style="margin-top:10px;">
+            <button class="copy-btn" type="button">복사</button>
+            <pre class="code" id="m10Code"></pre>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">2</span>실행 조건 입력 (pa_cnt) &amp; 실행 제어</span>
+            <span class="stage-hint">0회나 음수를 넣으면 어떻게 되는지도 눌러 보세요!</span>
+          </div>
+          <div class="ctrl-row">
+            <label class="sscr-row" for="m10Cnt">
+              <span class="sscr-lbl">pa_cnt</span><span class="sscr-colon">:</span>
+              <input class="sscr-input num-in" id="m10Cnt" type="number" min="-5" max="12" value="3">
+            </label>
+            <button class="preset-btn active" type="button" data-m10pre="3">3회</button>
+            <button class="preset-btn" type="button" data-m10pre="5">5회</button>
+            <button class="preset-btn" type="button" data-m10pre="7">7회</button>
+            <button class="preset-btn" type="button" data-m10pre="0">0회 (경계)</button>
+            <button class="preset-btn" type="button" data-m10pre="-2">-2회 (음수)</button>
+          </div>
+          <div class="ctrl-row" style="margin-top:12px;">
+            <button class="btn primary" id="m10Step" type="button">한 바퀴씩 돌기 (+1회)</button>
+            <button class="btn ghost" id="m10Play" type="button">자동 실행</button>
+            <button class="btn ghost" id="m10Reset" type="button">처음으로</button>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-label">
+            <span class="stage-tag"><span class="stage-num">3</span>실행 결과 · 반복 순서도 &amp; 누적 출력</span>
+          </div>
+          <div class="m10-split">
+            <div class="m10-flow-box" id="m10Flow"></div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="mem-grid" id="m10Mem"></div>
+              <div class="sapwin">
+                <div class="sapbar">
+                  <span>출력 · 반복 실행 결과</span>
+                  <span class="saptag">DO ~ ENDDO</span>
+                </div>
+                <div class="sapbody" id="m10Out"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-group">
+          <details class="fold">
+            <summary>1단계 힌트 · DO 0 TIMES. 나 음수(-2)가 들어가면 오류가 나나요?</summary>
+            <div class="fold-body">오류는 안 나고, 반복문 안쪽(<code>WRITE</code>)을 <strong>0번(한 번도 안 돔)</strong> 실행한 채 조용히 <code>ENDDO.</code> 다음 줄로 지나갑니다!</div>
+          </details>
+          <details class="fold">
+            <summary>2단계 왜 그럴까요? · sy-index 는 어디서 숫자가 올라가나요?</summary>
+            <div class="fold-body"><code>DO</code> 줄을 지날 때마다 SAP가 자동으로 <code>sy-index</code> 변수를 <code>1 → 2 → 3 ...</code>으로 올려 주고, <code>ENDDO.</code>를 빠져나가면 초기화합니다.</div>
+          </details>
+          <details class="fold">
+            <summary>3단계 해설 · 입력 변수(pa_cnt)와 시스템 변수(sy-index)의 콤비</summary>
+            <div class="fold-body">몇 번 돌지는 <code>pa_cnt</code> 변수에서, 지금 몇 번째인지는 <code>sy-index</code> 변수에서 꺼내면 입력이 바뀌어도 매번 알맞은 번호가 출력됩니다.</div>
+          </details>
+        </div>
+
+        <div class="stage-card concept-card" data-concept-mod="13"></div>
+
+        <div class="stage-card">
+          <div class="cl-head">
+            <span class="stage-tag"><span class="stage-num">✓</span>13단계 완료 후 기초 자가 점검표 (6항목)</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong id="clCount" style="font-size:13px;color:var(--good);">0 / 6 확인</strong>
+              <button class="btn ghost" id="clReset" type="button" style="padding:5px 10px;font-size:12px;">체크 초기화</button>
+            </div>
+          </div>
+          <div class="cl-bar-wrap"><div class="cl-bar" id="clBar"></div></div>
+          <div class="cl-grid" id="cl">
+            <label class="cl-item"><input type="checkbox" data-k="bk1"><span><strong>1.</strong> <code>PARAMETERS</code>는 입력 칸과 변수를 함께 만들고, <code>WRITE</code>에서 따옴표 없이 써야 값을 꺼내며 반복 명령은 콜론(<code>:</code>)과 쉼표(<code>,</code>)로 묶는다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk2"><span><strong>2.</strong> 오늘 날짜·로그인 계정은 글자로 직접 적지 않고 <code>sy-datum</code>, <code>sy-uname</code> 시스템 변수를 쓴다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk3"><span><strong>3.</strong> <code>=</code>는 오른쪽 값을 왼쪽 변수에 담는 대입이며, <code>gv_cnt = gv_cnt + 1.</code>은 누적 증가이다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk4"><span><strong>4.</strong> 소수는 <code>p DECIMALS</code>, 정수는 <code>i</code>, 시간은 <code>t</code>, 글자는 <code>c LENGTH</code>로 맞춘다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk5"><span><strong>5.</strong> 0 나누기 경고 뒤에는 <code>ELSE</code>나 <code>RETURN</code>으로 흐름을 끊고, 범위 조건은 <code>&gt;=</code>와 <code>AND</code>를 쓴다.</span></label>
+            <label class="cl-item"><input type="checkbox" data-k="bk6"><span><strong>6.</strong> <code>IF ~ ELSEIF</code>는 좁은 조건을 먼저 쓰고, <code>DO pa_cnt TIMES.</code> 안에서는 <code>sy-index</code>로 반복차수를 꺼낸다.</span></label>
+          </div>
+          <div class="next-lab-box">
+            <div>
+              <strong>기초 13단계를 모두 마쳤어요!</strong><br>
+              <span style="font-size:13.5px;color:var(--muted);">이제 기출 실수 패턴을 직접 고쳐 보는 <strong>ABAP1 사고전환 랩</strong>으로 이어서 연습해 보세요.</span>
+            </div>
+            <a href="ABAP1_사고전환_랩.html">ABAP1 사고전환 랩 열기 →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn ghost" type="button" data-prev>← 이전 단계</button>
+        <span class="step-pos">13 / 13</span>
+        <button class="btn primary" type="button" data-next disabled>마지막 단계입니다</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="modal-backdrop" id="m05Modal" role="dialog" aria-modal="true" aria-labelledby="m05ModalTitle">
+  <div class="modal-card">
+    <h3 class="modal-title" id="m05ModalTitle">3번째 줄에 넣을 숫자 정하기</h3>
+    <p class="modal-desc">프로그램 실행 중에는 코드를 고칠 수 없도록 잠겨 있어요. 3번째 줄(<code>gv_a = ? .</code>)에 덮어쓸 정수를 먼저 입력해 주세요.</p>
+    <label class="sscr-row" for="m05ModalInput">
+      <span class="mono" style="font-weight:700;">gv_a =</span>
+      <input class="sscr-input num-in" id="m05ModalInput" type="number" value="5" style="width:140px;">
+      <span class="mono" style="font-weight:700;">.</span>
+    </label>
+    <div class="modal-actions">
+      <button class="btn ghost" id="m05ModalCancel" type="button">취소</button>
+      <button class="btn primary" id="m05ModalOk" type="button">확정</button>
+    </div>
+  </div>
+</div>
+<div class="spot-backdrop" id="s04SpotBackdrop" aria-hidden="true"></div>
+
+<script>
+(function(){
+  const PREFIX = 'abap-basic13-';
+  const MODS = ['01','02','03','04','05','06','07','08','09','10','11','12','13'];
+  const $ = (s,r=document)=>r.querySelector(s);
+  const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function lsGet(k,d){ try{ const v=localStorage.getItem(PREFIX+k); return v===null?d:v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(PREFIX+k,v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(PREFIX+k); }catch(e){} }
+
+  const KWS = new Set(['PARAMETERS','DATA','TYPE','LENGTH','DECIMALS','WRITE','NEW-LINE','CLEAR','IF','ELSEIF','ELSE','ENDIF','RETURN','DO','TIMES','ENDDO','AND','OR','NOT','BETWEEN']);
+  function hlAbap(raw){
+    return String(raw).split('\n').map(line=>{
+      let out='', i=0, n=line.length;
+      while(i<n){
+        const ch=line[i];
+        if(ch==='*' && i===0){ out+='<span class="com">'+esc(line.slice(i))+'</span>'; break; }
+        if(ch==='"'){ out+='<span class="com">'+esc(line.slice(i))+'</span>'; break; }
+        if(ch==="'"){
+          let j=i+1; while(j<n){ if(line[j]==="'"){ if(line[j+1]==="'"){ j+=2; continue; } j++; break; } j++; }
+          out+='<span class="str">'+esc(line.slice(i,j))+'</span>'; i=j; continue;
+        }
+        if(/[A-Za-z_]/.test(ch)){
+          let j=i+1; while(j<n && /[A-Za-z0-9_-]/.test(line[j])) j++;
+          const tok=line.slice(i,j);
+          out += KWS.has(tok.toUpperCase()) ? '<span class="kw">'+esc(tok)+'</span>' : esc(tok);
+          i=j; continue;
+        }
+        if(/[0-9]/.test(ch)){
+          let j=i+1; while(j<n && /[0-9]/.test(line[j])) j++;
+          out+='<span class="num">'+esc(line.slice(i,j))+'</span>'; i=j; continue;
+        }
+        out+=esc(ch); i++;
+      }
+      return out;
+    }).join('\n');
+  }
+  $$('pre.code[data-abap]').forEach(el=>{
+    const raw = el.textContent;
+    el.dataset.raw = raw;
+    el.innerHTML = hlAbap(raw);
+  });
+
+  function setCode(el, raw, hlIdx){
+    el.dataset.raw = raw;
+    const lines = raw.split('\n');
+    const hlSet = Array.isArray(hlIdx) ? new Set(hlIdx) : (typeof hlIdx === 'number' ? new Set([hlIdx]) : null);
+    if(hlSet){
+      el.innerHTML = lines.map((ln, idx)=>{
+        if(ln === '') return '<span class="line-wrap line-gap"></span>';
+        return '<span class="line-wrap'+(hlSet.has(idx)?' line-hl':'')+'">'+hlAbap(ln)+'</span>';
+      }).join('');
+    } else {
+      el.innerHTML = lines.map(ln=>hlAbap(ln)).join('\n');
+    }
+  }
+
+  function renderAnnotatedCode(el, prevLines, parts, rawText){
+    el.dataset.raw = rawText;
+    const prevHtml = prevLines.map(ln=>ln === '' ? '<span class="line-wrap line-gap"></span>' : '<span class="line-wrap">'+hlAbap(ln)+'</span>');
+    const activeHtml = '<span class="line-wrap line-hl">'+
+      parts.map((p, idx)=>(idx>0 ? (p.noPreSpace ? '' : ' ') : '') + '<span class="anno-tok" data-part="'+idx+'" data-col="'+p.col+'">'+hlAbap(p.text)+'</span>').join('')+
+    '</span>';
+    el.innerHTML = prevHtml.concat([activeHtml]).join('');
+  }
+  function bindAnnoHover(wrapEl){
+    if(!wrapEl) return;
+    delete wrapEl.dataset.hover;
+    $$('.anno-tok, .anno-card', wrapEl).forEach(el=>{
+      el.addEventListener('mouseenter', ()=>{ wrapEl.dataset.hover = el.dataset.part; });
+      el.addEventListener('mouseleave', ()=>{ delete wrapEl.dataset.hover; });
+    });
+  }
+  function drawAnnoWires(wrapEl, svgEl){
+    if(!wrapEl || !svgEl || typeof wrapEl.getBoundingClientRect !== 'function' || typeof document.createElementNS !== 'function') return;
+    const wr = wrapEl.getBoundingClientRect();
+    if(wr.width <= 0 || wr.height <= 0){ svgEl.innerHTML = ''; return; }
+    const box = wrapEl.querySelector('.code-box');
+    const partsGrid = wrapEl.querySelector('.code-parts');
+    if(!box || !partsGrid) return;
+    const br = box.getBoundingClientRect();
+    const pr = partsGrid.getBoundingClientRect();
+    const toks = $$('.anno-tok', wrapEl);
+    const cards = $$('.anno-card', wrapEl);
+    const ns = 'http://www.w3.org/2000/svg';
+    while(svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+    svgEl.setAttribute('viewBox', '0 0 ' + wr.width + ' ' + wr.height);
+    const gapTop = br.bottom - wr.top + 4;
+    const gapBottom = pr.top - wr.top - 4;
+    const gapSpan = Math.max(20, gapBottom - gapTop);
+    const colMap = { '0':'var(--p0)', '1':'var(--p1)', '2':'var(--p2)', '3':'var(--p3)', 'err':'var(--perr)' };
+    const n = Math.min(toks.length, cards.length);
+    for(let i = 0; i < n; i++){
+      const tr = toks[i].getBoundingClientRect();
+      const cr = cards[i].getBoundingClientRect();
+      const x1 = (tr.left + tr.right)/2 - wr.left;
+      const y1 = tr.bottom - wr.top + 1;
+      const x2 = (cr.left + cr.right)/2 - wr.left;
+      const y2 = cr.top - wr.top + 1;
+      const lane = (n - 1) - i;
+      const yMid = gapTop + ((lane + 0.65) / (n + 0.3)) * gapSpan;
+      const dx = x2 - x1;
+      let d = '';
+      if(Math.abs(dx) < 3){
+        d = 'M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2;
+      } else {
+        const sx = dx > 0 ? 1 : -1;
+        const r = Math.min(7, Math.abs(dx)/2, Math.abs(yMid - y1)/2, Math.abs(y2 - yMid)/2);
+        d = 'M ' + x1 + ' ' + y1 +
+            ' L ' + x1 + ' ' + (yMid - r) +
+            ' Q ' + x1 + ' ' + yMid + ' ' + (x1 + sx*r) + ' ' + yMid +
+            ' L ' + (x2 - sx*r) + ' ' + yMid +
+            ' Q ' + x2 + ' ' + yMid + ' ' + x2 + ' ' + (yMid + r) +
+            ' L ' + x2 + ' ' + y2;
+      }
+      const color = colMap[toks[i].dataset.col] || 'var(--p0)';
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'anno-wire');
+      path.setAttribute('data-part', String(i));
+      path.setAttribute('stroke', color);
+      svgEl.appendChild(path);
+
+      [['cx',x1,'cy',y1],['cx',x2,'cy',y2]].forEach(pts=>{
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', pts[1]); c.setAttribute('cy', pts[3]);
+        c.setAttribute('r', '3.5'); c.setAttribute('fill', color);
+        c.setAttribute('class', 'anno-dot'); c.setAttribute('data-part', String(i));
+        svgEl.appendChild(c);
+      });
+    }
+  }
+  function scheduleAllAnnoWires(){
+    const fn = ()=>{ $$('.anno-wrap').forEach(w=>drawAnnoWires(w, $('.anno-svg', w))); };
+    if(typeof requestAnimationFrame === 'function') requestAnimationFrame(fn);
+    else fn();
+  }
+  if(typeof window.addEventListener === 'function') window.addEventListener('resize', scheduleAllAnnoWires);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleAllAnnoWires);
+
+  function memCard(name, type, val, sub, cls){
+    return '<div class="mem-box '+(cls||'')+'">'+
+      '<div class="mem-top"><span class="mem-name">'+esc(name)+'</span><span class="mem-type">'+esc(type)+'</span></div>'+
+      '<div class="mem-val">'+esc(val)+'</div>'+
+      (sub?'<div class="mem-sub">'+esc(sub)+'</div>':'')+
+    '</div>';
+  }
+  function cmpRow(pill, text, cls){
+    return '<div class="out-cmp-row '+(cls||'')+'">'+
+      '<span class="out-pill">'+esc(pill)+'</span>'+
+      '<div class="out-text">'+esc(text)+'</div>'+
+    '</div>';
+  }
+
+  /* Theme & Progress */
+  const themeBtn = $('#themeBtn');
+  function applyTheme(t){
+    document.documentElement.dataset.theme = t;
+    themeBtn.textContent = t==='dark' ? '라이트 모드' : '다크 모드';
+    lsSet('theme', t);
+  }
+  applyTheme(lsGet('theme','light'));
+  themeBtn.addEventListener('click', ()=>{
+    applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  });
+
+  function flashOut(el){
+    if(!el) return;
+    el.classList.remove('flash-update');
+    void el.offsetWidth;
+    el.classList.add('flash-update');
+  }
+  const CONCEPTS = {
+    '01': 'PARAMETERS는 입력 화면과 변수를 함께 만든다.',
+    '02': 'WRITE에서 변수 이름을 따옴표 없이 써야 값이 출력된다.',
+    '03': '콜론(:)을 붙이면 쉼표(,)로 이어 한 문장으로 묶을 수 있다.',
+    '04': '오늘 날짜는 sy-datum, 로그인 계정은 sy-uname 변수를 쓴다.',
+    '05': 'DATA는 내부 변수를 선언하고, =는 오른쪽 값을 왼쪽 변수에 넣는다.',
+    '06': '입력받은 PARAMETERS 변수를 식에 써야 계산 결과가 반영된다.',
+    '07': 'gv_cnt = gv_cnt + 1.은 오른쪽을 먼저 계산해 왼쪽에 덮어쓴다.',
+    '08': '정수는 i, 소수는 p DECIMALS, 시간은 t, 문자는 c LENGTH를 쓴다.',
+    '09': 'IF 조건이 참이면 위 블록, 거짓이면 ELSE 블록을 실행한다.',
+    '10': '분모가 0일 때는 RETURN으로 종료하거나 ELSE로 계산을 건너뛴다.',
+    '11': '이상은 >=를 쓰고, 두 조건이 동시에 맞을 때는 AND로 연결한다.',
+    '12': 'IF와 ELSEIF는 위에서 먼저 참인 하나만 실행하므로 좁은 조건을 먼저 쓴다.',
+    '13': 'DO pa_cnt TIMES. 안에서는 sy-index로 현재 반복차수를 꺼낸다.'
+  };
+  const pracState = {};
+  const conceptState = {};
+  MODS.forEach(m=>{
+    const legacy = lsGet('done-'+m,'')==='1';
+    pracState[m] = lsGet('prac-'+m,'')==='1' || legacy;
+    conceptState[m] = lsGet('concept-'+m,'')==='1' || legacy;
+  });
+
+  function setConceptMsg(m, text, cls){
+    const msg = $('#conceptMsg-'+m);
+    if(!msg) return;
+    msg.className = 'concept-msg' + (cls ? ' ' + cls : '');
+    msg.textContent = text || '';
+  }
+
+  function refreshProgress(){
+    let done = 0;
+    MODS.forEach(m=>{
+      const pracOk = !!pracState[m];
+      const conceptOk = !!conceptState[m];
+      const ok = pracOk && conceptOk;
+      if(ok) done++;
+      const rail = $('.rail-item[data-goto="'+m+'"]');
+      const st = $('[data-status="'+m+'"]');
+      if(rail){
+        rail.classList.toggle('done', ok);
+        rail.classList.toggle('partial', !ok && (pracOk || conceptOk));
+        const dot = $('.rail-dot', rail);
+        if(dot) dot.textContent = ok ? '✓' : ((pracOk || conceptOk) ? '◐' : '·');
+      }
+      if(st){
+        st.classList.toggle('done', ok);
+        st.classList.toggle('partial', !ok && (pracOk || conceptOk));
+        st.textContent = ok
+          ? '완료 ✓'
+          : (pracOk ? '실습 완료 · 개념 입력 필요' : (conceptOk ? '개념 완료 · 실습 체험 필요' : '체험 전'));
+      }
+      const card = $('[data-concept-mod="'+m+'"]');
+      if(card){
+        card.classList.toggle('done', conceptOk);
+        const rp = $('#conceptReqPrac-'+m), rt = $('#conceptReqType-'+m);
+        if(rp){ rp.classList.toggle('done', pracOk); rp.textContent = pracOk ? '실습 체험 ✓' : '실습 체험'; }
+        if(rt){ rt.classList.toggle('done', conceptOk); rt.textContent = conceptOk ? '개념 직접 입력 ✓' : '개념 직접 입력'; }
+        const inp = $('#conceptIn-'+m), btn = $('#conceptBtn-'+m);
+        if(inp){
+          inp.disabled = conceptOk;
+          if(conceptOk && !inp.value) inp.value = CONCEPTS[m];
+        }
+        if(btn){
+          btn.disabled = conceptOk;
+          btn.textContent = conceptOk ? '확인 완료 ✓' : '개념 입력 확인';
+        }
+      }
+    });
+    $('#labDoneCount').textContent = done + ' / 13 완료';
+  }
+  function markDone(m){
+    if(!pracState[m]){
+      pracState[m] = true;
+      lsSet('prac-'+m,'1');
+      refreshProgress();
+    }
+  }
+  function markConceptDone(m){
+    if(!conceptState[m]){
+      conceptState[m] = true;
+      lsSet('concept-'+m,'1');
+      refreshProgress();
+    }
+  }
+  function checkConcept(m){
+    const target = CONCEPTS[m] || '';
+    const inp = $('#conceptIn-'+m);
+    if(!inp) return;
+    const val = (inp.value || '').trim();
+    if(!val){
+      setConceptMsg(m, '위 핵심 개념 문장을 그대로 입력한 뒤 확인 버튼을 눌러 주세요.', 'warn');
+      return;
+    }
+    if(val === target){
+      markConceptDone(m);
+      setConceptMsg(m, pracState[m] ? '정확합니다! 이 단계가 완료되었습니다.' : '개념 입력 확인 완료! 위 실습 체험까지 마치면 단계가 완료됩니다.', 'good');
+      return;
+    }
+    let diff = 0;
+    const minLen = Math.min(val.length, target.length);
+    while(diff < minLen && val[diff] === target[diff]) diff++;
+    setConceptMsg(m, '문장이 일치하지 않습니다. ' + (diff + 1) + '번째 글자 부근(띄어쓰기·기호 포함)을 다시 확인해 주세요.', 'bad');
+  }
+  function initConceptCards(){
+    MODS.forEach(m=>{
+      const card = $('[data-concept-mod="'+m+'"]');
+      if(!card) return;
+      card.innerHTML =
+        '<div class="stage-label">' +
+          '<span class="stage-tag"><span class="stage-num">✓</span>필수 개념 직접 입력 확인</span>' +
+          '<span class="concept-reqs">' +
+            '<span class="concept-req" id="conceptReqPrac-'+m+'">실습 체험</span>' +
+            '<span class="concept-req" id="conceptReqType-'+m+'">개념 직접 입력</span>' +
+          '</span>' +
+        '</div>' +
+        '<div class="concept-quote" id="conceptQuote-'+m+'">'+esc(CONCEPTS[m])+'</div>' +
+        '<div class="concept-input-row">' +
+          '<input class="sscr-input concept-input" id="conceptIn-'+m+'" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="위 핵심 개념 문장을 그대로 직접 입력하세요">' +
+          '<button class="btn primary concept-check-btn" id="conceptBtn-'+m+'" type="button">개념 입력 확인</button>' +
+        '</div>' +
+        '<div class="concept-msg" id="conceptMsg-'+m+'"></div>';
+
+      const quote = $('#conceptQuote-'+m);
+      const inp = $('#conceptIn-'+m);
+      const btn = $('#conceptBtn-'+m);
+      if(quote){
+        ['selectstart','dragstart'].forEach(ev=>quote.addEventListener(ev, e=>{ if(e && e.preventDefault) e.preventDefault(); }));
+        ['copy','cut','contextmenu'].forEach(ev=>quote.addEventListener(ev, e=>{
+          if(e && e.preventDefault) e.preventDefault();
+          setConceptMsg(m, '복사할 수 없습니다. 아래 입력칸에 직접 입력해 주세요.', 'warn');
+        }));
+      }
+      if(inp){
+        ['paste','drop'].forEach(ev=>inp.addEventListener(ev, e=>{
+          if(e && e.preventDefault) e.preventDefault();
+          setConceptMsg(m, '직접 입력하셔야 합니다.', 'bad');
+        }));
+        inp.addEventListener('beforeinput', e=>{
+          const tp = e && e.inputType ? String(e.inputType) : '';
+          if(tp.indexOf('insertFromPaste')===0 || tp.indexOf('insertFromDrop')===0){
+            if(e && e.preventDefault) e.preventDefault();
+            setConceptMsg(m, '직접 입력하셔야 합니다.', 'bad');
+          }
+        });
+        inp.addEventListener('keydown', e=>{
+          if(!e) return;
+          const k = String(e.key || '').toLowerCase();
+          if(((e.ctrlKey || e.metaKey) && k==='v') || (e.shiftKey && e.key==='Insert')){
+            if(e.preventDefault) e.preventDefault();
+            setConceptMsg(m, '직접 입력하셔야 합니다.', 'bad');
+            return;
+          }
+          if(e.key === 'Enter'){
+            if(e.preventDefault) e.preventDefault();
+            checkConcept(m);
+          }
+        });
+      }
+      if(btn) btn.addEventListener('click', ()=>checkConcept(m));
+    });
+  }
+
+  /* Navigation */
+  function readHashMod(){
+    let h = '';
+    try{ h = (window.location && window.location.hash || '').replace(/^#(?:step-)?/, ''); }catch(e){}
+    return MODS.includes(h) ? h : '';
+  }
+  function getInitialMod(){
+    const hm = readHashMod();
+    if(hm) return hm;
+    const saved = lsGet('cur-mod', '01');
+    return MODS.includes(saved) ? saved : '01';
+  }
+  let curMod = '01';
+  function goMod(m, opts){
+    if(!MODS.includes(m)) m = '01';
+    if(typeof stop04Spotlight === 'function' && m !== '04') stop04Spotlight(true);
+    curMod = m;
+    document.body.classList.remove('view-all');
+    $('#viewAllBtn').textContent = '한 번에 보기';
+    $$('.module').forEach(el=>el.classList.toggle('active', el.dataset.mod===m));
+    $$('.rail-item').forEach(el=>el.classList.toggle('active', el.dataset.goto===m));
+    lsSet('cur-mod', m);
+    try{
+      if(window.history && window.history.replaceState) window.history.replaceState(null, '', '#step-' + m);
+      else if(window.location) window.location.hash = 'step-' + m;
+    }catch(e){}
+    scheduleAllAnnoWires();
+    if(!opts || opts.scroll !== false){
+      try{ window.scrollTo({top:0, behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }catch(e){}
+      if(typeof reset04ScrollGuard === 'function' && m === '04') reset04ScrollGuard(500, true);
+    } else if(typeof reset04ScrollGuard === 'function' && m === '04'){
+      reset04ScrollGuard(0, false);
+    }
+  }
+  if(typeof window.addEventListener === 'function'){
+    window.addEventListener('hashchange', ()=>{
+      const hm = readHashMod();
+      if(hm && hm !== curMod) goMod(hm, { scroll: false });
+    });
+  }
+  $$('.rail-item').forEach(b=>b.addEventListener('click', ()=>goMod(b.dataset.goto)));
+  $$('[data-prev]').forEach(b=>b.addEventListener('click', ()=>{
+    const i = MODS.indexOf(curMod); if(i>0) goMod(MODS[i-1]);
+  }));
+  $$('[data-next]').forEach(b=>b.addEventListener('click', ()=>{
+    const i = MODS.indexOf(curMod); if(i<MODS.length-1) goMod(MODS[i+1]);
+  }));
+  $('#viewAllBtn').addEventListener('click', ()=>{
+    const on = document.body.classList.toggle('view-all');
+    $('#viewAllBtn').textContent = on ? '단계별로 보기' : '한 번에 보기';
+    scheduleAllAnnoWires();
+  });
+
+  /* Copy buttons */
+  $$('.copy-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const pre = btn.parentElement.querySelector('pre.code');
+      const txt = pre ? (pre.dataset.raw || pre.textContent) : '';
+      try{ navigator.clipboard && navigator.clipboard.writeText(txt); }catch(e){}
+      const old = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(()=>{ btn.textContent = old; }, 1200);
+    });
+  });
+
+  /* ==================== 01 ==================== */
+  const s01Len = $('#s01Len');
+  const s01Code = $('#s01Code');
+  const s01Name = $('#s01Name');
+  const s01ExecBtn = $('#s01ExecBtn');
+  let s01Executed = false, s01Dirty = false, s01RanVal = '', s01ErrMsg = '';
+  function render01(userActed){
+    const rawLen = parseInt(s01Len.value, 10);
+    const hasLen = Number.isInteger(rawLen) && rawLen >= 1;
+    const len = hasLen ? Math.min(20, rawLen) : 0;
+    s01Code.dataset.raw = hasLen
+      ? 'PARAMETERS pa_name TYPE c LENGTH ' + len + '.'
+      : 'PARAMETERS pa_name TYPE c LENGTH ___.';
+
+    const runStateEl = $('#s01RunState');
+    $('#s01Err').textContent = s01ErrMsg;
+
+    if(!hasLen){
+      s01Executed = false; s01Dirty = false; s01RanVal = '';
+      $('#s01LenTok').textContent = 'LENGTH [ ? ]';
+      $('#s01LenMean').textContent = '변수 칸 수';
+      $('#s01LenSub').textContent = '1~20 사이 숫자 입력';
+      s01Name.disabled = true;
+      s01ExecBtn.disabled = true;
+      s01Name.placeholder = 'LENGTH 먼저 입력';
+      runStateEl.className = 'sscr-run-state';
+      runStateEl.textContent = '1번 LENGTH 입력 필요';
+      $('#s01Flow').textContent = '1번 LENGTH 빈칸에 숫자 입력 대기 중';
+      $('#s01Mem').innerHTML =
+        '<div class="locker-card empty">' +
+          '<div class="locker-head">' +
+            '<span class="locker-tag"><code>pa_name</code></span>' +
+            '<span class="locker-cap">TYPE c · 칸 수 미정</span>' +
+          '</div>' +
+          '<div class="locker-body">' +
+            '<div class="locker-val">대기 중</div>' +
+          '</div>' +
+          '<div class="len-why"><code>LENGTH</code>에 숫자를 입력하면 그 수만큼 칸이 생성됩니다.</div>' +
+        '</div>';
+      scheduleAllAnnoWires();
+      return;
+    }
+
+    $('#s01LenTok').textContent = 'LENGTH ' + len;
+    $('#s01LenMean').textContent = len + '칸 크기';
+    $('#s01LenSub').textContent = len + '글자 변수';
+    s01Name.disabled = false;
+    s01ExecBtn.disabled = false;
+    s01Name.maxLength = 20;
+    s01Name.placeholder = '글자 입력 (예: 홍길동)';
+
+    if(!s01Executed){
+      runStateEl.className = 'sscr-run-state';
+      runStateEl.textContent = '입력 후 실행 (F8)';
+    } else if(s01Dirty){
+      runStateEl.className = 'sscr-run-state warn';
+      runStateEl.textContent = '수정됨 · 다시 실행 (F8)';
+    } else {
+      runStateEl.className = 'sscr-run-state good';
+      runStateEl.textContent = '실행됨';
+    }
+
+    const allChars = s01Executed ? Array.from(s01RanVal) : [];
+    const chars = allChars.slice(0, len);
+    const stored = chars.join('');
+    const truncated = s01Executed && allChars.length > len;
+    const hasVal = s01Executed && chars.length > 0;
+
+    if(!s01Executed){
+      $('#s01Flow').textContent = 'LENGTH ' + len + ' → ' + len + '칸 생성 완료 (실행 F8 대기 중)';
+    } else if(s01Dirty){
+      $('#s01Flow').textContent = '수정됨 · 다시 실행 (F8) 전까지 직전 값("' + stored + '") 유지';
+    } else if(truncated){
+      $('#s01Flow').textContent = '실행(F8) → LENGTH ' + len + ' 초과 잘림 → "' + stored + '" 저장!';
+    } else {
+      $('#s01Flow').textContent = '실행(F8) → pa_name ← "' + stored + '" 저장 완료!';
+    }
+
+    let slots = '';
+    for(let i = 0; i < len; i++){
+      slots += i < chars.length
+        ? '<div class="slot-cell used">' + esc(chars[i]) + '</div>'
+        : '<div class="slot-cell">&nbsp;</div>';
+    }
+    $('#s01Mem').innerHTML =
+      '<div class="locker-card ' + (hasVal ? 'filled' : 'empty') + '">' +
+        '<div class="locker-head">' +
+          '<span class="locker-tag"><code>pa_name</code></span>' +
+          '<span class="locker-cap">TYPE c LENGTH ' + len + '</span>' +
+        '</div>' +
+        '<div class="locker-body">' +
+          '<div class="locker-val">' + esc(hasVal ? stored : '대기 중') + '</div>' +
+        '</div>' +
+        '<div class="len-why"><strong>왜 딱 ' + len + '칸이 생겼을까요?</strong> 코드에 <strong>LENGTH ' + len + '</strong>을 적었기 때문입니다.</div>' +
+        '<div class="slot-strip">' + slots + '</div>' +
+        '<div class="slot-meta">' +
+          '<span>보관 중인 글자: ' + chars.length + '칸 / 남은 자리: ' + (len - chars.length) + '칸 (총 ' + len + '칸)</span>' +
+          '<span>' + (hasVal ? (truncated ? len + '칸 초과 잘림' : '보관 완료 ✓') : '실행 (F8) 대기') + '</span>' +
+        '</div>' +
+      '</div>';
+    if(hasVal && userActed) markDone('01');
+    scheduleAllAnnoWires();
+  }
+  bindAnnoHover($('#s01Anno'));
+  s01Len.addEventListener('input', ()=>{ s01ErrMsg = ''; render01(true); });
+  s01Name.addEventListener('input', ()=>{
+    s01ErrMsg = '';
+    if(s01Executed) s01Dirty = true;
+    render01(false);
+  });
+  s01ExecBtn.addEventListener('click', ()=>{
+    const val = s01Name.value.trim();
+    if(!val){
+      s01ErrMsg = '글자를 입력한 뒤 ▶ 실행 (F8)을 눌러 주세요.';
+      render01(false);
+      return;
+    }
+    s01ErrMsg = '';
+    s01RanVal = val;
+    s01Executed = true;
+    s01Dirty = false;
+    render01(true);
+  });
+  render01(false);
+
+  /* ==================== 02 ==================== */
+  const s02Name = $('#s02Name'), s02ExecBtn = $('#s02ExecBtn');
+  let m02Mode = 'lit', s02Executed = false, s02Dirty = false, s02RanName = '', s02ErrMsg = '';
+  function render02(userActed){
+    const runStateEl = $('#s02RunState');
+    if(!s02Executed){
+      runStateEl.className = 'sscr-run-state';
+      runStateEl.textContent = '입력 후 실행 (F8)';
+    } else if(s02Dirty){
+      runStateEl.className = 'sscr-run-state warn';
+      runStateEl.textContent = '수정됨 · 다시 실행 (F8)';
+    } else {
+      runStateEl.className = 'sscr-run-state good';
+      runStateEl.textContent = '실행됨';
+    }
+    $('#s02Err').textContent = s02ErrMsg;
+
+    const disp = s02Executed ? s02RanName : '대기 중';
+    $('#s02Mem').innerHTML = memCard('pa_name', 'C LENGTH 20', disp, '', s02Executed ? (s02Dirty ? '' : 'changed') : 'empty');
+
+    let bodyLines = "WRITE / '내 이름은 홍길동 입니다.'.";
+    let hlLines = [1];
+    let actual = '내 이름은 홍길동 입니다.';
+    let noteCls = 'warn', noteMsg = '';
+    if(m02Mode==='lit'){
+      bodyLines = "WRITE / '내 이름은 홍길동 입니다.'.  \" 글자 고정";
+      actual = '내 이름은 홍길동 입니다.';
+      if(s02Executed && s02RanName === '홍길동'){
+        noteCls = 'warn';
+        noteMsg = "입력값이 '홍길동'일 때만 우연히 같아 보입니다.";
+      } else {
+        noteCls = 'bad';
+        noteMsg = "변수 대신 '홍길동' 글자를 그대로 출력했습니다.";
+      }
+    } else if(m02Mode==='quote'){
+      bodyLines = "WRITE / '내 이름은 pa_name 입니다.'.  \" 따옴표 사용";
+      actual = '내 이름은 pa_name 입니다.';
+      noteCls = 'bad';
+      noteMsg = "'pa_name'에 따옴표를 쳐서 변수 이름 자체가 출력되었습니다.";
+    } else {
+      bodyLines = "WRITE / '내 이름은'.\nWRITE pa_name.\nWRITE '입니다.'.";
+      hlLines = [1, 2, 3];
+      actual = '내 이름은 ' + disp + ' 입니다.';
+      noteCls = 'good';
+      noteMsg = "따옴표 없는 pa_name에서 '" + disp + "' 값을 꺼내 출력했습니다.";
+    }
+    setCode($('#s02Code'), "PARAMETERS pa_name TYPE c LENGTH 20.\n" + bodyLines, hlLines);
+
+    if(!s02Executed){
+      $('#s02Out').innerHTML = '<div class="sapfoot-note warn">1번에서 이름 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
+    } else {
+      const expected = '내 이름은 ' + s02RanName + ' 입니다.';
+      $('#s02Out').innerHTML =
+        cmpRow('지금 고른 코드', actual, m02Mode==='var' ? 'good' : 'bad') +
+        cmpRow('기대 출력', expected, '') +
+        '<div class="sapfoot-note '+noteCls+'">'+esc(noteMsg)+'</div>';
+      if(userActed) flashOut($('#s02OutWin'));
+      if(m02Mode==='var' && userActed) markDone('02');
+    }
+  }
+  s02Name.addEventListener('input', ()=>{
+    s02ErrMsg = '';
+    if(s02Executed) s02Dirty = true;
+    render02(false);
+  });
+  s02ExecBtn.addEventListener('click', ()=>{
+    const val = s02Name.value.trim();
+    if(!val){
+      s02ErrMsg = '이름을 입력한 뒤 ▶ 실행 (F8)을 눌러 주세요.';
+      render02(false);
+      return;
+    }
+    s02ErrMsg = '';
+    s02RanName = val;
+    s02Executed = true;
+    s02Dirty = false;
+    render02(true);
+    render03c(false);
+  });
+  $$('[data-m02]').forEach(btn=>btn.addEventListener('click', ()=>{
+    m02Mode = btn.dataset.m02;
+    $$('[data-m02]').forEach(b=>b.classList.toggle('active', b===btn));
+    render02(true);
+  }));
+  render02(false);
+
+  /* ==================== 03 : Colon Chain Operator ==================== */
+  setCode($('#s03cBase'), "WRITE / '내 이름은'.\nWRITE pa_name.\nWRITE '입니다.'.", undefined);
+  setCode($('#s03cParamRaw'), "PARAMETERS pa_first TYPE c LENGTH 10.\nPARAMETERS pa_last  TYPE c LENGTH 10.", undefined);
+  setCode($('#s03cParamChain'), "PARAMETERS: pa_first TYPE c LENGTH 10,\n            pa_last  TYPE c LENGTH 10.", undefined);
+  let m03cMode = 'no_colon';
+  function render03c(userActed){
+    const nm = s02RanName || '홍길동';
+    const expected = '내 이름은 ' + nm + ' 입니다.';
+    let code = '', actual = '', cls = 'bad', noteCls = 'bad', note = '';
+    if(m03cMode==='no_colon'){
+      code = "WRITE / '내 이름은',  \" 콜론(:) 누락\n      pa_name,\n      '입니다.'.";
+      actual = "문법 오류: 콜론(:) 없이 쉼표(,)를 쓸 수 없습니다.";
+      note = "명령어 뒤에 콜론(:)을 붙여 WRITE: 로 시작해야 합니다.";
+    } else if(m03cMode==='mid_dot'){
+      code = "WRITE: / '내 이름은'.  \" 중간 마침표(.)\n       pa_name,\n       '입니다.'.";
+      actual = "문법 오류: 중간 마침표(.)에서 문장이 끊어졌습니다.";
+      note = "중간에는 쉼표(,), 맨 끝에만 마침표(.)를 찍습니다.";
+    } else {
+      code = "WRITE: / '내 이름은',\n       pa_name,\n       '입니다.'.";
+      actual = expected;
+      cls = 'good'; noteCls = 'good';
+      note = "한 줄(WRITE: / '내 이름은', pa_name, '입니다.'.)과 100% 동일합니다.";
+      if(userActed) markDone('03');
+    }
+    setCode($('#s03cCode'), code, m03cMode==='ok' ? [0,1,2] : 0);
+    $('#s03cOut').innerHTML =
+      cmpRow('풀어서 쓴 3줄', expected, '') +
+      cmpRow('콜론 코드', actual, cls) +
+      '<div class="sapfoot-note '+noteCls+'">'+esc(note)+'</div>';
+    if(userActed) flashOut($('#s03cOutWin'));
+  }
+  $$('[data-m03c]').forEach(btn=>btn.addEventListener('click', ()=>{
+    m03cMode = btn.dataset.m03c;
+    $$('[data-m03c]').forEach(b=>b.classList.toggle('active', b===btn));
+    render03c(true);
+  }));
+  render03c(false);
+
+  /* ==================== 04 ==================== */
+  const m03User = $('#m03User');
+  const m03LitDateLbl = $('#m03LitDateLbl');
+  const m03TodayBtn = $('#m03TodayBtn');
+  const m03TomorrowBtn = $('#m03TomorrowBtn');
+  const m03DatePick = $('#m03DatePick');
+  const s04Stage2 = $('#s04Stage2');
+  const s04SpotBackdrop = $('#s04SpotBackdrop');
+  const s04SpotPrompt = $('#s04SpotPrompt');
+  const s04SpotOkBtn = $('#s04SpotOkBtn');
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function fmtDateObj(d){
+    const y = String(d.getFullYear());
+    const m = pad2(d.getMonth() + 1);
+    const day = pad2(d.getDate());
+    return { ymd: y + m + day, iso: y + '-' + m + '-' + day };
+  }
+  const m03TodayDt = new Date();
+  const m03Today = fmtDateObj(m03TodayDt);
+  const m03Tomorrow = fmtDateObj(new Date(m03TodayDt.getFullYear(), m03TodayDt.getMonth(), m03TodayDt.getDate() + 1));
+  const m03FixedDate = m03Today.ymd;
+  let m03Date = m03Today.ymd, m03A = 'lit', m03B = 'lit';
+  if(m03LitDateLbl) m03LitDateLbl.textContent = "'" + m03FixedDate + "'";
+  if(m03TodayBtn) m03TodayBtn.textContent = '오늘 (' + m03Today.iso + ')';
+  if(m03TomorrowBtn) m03TomorrowBtn.textContent = '내일 (' + m03Tomorrow.iso + ')';
+  if(m03DatePick) m03DatePick.value = m03Today.iso;
+  let m04SpotPlayed = false, m04SpotPrompting = false, m04SpotRunning = false, m04SpotTimer = null, m04SpotOrigA = 'lit';
+  let m04LastScrollY = 0, m04IgnoreScrollUntil = 0;
+  function getScrollY(){
+    return (window.scrollY !== undefined ? window.scrollY : (document.documentElement && document.documentElement.scrollTop)) || 0;
+  }
+  function reset04ScrollGuard(delayMs, zeroY){
+    m04LastScrollY = zeroY ? 0 : getScrollY();
+    m04IgnoreScrollUntil = Date.now() + (delayMs || 0);
+  }
+  function render03(userActed){
+    $$('[data-m03a]').forEach(x=>x.classList.toggle('active', x.dataset.m03a === m03A));
+    const rawUser = m03User.value.trim().toUpperCase();
+    const uname = rawUser || '(미입력)';
+    $('#s03Flow').textContent = rawUser
+      ? '로그인 "' + uname + '" → sy-uname 자동 저장'
+      : '위 User 칸에 아이디 입력';
+    $('#s03Mem').innerHTML =
+      memCard('sy-datum', 'D (날짜 8자리)', m03Date, '', 'sys') +
+      memCard('sy-uname', 'C (글자 12칸)', uname, '', rawUser ? 'sys changed' : 'sys empty');
+    const tokA = m03A==='sys' ? 'sy-datum' : "'" + m03FixedDate + "'";
+    const tokB = m03B==='sys' ? 'sy-uname' : "'RCODE-G-01'";
+    const codeRaw = "WRITE: / '실행일:', " + tokA + ".\nWRITE: / '작성자:', " + tokB + ".";
+    if(m04SpotRunning){
+      const s03CodeEl = $('#s03Code');
+      s03CodeEl.dataset.raw = codeRaw;
+      s03CodeEl.innerHTML =
+        '<span class="line-wrap line-hl">' + hlAbap("WRITE: / '실행일:', ") + '<span class="spot-tok-hl">' + hlAbap(tokA) + '</span>.</span>' +
+        '<span class="line-wrap">' + hlAbap("WRITE: / '작성자:', " + tokB + ".") + '</span>';
+    } else {
+      setCode($('#s03Code'), codeRaw, undefined);
+    }
+    const outA = m03A==='sys' ? m03Date : m03FixedDate;
+    const outB = m03B==='sys' ? uname : 'RCODE-G-01';
+    const actual = '실행일: ' + outA + '\n작성자: ' + outB;
+    const expected = '실행일: ' + m03Date + '\n작성자: ' + uname;
+    const ok = (m03A==='sys' && m03B==='sys');
+    const note = ok
+      ? 'sy-datum, sy-uname으로 로그인·날짜 변경이 자동 반영됩니다.'
+      : '고정 글자 대신 sy-datum, sy-uname을 연결해 보세요.';
+    $('#s03Out').innerHTML =
+      cmpRow('지금 고른 코드', actual, ok ? 'good' : 'bad') +
+      cmpRow('기대 출력', expected, '') +
+      '<div class="sapfoot-note '+(ok?'good':'warn')+'">'+esc(note)+'</div>';
+    if(userActed && !m04SpotRunning) flashOut($('#s03OutWin'));
+    if(ok && userActed && !m04SpotRunning) markDone('04');
+  }
+  function stop04Spotlight(restore){
+    if(m04SpotTimer){ clearInterval(m04SpotTimer); m04SpotTimer = null; }
+    if(!m04SpotPrompting && !m04SpotRunning) return;
+    m04SpotPrompting = false;
+    m04SpotRunning = false;
+    if(s04SpotPrompt) s04SpotPrompt.classList.remove('open');
+    if(s04SpotBackdrop) s04SpotBackdrop.classList.remove('open');
+    if(s04Stage2) s04Stage2.classList.remove('spotlight-focus');
+    if(restore) m03A = m04SpotOrigA;
+    render03(false);
+  }
+  function begin04SpotlightRun(){
+    if(!m04SpotPrompting) return;
+    m04SpotPrompting = false;
+    m04SpotRunning = true;
+    if(s04SpotPrompt) s04SpotPrompt.classList.remove('open');
+    render03(false);
+    let ticks = 0;
+    m04SpotTimer = setInterval(()=>{
+      ticks++;
+      if(ticks >= 10){
+        stop04Spotlight(true);
+        return;
+      }
+      m03A = (m03A === 'lit' ? 'sys' : 'lit');
+      render03(false);
+    }, 300);
+  }
+  function start04Spotlight(){
+    if(m04SpotPlayed || m04SpotPrompting || m04SpotRunning || !s04Stage2 || !s04SpotBackdrop) return;
+    m04SpotPlayed = true;
+    m04SpotPrompting = true;
+    m04SpotOrigA = m03A;
+    s04SpotBackdrop.classList.add('open');
+    s04Stage2.classList.add('spotlight-focus');
+    if(s04SpotPrompt) s04SpotPrompt.classList.add('open');
+    if(s04SpotOkBtn) try{ s04SpotOkBtn.focus && s04SpotOkBtn.focus(); }catch(e){}
+  }
+  function check04ScrollSpotlight(){
+    const curY = getScrollY();
+    const scrollingDown = curY > m04LastScrollY;
+    m04LastScrollY = curY;
+    if(m04SpotPlayed || m04SpotPrompting || m04SpotRunning || !s04Stage2) return;
+    if(curMod !== '04' && !document.body.classList.contains('view-all')) return;
+    if(Date.now() < m04IgnoreScrollUntil) return;
+    if(!scrollingDown || curY < 40) return;
+    if(typeof s04Stage2.getBoundingClientRect !== 'function') return;
+    const r = s04Stage2.getBoundingClientRect();
+    if(r.height <= 0) return;
+    const vh = window.innerHeight || 900;
+    const docH = (document.documentElement && document.documentElement.scrollHeight) || 0;
+    const atBottom = docH > 0 && (curY + vh >= docH - 24);
+    const isMain = (r.top <= vh * 0.45 && r.bottom >= vh * 0.35) || (atBottom && r.top <= vh * 0.65 && r.bottom >= 100);
+    if(isMain) start04Spotlight();
+  }
+  if(s04SpotOkBtn) s04SpotOkBtn.addEventListener('click', begin04SpotlightRun);
+  if(typeof window.addEventListener === 'function'){
+    window.addEventListener('scroll', check04ScrollSpotlight, { passive: true });
+  }
+  m03User.addEventListener('input', ()=>render03(true));
+  function sync03DateBtns(){
+    if(m03TodayBtn) m03TodayBtn.classList.toggle('active', m03Date === m03Today.ymd);
+    if(m03TomorrowBtn) m03TomorrowBtn.classList.toggle('active', m03Date === m03Tomorrow.ymd);
+  }
+  $$('[data-m03date]').forEach(b=>b.addEventListener('click', ()=>{
+    const target = b.dataset.m03date === 'tomorrow' ? m03Tomorrow : m03Today;
+    m03Date = target.ymd;
+    if(m03DatePick) m03DatePick.value = target.iso;
+    sync03DateBtns();
+    render03(true);
+  }));
+  if(m03DatePick){
+    const onPick03Date = ()=>{
+      const v = (m03DatePick.value || '').trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)){
+        m03Date = v.replace(/-/g, '');
+        sync03DateBtns();
+        render03(true);
+      }
+    };
+    m03DatePick.addEventListener('input', onPick03Date);
+    m03DatePick.addEventListener('change', onPick03Date);
+  }
+  $$('[data-m03a]').forEach(b=>b.addEventListener('click', ()=>{
+    if(m04SpotPrompting || m04SpotRunning) stop04Spotlight(false);
+    m03A = b.dataset.m03a;
+    render03(true);
+  }));
+  $$('[data-m03b]').forEach(b=>b.addEventListener('click', ()=>{
+    m03B = b.dataset.m03b;
+    $$('[data-m03b]').forEach(x=>x.classList.toggle('active', x===b));
+    render03(true);
+  }));
+  render03(false);
+
+  /* ==================== 05 : Simple DATA & = & CLEAR ==================== */
+  const m05ResetBtn = $('#m05ResetBtn');
+  const m05OrderWarn = $('#m05OrderWarn');
+  const m05Modal = $('#m05Modal');
+  const m05ModalInput = $('#m05ModalInput');
+  const m05ModalOk = $('#m05ModalOk');
+  const m05ModalCancel = $('#m05ModalCancel');
+  const m05Line3Val = $('#m05Line3Val');
+  let m05Line = 0;
+  let m05Warn = '';
+  let m05Val = 5;
+  let m05ValLocked = false;
+  let m05ModalMode = 'run1';
+
+  (function init05Stage1(){
+    const parts = [
+      { text:'DATA', col:'0', mean:'내부 변수 선언', sub:'화면 입력 칸 없음' },
+      { text:'gv_a', col:'1', mean:'변수 이름', sub:'내부 변수 gv_ 접두사' },
+      { text:'TYPE', col:'2', mean:'자료형 지정', sub:'담을 값의 모양' },
+      { text:'i.', col:'3', mean:'정수 + 마침표(.)', sub:'초기값 0, 문장 끝' }
+    ];
+    renderAnnotatedCode($('#s05bCode'), [], parts, "DATA gv_a TYPE i.");
+    $('#s05bParts').innerHTML = parts.map((p, idx)=>
+      '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
+        '<div class="cp-tok">'+esc(p.text)+'</div>' +
+        '<div class="cp-mean">'+esc(p.mean)+'</div>' +
+        '<div class="cp-sub">'+esc(p.sub)+'</div>' +
+      '</div>'
+    ).join('');
+    bindAnnoHover($('#s05Anno'));
+    scheduleAllAnnoWires();
+  })();
+
+  function open05Modal(mode){
+    m05ModalMode = mode;
+    m05ModalInput.value = String(m05Val);
+    m05Modal.classList.add('open');
+    try{ m05ModalInput.focus && m05ModalInput.focus(); m05ModalInput.select && m05ModalInput.select(); }catch(e){}
+  }
+  function close05Modal(){
+    m05Modal.classList.remove('open');
+  }
+  function confirm05Modal(){
+    const parsed = parseInt(m05ModalInput.value, 10);
+    m05Val = Number.isNaN(parsed) ? 0 : parsed;
+    m05ValLocked = true;
+    m05Warn = '';
+    close05Modal();
+    if(m05ModalMode === 'run1'){
+      m05Line = 1;
+      render05b(true);
+    } else {
+      m05Line = 0;
+      render05b(false);
+    }
+  }
+
+  function render05b(userActed){
+    m05Line3Val.textContent = m05ValLocked ? String(m05Val) : '?';
+    $$('[data-m05line]').forEach(row=>{
+      const ln = parseInt(row.dataset.m05line, 10);
+      row.classList.toggle('active', ln === m05Line);
+      row.classList.toggle('done-row', m05Line > 0 && ln < m05Line);
+      row.classList.toggle('next-row', ln === m05Line + 1);
+      row.classList.toggle('locked-row', ln > m05Line + 1);
+      const badge = $('[data-m05badge="'+ln+'"]', row);
+      if(badge){
+        if(ln === m05Line) badge.textContent = '● 방금 실행됨';
+        else if(ln < m05Line) badge.textContent = '✓ 실행 완료';
+        else if(ln === m05Line + 1) badge.textContent = '▶ 클릭해서 실행';
+        else badge.textContent = '대기 중';
+      }
+    });
+    m05OrderWarn.textContent = m05Warn;
+
+    let valText = '실행 대기 중', flow = '', cls = 'empty';
+    if(m05Line === 0){
+      valText = '아직 실행 전'; cls = 'empty';
+      flow = m05ValLocked
+        ? '3번째 줄(' + m05Val + ') 설정됨 → 1번째 줄 클릭'
+        : '1번째 줄을 클릭하면 3번째 줄 값을 먼저 입력받습니다';
+    } else if(m05Line === 1){
+      valText = '0'; cls = 'empty';
+      flow = '1줄 실행: DATA gv_a TYPE i. → 초기값 0';
+    } else if(m05Line === 2){
+      valText = '2'; cls = 'filled';
+      flow = '2줄 실행: 2 → gv_a 저장';
+    } else if(m05Line === 3){
+      valText = String(m05Val); cls = 'filled';
+      flow = '3줄 실행: ' + m05Val + ' → 기존 2 덧쓰기';
+    } else {
+      valText = '0'; cls = 'empty';
+      flow = '4줄 실행: CLEAR gv_a. → 초기값 0으로 초기화';
+      if(userActed) markDone('05');
+    }
+
+    $('#s05bFlow').textContent = flow;
+    $('#s05bMem').innerHTML =
+      '<div class="locker-card ' + cls + '">' +
+        '<div class="locker-head">' +
+          '<span class="locker-tag"><code>gv_a</code></span>' +
+          '<span class="locker-cap">TYPE i</span>' +
+        '</div>' +
+        '<div class="locker-body">' +
+          '<div class="locker-val">' + esc(valText) + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  m05ModalOk.addEventListener('click', confirm05Modal);
+  m05ModalCancel.addEventListener('click', close05Modal);
+  m05ModalInput.addEventListener('keydown', e=>{
+    if(e && e.key === 'Enter'){ confirm05Modal(); }
+    else if(e && e.key === 'Escape'){ close05Modal(); }
+  });
+  m05ResetBtn.addEventListener('click', ()=>{
+    m05Line = 0; m05ValLocked = false; m05Warn = '';
+    render05b(false);
+    open05Modal('reset');
+  });
+  $$('[data-m05line]').forEach(row=>row.addEventListener('click', ()=>{
+    const target = parseInt(row.dataset.m05line, 10) || 0;
+    if(target === 1 && m05Line === 0 && !m05ValLocked){
+      open05Modal('run1');
+      return;
+    }
+    if(target === m05Line + 1){
+      m05Line = target;
+      m05Warn = '';
+      render05b(true);
+    } else if(target > m05Line + 1){
+      m05Warn = '순서대로 실행해야 해요! 지금은 ' + (m05Line + 1) + '번째 줄을 먼저 클릭해 주세요.';
+      render05b(false);
+    } else {
+      m05Warn = m05Line < 4
+        ? '이미 실행한 줄이에요. ' + (m05Line + 1) + '번째 줄을 클릭하거나 처음부터 다시 실행해 보세요.'
+        : '4줄 모두 실행을 마쳤어요! 처음부터 다시 실행을 누르면 새 값으로 다시 실행할 수 있습니다.';
+      render05b(false);
+    }
+  }));
+  render05b(false);
+
+  /* ==================== 06 ==================== */
+  const m04Max = $('#m04Max'), m04Occ = $('#m04Occ'), m04ExecBtn = $('#m04ExecBtn');
+  let m04Mode = 'empty', m04Executed = false, m04Dirty = false, m04RanMax = null, m04RanOcc = null, m04ErrMsg = '';
+  function render04(userActed){
+    const freeExpected = m04Executed ? (m04RanMax - m04RanOcc) : null;
+
+    // Stage 1: Full source code with SVG elbow callouts on the bottom formula line
+    const prevLines = [
+      'PARAMETERS: pa_max TYPE i,  " 전체 좌석',
+      '            pa_occ TYPE i.  " 예약 좌석',
+      '',
+      'DATA gv_free TYPE i.        " 남은 좌석',
+      ''
+    ];
+    const parts = [
+      { text:'gv_free', col:'1', mean:'결과 저장 변수', sub: m04Executed ? '남은 좌석 ' + freeExpected : '계산 결과 저장' },
+      { text:'=', col:'0', mean:'오른쪽 → 왼쪽', sub:'계산 후 저장' },
+      { text:'pa_max', col:'2', mean:'입력값 ①', sub: m04Executed ? String(m04RanMax) : '전체 좌석' },
+      { text:'- pa_occ.', col:'3', mean:'입력값 ② 빼기', sub: m04Executed ? String(m04RanOcc) : '예약 좌석' }
+    ];
+    renderAnnotatedCode($('#s04TopCode'), prevLines, parts,
+      "PARAMETERS: pa_max TYPE i,\n            pa_occ TYPE i.\n\nDATA gv_free TYPE i.\n\ngv_free = pa_max - pa_occ.");
+    $('#s06Parts').innerHTML = parts.map((p, idx)=>
+      '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
+        '<div class="cp-tok">'+esc(p.text)+'</div>' +
+        '<div class="cp-mean">'+esc(p.mean)+'</div>' +
+        '<div class="cp-sub">'+esc(p.sub)+'</div>' +
+      '</div>'
+    ).join('');
+    bindAnnoHover($('#s06Anno'));
+    scheduleAllAnnoWires();
+
+    // Stage 2: Execute toolbar state & inline error
+    const runStateEl = $('#m04RunState');
+    if(!m04Executed){
+      runStateEl.className = 'sscr-run-state';
+      runStateEl.textContent = '입력 후 실행 (F8)';
+    } else if(m04Dirty){
+      runStateEl.className = 'sscr-run-state warn';
+      runStateEl.textContent = '수정됨 · 다시 실행 (F8)';
+    } else {
+      runStateEl.className = 'sscr-run-state good';
+      runStateEl.textContent = '실행됨';
+    }
+    $('#m04Err').textContent = m04ErrMsg;
+
+    // Stage 3: Variable transfer & calculation after Execute (F8)
+    if(!m04Executed){
+      $('#s06Flow').textContent = '실행 (F8) 대기 중';
+      $('#s06Calc').innerHTML =
+        memCard('pa_max', 'I', '대기 중', '', 'empty') +
+        '<div class="calc-op">−</div>' +
+        memCard('pa_occ', 'I', '대기 중', '', 'empty') +
+        '<div class="calc-op arrow">→</div>' +
+        memCard('gv_free', 'DATA · I', '대기 중', '', 'empty');
+    } else {
+      $('#s06Flow').textContent = m04Dirty
+        ? '수정됨 · 다시 실행 (F8) 전까지 직전 값 유지'
+        : '실행(F8) → pa_max(' + m04RanMax + ') − pa_occ(' + m04RanOcc + ') = ' + freeExpected + ' → gv_free';
+      $('#s06Calc').innerHTML =
+        memCard('pa_max', 'I', String(m04RanMax), '', m04Dirty ? '' : 'changed') +
+        '<div class="calc-op">−</div>' +
+        memCard('pa_occ', 'I', String(m04RanOcc), '', m04Dirty ? '' : 'changed') +
+        '<div class="calc-op arrow">→</div>' +
+        memCard('gv_free', 'DATA · I', String(freeExpected), '', 'changed');
+    }
+
+    // Stage 4: Common mistake comparison + actual output
+    let declBlock = 'DATA gv_free TYPE i.', line4 = '', hlIdx = 5, noteCls = 'bad', note = '', trapHtml = '';
+    if(m04Mode==='empty'){
+      declBlock = "DATA: gv_max  TYPE i,\n      gv_occ  TYPE i,\n      gv_free TYPE i.";
+      hlIdx = 7;
+      line4 = 'gv_free = gv_max - gv_occ.  " 선언 직후 초기값(0)을 가진 변수';
+      note = 'gv_max, gv_occ는 선언 직후 초기값(0)을 가진 변수라 0 - 0 = 0이 됩니다.';
+      if(m04Executed){
+        trapHtml =
+          '<div class="trap-box">' +
+            '<div class="trap-grid">' +
+              memCard('pa_max', '입력 (I)', String(m04RanMax), '', '') +
+              memCard('pa_occ', '입력 (I)', String(m04RanOcc), '', '') +
+              memCard('gv_max', '초기값 (I)', '0', '', 'empty') +
+              memCard('gv_occ', '초기값 (I)', '0', '', 'empty') +
+            '</div>' +
+          '</div>';
+      }
+    } else if(m04Mode==='rev'){
+      line4 = "pa_max - pa_occ = gv_free.  \" 문법 오류";
+      note = '= 왼쪽에는 변수 이름 1개만 올 수 있습니다.';
+    } else {
+      line4 = "gv_free = pa_max - pa_occ.  \" 입력값 계산";
+      noteCls = 'good';
+      if(m04Executed){
+        note = 'pa_max(' + m04RanMax + ') − pa_occ(' + m04RanOcc + ') = ' + freeExpected + ' → gv_free 저장 완료.';
+        if(userActed) markDone('06');
+      }
+    }
+    $('#s06TrapMem').innerHTML = trapHtml;
+
+    const code = "PARAMETERS: pa_max TYPE i,\n            pa_occ TYPE i.\n\n" + declBlock + "\n\n" + line4 + "\nWRITE: / '남은 좌석:', gv_free.";
+    setCode($('#s04Code'), code, hlIdx);
+    if(!m04Executed){
+      $('#s04Out').innerHTML = '<div class="sapfoot-note warn">2번에서 숫자 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
+    } else {
+      const freeActual = m04Mode==='empty' ? 0 : (m04Mode==='rev' ? '(문법 오류)' : freeExpected);
+      $('#s04Out').innerHTML =
+        cmpRow('지금 고른 코드', m04Mode==='rev' ? '컴파일 오류: = 왼쪽에는 변수 이름만 가능합니다.' : '남은 좌석: ' + freeActual, m04Mode==='ok' ? 'good' : 'bad') +
+        cmpRow('기대 출력', '남은 좌석: ' + freeExpected, '') +
+        '<div class="sapfoot-note '+noteCls+'">'+esc(note)+'</div>';
+    }
+    if(userActed) flashOut($('#s04OutWin'));
+  }
+  function on04ScreenInput(){
+    m04ErrMsg = '';
+    if(m04Executed) m04Dirty = true;
+    render04(false);
+  }
+  m04Max.addEventListener('input', on04ScreenInput);
+  m04Occ.addEventListener('input', on04ScreenInput);
+  m04ExecBtn.addEventListener('click', ()=>{
+    const rawMax = String(m04Max.value).trim();
+    const rawOcc = String(m04Occ.value).trim();
+    const nMax = Number(rawMax);
+    const nOcc = Number(rawOcc);
+    if(rawMax === '' || rawOcc === '' || !Number.isInteger(nMax) || !Number.isInteger(nOcc)){
+      m04ErrMsg = '두 숫자를 모두 입력해 주세요.';
+      render04(false);
+      return;
+    }
+    m04ErrMsg = '';
+    m04RanMax = nMax;
+    m04RanOcc = nOcc;
+    m04Executed = true;
+    m04Dirty = false;
+    render04(true);
+  });
+  $$('[data-m04]').forEach(b=>b.addEventListener('click', ()=>{
+    m04Mode = b.dataset.m04;
+    $$('[data-m04]').forEach(x=>x.classList.toggle('active', x===b));
+    render04(true);
+  }));
+  render04(false);
+
+  /* ==================== 07 : Self-overwrite (+1) ==================== */
+  let cntVal = 0, cntPrev = null, cntSteps = 0, cntLogs = [];
+  function render05(){
+    const parts = [
+      { text:'gv_cnt', col:'1', mean:'② 왼쪽: 새 값 덮어쓰기', sub:'계산 결과(' + (cntSteps===0 ? '1' : cntVal) + ') 저장' },
+      { text:'=', col:'0', mean:'대입 (←)', sub:'오른쪽 계산 후 왼쪽 저장' },
+      { text:'gv_cnt', col:'2', mean:'① 오른쪽: 기존 값 읽기', sub:'현재 값(' + (cntPrev===null ? cntVal : cntPrev) + ') 먼저 읽기' },
+      { text:'+ 1.', col:'3', mean:'①-2: 1 더하기', sub:'꺼낸 값에 1 더하기' }
+    ];
+    const prevLines = ['DATA gv_cnt TYPE i.', ''];
+    for(let i = 1; i < cntSteps; i++){
+      prevLines.push('gv_cnt = gv_cnt + 1.  " ' + i + '번째 줄: ' + (i - 1) + ' → ' + i);
+    }
+    const lineCount = Math.max(1, cntSteps);
+    const rawCode = 'DATA gv_cnt TYPE i.\n\n' + Array(lineCount).fill('gv_cnt = gv_cnt + 1.').join('\n');
+    renderAnnotatedCode($('#s05Code'), prevLines, parts, rawCode);
+    $('#cntStepBtn').textContent = cntSteps === 0 ? '실행 (+1)' : '한 번 더 실행 (+1)';
+    $('#s07Parts').innerHTML = parts.map((p, idx)=>
+      '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
+        '<div class="cp-tok">'+esc(p.text)+'</div>' +
+        '<div class="cp-mean">'+esc(p.mean)+'</div>' +
+        '<div class="cp-sub">'+esc(p.sub)+'</div>' +
+      '</div>'
+    ).join('');
+    bindAnnoHover($('#s07Anno'));
+    scheduleAllAnnoWires();
+
+    $('#s05Mem').innerHTML = memCard('gv_cnt', 'DATA · I', String(cntVal), cntSteps===0 ? '선언 직후 초기값 0' : cntSteps + '번째 줄 실행 후 값', cntSteps>0 ? 'changed' : '');
+    if(cntSteps===0){
+      $('#s05Trace').innerHTML = '<div class="trace-pill">실행 전 · 위 <strong>실행 (+1)</strong> 버튼을 눌러 보세요.</div>';
+    } else {
+      $('#s05Trace').innerHTML =
+        '<div class="trace-pill"><strong>' + cntSteps + '번째 줄</strong> 실행</div>' +
+        '<span>→</span>' +
+        '<div class="trace-pill">① 오른쪽 읽기: <strong>gv_cnt('+cntPrev+') + 1 = '+cntVal+'</strong></div>' +
+        '<span>→</span>' +
+        '<div class="trace-pill">② 왼쪽 덮어쓰기: <strong>gv_cnt ← '+cntVal+'</strong></div>';
+    }
+    $('#s05Logs').innerHTML = cntLogs.map((l,idx)=>'<span class="log-pill">'+(idx+1)+'번째 줄: '+esc(l)+'</span>').join('');
+  }
+  $('#cntStepBtn').addEventListener('click', ()=>{
+    cntPrev = cntVal;
+    cntVal = cntPrev + 1;
+    cntSteps++;
+    cntLogs.push(cntPrev + ' → ' + cntVal);
+    render05();
+    if(cntSteps >= 2) markDone('07');
+  });
+  $('#cntResetBtn').addEventListener('click', ()=>{
+    cntVal = 0; cntPrev = null; cntSteps = 0; cntLogs = [];
+    render05();
+  });
+  render05();
+
+  /* ==================== 08 ==================== */
+  const M06_DATA = {
+    ratio: {
+      cands: [
+        { k:'bad', code:'DATA gv_rate TYPE i.', sub:'정수(i) 변수 — 소수점이 사라짐', ok:false,
+          full:"DATA gv_rate TYPE i.\ngv_rate = 275 / 300 * 100.\nWRITE: / '점유율:', gv_rate.",
+          boxName:'gv_rate', boxType:'정수 (I)', boxVal:'92', boxSub:'소수점이 사라지고 반올림된 정수만 저장됨',
+          actual:'점유율: 92', expected:'점유율: 91.67',
+          note:'정수 변수(i)는 소수점을 보관할 수 없어서 91.666...을 반올림한 92만 들어갑니다.' },
+        { k:'good', code:'DATA gv_rate TYPE p DECIMALS 2.', sub:'소수 2자리(p) 변수', ok:true,
+          full:"DATA gv_rate TYPE p DECIMALS 2.\ngv_rate = 275 / 300 * 100.\nWRITE: / '점유율:', gv_rate.",
+          boxName:'gv_rate', boxType:'소수 2자리 (P)', boxVal:'91.67', boxSub:'소수 둘째 자리까지 정확히 저장됨',
+          actual:'점유율: 91.67', expected:'점유율: 91.67',
+          note:'TYPE p DECIMALS 2 변수 덕분에 소수점 둘째 자리까지 정확히 담겼습니다.' }
+      ]
+    },
+    time: {
+      cands: [
+        { k:'bad', code:'DATA gv_time TYPE i.', sub:'정수(i) 변수 — 시간이 아닌 일반 숫자로 취급', ok:false,
+          full:"DATA gv_time TYPE i.\ngv_time = '140530'.\nWRITE: / '시각:', gv_time.",
+          boxName:'gv_time', boxType:'정수 (I)', boxVal:'140530', boxSub:'값은 그대로 저장되지만 시간(14:05:30)이 아닌 정수 140,530으로 취급',
+          actual:'시각: 140,530', expected:'시각: 14:05:30',
+          note:'140530이 잘리거나 틀어지진 않지만, 개발자가 의도한 오후 2시 5분 30초(14:05:30)가 아니라 단순 정수 140,530으로 취급되어 의도와 일치하지 않습니다.' },
+        { k:'good', code:'DATA gv_time TYPE t.', sub:'시간 전용(t) 변수', ok:true,
+          full:"DATA gv_time TYPE t.\ngv_time = '140530'.\nWRITE: / '시각:', gv_time.",
+          boxName:'gv_time', boxType:'시간 6자리 (T)', boxVal:'140530', boxSub:'오후 2시 5분 30초(14:05:30) 시각으로 취급',
+          actual:'시각: 14:05:30', expected:'시각: 14:05:30',
+          note:'TYPE t 변수는 140530을 개발자 의도대로 오후 2시 5분 30초(14:05:30) 시각 형식으로 다루고 출력합니다.' }
+      ]
+    },
+    char: {
+      cands: [
+        { k:'bad', code:'DATA gv_name TYPE c LENGTH 2.', sub:'2글자짜리 작은 변수', ok:false,
+          full:"DATA gv_name TYPE c LENGTH 2.\ngv_name = '홍길동'.\nWRITE: / '이름:', gv_name.",
+          boxName:'gv_name', boxType:'글자 2칸 (C)', boxVal:"홍길", boxSub:'2칸을 넘친 뒤쪽 글자가 잘림',
+          actual:'이름: 홍길', expected:'이름: 홍길동',
+          note:"변수 크기가 2칸뿐이라 '동'이 들어갈 자리가 없어 잘려 버렸습니다." },
+        { k:'good', code:'DATA gv_name TYPE c LENGTH 10.', sub:'10글자 넉넉한 변수', ok:true,
+          full:"DATA gv_name TYPE c LENGTH 10.\ngv_name = '홍길동'.\nWRITE: / '이름:', gv_name.",
+          boxName:'gv_name', boxType:'글자 10칸 (C)', boxVal:"홍길동", boxSub:'10칸 안에 온전히 저장됨',
+          actual:'이름: 홍길동', expected:'이름: 홍길동',
+          note:'충분한 LENGTH를 지정해야 긴 글자가 잘리지 않습니다.' }
+      ]
+    }
+  };
+  let m06Case = 'ratio', m06Sel = { ratio:0, time:0, char:0 }, m06Solved = { ratio:false, time:false, char:false };
+  function render06(userActed){
+    const spec = M06_DATA[m06Case];
+    const idx = m06Sel[m06Case];
+    const item = spec.cands[idx];
+    if(userActed && item.ok) m06Solved[m06Case] = true;
+    const solvedCnt = Object.values(m06Solved).filter(Boolean).length;
+    $('#m06ProgText').textContent = solvedCnt + ' / 3 케이스 해결';
+    if(solvedCnt === 3) markDone('08');
+
+    $('#m06Cands').innerHTML = spec.cands.map((c,i)=>
+      '<button class="cand-btn '+(c.ok?'ok':'bad')+(i===idx?' active':'')+'" type="button" data-m06idx="'+i+'">'+
+        esc(c.code)+'<span class="cand-sub">'+esc(c.sub)+'</span></button>'
+    ).join('');
+    $$('[data-m06idx]').forEach(b=>b.addEventListener('click', ()=>{
+      m06Sel[m06Case] = parseInt(b.dataset.m06idx, 10);
+      render06(true);
+    }));
+    setCode($('#s06Code'), item.full, 0);
+    $('#s06Mem').innerHTML = memCard(item.boxName, item.boxType, item.boxVal, item.boxSub, item.ok ? 'changed' : 'empty');
+    $('#s06Out').innerHTML =
+      cmpRow('지금 고른 코드', item.actual, item.ok ? 'good' : 'bad') +
+      cmpRow('기대 출력', item.expected, '') +
+      '<div class="sapfoot-note '+(item.ok?'good':'bad')+'">'+esc(item.note)+'</div>';
+    if(userActed) flashOut($('#s06OutWin'));
+  }
+  $$('[data-m06case]').forEach(b=>b.addEventListener('click', ()=>{
+    m06Case = b.dataset.m06case;
+    $$('[data-m06case]').forEach(x=>x.classList.toggle('active', x===b));
+    render06(false);
+  }));
+  render06(false);
+
+  /* ==================== 09 : IF / ELSE Basics ==================== */
+  const m09aNum = $('#m09aNum'), m09aExecBtn = $('#m09aExecBtn');
+  let m09aExecuted = false, m09aDirty = false, m09aRanVal = null, m09aErrMsg = '', m09aSawTrue = false, m09aSawFalse = false;
+  (function init09aStage1(){
+    const parts = [
+      { text:'IF', col:'0', mean:'조건 시작', sub:'조건 검사 시작' },
+      { text:'pa_num', col:'1', mean:'비교할 변수', sub:'입력받은 숫자' },
+      { text:'=', col:'2', mean:'같은지 비교', sub:'저장이 아닌 비교' },
+      { text:'0.', col:'3', mean:'비교 기준값', sub:'0과 같으면 참' }
+    ];
+    renderAnnotatedCode($('#s09aTopCode'), [], parts, "IF pa_num = 0.");
+    $('#s09aParts').innerHTML = parts.map((p, idx)=>
+      '<div class="cp-card anno-card" data-part="'+idx+'" data-col="'+p.col+'">' +
+        '<div class="cp-tok">'+esc(p.text)+'</div>' +
+        '<div class="cp-mean">'+esc(p.mean)+'</div>' +
+        '<div class="cp-sub">'+esc(p.sub)+'</div>' +
+      '</div>'
+    ).join('');
+    bindAnnoHover($('#s09aAnno'));
+    scheduleAllAnnoWires();
+  })();
+  function render09a(userActed){
+    const runStateEl = $('#m09aRunState');
+    if(!m09aExecuted){
+      runStateEl.className = 'sscr-run-state';
+      runStateEl.textContent = '입력 후 실행 (F8)';
+    } else if(m09aDirty){
+      runStateEl.className = 'sscr-run-state warn';
+      runStateEl.textContent = '수정됨 · 다시 실행 (F8)';
+    } else {
+      runStateEl.className = 'sscr-run-state good';
+      runStateEl.textContent = '실행됨';
+    }
+    $('#m09aErr').textContent = m09aErrMsg;
+
+    const fullCode = "PARAMETERS pa_num TYPE i.\n\nIF pa_num = 0.\n  WRITE / '0을 입력했습니다.'.\nELSE.\n  WRITE / '0이 아닌 숫자입니다.'.\nENDIF.";
+    const isZero = m09aExecuted && m09aRanVal === 0;
+    const hl = !m09aExecuted ? undefined : (isZero ? [2, 3, 6] : [2, 4, 5, 6]);
+    setCode($('#s09aCode'), fullCode, hl);
+
+    $('#s09aBranchBadges').innerHTML =
+      '<span class="log-pill">' + (m09aSawTrue ? '✓ ' : '') + '참(0) 실행 확인</span>' +
+      '<span class="log-pill">' + (m09aSawFalse ? '✓ ' : '') + '거짓(0 아님) 실행 확인</span>';
+
+    if(!m09aExecuted){
+      $('#s09aFlow').textContent = '실행 (F8) 대기 중';
+      $('#s09aOut').innerHTML = '<div class="sapfoot-note warn">2번에서 숫자(예: 0 또는 5) 입력 후 <strong>▶ 실행 (F8)</strong>을 눌러 주세요.</div>';
+    } else {
+      const msg = isZero ? '0을 입력했습니다.' : '0이 아닌 숫자입니다.';
+      $('#s09aFlow').textContent = isZero
+        ? 'pa_num(0) = 0 → 참(TRUE) → IF 안쪽 실행'
+        : 'pa_num(' + m09aRanVal + ') = 0 → 거짓(FALSE) → ELSE 안쪽 실행';
+      $('#s09aOut').innerHTML =
+        cmpRow(isZero ? '참(IF) 실행' : '거짓(ELSE) 실행', msg, 'good') +
+        '<div class="sapfoot-note ' + (m09aSawTrue && m09aSawFalse ? 'good' : 'warn') + '">' +
+          (m09aSawTrue && m09aSawFalse
+            ? '참(0)과 거짓(0 아님) 두 갈래를 모두 확인했습니다!'
+            : (m09aSawTrue ? '이번엔 0이 아닌 숫자(예: 5)를 넣어 ELSE 갈래도 확인해 보세요.' : '이번엔 0을 넣어 IF 갈래도 확인해 보세요.')) +
+        '</div>';
+      if(userActed && m09aSawTrue && m09aSawFalse) markDone('09');
+    }
+  }
+  m09aNum.addEventListener('input', ()=>{
+    m09aErrMsg = '';
+    if(m09aExecuted) m09aDirty = true;
+    render09a(false);
+  });
+  m09aExecBtn.addEventListener('click', ()=>{
+    const raw = String(m09aNum.value).trim();
+    const num = Number(raw);
+    if(raw === '' || !Number.isInteger(num)){
+      m09aErrMsg = '정수를 입력해 주세요.';
+      render09a(false);
+      return;
+    }
+    m09aErrMsg = '';
+    m09aRanVal = num;
+    m09aExecuted = true;
+    m09aDirty = false;
+    if(num === 0) m09aSawTrue = true;
+    else m09aSawFalse = true;
+    render09a(true);
+  });
+  render09a(false);
+
+  /* ==================== 10 : Flow Control (ELSE / RETURN) ==================== */
+  let m07Mode = 'cont', f5PC = 4, f5Logs = [], f5Done = false, f5Dump = false;
+  let f5NumVal = 0, f5DenVal = 0, f5RateStr = '0.00', f5NumSet = false, f5DenSet = false;
+  function get07Lines(){
+    const head = [
+      "DATA: gv_num  TYPE i,             \" 분자",
+      "      gv_den  TYPE i,             \" 분모",
+      "      gv_rate TYPE p DECIMALS 2.  \" 백분율",
+      "",
+      "gv_num = 10.",
+      "gv_den = 0.",
+      "",
+      "IF gv_den = 0.",
+      "  WRITE / '분모가 0이라 계산할 수 없습니다.'."
+    ];
+    if(m07Mode==='cont'){
+      return head.concat([
+        "ENDIF.  \" RETURN이 없어 아래로 그대로 진행",
+        "gv_rate = gv_num / gv_den * 100.",
+        "WRITE: / '백분율:', gv_rate, '%'."
+      ]);
+    }
+    if(m07Mode==='ret'){
+      return head.concat([
+        "  RETURN.  \" 백분율 계산을 수행하지 않고 즉시 종료",
+        "ENDIF.",
+        "gv_rate = gv_num / gv_den * 100.",
+        "WRITE: / '백분율:', gv_rate, '%'."
+      ]);
+    }
+    return head.concat([
+      "ELSE.",
+      "  gv_rate = gv_num / gv_den * 100.",
+      "  WRITE: / '백분율:', gv_rate, '%'.",
+      "ENDIF."
+    ]);
+  }
+  function step07(){
+    if(f5Done) return false;
+    if(f5PC===4){
+      f5NumVal = 10; f5NumSet = true;
+      f5Logs.push('변수 대입: gv_num ← 10 (분자)');
+      f5PC = 5;
+    } else if(f5PC===5){
+      f5DenVal = 0; f5DenSet = true;
+      f5Logs.push('변수 대입: gv_den ← 0 (분모 0)');
+      f5PC = 7;
+    } else if(f5PC===7){
+      f5Logs.push('IF gv_den = 0 → TRUE (안으로 진입)');
+      f5PC = 8;
+    } else if(f5PC===8){
+      f5Logs.push('화면 출력: 분모가 0이라 계산할 수 없습니다.');
+      f5PC = (m07Mode==='else') ? 12 : 9;
+    } else if(m07Mode==='cont'){
+      if(f5PC===9){
+        f5Logs.push('ENDIF 통과 → RETURN이 없어 아래 백분율 계산으로 내려갑니다');
+        f5PC = 10;
+      } else {
+        f5Dump = true; f5Done = true;
+        f5Logs.push('덤프 발생! 10 / 0 계산 중 오류 (CX_SY_ZERODIVIDE)');
+      }
+    } else if(m07Mode==='ret'){
+      f5Logs.push('RETURN 실행 — 백분율 계산을 수행하지 않고 즉시 종료!');
+      f5Done = true; markDone('10');
+    } else {
+      f5Logs.push('ELSE의 백분율 계산을 건너뛰고 ENDIF 도달 — 안전하게 진행!');
+      f5Done = true; markDone('10');
+    }
+    render07();
+    return true;
+  }
+  function reset07(){
+    f5PC = 4; f5Logs = []; f5Done = false; f5Dump = false;
+    f5NumVal = 0; f5DenVal = 0; f5RateStr = '0.00';
+    f5NumSet = false; f5DenSet = false;
+    render07();
+  }
+  function render07(){
+    const lines = get07Lines();
+    setCode($('#m07Code'), lines.join('\n'), f5Done ? undefined : f5PC);
+    const arrow = $('#m07Arrow');
+    if(f5Dump){
+      arrow.className = 'arrow-box bad';
+      arrow.textContent = '덤프 발생! IF ~ ENDIF 사이에 RETURN이 없어 아래 백분율 계산(10 / 0)을 실행하다 오류가 발생했습니다.';
+    } else if(f5Done && m07Mode==='ret'){
+      arrow.className = 'arrow-box good';
+      arrow.textContent = '정상 종료! RETURN으로 분모가 0일 때 백분율 계산을 수행하지 않고 즉시 종료했습니다.';
+    } else if(f5Done && m07Mode==='else'){
+      arrow.className = 'arrow-box good';
+      arrow.textContent = '정상 진행! RETURN을 쓰지 않아도 ELSE의 백분율 계산을 건너뛰고 ENDIF 이후로 안전하게 진행했습니다.';
+    } else {
+      arrow.className = 'arrow-box';
+      arrow.textContent = '현재 줄: ' + lines[f5PC].trim();
+    }
+    $('#m07Mem').innerHTML =
+      memCard('gv_num', 'DATA · I (분자)', String(f5NumVal), f5NumSet ? '분자 = 10' : '초기값', f5NumSet ? 'changed' : 'empty') +
+      memCard('gv_den', 'DATA · I (분모)', String(f5DenVal), f5DenSet ? '분모 = 0' : '초기값', f5DenSet ? 'empty changed' : 'empty') +
+      memCard('gv_rate', 'DATA · P DECIMALS 2', f5Dump ? 'DUMP!' : f5RateStr, f5Dump ? '0으로 나누기 오류' : '초기값 (미계산)', 'empty');
+    $('#m07Out').innerHTML = f5Logs.length
+      ? f5Logs.map((l,i)=>cmpRow((i+1)+'단계', l, l.indexOf('덤프')>=0?'bad':(l.indexOf('안전')>=0||l.indexOf('RETURN')>=0?'good':''))).join('')
+      : '<div class="sapfoot-note"><strong>한 줄씩 실행 (F5)</strong> 또는 <strong>끝까지 실행</strong>을 눌러 실행 흐름을 확인해 보세요.</div>';
+  }
+  $('#f5StepBtn').addEventListener('click', step07);
+  $('#f5AllBtn').addEventListener('click', ()=>{ let g=0; while(!f5Done && g<15){ if(!step07()) break; g++; } });
+  $('#f5ResetBtn').addEventListener('click', reset07);
+  $$('[data-m07]').forEach(b=>b.addEventListener('click', ()=>{
+    m07Mode = b.dataset.m07;
+    $$('[data-m07]').forEach(x=>x.classList.toggle('active', x===b));
+    reset07();
+  }));
+  render07();
+
+  /* ==================== 08 ==================== */
+  const m08Hour = $('#m08Hour');
+  let m08Op = 'gt', m08Logic = 'OR';
+  function eval08(h){
+    const c1 = m08Op==='ge' ? (h >= 8) : (h > 8);
+    const c2 = (h <= 12);
+    return m08Logic==='AND' ? (c1 && c2) : (c1 || c2);
+  }
+  function build08HLineCard(logicType, sym, h, isSelected){
+    const isGe = (sym === '>=');
+    const isAnd = (logicType === 'AND');
+    const c1 = isGe ? (h >= 8) : (h > 8);
+    const c2 = (h <= 12);
+    const res = isAnd ? (c1 && c2) : (c1 || c2);
+    const hc = Math.max(0, Math.min(16, h));
+    const xPos = v => 114 + v * 17;
+    const xh = xPos(hc);
+    const xPin = Math.max(122, Math.min(386, xh));
+    const x8 = xPos(8), x12 = xPos(12);
+    const b1Kind = isGe ? 'solid' : 'open';
+    const b1Fill = isGe ? 'var(--accent)' : 'var(--surface)';
+    const resColor = isAnd ? (isGe ? 'var(--good)' : 'var(--warn)') : 'var(--bad)';
+    const pillCls = isAnd ? (isGe ? 'good' : 'warn') : 'bad';
+    const pillTxt = isAnd ? (isGe ? '정답 (8~12)' : '8만 빠짐 (9~12)') : '수평선 전체 통과';
+    const footDesc = isAnd
+      ? (isGe
+          ? '두 선이 동시에 겹치는 가운데 구간(8~12, 8 포함)만 남습니다.'
+          : '두 선이 동시에 겹치는 가운데 구간만 남지만, > 때문에 8은 빈 원(제외)입니다.')
+      : '둘 중 하나만 닿아도 통과(OR)하므로 왼쪽 화살표 + 오른쪽 화살표가 합쳐져 수평선 전체가 채워집니다.';
+    const resMidFill = isGe ? resColor : 'var(--surface)';
+    const resTrackSvg = isAnd
+      ? '<line x1="'+x8+'" y1="136" x2="'+x12+'" y2="136" stroke="'+resColor+'" stroke-width="5" stroke-linecap="round" data-result="range"/>' +
+        '<circle cx="'+x8+'" cy="136" r="5.5" fill="'+resMidFill+'" stroke="'+resColor+'" stroke-width="2.5" data-boundary="'+b1Kind+'" data-and-boundary8="'+b1Kind+'"/>' +
+        '<circle cx="'+x12+'" cy="136" r="5.5" fill="'+resColor+'" stroke="'+resColor+'" stroke-width="2" data-boundary="solid"/>'
+      : '<line x1="108" y1="136" x2="392" y2="136" stroke="'+resColor+'" stroke-width="5" stroke-linecap="round" data-result="all"/>' +
+        '<polygon points="100,136 110,131 110,141" fill="'+resColor+'"/>' +
+        '<polygon points="400,136 390,131 390,141" fill="'+resColor+'"/>' +
+        '<circle cx="'+x8+'" cy="136" r="5.5" fill="'+resColor+'" stroke="'+resColor+'" stroke-width="2" data-or-boundary8="solid"/>' +
+        '<circle cx="'+x12+'" cy="136" r="5.5" fill="'+resColor+'" stroke="'+resColor+'" stroke-width="2" data-boundary="solid"/>';
+    const resPinSvg = (hc === 8 || hc === 12)
+      ? '<circle cx="'+xh+'" cy="136" r="9" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="2.5,2" data-pin-ring="1"/>'
+      : '<circle cx="'+xh+'" cy="136" r="4" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"/>';
+    let ticksSvg = '';
+    for(let t=0; t<=16; t++){
+      const xt = xPos(t);
+      const major = (t===0 || t===4 || t===8 || t===12 || t===16);
+      const keyPt = (t===8 || t===12);
+      ticksSvg += '<line x1="'+xt+'" y1="'+(major?161:163)+'" x2="'+xt+'" y2="'+(major?171:169)+'" stroke="'+(keyPt?'var(--ink)':'var(--muted)')+'" stroke-width="'+(keyPt?'2':'1')+'"/>';
+      if(major){
+        ticksSvg += '<text x="'+xt+'" y="186" text-anchor="middle" font-size="11.5" font-weight="'+(keyPt?'700':'500')+'" fill="'+(keyPt?'var(--ink)':'var(--muted)')+'">'+t+'</text>';
+      }
+    }
+    const svg =
+      '<svg class="hline-svg" viewBox="0 0 420 198" role="img" aria-label="pa_hour '+esc(sym)+' 8 '+logicType+' pa_hour <= 12 수평선 비교">' +
+        '<rect x="'+x8+'" y="30" width="'+(x12-x8)+'" height="136" rx="4" fill="var(--good-soft)" opacity="0.55"/>' +
+        '<line x1="'+xh+'" y1="22" x2="'+xh+'" y2="166" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.65"/>' +
+        '<rect x="'+(xPin-18)+'" y="4" width="36" height="17" rx="5" fill="var(--ink)"/>' +
+        '<text x="'+xPin+'" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--surface)">'+h+'h</text>' +
+
+        '<text x="8" y="48" font-size="11.5" font-weight="600" fill="var(--accent)">조건1 ('+esc(sym)+' 8)</text>' +
+        '<text x="92" y="48" text-anchor="end" font-size="10.5" font-weight="700" fill="'+(c1?'var(--good)':'var(--muted)')+'">'+(c1?'T':'F')+'</text>' +
+        '<line x1="104" y1="44" x2="396" y2="44" stroke="var(--line)" stroke-width="2"/>' +
+        '<line x1="'+x8+'" y1="44" x2="392" y2="44" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>' +
+        '<polygon points="400,44 390,39 390,49" fill="var(--accent)"/>' +
+        '<circle cx="'+x8+'" cy="44" r="5" fill="'+b1Fill+'" stroke="var(--accent)" stroke-width="2.5" data-boundary="'+b1Kind+'"/>' +
+
+        '<text x="8" y="92" font-size="11.5" font-weight="600" fill="var(--p2)">조건2 (&lt;= 12)</text>' +
+        '<text x="92" y="92" text-anchor="end" font-size="10.5" font-weight="700" fill="'+(c2?'var(--good)':'var(--muted)')+'">'+(c2?'T':'F')+'</text>' +
+        '<line x1="104" y1="88" x2="396" y2="88" stroke="var(--line)" stroke-width="2"/>' +
+        '<line x1="108" y1="88" x2="'+x12+'" y2="88" stroke="var(--p2)" stroke-width="4" stroke-linecap="round"/>' +
+        '<polygon points="100,88 110,83 110,93" fill="var(--p2)"/>' +
+        '<circle cx="'+x12+'" cy="88" r="5" fill="var(--p2)" stroke="var(--p2)" stroke-width="2" data-boundary="solid"/>' +
+
+        '<text x="8" y="140" font-size="11.5" font-weight="700" fill="'+resColor+'">'+logicType+' 결과</text>' +
+        '<line x1="104" y1="136" x2="396" y2="136" stroke="var(--line)" stroke-width="2"/>' +
+        resTrackSvg +
+        resPinSvg +
+
+        '<line x1="104" y1="166" x2="396" y2="166" stroke="var(--muted)" stroke-width="1.5"/>' +
+        ticksSvg +
+      '</svg>';
+    return '<div class="hline-card'+(isSelected?' active':'')+'" data-m08card="'+logicType+'">' +
+      '<div class="hline-head"><code>pa_hour '+esc(sym)+' 8 '+logicType+' pa_hour &lt;= 12.</code><span class="hline-pill '+pillCls+'">'+pillTxt+'</span></div>' +
+      svg +
+      '<div class="hline-foot">' +
+        '<div>'+esc(footDesc)+'</div>' +
+        '<div class="hline-verdict">현재 '+h+'h → 조건1('+(c1?'참':'거짓')+') '+logicType+' 조건2('+(c2?'참':'거짓')+') = '+(res?'승인':'반려')+'</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function render08(userActed){
+    const rawH = parseInt(m08Hour.value, 10);
+    const h = Number.isNaN(rawH) ? 0 : rawH;
+    const sym = m08Op==='ge' ? '>=' : '>';
+    const code = "IF pa_hour " + sym + " 8 " + m08Logic + " pa_hour <= 12.\n  WRITE / '정상 근무 승인'.\nELSE.\n  WRITE / '근무 시간 기준 미달/초과'.\nENDIF.";
+    setCode($('#m08Code'), code, 0);
+    const hCmp = $('#m08HLineCompare');
+    if(hCmp){
+      hCmp.innerHTML = build08HLineCard('OR', sym, h, m08Logic==='OR') + build08HLineCard('AND', sym, h, m08Logic==='AND');
+      $$('[data-m08card]', hCmp).forEach(card=>card.addEventListener('click', ()=>{
+        m08Logic = card.dataset.m08card;
+        $$('[data-m08logic]').forEach(x=>x.classList.toggle('active', x.dataset.m08logic === m08Logic));
+        render08(true);
+      }));
+    }
+    let cells = '';
+    for(let x=0; x<=12; x++){
+      const pass = eval08(x);
+      cells += '<div class="nl-cell '+(pass?'pass':'fail')+(x===h?' curr':'')+'">'+x+'h<span class="nl-sub">'+(pass?'승인':'반려')+'</span></div>';
+    }
+    $('#numLine').innerHTML = cells;
+    const okCfg = (m08Op==='ge' && m08Logic==='AND');
+    const curPass = eval08(h);
+    const expectPass = (h >= 8 && h <= 12);
+    const note = okCfg
+      ? '정확해요! 8h부터 12h까지(8, 9, 10, 11, 12)만 승인되도록 딱 맞아떨어졌습니다.'
+      : (m08Logic==='OR' ? 'OR 때문에 0~7시간은 <= 12가 참, 13시간 이상은 ' + sym + ' 8이 참이라 수평선 전체가 통과돼 버렸어요!' : '8시간이 > 8에 걸려 반려되고 있어요. >= 8로 바꿔 보세요.');
+    $('#m08Out').innerHTML =
+      cmpRow('지금 고른 코드 ('+h+'h)', curPass ? '정상 근무 승인' : '근무 시간 기준 미달/초과', curPass===expectPass && okCfg ? 'good' : (curPass!==expectPass?'bad':'warn')) +
+      cmpRow('목표 기준 (8~12h)', expectPass ? '정상 근무 승인' : '근무 시간 기준 미달/초과', '') +
+      '<div class="sapfoot-note '+(okCfg?'good':'warn')+'">'+esc(note)+'</div>';
+    if(okCfg && userActed) markDone('11');
+  }
+  m08Hour.addEventListener('input', ()=>{
+    $$('[data-m08h]').forEach(x=>x.classList.toggle('active', x.dataset.m08h === String(m08Hour.value).trim()));
+    render08(true);
+  });
+  $$('[data-m08h]').forEach(b=>b.addEventListener('click', ()=>{
+    m08Hour.value = b.dataset.m08h;
+    $$('[data-m08h]').forEach(x=>x.classList.toggle('active', x===b));
+    render08(true);
+  }));
+  $$('[data-m08op]').forEach(b=>b.addEventListener('click', ()=>{
+    m08Op = b.dataset.m08op;
+    $$('[data-m08op]').forEach(x=>x.classList.toggle('active', x===b));
+    render08(true);
+  }));
+  $$('[data-m08logic]').forEach(b=>b.addEventListener('click', ()=>{
+    m08Logic = b.dataset.m08logic;
+    $$('[data-m08logic]').forEach(x=>x.classList.toggle('active', x===b));
+    render08(true);
+  }));
+  render08(false);
+
+  /* ==================== 09 ==================== */
+  const m09Max = $('#m09Max'), m09Occ = $('#m09Occ');
+  let m09Order = 'wide';
+  function get09Branches(orderType, rate){
+    return orderType==='wide'
+      ? [
+          { cond:'gv_rate >= 80', test:rate>=80, msg:'주의(80% 이상)' },
+          { cond:'gv_rate >= 95', test:rate>=95, msg:'만석 임박(95% 이상)' },
+          { cond:'ELSE', test:true, msg:'여유' }
+        ]
+      : [
+          { cond:'gv_rate >= 95', test:rate>=95, msg:'만석 임박(95% 이상)' },
+          { cond:'gv_rate >= 80', test:rate>=80, msg:'주의(80% 이상)' },
+          { cond:'ELSE', test:true, msg:'여유' }
+        ];
+  }
+  function build09FlowCard(orderType, rate, isSelected){
+    const brs = get09Branches(orderType, rate);
+    const hitIdx = brs[0].test ? 0 : (brs[1].test ? 1 : 2);
+    const actualMsg = brs[hitIdx].msg;
+    const isTrap = (orderType === 'wide' && rate >= 95);
+    const pathState = isTrap ? 'trap' : 'ok';
+    const actCol = isTrap ? 'var(--bad)' : 'var(--good)';
+    const actBg  = isTrap ? 'var(--bad-soft)' : 'var(--good-soft)';
+    const offCol = 'var(--line)';
+    const skipCol = 'var(--muted)';
+
+    const d1Col = hitIdx===0 ? actCol : 'var(--accent)';
+    const d1Bg  = hitIdx===0 ? actBg  : 'var(--surface)';
+    const t1Col = hitIdx===0 ? actCol : offCol;
+    const t1W   = hitIdx===0 ? '3' : '1.5';
+    const f1Col = hitIdx>=1 ? actCol : skipCol;
+    const f1W   = hitIdx>=1 ? '3' : '1.5';
+    const f1Dash = hitIdx===0 ? ' stroke-dasharray="4,3"' : '';
+
+    const d2Skip = (hitIdx === 0);
+    const d2Col = hitIdx===1 ? actCol : (d2Skip ? skipCol : 'var(--accent)');
+    const d2Bg  = hitIdx===1 ? actBg  : 'var(--surface)';
+    const d2Dash = d2Skip ? ' stroke-dasharray="4,3"' : '';
+    const d2State = d2Skip ? 'skip' : (hitIdx===1 ? 'hit' : 'miss');
+    const t2Col = hitIdx===1 ? actCol : skipCol;
+    const t2W   = hitIdx===1 ? '3' : '1.5';
+    const t2Dash = hitIdx===1 ? '' : ' stroke-dasharray="4,3"';
+    const f2Col = hitIdx===2 ? actCol : skipCol;
+    const f2W   = hitIdx===2 ? '3' : '1.5';
+    const f2Dash = hitIdx===2 ? '' : ' stroke-dasharray="4,3"';
+
+    const elseHit = (hitIdx === 2);
+    const elseCol = elseHit ? actCol : skipCol;
+    const elseBg  = elseHit ? actBg  : 'var(--surface-subtle)';
+    const elseDash = elseHit ? '' : ' stroke-dasharray="4,3"';
+
+    const busTopCol = hitIdx===0 ? actCol : skipCol;
+    const busTopW = hitIdx===0 ? '3' : '1.5';
+    const busTopDash = hitIdx===0 ? '' : ' stroke-dasharray="4,3"';
+    const busBotCol = hitIdx<=1 ? actCol : skipCol;
+    const busBotW = hitIdx<=1 ? '3' : '1.5';
+    const busBotDash = hitIdx<=1 ? '' : ' stroke-dasharray="4,3"';
+
+    const b1Sub = hitIdx===0 ? (isTrap ? '여기서 먼저 걸림!' : '실행 후 ENDIF') : '거짓 (아래로)';
+    const b2Sub = d2Skip ? '도달 못 함' : (hitIdx===1 ? '실행 후 ENDIF' : '거짓 (ELSE로)');
+    const b1Txt = hitIdx===0 ? actCol : 'var(--muted)';
+    const b2Txt = hitIdx===1 ? actCol : 'var(--muted)';
+
+    const headExpr = orderType==='wide' ? 'IF >= 80 → ELSEIF >= 95' : 'IF >= 95 → ELSEIF >= 80';
+    const pillCls = isTrap ? 'bad' : (orderType==='narrow' ? 'good' : 'warn');
+    const pillTxt = isTrap ? '오판정 (80%에 갇힘)' : (orderType==='narrow' ? '권장 순서' : '이번 값은 일치');
+    const footDesc = orderType==='wide'
+      ? (isTrap
+          ? rate + '%는 >= 80도 참이라 위 칸에서 바로 끝나고 아래 95% 칸에는 영영 도달하지 못합니다.'
+          : '지금 값에서는 같아 보이지만 95% 이상을 넣으면 위 칸(>= 80)에 먼저 걸려 버립니다.')
+      : '좁은 조건(>= 95)을 먼저 검사하고 거짓일 때만 >= 80으로 내려가므로 모든 구간이 정확합니다.';
+
+    const svg =
+      '<svg class="flow-svg" viewBox="0 0 404 296" role="img" aria-label="'+esc(headExpr)+' 순서도">' +
+        '<rect x="62" y="6" width="128" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<text x="126" y="23" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">gv_rate = '+rate+'%</text>' +
+        '<line x1="126" y1="32" x2="126" y2="44" stroke="'+actCol+'" stroke-width="2.5"/>' +
+        '<polygon points="126,48 122,41 130,41" fill="'+actCol+'"/>' +
+
+        '<polygon points="126,48 196,80 126,112 56,80" fill="'+d1Bg+'" stroke="'+d1Col+'" stroke-width="2"/>' +
+        '<text x="126" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="'+d1Col+'">IF</text>' +
+        '<text x="126" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">'+esc(brs[0].cond)+'?</text>' +
+
+        '<text x="215" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+(hitIdx===0?actCol:'var(--muted)')+'">TRUE</text>' +
+        '<line x1="196" y1="80" x2="233" y2="80" stroke="'+t1Col+'" stroke-width="'+t1W+'"/>' +
+        '<polygon points="238,80 231,76 231,84" fill="'+t1Col+'"/>' +
+        '<rect x="238" y="58" width="136" height="44" rx="8" fill="'+(hitIdx===0?actBg:'var(--surface-subtle)')+'" stroke="'+(hitIdx===0?actCol:offCol)+'" stroke-width="'+(hitIdx===0?'2':'1.5')+'"/>' +
+        '<text x="306" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="'+(hitIdx===0?actCol:'var(--muted)')+'">'+esc(brs[0].msg)+'</text>' +
+        '<text x="306" y="92" text-anchor="middle" font-size="10" font-weight="600" fill="'+b1Txt+'">'+b1Sub+'</text>' +
+        '<line x1="374" y1="80" x2="390" y2="80" stroke="'+busTopCol+'" stroke-width="'+busTopW+'"'+busTopDash+'/>' +
+
+        '<text x="108" y="126" text-anchor="end" font-size="10.5" font-weight="700" fill="'+(hitIdx>=1?actCol:'var(--muted)')+'">FALSE</text>' +
+        '<line x1="126" y1="112" x2="126" y2="130" stroke="'+f1Col+'" stroke-width="'+f1W+'"'+f1Dash+'/>' +
+        '<polygon points="126,134 122,127 130,127" fill="'+f1Col+'"/>' +
+
+        '<polygon points="126,134 196,166 126,198 56,166" fill="'+d2Bg+'" stroke="'+d2Col+'" stroke-width="2"'+d2Dash+' data-node-state="'+d2State+'"/>' +
+        '<text x="126" y="161" text-anchor="middle" font-size="10" font-weight="700" fill="'+d2Col+'">ELSEIF</text>' +
+        '<text x="126" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+(d2Skip?'var(--muted)':'var(--ink)')+'">'+esc(brs[1].cond)+'?</text>' +
+
+        '<text x="215" y="159" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+(hitIdx===1?actCol:'var(--muted)')+'">TRUE</text>' +
+        '<line x1="196" y1="166" x2="233" y2="166" stroke="'+t2Col+'" stroke-width="'+t2W+'"'+t2Dash+'/>' +
+        '<polygon points="238,166 231,162 231,170" fill="'+t2Col+'"/>' +
+        '<rect x="238" y="144" width="136" height="44" rx="8" fill="'+(hitIdx===1?actBg:'var(--surface-subtle)')+'" stroke="'+(hitIdx===1?actCol:skipCol)+'" stroke-width="'+(hitIdx===1?'2':'1.5')+'"'+(hitIdx===1?'':' stroke-dasharray="4,3"')+'/>' +
+        '<text x="306" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="'+(hitIdx===1?actCol:'var(--muted)')+'">'+esc(brs[1].msg)+'</text>' +
+        '<text x="306" y="178" text-anchor="middle" font-size="10" font-weight="600" fill="'+b2Txt+'">'+b2Sub+'</text>' +
+        '<line x1="374" y1="166" x2="390" y2="166" stroke="'+(hitIdx===1?actCol:skipCol)+'" stroke-width="'+(hitIdx===1?'3':'1.5')+'"'+(hitIdx===1?'':' stroke-dasharray="4,3"')+'/>' +
+
+        '<text x="108" y="211" text-anchor="end" font-size="10.5" font-weight="700" fill="'+(elseHit?actCol:'var(--muted)')+'">FALSE</text>' +
+        '<line x1="126" y1="198" x2="126" y2="214" stroke="'+f2Col+'" stroke-width="'+f2W+'"'+f2Dash+'/>' +
+        '<polygon points="126,218 122,211 130,211" fill="'+f2Col+'"/>' +
+
+        '<rect x="62" y="218" width="128" height="28" rx="7" fill="'+elseBg+'" stroke="'+elseCol+'" stroke-width="'+(elseHit?'2':'1.5')+'"'+elseDash+'/>' +
+        '<text x="126" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="'+(elseHit?actCol:'var(--muted)')+'">ELSE · \'여유\'</text>' +
+        '<line x1="126" y1="246" x2="126" y2="258" stroke="'+f2Col+'" stroke-width="'+f2W+'"'+f2Dash+'/>' +
+        '<polygon points="126,262 122,255 130,255" fill="'+f2Col+'"/>' +
+
+        '<line x1="390" y1="80" x2="390" y2="166" stroke="'+busTopCol+'" stroke-width="'+busTopW+'"'+busTopDash+'/>' +
+        '<polyline points="390,166 390,275 178,275" fill="none" stroke="'+busBotCol+'" stroke-width="'+busBotW+'"'+busBotDash+' data-path-state="'+pathState+'"/>' +
+        '<polygon points="174,275 181,271 181,279" fill="'+busBotCol+'"/>' +
+
+        '<rect x="78" y="262" width="96" height="26" rx="13" fill="var(--surface-subtle)" stroke="var(--muted)" stroke-width="1.5"/>' +
+        '<text x="126" y="279" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">ENDIF.</text>' +
+      '</svg>';
+
+    return '<div class="flow-card'+(isSelected?' active':'')+'" data-m09card="'+orderType+'" data-path-state="'+pathState+'">' +
+      '<div class="hline-head"><code>'+esc(headExpr)+'</code><span class="hline-pill '+pillCls+'">'+pillTxt+'</span></div>' +
+      svg +
+      '<div class="hline-foot">' +
+        '<div>'+esc(footDesc)+'</div>' +
+        '<div class="hline-verdict">결과: '+esc(actualMsg)+'</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function render09(userActed){
+    const mx = Math.max(1, parseInt(m09Max.value, 10) || 100);
+    const oc = parseInt(m09Occ.value, 10) || 0;
+    const rate = Math.round(oc / mx * 1000) / 10;
+    const branches = get09Branches(m09Order, rate);
+    const code = "gv_rate = pa_occ / pa_max * 100. \" 현재 " + rate + "%\n" +
+      "IF " + branches[0].cond + ".\n  WRITE / '" + branches[0].msg + "'.\n" +
+      "ELSEIF " + branches[1].cond + ".\n  WRITE / '" + branches[1].msg + "'.\n" +
+      "ELSE.\n  WRITE / '" + branches[2].msg + "'.\nENDIF.";
+    setCode($('#m09Code'), code, undefined);
+
+    const flowCmp = $('#m09FlowCompare');
+    if(flowCmp){
+      flowCmp.innerHTML = build09FlowCard('wide', rate, m09Order==='wide') + build09FlowCard('narrow', rate, m09Order==='narrow');
+      $$('[data-m09card]', flowCmp).forEach(card=>card.addEventListener('click', ()=>{
+        m09Order = card.dataset.m09card;
+        $$('[data-m09]').forEach(x=>x.classList.toggle('active', x.dataset.m09 === m09Order));
+        render09(true);
+      }));
+    }
+
+    let hitFound = false, actualMsg = '';
+    $('#m09Flow').innerHTML = branches.map((br, idx)=>{
+      const kw = idx===0 ? 'IF ' : (idx===1 ? 'ELSEIF ' : '');
+      if(hitFound){
+        return '<div class="branch-row skip"><span>'+esc(kw + br.cond)+' → '+esc(br.msg)+'</span><span class="branch-badge">도달 못 함</span></div>';
+      }
+      if(br.test){
+        hitFound = true; actualMsg = br.msg;
+        return '<div class="branch-row hit"><span>'+esc(kw + br.cond)+' → '+esc(br.msg)+'</span><span class="branch-badge">TRUE · 여기서 종료!</span></div>';
+      }
+      return '<div class="branch-row miss"><span>'+esc(kw + br.cond)+' → '+esc(br.msg)+'</span><span class="branch-badge">FALSE · 다음으로</span></div>';
+    }).join('');
+
+    const expectMsg = rate >= 95 ? '만석 임박(95% 이상)' : (rate >= 80 ? '주의(80% 이상)' : '여유');
+    const ok = (m09Order==='narrow');
+    const note = ok
+      ? '정확해요! 좁은 조건(95% 이상)이 위에 있어서 95%일 때도 만석 임박을 정확히 잡아냅니다.'
+      : (rate>=95 ? '95%인데도 위의 >= 80이 먼저 TRUE가 되어 아래 95% 칸에는 영영 도달하지 못해요!' : '현재 점유율에서는 같아 보이지만 95%를 넣어 보면 넓은 조건을 먼저 둔 실수가 바로 드러납니다.');
+    $('#m09Out').innerHTML =
+      cmpRow('지금 고른 순서 ('+rate+'%)', actualMsg, ok ? 'good' : (actualMsg!==expectMsg?'bad':'warn')) +
+      cmpRow('기대 출력', expectMsg, '') +
+      '<div class="sapfoot-note '+(ok?'good':'warn')+'">'+esc(note)+'</div>';
+    if(ok && userActed) markDone('12');
+  }
+  m09Max.addEventListener('input', ()=>render09(true));
+  m09Occ.addEventListener('input', ()=>render09(true));
+  $$('[data-m09pre]').forEach(b=>b.addEventListener('click', ()=>{
+    const p = b.dataset.m09pre.split(',');
+    m09Max.value = p[0]; m09Occ.value = p[1];
+    $$('[data-m09pre]').forEach(x=>x.classList.toggle('active', x===b));
+    render09(true);
+  }));
+  $$('[data-m09]').forEach(b=>b.addEventListener('click', ()=>{
+    m09Order = b.dataset.m09;
+    $$('[data-m09]').forEach(x=>x.classList.toggle('active', x===b));
+    render09(true);
+  }));
+  render09(false);
+
+  /* ==================== 10 ==================== */
+  const m10Cnt = $('#m10Cnt');
+  let m10T = 'lit', m10W = 'lit', m10Idx = 0, m10Lines = [], m10Timer = null;
+  function stop10Timer(){ if(m10Timer){ clearInterval(m10Timer); m10Timer=null; } }
+  function get10MaxLoops(){
+    const c = parseInt(m10Cnt.value, 10) || 0;
+    return m10T==='var' ? Math.max(0, c) : 5;
+  }
+  function step10(userActed){
+    const maxL = get10MaxLoops();
+    if(m10Idx >= maxL){ stop10Timer(); render10(); return; }
+    m10Idx++;
+    const line = m10W==='sys' ? (m10Idx + ' 번 좌석') : '1번 좌석';
+    m10Lines.push(line);
+    if(userActed && m10T==='var' && m10W==='sys') markDone('13');
+    render10();
+  }
+  function reset10(){ stop10Timer(); m10Idx=0; m10Lines=[]; render10(); }
+  function build10FlowSvg(c, maxL){
+    const loopState = maxL===0 ? 'zero' : (m10Idx===0 ? 'ready' : (m10Idx>=maxL ? 'done' : 'running'));
+    const nextIdx = m10Idx + 1;
+    const isZero = loopState==='zero';
+    const isRun = loopState==='running';
+    const isDone = loopState==='done';
+    const isReady = loopState==='ready';
+
+    const exprHead = m10T==='var' ? 'DO pa_cnt TIMES. ~ ENDDO.' : 'DO 5 TIMES. ~ ENDDO.';
+    const pillCls = isZero ? 'warn' : (isDone ? 'good' : (isRun ? 'good' : 'warn'));
+    const pillTxt = isZero ? '0회 · 건너뜀' : (isReady ? '실행 전' : (isDone ? '반복 완료 ('+m10Idx+'/'+maxL+')' : m10Idx+' / '+maxL+' 바퀴 실행 중'));
+
+    const startLbl = m10T==='var' ? 'DO pa_cnt ('+c+') TIMES.' : 'DO 5 TIMES.';
+    const dCol = isZero ? 'var(--warn)' : (isDone ? 'var(--good)' : 'var(--accent)');
+    const dBg = isZero ? 'var(--warn-soft)' : 'var(--surface)';
+    const trueActive = isRun || (isDone && m10Idx > 0);
+    const bodyCol = trueActive ? 'var(--accent)' : 'var(--line)';
+    const bodyBg = trueActive ? 'var(--accent-soft)' : 'var(--surface-subtle)';
+    const bodyTxt = trueActive ? 'var(--ink)' : 'var(--muted)';
+    const bodyDash = isZero ? ' stroke-dasharray="4,3"' : '';
+
+    const exitActive = isZero || isDone;
+    const exitCol = isZero ? 'var(--warn)' : (isDone ? 'var(--good)' : 'var(--line)');
+    const exitBg = isZero ? 'var(--warn-soft)' : (isDone ? 'var(--good-soft)' : 'var(--surface-subtle)');
+    const exitTxt = isZero ? 'var(--warn)' : (isDone ? 'var(--good)' : 'var(--muted)');
+    const exitSub = isZero ? '0회 · 실행 안 함' : (isDone ? '반복 완료!' : '종료 대기');
+
+    const loopBackActive = isRun;
+    const loopBackCol = loopBackActive ? 'var(--good)' : 'var(--muted)';
+    const loopBackW = loopBackActive ? '2.5' : '1.5';
+    const loopBackDash = isZero ? ' stroke-dasharray="4,3"' : (loopBackActive ? '' : ' stroke-dasharray="4,3"');
+
+    const bodyCode = m10W==='sys' ? 'NEW-LINE. / WRITE sy-index.' : "WRITE / '1번 좌석'.";
+    const bodyOut = m10Idx>0
+      ? '방금 출력: "'+(m10W==='sys' ? (m10Idx+' 번 좌석') : '1번 좌석')+'"'
+      : (isZero ? '실행되지 않고 통과' : '대기 중 (한 바퀴씩 돌기 클릭)');
+    const condText = isZero ? (maxL===0 && c<0 ? c+'회 (0 이하)' : '0 <= 0 → FALSE') : (isDone ? '다음('+nextIdx+') <= '+maxL+'? FALSE' : '다음('+nextIdx+') <= '+maxL+'?');
+    const footText = isZero
+      ? '횟수가 0 이하('+c+'회)라서 반복문 안으로 한 번도 들어가지 않고 바로 ENDDO.로 빠져나갑니다.'
+      : (isReady
+          ? '조건(1 <= '+maxL+')을 통과하면 안쪽 코드를 실행한 뒤 ENDDO.에서 다시 위로 올라갑니다.'
+          : (isDone
+              ? '총 '+maxL+'바퀴를 모두 돌아 조건('+(maxL+1)+' <= '+maxL+')이 거짓이 되어 ENDDO.로 종료했습니다.'
+              : m10Idx+'번째 바퀴를 실행하고 ENDDO.를 만나 다음 반복차수('+(m10Idx+1)+'회) 검사를 위해 위로 돌아갑니다.'));
+
+    const svg =
+      '<svg class="flow-svg" viewBox="0 0 430 320" role="img" aria-label="'+esc(exprHead)+' 반복문 순서도">' +
+        '<rect x="115" y="8" width="160" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<text x="195" y="26" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">'+esc(startLbl)+'</text>' +
+        '<line x1="195" y1="36" x2="195" y2="52" stroke="'+dCol+'" stroke-width="2.5"/>' +
+        '<polygon points="195,56 191,49 199,49" fill="'+dCol+'"/>' +
+
+        '<polygon points="195,56 278,96 195,136 112,96" fill="'+dBg+'" stroke="'+dCol+'" stroke-width="2"/>' +
+        '<text x="195" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="'+dCol+'">반복 횟수 남았나?</text>' +
+        '<text x="195" y="107" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">'+esc(condText)+'</text>' +
+
+        '<text x="295" y="89" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+exitTxt+'">FALSE</text>' +
+        '<line x1="278" y1="96" x2="308" y2="96" stroke="'+exitCol+'" stroke-width="'+(exitActive?'2.5':'1.5')+'"/>' +
+        '<polygon points="312,96 305,92 305,100" fill="'+exitCol+'"/>' +
+        '<rect x="312" y="70" width="112" height="52" rx="12" fill="'+exitBg+'" stroke="'+exitCol+'" stroke-width="'+(exitActive?'2':'1.5')+'"/>' +
+        '<text x="368" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+exitTxt+'">ENDDO. 탈출</text>' +
+        '<text x="368" y="109" text-anchor="middle" font-size="10.5" font-weight="600" fill="'+exitTxt+'">'+esc(exitSub)+'</text>' +
+
+        '<text x="184" y="151" text-anchor="end" font-size="10.5" font-weight="700" fill="'+(trueActive?'var(--accent)':'var(--muted)')+'">TRUE</text>' +
+        '<line x1="195" y1="136" x2="195" y2="156" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2.5':'1.5')+'"'+bodyDash+'/>' +
+        '<polygon points="195,160 191,153 199,153" fill="'+bodyCol+'"/>' +
+
+        '<rect x="105" y="160" width="180" height="42" rx="8" fill="'+bodyBg+'" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2':'1.5')+'"'+bodyDash+'/>' +
+        '<text x="195" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+bodyTxt+'">sy-index 자동 +1</text>' +
+        '<text x="195" y="193" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="'+(trueActive?'var(--accent)':'var(--muted)')+'">현재 sy-index = '+m10Idx+'</text>' +
+
+        '<line x1="195" y1="202" x2="195" y2="218" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2.5':'1.5')+'"'+bodyDash+'/>' +
+        '<polygon points="195,222 191,215 199,215" fill="'+bodyCol+'"/>' +
+
+        '<rect x="95" y="222" width="200" height="50" rx="8" fill="'+bodyBg+'" stroke="'+bodyCol+'" stroke-width="'+(trueActive?'2':'1.5')+'"'+bodyDash+'/>' +
+        '<text x="195" y="242" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="'+bodyTxt+'">'+esc(bodyCode)+'</text>' +
+        '<text x="195" y="259" text-anchor="middle" font-size="10.5" font-weight="600" fill="'+(m10Idx>0?'var(--good)':'var(--muted)')+'">'+esc(bodyOut)+'</text>' +
+
+        '<polyline points="195,272 195,295 44,295 44,96 108,96" fill="none" stroke="'+loopBackCol+'" stroke-width="'+loopBackW+'"'+loopBackDash+'/>' +
+        '<polygon points="112,96 105,92 105,100" fill="'+loopBackCol+'"/>' +
+        '<rect x="68" y="284" width="108" height="22" rx="11" fill="'+(loopBackActive?'var(--good-soft)':'var(--surface-subtle)')+'" stroke="'+loopBackCol+'" stroke-width="1.5"/>' +
+        '<text x="122" y="299" text-anchor="middle" font-size="10" font-weight="700" fill="'+loopBackCol+'">ENDDO. → 다시 위로</text>' +
+      '</svg>';
+
+    return {
+      state: loopState,
+      html: '<div class="hline-head"><code>'+esc(exprHead)+'</code><span class="hline-pill '+pillCls+'">'+esc(pillTxt)+'</span></div>' +
+        svg +
+        '<div class="hline-foot">'+esc(footText)+'</div>'
+    };
+  }
+  function render10(){
+    const c = parseInt(m10Cnt.value, 10) || 0;
+    const maxL = get10MaxLoops();
+    const doLine = m10T==='var' ? 'DO pa_cnt TIMES.' : 'DO 5 TIMES.';
+    const wrLine = m10W==='sys' ? "  NEW-LINE.\n  WRITE sy-index.\n  WRITE '번 좌석'." : "  WRITE / '1번 좌석'.";
+    const hlIdx = (m10Idx>0 && m10Idx<=maxL) ? (m10W==='sys' ? [2, 3, 4] : 2) : 1;
+    setCode($('#m10Code'), "PARAMETERS pa_cnt TYPE i.\n" + doLine + "\n" + wrLine + "\nENDDO.", hlIdx);
+    const flowEl = $('#m10Flow');
+    if(flowEl){
+      const flowRes = build10FlowSvg(c, maxL);
+      flowEl.dataset.loopState = flowRes.state;
+      flowEl.innerHTML = flowRes.html;
+    }
+    $('#m10Mem').innerHTML =
+      memCard('pa_cnt', '정수 (I)', String(c), c<=0 ? '0 이하이면 0번 반복(실행 안 함)' : '목표 반복 횟수', '') +
+      memCard('sy-index', '시스템 순번 (I)', String(m10Idx), m10Idx===0 ? '대기 중 (0)' : m10Idx+'번째 바퀴 실행 중', m10Idx>0 ? 'changed' : '');
+    const actualTxt = m10Lines.length ? m10Lines.join('\n') : (maxL===0 ? '(0번 반복 — 아무것도 출력되지 않음)' : '(아직 실행 전 · 위 실행 버튼을 눌러 보세요)');
+    const expCnt = Math.max(0, c);
+    const expLines = [];
+    for(let k=1; k<=expCnt; k++) expLines.push(k + ' 번 좌석');
+    const expTxt = expLines.length ? expLines.join('\n') : '(0번 반복 — 출력 없음)';
+    const okCfg = (m10T==='var' && m10W==='sys');
+    const note = okCfg
+      ? (c<=0 ? '0 이하의 값을 넣으면 DO가 0번만 돌고 오류 없이 통과합니다!' : '완벽해요! 입력한 횟수(pa_cnt)만큼 돌면서 sy-index로 순번까지 매겼습니다.')
+      : '횟수는 pa_cnt로, 출력 번호는 sy-index 변수로 바꿔 본 뒤 실행해 보세요!';
+    $('#m10Out').innerHTML =
+      cmpRow('지금 고른 코드 ('+m10Idx+'/'+maxL+'회)', actualTxt, okCfg ? 'good' : 'bad') +
+      cmpRow('기대 출력 (pa_cnt='+c+')', expTxt, '') +
+      '<div class="sapfoot-note '+(okCfg?'good':'warn')+'">'+esc(note)+'</div>';
+  }
+  $('#m10Step').addEventListener('click', ()=>step10(true));
+  $('#m10Play').addEventListener('click', ()=>{
+    reset10();
+    const maxL = get10MaxLoops();
+    if(maxL===0){
+      if(m10T==='var' && m10W==='sys') markDone('13');
+      render10(); return;
+    }
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced){
+      while(m10Idx < maxL) step10(true);
+      return;
+    }
+    step10(true);
+    m10Timer = setInterval(()=>{
+      if(m10Idx >= get10MaxLoops()){ stop10Timer(); return; }
+      step10(true);
+    }, 380);
+  });
+  $('#m10Reset').addEventListener('click', reset10);
+  m10Cnt.addEventListener('input', reset10);
+  $$('[data-m10pre]').forEach(b=>b.addEventListener('click', ()=>{
+    m10Cnt.value = b.dataset.m10pre;
+    $$('[data-m10pre]').forEach(x=>x.classList.toggle('active', x===b));
+    reset10();
+  }));
+  $$('[data-m10t]').forEach(b=>b.addEventListener('click', ()=>{
+    m10T = b.dataset.m10t;
+    $$('[data-m10t]').forEach(x=>x.classList.toggle('active', x===b));
+    reset10();
+  }));
+  $$('[data-m10w]').forEach(b=>b.addEventListener('click', ()=>{
+    m10W = b.dataset.m10w;
+    $$('[data-m10w]').forEach(x=>x.classList.toggle('active', x===b));
+    reset10();
+  }));
+  render10();
+
+  /* Checklist */
+  const clInputs = $$('#cl input[type="checkbox"]');
+  function refreshCl(){
+    let c = 0;
+    clInputs.forEach(inp=>{
+      const on = inp.checked;
+      if(on) c++;
+      inp.closest('.cl-item').classList.toggle('checked', on);
+    });
+    $('#clCount').textContent = c + ' / 6 확인';
+    $('#clBar').style.width = Math.round(c/6*100) + '%';
+  }
+  clInputs.forEach(inp=>{
+    inp.checked = lsGet(inp.dataset.k,'')==='1';
+    inp.addEventListener('change', ()=>{
+      lsSet(inp.dataset.k, inp.checked?'1':'0');
+      refreshCl();
+    });
+  });
+  refreshCl();
+  $('#clReset').addEventListener('click', ()=>{
+    clInputs.forEach(inp=>{ inp.checked=false; lsDel(inp.dataset.k); });
+    refreshCl();
+  });
+
+  $('#resetProgressBtn').addEventListener('click', ()=>{
+    MODS.forEach(m=>{
+      lsDel('done-'+m);
+      lsDel('prac-'+m);
+      lsDel('concept-'+m);
+      pracState[m] = false;
+      conceptState[m] = false;
+      const inp = $('#conceptIn-'+m), btn = $('#conceptBtn-'+m);
+      if(inp){ inp.value = ''; inp.disabled = false; }
+      if(btn){ btn.disabled = false; btn.textContent = '개념 입력 확인'; }
+      setConceptMsg(m, '', '');
+    });
+    clInputs.forEach(inp=>{ inp.checked=false; lsDel(inp.dataset.k); });
+    m06Solved = { ratio:false, time:false, char:false };
+    m09aSawTrue = false; m09aSawFalse = false;
+    refreshProgress();
+    refreshCl();
+    render06(false);
+    render09a(false);
+  });
+
+  initConceptCards();
+  refreshProgress();
+  goMod(getInitialMod(), { scroll: false });
+})();
+</script>
+</body>
+</html>
