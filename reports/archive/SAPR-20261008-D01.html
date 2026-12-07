@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 일일 리포트 — 2026-10-08</title>
+<style>
+:root{--ink:#102a43;--muted:#627d98;--line:#d9e2ec;--bg:#f7fafc;--card:#fff;--blue:#0a6ed1;--teal:#0f828f;--amber:#a15c00;--red:#b42318;--green:#107e3e;--shadow:0 12px 28px rgba(16,42,67,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif}a{color:var(--blue);word-break:break-all}main{max-width:1120px;margin:auto;padding:32px 24px 100px}.hero{background:linear-gradient(135deg,#073763,#0a6ed1 58%,#1b90a7);color:#fff;border-radius:22px;padding:34px;box-shadow:var(--shadow)}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.hero h1{margin:.25rem 0 .5rem;font-size:32px;line-height:1.22}.hero p{margin:0;max-width:850px;opacity:.92}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.16);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.metric,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.metric{padding:18px}.metric b{display:block;font-size:26px;color:var(--blue)}section{margin-top:28px}h2{font-size:23px;margin:0 0 12px}h3{font-size:18px;margin:0 0 8px}.card{padding:22px;margin:12px 0}.tag{display:inline-block;font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px;margin-right:6px;background:#eaf3fc;color:#075b9c}.tag.ga{background:#e8f7ee;color:var(--green)}.tag.plan{background:#fff4df;color:var(--amber)}.tag.main{background:#fcebea;color:var(--red)}.stars{color:#df8d00;letter-spacing:1px;font-weight:800}.fact,.suggest,.estimate{border-left:4px solid var(--blue);padding:8px 12px;background:#f3f8fd;margin:10px 0}.suggest{border-color:var(--green);background:#f0f8f3}.estimate{border-color:var(--amber);background:#fff8e8}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.diagram{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:hidden}.diagram svg{width:100%;height:auto;display:block}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}table{border-collapse:collapse;width:100%;min-width:800px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef5fb;font-size:13px}tr:last-child td{border-bottom:0}.note{font-size:13px;color:var(--muted)}code{background:#eef2f6;border-radius:5px;padding:2px 5px}.callout{background:#fff7e6;border:1px solid #f5c26b;border-radius:14px;padding:16px}.glossary-btn{position:fixed;right:24px;bottom:22px;z-index:20;border:0;border-radius:999px;background:#0a6ed1;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 12px 30px rgba(10,110,209,.35);cursor:pointer}.modal{position:fixed;inset:0;background:rgba(4,24,46,.58);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}.modal.open{display:flex}.modal-panel{width:min(720px,100%);max-height:78vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.3)}.close{float:right;border:0;background:#e9eff5;border-radius:9px;padding:8px 12px;cursor:pointer}footer{margin-top:36px;color:var(--muted);font-size:12px}@media(max-width:760px){main{padding:18px 14px 90px}.hero{padding:24px}.hero h1{font-size:25px}.grid,.two{grid-template-columns:1fr}.glossary-btn{right:14px;bottom:14px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">SAP DEVELOPMENT INTELLIGENCE · DAILY</div>
+    <h1>SAP 개발 동향 일일 리포트</h1>
+    <p>2026-10-07 08:22 ~ 2026-10-08 08:51 KST 사이 공개된 공식 SAP 자료와 SAP 오픈소스 변경을 조사하고, 전일 카탈로그 누락분도 함께 보완했다.</p>
+    <div class="meta"><span class="pill">보고서 ID SAPR-20261008-D01</span><span class="pill">조사일 2026-10-08</span><span class="pill">실제 모델 GPT-6.1 Sol</span><span class="pill">추론 High</span></div>
+  </header>
+
+  <div class="grid">
+    <div class="metric"><b>6</b>핵심 주제</div>
+    <div class="metric"><b>7</b>신규 보관 자료</div>
+    <div class="metric"><b>5★</b>최고 우선순위</div>
+  </div>
+
+  <section>
+    <h2>오늘의 결론</h2>
+    <div class="callout"><strong>S/4HANA Cloud Private Edition 2025 FPS02의 AI UX가 가장 직접적인 강의 업데이트 대상이다.</strong> 자연어 Enterprise Search, Easy Filter, Smart Summarization, Error Explanation은 2025 FPS02에서 Base에 포함되는 GA 기능으로 소개됐다. 반면 Joule Work는 2026년 10월 후반 제공 계획으로 별도 구분해야 한다.</div>
+    <p class="note">공식 SAP Community 페이지는 조사 시점에 검색 결과와 메타데이터를 확인했으나 직접 보존 요청은 HTTP 403이었다. 따라서 원본 URL·공개일·수집일·실패 사유를 담은 URL 보존본을 저장했다.</p>
+  </section>
+
+  <section>
+    <h2>핵심 변화</h2>
+    <article class="card">
+      <div><span class="tag ga">GA · 2025 FPS02</span><span class="stars">★★★★★</span> <strong>실무/심화 · 필독</strong></div>
+      <h3>1. S/4HANA Private 2025 FPS02: AI UX가 Base 기능으로 진입</h3>
+      <div class="fact"><strong>사실</strong> 자연어 Enterprise Search, Easy Filter, Fiori elements Object Page의 Smart Summarization, Fiori elements의 Error Explanation이 2025 FPS02에서 GA로 소개됐다. 게시물은 해당 기능이 Base에 포함되며 별도 AI Unit이 필요하지 않는다고 설명한다.</div>
+      <p><strong>기존과 차이:</strong> 별도 코파일럿 화면만 설명하던 단계에서 검색·필터·요약·오류 설명이 표준 UX 흐름 안으로 들어온다. 지원 앱은 SAP Note 3692870 확인이 필요하며 모든 앱에 자동 적용되는 기능으로 해석하면 안 된다.</p>
+      <p><strong>적용 조건/제약:</strong> 제품 릴리스와 지원 앱, 시스템 설정, 관련 서비스 활성화 여부를 점검한다. Joule Work는 2023 FPS03+ 및 2025 FPS01+ 대상의 SAP 관리형 통합으로 2026년 10월 후반 제공 <em>계획</em>이며, 위 GA 기능과 상태가 다르다.</p>
+      <div class="suggest"><strong>강의 제안</strong> 동일 업무를 ‘기존 필터/검색 → 자연어 요청 → 생성 결과 검증’ 순서로 비교하고, AI 결과의 근거 확인과 권한 경계를 반드시 포함한다.</div>
+      <p><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/sap-ux-update-for-sap-s-4hana-cloud-private-edition-2025-fps02/ba-p/14498398">원문: SAP UX Update for SAP S/4HANA Cloud Private Edition 2025 FPS02</a> · <a href="https://drive.google.com/file/d/1uOko_-PsmfIJ2G_ADvqGa2KWwW9CRy4X/view">보관 링크</a></p>
+    </article>
+
+    <article class="card">
+      <div><span class="tag ga">배포 채널 확장</span><span class="stars">★★★★☆</span> <strong>실무 · 권장</strong></div>
+      <h3>2. SAP 개발 확장, Open VSX Registry에서 공식 제공</h3>
+      <div class="fact"><strong>사실</strong> SAPSE 네임스페이스로 CDS Language Support, SAP Fiori Tools Extension Pack, Application Modeler, XML Annotation Language Server, Service Modeler, Guided Development, MDK Editor 등 주요 확장이 Open VSX에 게시됐다.</div>
+      <p><strong>기존과 차이:</strong> Microsoft Marketplace 의존도가 낮아져 Eclipse Theia 계열과 Open VSX를 사용하는 VS Code 호환·AI 네이티브 편집기에서도 같은 SAP 도구를 설치할 수 있다. 기능 자체의 신버전 발표라기보다 ‘신뢰 가능한 공식 배포 경로’ 확대가 핵심이다.</p>
+      <p><strong>적용 조건/제약:</strong> 편집기별 Extension API 호환성, 로그인/서브계정 연결, 확장 버전 동기화를 별도 검증한다. SAPSE 게시자·확장 ID를 확인하고 유사 이름의 비공식 패키지를 피한다.</p>
+      <div class="suggest"><strong>실습</strong> Open VSX 기반 편집기에서 CDS/Fiori 확장을 설치하고 기존 VS Code 프로젝트의 진단·미리보기 결과를 비교한다.</div>
+      <p><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/sap-developer-tools-are-available-on-open-vsx-registry/ba-p/14498257">원문: SAP Developer tools are available on Open VSX Registry</a> · <a href="https://drive.google.com/file/d/1ZevLSD2VOxo6dge3616Z75-t921SS2ro/view">보관 링크</a></p>
+    </article>
+
+    <article class="card">
+      <div><span class="tag plan">유지보수 일정</span><span class="stars">★★★★☆</span> <strong>실무/심화 · 권장</strong></div>
+      <h3>3. PI/PO 7.5: 2027·2030 마이그레이션 경계가 구체화</h3>
+      <div class="fact"><strong>사실</strong> 공식 게시물은 PI/PO 7.5의 Mainstream Maintenance 종료를 2027-12-31, 선택형 Extended Maintenance를 2030-12-31까지로 정리한다. 2030년 이후에는 후속 CSM이 없고, SAP Java 지원 조건도 함께 종료되는 점을 경고한다.</div>
+      <p><strong>기존과 차이:</strong> 단순 ‘Integration Suite로 이동’ 권고가 아니라 Java 런타임 지원과 계약형 연장 유지보수의 종료 시점을 함께 판단해야 한다. 게시물은 250+ 어댑터, 5,100+ 통합 콘텐츠, Edge Integration Cell, Event Mesh, MCP Gateway, LLM Adapter, 마이그레이션 도구를 전환 수단으로 제시한다.</p>
+      <p><strong>적용 조건/제약:</strong> 실제 계약과 제품별 적용은 SAP Note 3833114 및 고객 유지보수 조건을 다시 확인한다. 2030은 ‘모든 고객의 자동 서비스 종료일’이 아니라 제품·계약별 경계로 다뤄야 한다.</p>
+      <div class="suggest"><strong>실무 적용</strong> 인터페이스 인벤토리, 커스텀 어댑터, 보안 인증, 메시지량, 다운타임 허용치를 기준으로 2027 이전 PoC 대상을 선별한다.</div>
+      <p><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/what-sap-process-integration-process-orchestration-customers-need-to-know/ba-p/14498726">원문: What PI/PO Customers Need to Know</a> · <a href="https://drive.google.com/file/d/124FfbEg2-Fii1ZOXxoIomXX-21Eu1U0q/view">보관 링크</a></p>
+    </article>
+
+    <article class="card">
+      <div><span class="tag main">main · 미출시</span><span class="stars">★★★★☆</span> <strong>실무 · 권장</strong></div>
+      <h3>4. OpenUI5 <code>sap.ui.mdc.Table</code>: Footer aggregation 추가</h3>
+      <div class="fact"><strong>직접 실행/저장 결과</strong> OpenUI5 main의 커밋 <code>ce0f306</code>을 확인하고 부모 대비 패치(84,567 bytes, SHA-256 <code>9d59028c…2ef1d2</code>)를 저장했다. <code>footer</code> aggregation은 문서상 since 1.154이며 내부 테이블 교체 시 전달·보존을 위한 <code>DeferredAggregationForwardMixin</code>이 추가됐다.</div>
+      <p><strong>기존과 차이:</strong> mdc.Table에서 하위 테이블의 footer/contextMenu/noData를 지연 전달할 수 있게 됐다. ResponsiveTableType은 footer를 지원하지 않지만 값은 보존되며 지원 타입으로 전환되면 다시 적용된다.</p>
+      <p><strong>적용 조건/제약:</strong> 현재 main 브랜치 변경이므로 정식 OpenUI5 릴리스에 포함되기 전까지 운영 기준으로 사용하지 않는다. 테이블 타입 전환, inner table 재생성, footer 바인딩 회귀 테스트가 필요하다.</p>
+      <div class="suggest"><strong>실습</strong> GridTable ↔ ResponsiveTableType 전환 시 footer 보존 여부를 테스트하고, 타입별 지원 차이를 강의 예제로 만든다.</div>
+      <p><a href="https://github.com/UI5/openui5/commit/ce0f30656b2e1b85301c4a5e107d7b13a0d179dc">원문 커밋</a> · <a href="https://drive.google.com/file/d/16d-eozj21Cn4oDUL2XMPsbyIhS3bBwVw/view">보관 패치</a></p>
+    </article>
+
+    <article class="card">
+      <div><span class="tag">구조 안내 · 보완 수집</span><span class="stars">★★★☆☆</span> <strong>입문/실무 · 선택</strong></div>
+      <h3>5. SAP Business AI Platform: ISV용 3계층 설명</h3>
+      <div class="fact"><strong>사실</strong> 10월 6일 공개된 파트너 안내는 Business AI Platform을 Build, Contextualize &amp; Reason, Govern의 세 층으로 설명하고 BTP 서비스를 구현 기반으로 유지한다고 명시한다. 기존 BTP 기반 파트너 솔루션을 ‘전면 재구축’해야 한다는 의미가 아니다.</div>
+      <p><strong>변화:</strong> BTP 파트너 역량 명칭이 Business AI Platform 역량으로 전환됐고, 파트너용 SAP Build TDD 라이선스 및 도입 인센티브가 함께 안내됐다. 단, 이는 아키텍처·파트너 프로그램 설명이며 개별 기능의 GA 기술 명세가 아니다.</p>
+      <div class="estimate"><strong>[추정]</strong> 강의에서는 BAIP를 새 런타임으로 설명하기보다 BTP·BDC·Business AI를 묶는 제품/가치 제안 계층으로 설명하는 편이 혼동을 줄인다.</div>
+      <p><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/building-on-sap-business-ai-platform-what-isv-partners-need-to-know/ba-p/14497714">원문: Building on SAP Business AI Platform</a> · <a href="https://drive.google.com/file/d/1LvDYvgfZV9lvVKPsuYUplevFf8Q7hanU/view">보관 링크</a></p>
+    </article>
+
+    <article class="card">
+      <div><span class="tag main">main · 미출시</span><span class="stars">★★★☆☆</span> <strong>실무 · 선택</strong></div>
+      <h3>6. OpenUI5 소규모 수정: PlanningCalendar·ObjectNumber</h3>
+      <p><strong>사실:</strong> PlanningCalendar 헤더 버튼 overflow 처리와 ObjectNumber의 모든 모드에서 binding formatter가 적용되도록 한 수정이 main에 병합됐다. 각각 패치를 별도 보관했다.</p>
+      <p><strong>영향:</strong> 테마·가용 폭·바인딩 형태에 따라 눈에 띄는 UI 회귀를 막는 수정이다. 강의에서는 대규모 기능보다 ‘컴포넌트 회귀 테스트 체크리스트’ 예제로 적합하다.</p>
+      <p><a href="https://github.com/UI5/openui5/commit/f592c3a21e410021d5c608f0dd0622d1b959a644">PlanningCalendar 커밋</a> · <a href="https://drive.google.com/file/d/1EgCkPrSweFPtJum3M7AJz6olVXHQpaLf/view">패치</a><br><a href="https://github.com/UI5/openui5/commit/56b383d38343aa11bedc06cfb9aa9af1f7631047">ObjectNumber 커밋</a> · <a href="https://drive.google.com/file/d/1b1c5zK6eVoFuGwfrlNesPV7Y1vVq5QcF/view">패치</a></p>
+    </article>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>상태를 섞지 않는 읽기</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 760 410" role="img" aria-label="오늘 동향의 상태 구분 도표">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#0a6ed1"/><stop offset="1" stop-color="#1b90a7"/></linearGradient></defs>
+          <rect x="20" y="25" width="720" height="360" rx="22" fill="#f7fafc" stroke="#d9e2ec"/>
+          <rect x="55" y="65" width="190" height="250" rx="18" fill="#e8f7ee" stroke="#68b787"/>
+          <text x="150" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#107e3e">GA</text>
+          <text x="150" y="142" text-anchor="middle" font-size="16" fill="#102a43">2025 FPS02 AI UX</text>
+          <text x="150" y="174" text-anchor="middle" font-size="14" fill="#627d98">지원 앱·설정 확인</text>
+          <rect x="285" y="65" width="190" height="250" rx="18" fill="#fff4df" stroke="#e1a94b"/>
+          <text x="380" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#a15c00">계획/기한</text>
+          <text x="380" y="142" text-anchor="middle" font-size="16" fill="#102a43">Joule Work</text>
+          <text x="380" y="174" text-anchor="middle" font-size="14" fill="#627d98">10월 후반 계획</text>
+          <text x="380" y="218" text-anchor="middle" font-size="16" fill="#102a43">PI/PO</text>
+          <text x="380" y="250" text-anchor="middle" font-size="14" fill="#627d98">2027 / 2030 경계</text>
+          <rect x="515" y="65" width="190" height="250" rx="18" fill="#fcebea" stroke="#de7a70"/>
+          <text x="610" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#b42318">main</text>
+          <text x="610" y="142" text-anchor="middle" font-size="16" fill="#102a43">mdc.Table footer</text>
+          <text x="610" y="174" text-anchor="middle" font-size="14" fill="#627d98">정식 릴리스 전</text>
+          <path d="M245 190 H285 M475 190 H515" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/>
+          <text x="380" y="355" text-anchor="middle" font-size="15" font-weight="700" fill="#102a43">강의·프로젝트에는 상태별 검증 수준을 다르게 적용</text>
+        </svg>
+      </div>
+      <p class="note">자체 제작 도표. 원문 자료의 상태 표기를 바탕으로 재구성.</p>
+    </div>
+    <div>
+      <h2>오늘의 학습 후보</h2>
+      <div class="card">
+        <p><strong>① AI UX 지원 앱 판별</strong><br><span class="stars">★★★★★</span> · 실무/심화 · [추정] 25분<br>준비: S/4 2025 FPS02 릴리스 정보, SAP Note 접근</p>
+        <p><strong>② Open VSX 확장 호환성 PoC</strong><br><span class="stars">★★★★☆</span> · 실무 · [추정] 15분<br>준비: Open VSX 기반 편집기, CDS/Fiori 샘플</p>
+        <p><strong>③ mdc.Table footer 회귀 테스트</strong><br><span class="stars">★★★★☆</span> · 실무 · [추정] 20분<br>준비: OpenUI5 main 또는 해당 릴리스 반영 이후</p>
+        <p><strong>④ PI/PO 전환 인벤토리 템플릿</strong><br><span class="stars">★★★★☆</span> · 심화 · [추정] 30분<br>준비: 인터페이스·어댑터·트래픽 목록</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>확보 자료·중복 관리</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>자료</th><th>구분</th><th>형식/크기</th><th>무결성·비고</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://drive.google.com/file/d/16d-eozj21Cn4oDUL2XMPsbyIhS3bBwVw/view">OpenUI5 mdc.Table footer patch</a></td><td>직무 직접</td><td>PATCH · 84,567 B</td><td>SHA-256 9d59028c…2ef1d2</td></tr>
+        <tr><td><a href="https://drive.google.com/file/d/1EgCkPrSweFPtJum3M7AJz6olVXHQpaLf/view">PlanningCalendar overflow patch</a></td><td>직무 직접</td><td>PATCH · 2,128 B</td><td>SHA-256 5663e1fe…f3026</td></tr>
+        <tr><td><a href="https://drive.google.com/file/d/1b1c5zK6eVoFuGwfrlNesPV7Y1vVq5QcF/view">ObjectNumber formatter patch</a></td><td>직무 직접</td><td>PATCH · 11,710 B</td><td>SHA-256 279622f6…9994f</td></tr>
+        <tr><td><a href="https://drive.google.com/file/d/1uOko_-PsmfIJ2G_ADvqGa2KWwW9CRy4X/view">S/4 2025 FPS02 AI UX URL 보존본</a></td><td>직무 직접</td><td>URL</td><td>원문 403, 링크·사유 보존</td></tr>
+        <tr><td><a href="https://drive.google.com/file/d/1ZevLSD2VOxo6dge3616Z75-t921SS2ro/view">SAP Open VSX URL 보존본</a></td><td>직무 직접</td><td>URL</td><td>원문 403, 링크·사유 보존</td></tr>
+        <tr><td><a href="https://drive.google.com/file/d/124FfbEg2-Fii1ZOXxoIomXX-21Eu1U0q/view">PI/PO 2030 URL 보존본</a></td><td>주변 기술</td><td>URL</td><td>원문 403, 링크·사유 보존</td></tr>
+        <tr><td><a href="https://drive.google.com/file/d/1LvDYvgfZV9lvVKPsuYUplevFf8Q7hanU/view">BAIP ISV URL 보존본</a></td><td>주변 기술</td><td>URL</td><td>10/06 누락 보완, 원문 403</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">중복 기준: 원본 URL, Git 커밋 SHA, Drive ID, 로컬 SHA-256. 같은 커밋·URL은 한 자료로 통합했다.</p>
+  </section>
+
+  <section>
+    <h2>조사 범위와 신규 없음</h2>
+    <p>ABAP/ADT/ABAP Cloud, CDS/RAP, UI5/Fiori elements, S/4HANA, BTP/CAP/MDK, Joule/AI/MCP, Integration Suite 및 라이선스/유지보수를 확인했다. 이번 구간에는 ABAP·RAP·CAP·MDK의 독립적인 신규 GA 개발 기능을 공식 출처에서 확인하지 못했다. 이미 전일 보고된 CAP MCP/AsyncAPI 및 CDS IntelliJ 3.1.1은 중복 제외했다.</p>
+  </section>
+
+  <section>
+    <h2>모델·검증 기록</h2>
+    <p><strong>조사·분석·리포트·카탈로그 갱신:</strong> GPT-6.1 Sol (<code>gpt-6.1-sol</code>), High. OpenAI 공식 모델 목록에서 2026-10-08 기준 후속 Sol 정식 모델을 확인하지 못해 모델을 유지했다.</p>
+    <p><strong>검증:</strong> HTML 로컬 렌더링, 모바일 폭 대응, 표 가로 스크롤, 우측 하단 고정 용어 버튼, 팝업 내부 스크롤·닫기 동작, 저장 링크를 점검 대상으로 삼았다.</p>
+  </section>
+
+  <footer>개인 학습용 비공개 리포트 · 작성/정리: 정훈영 · 사실, 제안, [추정], 직접 실행 결과를 구분해 표기함.</footer>
+</main>
+
+<button class="glossary-btn" id="glossaryOpen">용어 설명</button>
+<div class="modal" id="glossary" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+  <div class="modal-panel"><button class="close" id="glossaryClose">닫기</button><h2 id="glossaryTitle">통합 용어집</h2>
+    <p><strong>FPS</strong> — Feature Package Stack. S/4HANA 온프레미스/Private Edition의 기능·수정 묶음.</p>
+    <p><strong>GA</strong> — General Availability. 일반 제공 상태. 단, 고객 시스템의 지원 앱·설정 조건은 별도다.</p>
+    <p><strong>AI Unit</strong> — 일부 SAP AI 기능의 사용량/상업적 측정 단위. 본 보고서의 Base 포함 기능은 별도 AI Unit이 필요 없다고 게시물에 설명됐다.</p>
+    <p><strong>Open VSX</strong> — VS Code 호환 편집기가 확장을 배포·설치하는 오픈 레지스트리.</p>
+    <p><strong>PI/PO</strong> — SAP Process Integration / Process Orchestration. 온프레미스 통합 미들웨어.</p>
+    <p><strong>Edge Integration Cell</strong> — SAP Integration Suite의 하이브리드 실행 선택지로, 통합 런타임을 고객 관리 환경 가까이에 둘 수 있게 한다.</p>
+    <p><strong>MCP</strong> — Model Context Protocol. AI 모델·에이전트가 도구 및 컨텍스트에 접근하기 위한 표준 프로토콜.</p>
+    <p><strong>mdc.Table</strong> — 메타데이터 기반 UI를 위한 OpenUI5의 테이블 컨트롤.</p>
+    <p><strong>main</strong> — 저장소의 개발 브랜치. 커밋이 존재해도 정식 릴리스에 포함됐다는 뜻은 아니다.</p>
+    <p><strong>BAIP</strong> — SAP Business AI Platform. BTP, Business Data Cloud, SAP Business AI를 아우르는 SAP의 플랫폼 설명 체계.</p>
+  </div>
+</div>
+<script>
+const modal=document.getElementById('glossary');
+document.getElementById('glossaryOpen').onclick=()=>{modal.classList.add('open');document.getElementById('glossaryClose').focus()};
+document.getElementById('glossaryClose').onclick=()=>modal.classList.remove('open');
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+</script>
+</body></html>

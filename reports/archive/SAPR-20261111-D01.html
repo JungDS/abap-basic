@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 일일 리포트 | 2026-11-11</title>
+<style>
+:root{--ink:#172033;--muted:#5e6a7d;--line:#dfe6f0;--blue:#0a6ed1;--navy:#073763;--bg:#f4f7fb;--card:#fff;--green:#188918;--amber:#a15c00;--red:#bb0000;--violet:#6b47c8;--shadow:0 10px 30px rgba(23,32,51,.08)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif}a{color:var(--blue);overflow-wrap:anywhere}.wrap{max-width:1120px;margin:auto;padding:28px 24px 96px}.hero{background:linear-gradient(135deg,#fff 0,#eaf4ff 100%);border:1px solid #d5e8fb;border-radius:22px;padding:30px;box-shadow:var(--shadow)}.eyebrow{color:var(--blue);font-weight:800;letter-spacing:.08em}.hero h1{font-size:34px;line-height:1.25;margin:8px 0 12px}.hero p{margin:6px 0;color:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chip,.status{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:750;background:#e8f3ff;color:#075ca8}.status.security{background:#ffe9e8;color:#9d1717}.status.ga{background:#e8f6e8;color:#136d13}.status.branch{background:#f1eefe;color:#5d42b1}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.metric{grid-column:span 3;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.metric b{display:block;font-size:25px;color:var(--navy)}section{margin-top:28px}.section-title{font-size:24px;margin:0 0 12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin:14px 0}.card h3{font-size:21px;line-height:1.35;margin:0 0 10px}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.stars{color:#d97706;font-weight:850}.label{font-weight:800;color:var(--navy)}.callout{border-left:4px solid var(--blue);background:#f0f7ff;padding:12px 14px;border-radius:0 10px 10px 0}.warn{border-left-color:var(--red);background:#fff2f1}.estimate{border-left-color:var(--violet);background:#f7f4ff}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mini{border:1px solid var(--line);border-radius:13px;padding:14px}.mini h4{margin:0 0 6px}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}table{border-collapse:collapse;width:100%;min-width:820px}th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#edf5fc;color:var(--navy);font-size:13px}tr:last-child td{border-bottom:0}.diagram{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fbfdff;padding:12px}.caption{color:var(--muted);font-size:13px;margin-top:7px}.sources li{margin:8px 0}.scope{columns:2;column-gap:28px}.scope li{break-inside:avoid}.footer{text-align:center;color:var(--muted);margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}#glossaryBtn{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:850;padding:13px 18px;box-shadow:0 8px 22px rgba(10,110,209,.3);cursor:pointer}.modal{display:none;position:fixed;inset:0;z-index:30;background:rgba(9,22,42,.48);padding:24px}.modal.open{display:grid;place-items:center}.modal-card{width:min(680px,100%);max-height:82vh;background:#fff;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.25);display:flex;flex-direction:column}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0}.close{border:0;background:#edf2f8;border-radius:9px;padding:8px 11px;cursor:pointer}.modal-body{overflow:auto;padding:18px 20px}.modal-body dt{font-weight:850;color:var(--navy)}.modal-body dd{margin:2px 0 14px;color:var(--muted)}@media(max-width:760px){.wrap{padding:16px 14px 86px}.hero{padding:22px}.hero h1{font-size:27px}.metric{grid-column:span 6}.cols{grid-template-columns:1fr}.scope{columns:1}}@media(max-width:420px){.metric{grid-column:span 12}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">SAP DEVELOPMENT DAILY · 2026-11-11 KST</div>
+  <h1>ABAP 플랫폼 보안 패치가 오늘의 최우선</h1>
+  <p>조사 구간: 2026-11-10 17:55 ~ 2026-11-11 08:44 KST. 공식 SAP 보안 공지·문서·저장소·릴리스 노트를 증분 확인했다.</p>
+  <p><strong>한 줄 결론:</strong> 이번 회차는 기능 출시보다 패치·로그 비밀정보·도구 세션 정리 같은 운영 계약 변화가 중요하다.</p>
+  <div class="chips"><span class="chip">ABAP / ADT</span><span class="chip">SAP Gateway / SAML2</span><span class="chip">BTP / AI SDK</span><span class="chip">Fiori MCP</span><span class="chip">보안·운영</span></div>
+</header>
+
+<section aria-labelledby="summary"><h2 class="section-title" id="summary">핵심 요약</h2>
+<div class="grid">
+  <div class="metric"><span>평가 주제</span><b>4</b><small>필독 2 · 권장 1 · 선택 1</small></div>
+  <div class="metric"><span>공식 보존 자료</span><b>5</b><small>공식 URL·버전·커밋·해시</small></div>
+  <div class="metric"><span>최고 위험도</span><b>CVSS 10.0</b><small>ABAP ICM · Gateway · SAML2 SP</small></div>
+  <div class="metric"><span>신규 릴리스</span><b>2</b><small>AI SDK 2.18.0 · Fiori MCP 1.16.1</small></div>
+</div></section>
+
+<section aria-labelledby="priority"><h2 class="section-title" id="priority">우선순위</h2>
+<div class="table-wrap"><table><thead><tr><th>주제</th><th>상태</th><th>평가</th><th>적합 수준</th><th>오늘 할 일</th></tr></thead><tbody>
+<tr><td>November Patch Day의 ABAP 핵심 취약점</td><td><span class="status security">공식 보안 공지</span></td><td><span class="stars">★★★★★</span> 필독</td><td>실무·심화</td><td>버전별 적용 Note와 노출 경로를 인벤토리화</td></tr>
+<tr><td>SAP Cloud SDK for AI 자격증명 노출 수정</td><td><span class="status ga">2.18.0 Released</span></td><td><span class="stars">★★★★★</span> 필독</td><td>실무·심화</td><td>2.18.0 이상으로 올리고 오류 로그 노출 여부 확인</td></tr>
+<tr><td>Fiori MCP Server 세션 cleanup 계약</td><td><span class="status ga">1.16.1 Released</span></td><td><span class="stars">★★★★☆</span> 권장</td><td>실무·심화</td><td>start/cleanup 호출과 overlay 제거를 회귀 테스트</td></tr>
+<tr><td>AI SDK request-level prompt templating</td><td><span class="status branch">Default branch</span></td><td><span class="stars">★★★☆☆</span> 선택</td><td>심화</td><td>출시 전 API 설계 학습만 하고 운영 적용은 보류</td></tr>
+</tbody></table></div></section>
+
+<section aria-labelledby="details"><h2 class="section-title" id="details">상세 분석</h2>
+<article class="card">
+  <div class="meta"><span class="status security">공식 보안 공지</span><span class="stars">★★★★★</span><span>실무·심화</span></div>
+  <h3>1. November Patch Day: ABAP ICM·Gateway·SAML2가 모두 CVSS 10.0</h3>
+  <p><span class="label">[사실]</span> SAP는 신규 보안 Note 35건, GitHub Advisory 4건, 업데이트 3건을 게시했다. ABAP 관련 핵심에는 NetWeaver AS ABAP ICM(Note 3778530), SAP Gateway(Note 3798345), ABAP Platform SAML2 SP(Note 3849308)의 CVSS 10.0과 OS command injection(Note 3792735, CVSS 9.9)이 포함된다. ADT의 AMDP Data Preview도 code injection(Note 3833364, CVSS 7.2) 대상이다.</p>
+  <p><span class="label">무엇이 달라졌나</span> 개발자 PC의 ADT만 볼 문제가 아니라 ICM·Gateway·SAML2·ABAP 실행 계층을 한 묶음으로 다뤄야 한다. 특히 SAML2 항목은 SAP_BASIS 702~758, 816, 920~922가 공지된 영향 범위다.</p>
+  <div class="cols"><div class="mini"><h4>실무 영향</h4><p>인터넷/역방향 프록시 노출 ICM, OData Gateway, SAML2 SP, OS 명령 호출 권한, AMDP Data Preview 사용자를 함께 점검해야 한다. 단일 개발 Note 적용만으로 전체 위험을 닫을 수 없다.</p></div><div class="mini"><h4>적용·실습 조건</h4><p>Maintenance Planner/Note Assistant 접근, 시스템별 SAP_BASIS·SP 수준, 샌드박스 회귀 환경, ICM·Gateway·SAML 인증·AMDP 테스트 시나리오가 필요하다.</p></div></div>
+  <p class="callout warn"><strong>[제안]</strong> 운영 적용 전 영향 시스템을 Note별로 매핑하고, 패치 전까지 불필요한 AMDP Data Preview 사용과 고위험 관리 경로를 제한한다. 이는 위험 완화 제안이며 SAP 공지의 공식 workaround로 해석하면 안 된다.</p>
+  <div class="diagram"><svg viewBox="0 0 900 170" width="900" height="170" role="img" aria-label="ABAP 보안 패치 우선순위 자체 제작 다이어그램"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0a6ed1"/></marker></defs><g font-family="system-ui" font-size="15"><rect x="20" y="45" width="165" height="80" rx="14" fill="#ffe9e8" stroke="#bb0000"/><text x="102" y="75" text-anchor="middle" font-weight="700">자산·버전 확인</text><text x="102" y="100" text-anchor="middle">SAP_BASIS / 노출면</text><rect x="245" y="45" width="165" height="80" rx="14" fill="#eaf4ff" stroke="#0a6ed1"/><text x="327" y="75" text-anchor="middle" font-weight="700">Note 매핑</text><text x="327" y="100" text-anchor="middle">ICM·GW·SAML·ADT</text><rect x="470" y="45" width="165" height="80" rx="14" fill="#e8f6e8" stroke="#188918"/><text x="552" y="75" text-anchor="middle" font-weight="700">샌드박스 검증</text><text x="552" y="100" text-anchor="middle">인증·OData·AMDP</text><rect x="695" y="45" width="175" height="80" rx="14" fill="#fff4df" stroke="#a15c00"/><text x="782" y="75" text-anchor="middle" font-weight="700">운영 적용·관찰</text><text x="782" y="100" text-anchor="middle">로그·장애·우회 확인</text><path d="M185 85H240M410 85H465M635 85H690" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/></g></svg><div class="caption">자체 제작 · 공식 Note 적용을 시스템별 검증 흐름으로 재구성한 도식.</div></div>
+  <p><a href="https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html?isu_page=1">공식 SAP Security Patch Day</a> · <a href="https://me.sap.com/notes/3833364">SAP Note 3833364</a> · <a href="https://drive.google.com/file/d/1D57hcrx-vtBbsEO32mKxNO7RTVot2tkq/view?usp=drivesdk">보존 레코드</a></p>
+</article>
+
+<article class="card">
+  <div class="meta"><span class="status ga">2.18.0 Released</span><span class="stars">★★★★★</span><span>실무·심화</span></div>
+  <h3>2. SAP Cloud SDK for AI: 오류 메시지에서 destination 비밀정보 제거</h3>
+  <p><span class="label">[사실]</span> GHSA-8g7j-49xg-8wf3 / CVE-2026-120012는 <code>@sap-ai-sdk/ai-api</code> 2.17.0 이하에 영향을 주며, 2.18.0에서 수정됐다. 특정 배포 해석 실패 시 destination 자격증명이 오류 메시지에 포함될 수 있었고, 공식 advisory는 workaround가 없다고 명시한다.</p>
+  <p><span class="label">무엇이 달라졌나</span> 2.18.0은 deployment resolution 오류에서 destination 값을 제외한다. 같은 릴리스에 Granite Guardian 4.1 필터 빌더와 prompt-registry client 업데이트도 포함돼 보안 패치와 기능 추가가 함께 배포됐다.</p>
+  <div class="cols"><div class="mini"><h4>실무 영향</h4><p>CI/CD, Cloud Foundry 배포, 로그 수집·APM·지원 티켓에 오류 메시지가 복제됐다면 비밀정보가 2차 저장소로 퍼졌을 가능성을 검토해야 한다.</p></div><div class="mini"><h4>실습 조건</h4><p>격리 destination과 mock 배포 실패를 구성하고 2.17.x/2.18.0 오류 객체를 비교한다. 실제 운영 자격증명은 실습에 사용하지 않는다.</p></div></div>
+  <p class="callout"><strong>[제안]</strong> 2.18.0 이상으로 업그레이드한 뒤 과거 오류 로그의 destination 값 노출 여부를 확인한다. 노출이 확인된 자격증명만 영향 범위에 따라 폐기·회전하는 것이 합리적이다.</p>
+  <p><a href="https://sap.github.io/ai-sdk/docs/js/release-notes">공식 릴리스 노트</a> · <a href="https://github.com/SAP/ai-sdk-js/security/advisories/GHSA-8g7j-49xg-8wf3">공식 Advisory</a> · <a href="https://drive.google.com/file/d/1XZAEKI7I5rHUrVgjJp_7Setxd1SdIhde/view?usp=drivesdk">릴리스 보존</a> · <a href="https://drive.google.com/file/d/1nkJ1bWLV1NnBMjI1BYCZWvP6uAEcUYo_/view?usp=drivesdk">Advisory 보존</a></p>
+</article>
+
+<article class="card">
+  <div class="meta"><span class="status ga">1.16.1 Released</span><span class="stars">★★★★☆</span><span>실무·심화</span></div>
+  <h3>3. Fiori MCP Server 1.16.1: start/cleanup이 명시적 세션 계약으로</h3>
+  <p><span class="label">[사실]</span> <code>start</code>가 선택적 <code>payload.agentName</code>을 받아 RTA 시작에 전달하고, 새 <code>cleanup</code> 단계는 <code>com.sap.ui.flex.cleanup.v1</code>을 호출해 차단 상태 overlay를 제거한다. 기존 <code>startVisualization</code>은 제거됐으며, 새 시작 요청 검증은 기존 세션을 끊기 전에 수행된다.</p>
+  <p><span class="label">무엇이 달라졌나</span> 에이전트 식별과 종료 정리가 도구 수명주기의 일부가 됐다. 잘못된 start 요청이 현재 세션을 먼저 끊는 부작용도 줄어든다.</p>
+  <div class="cols"><div class="mini"><h4>실무 영향</h4><p>직접 메서드 호출 또는 wrapper가 <code>startVisualization</code>에 기대고 있으면 호환성을 확인해야 한다. 장시간 자동화는 실패·취소 시 cleanup 보장을 추가할 수 있다.</p></div><div class="mini"><h4>실습 조건</h4><p>UI5/Fiori elements 테스트 앱, RTA 활성화 환경, MCP 클라이언트, overlay 상태를 관찰할 브라우저 자동화가 필요하다.</p></div></div>
+  <p class="callout"><strong>[제안]</strong> 정상 종료·도중 실패·중복 시작·잘못된 payload 네 경로를 회귀 테스트하고, cleanup을 finally 성격의 정리 단계로 배치한다.</p>
+  <p><a href="https://github.com/SAP/open-ux-tools/commit/c0973dc03a4f7bcd6376cbd50d04bfb45661bf1a">공식 커밋</a> · <a href="https://github.com/SAP/open-ux-tools/blob/7b07e5040eb5f10ab4b58ad805dd35a42ce97132/packages/fiori-mcp-server/CHANGELOG.md">공식 CHANGELOG</a> · <a href="https://drive.google.com/file/d/1P3wdn5FeQ2bKHShLY0AI4vJ_8meECwvU/view?usp=drivesdk">보존 레코드</a></p>
+</article>
+
+<article class="card">
+  <div class="meta"><span class="status branch">Default branch · 미출시</span><span class="stars">★★★☆☆</span><span>심화</span></div>
+  <h3>4. AI SDK request-level prompt templating: 릴리스 전 설계 신호</h3>
+  <p><span class="label">[사실]</span> 기본 브랜치 커밋은 <code>chatCompletion()</code>과 <code>stream()</code>에 요청별 <code>prompt</code>를 추가하고 inline template·<code>TemplateRef</code>를 지원한다. constructor의 prompt/messages는 deprecated로 이동하고, 충돌 조합은 오류가 나며 이전 대화는 <code>messagesHistory</code>로 분리된다.</p>
+  <p><span class="label">상태 구분</span> 이 변경은 2.18.0 공식 릴리스 노트에 포함되지 않았다. 따라서 GA 기능으로 소개하거나 운영 코드에 전제하지 않는다.</p>
+  <p class="callout estimate"><strong>[ 추정 ]</strong> 요청 단위 템플릿을 중심으로 SDK API가 정리되면 prompt registry·대화 이력·런타임 입력의 책임 분리가 선명해질 수 있다. 실제 배포 버전과 최종 호환성은 다음 공식 릴리스를 확인해야 한다.</p>
+  <p><span class="label">학습 조건</span> SDK contributor 환경, TypeScript overload·deprecation·template registry 이해. 소개 예상 시간 <strong>[ 추정 ] 15분</strong>.</p>
+  <p><a href="https://github.com/SAP/ai-sdk-js/commit/8eaa3a0a14d605f5c9d7014778b915329d802144">공식 커밋</a> · <a href="https://drive.google.com/file/d/1wXLpYm4-5EyQGeky0B8cecHBc29oW062/view?usp=drivesdk">보존 레코드</a></p>
+</article></section>
+
+<section aria-labelledby="scope"><h2 class="section-title" id="scope">조사 범위와 신규 동향 없음</h2>
+<div class="card"><p><span class="label">[직접 확인]</span> 아래 범위를 공식 문서·개발자 자료·공식 저장소에서 증분 확인했다. 이번 구간에는 위 네 항목 외에 독립적으로 보고할 GA/Preview/Roadmap 변화가 확인되지 않았다.</p>
+<ul class="scope"><li>ABAP / ADT / ABAP Cloud</li><li>CDS / RAP</li><li>UI5 / Fiori elements / Fiori tools</li><li>S/4HANA 개발</li><li>BTP / CAP / MDK</li><li>Joule / SAP AI SDK / MCP</li><li>통합·보안·라이선스</li><li>공식 SAP GitHub 저장소</li></ul>
+<p>RAP 관련 신규 예제가 없으므로 ZI_* Interface / ZC_* Projection 샘플을 임의로 복원하지 않았다.</p></div></section>
+
+<section aria-labelledby="sources"><h2 class="section-title" id="sources">출처·보존 자료</h2>
+<div class="card"><ol class="sources">
+<li>SAP Security Patch Day – November 2026, 공개 2026-11-10, 조사 2026-11-11. <a href="https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html?isu_page=1">원문</a> · <a href="https://drive.google.com/file/d/1D57hcrx-vtBbsEO32mKxNO7RTVot2tkq/view?usp=drivesdk">보존</a></li>
+<li>SAP Cloud SDK for AI JS 2.18.0 release notes, 공개 2026-11-10. <a href="https://sap.github.io/ai-sdk/docs/js/release-notes">원문</a> · <a href="https://drive.google.com/file/d/1XZAEKI7I5rHUrVgjJp_7Setxd1SdIhde/view?usp=drivesdk">보존</a></li>
+<li>GHSA-8g7j-49xg-8wf3 / CVE-2026-120012, 공개 2026-11-10. <a href="https://github.com/SAP/ai-sdk-js/security/advisories/GHSA-8g7j-49xg-8wf3">원문</a> · <a href="https://drive.google.com/file/d/1nkJ1bWLV1NnBMjI1BYCZWvP6uAEcUYo_/view?usp=drivesdk">보존</a></li>
+<li>SAP Fiori MCP Server 1.16.1, 공개 2026-11-10. <a href="https://github.com/SAP/open-ux-tools/commit/c0973dc03a4f7bcd6376cbd50d04bfb45661bf1a">원문</a> · <a href="https://drive.google.com/file/d/1P3wdn5FeQ2bKHShLY0AI4vJ_8meECwvU/view?usp=drivesdk">보존</a></li>
+<li>SAP AI SDK request-level prompt templating commit, 공개 2026-11-10, default branch. <a href="https://github.com/SAP/ai-sdk-js/commit/8eaa3a0a14d605f5c9d7014778b915329d802144">원문</a> · <a href="https://drive.google.com/file/d/1wXLpYm4-5EyQGeky0B8cecHBc29oW062/view?usp=drivesdk">보존</a></li>
+</ol><p class="caption">웹페이지 전체 archive를 확보하기 어려운 항목은 canonical URL, 공개일, 버전/커밋, 핵심 근거를 구조화 JSON으로 보존했다. 원문은 변조하지 않았다.</p></div></section>
+
+<footer class="footer"><p>개인 학습용 SAP 개발 동향 리포트 · 조사일 2026-11-11 KST</p><p>배포자: 정훈영</p></footer>
+</main>
+<button id="glossaryBtn" aria-haspopup="dialog" aria-controls="glossary">용어 설명</button>
+<div id="glossary" class="modal" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+<div class="modal-card"><div class="modal-head"><h2 id="glossaryTitle">용어 설명</h2><button class="close" id="closeGlossary" aria-label="닫기">닫기</button></div><div class="modal-body"><dl>
+<dt>ICM</dt><dd>Internet Communication Manager. SAP 애플리케이션 서버의 HTTP(S) 통신 계층.</dd>
+<dt>SAP Gateway</dt><dd>OData 등 외부 요청과 ABAP 백엔드를 연결하는 SAP 통합 계층.</dd>
+<dt>SAML2 SP</dt><dd>SAML 2.0 Service Provider. 외부 IdP의 인증 Assertion을 받아 로그인하는 역할.</dd>
+<dt>AMDP</dt><dd>ABAP Managed Database Procedures. ABAP 개발 객체에서 HANA SQLScript 프로시저를 관리하는 방식.</dd>
+<dt>Destination</dt><dd>SAP BTP에서 대상 시스템 주소와 인증 정보를 관리하는 연결 설정.</dd>
+<dt>RTA</dt><dd>SAPUI5 Runtime Adaptation. 실행 중 UI 변경을 지원하는 적응 계층.</dd>
+<dt>MCP</dt><dd>Model Context Protocol. AI 에이전트가 외부 도구·데이터와 상호작용하는 계약.</dd>
+<dt>GA / Released</dt><dd>공식 배포 상태. 기본 브랜치의 미출시 변경과 구분한다.</dd>
+</dl></div></div></div>
+<script>
+const modal=document.getElementById('glossary'),openBtn=document.getElementById('glossaryBtn'),closeBtn=document.getElementById('closeGlossary');
+function openGlossary(){modal.classList.add('open');closeBtn.focus()}function closeGlossary(){modal.classList.remove('open');openBtn.focus()}
+openBtn.addEventListener('click',openGlossary);closeBtn.addEventListener('click',closeGlossary);modal.addEventListener('click',e=>{if(e.target===modal)closeGlossary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeGlossary()});
+</script>
+</body></html>

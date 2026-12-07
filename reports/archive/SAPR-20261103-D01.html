@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 2026-11-03</title>
+<style>
+:root{--ink:#183247;--muted:#5d7080;--line:#dce8ee;--brand:#0a6ed1;--teal:#087f8c;--soft:#f4f9fc;--warn:#fff6da;--ok:#eaf7ef}*{box-sizing:border-box}body{margin:0;background:#eef4f7;color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Noto Sans KR",sans-serif}main{max-width:1050px;margin:auto;background:#fff;min-height:100vh;padding:34px 42px 72px}h1{font-size:30px;line-height:1.25;margin:0 0 8px}h2{margin:34px 0 14px;font-size:22px;border-bottom:2px solid var(--brand);padding-bottom:7px}h3{margin:24px 0 8px;font-size:18px}.sub{color:var(--muted)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.chip{background:#e8f3ff;color:#07589e;border-radius:999px;padding:5px 10px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric,.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.metric b{display:block;font-size:23px;color:var(--brand)}.card{margin:12px 0}.score{color:#b55b00;font-weight:800}.fact,.analysis,.suggestion,.limit{padding:10px 12px;border-left:4px solid var(--brand);background:var(--soft);margin:9px 0}.analysis{border-color:var(--teal)}.suggestion{border-color:#6d49a8}.limit{border-color:#c47b00;background:var(--warn)}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}th{background:#edf6fb}code{background:#eff3f5;padding:1px 4px;border-radius:4px}a{color:#075fae}.diagram{background:#f7fbfd;border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto}.diagram svg{min-width:700px;width:100%;height:auto}.small{font-size:13px;color:var(--muted)}#termBtn{position:fixed;right:22px;bottom:22px;border:0;border-radius:999px;background:var(--brand);color:white;padding:12px 18px;font-weight:800;box-shadow:0 6px 20px #0a6ed144;cursor:pointer}dialog{width:min(720px,92vw);max-height:78vh;border:0;border-radius:16px;padding:0;box-shadow:0 20px 60px #16384d55}dialog::backdrop{background:#18324788}.dlgHead{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:14px 18px}.dlgBody{padding:4px 20px 22px;overflow:auto;max-height:63vh}.close{border:0;background:#e9f1f5;border-radius:8px;padding:7px 11px}@media(max-width:760px){main{padding:24px 18px 70px}.grid{grid-template-columns:1fr}table{display:block;overflow:auto}h1{font-size:25px}}
+</style></head><body><main>
+<header><div class="sub">SAP 개발 동향 · 일일 리포트</div><h1>Cloud Foundry Adaptation Project 배포 자동화가 한 단계 전진</h1><div class="sub">조사 범위: 2026-11-02 09:03 ~ 2026-11-03 08:49 KST · 조사일: 2026-11-03</div></header>
+<div class="chips"><span class="chip">Fiori tools</span><span class="chip">Adaptation Project</span><span class="chip">MTA</span><span class="chip">OpenUI5</span><span class="chip">TypeScript</span></div>
+<section class="grid"><div class="metric"><b>2</b>분석 주제</div><div class="metric"><b>3</b>신규 공식 원문 보존본</div><div class="metric"><b>0</b>신규 GA/Preview 확인</div></section>
+
+<h2>오늘의 결론</h2>
+<p>가장 큰 변화는 SAP 공식 <code>open-ux-tools</code> 저장소의 Adaptation Project 생성기가 Cloud Foundry 배포용 <code>mta.yaml</code> 생성과 기존 서비스 연결을 자동화하도록 확장된 점이다. 다만 이는 <b>main 브랜치 병합</b>이며, 이번 조사에서 해당 기능이 포함된 npm 패키지의 정식 배포까지는 확인되지 않았다.</p>
+<p>OpenUI5에서는 <code>sap.f</code>와 <code>sap.ui.geomap</code>의 생성 패키지 모듈이 Web Components CEM namespace를 올바르게 반영하도록 수정됐다. TypeScript/메타데이터 소비 정확도에 직접 관련되지만 역시 특정 OpenUI5 패치 릴리스 포함 여부는 미확인이다.</p>
+
+<h2>1. Adaptation Project의 CF용 MTA 자동 생성</h2>
+<div class="score">★★★★★ 필독 · 실무/심화</div>
+<div class="fact"><b>사실.</b> 2026-11-02 23:36 KST에 병합된 공식 커밋은 Adaptation Project wizard에서 새 MTA 프로젝트를 만들거나 기존 MTA를 재사용하고, MTA 이름 검증·CF space 확인·서비스 인스턴스 선택·<code>existing-service</code> resource 기록까지 연결한다. 변경 세트는 <code>@sap-ux/generator-adp</code>와 <code>@sap-ux/adp-tooling</code>의 minor release를 예고하지만 실제 패키지 배포는 확인되지 않았다. <a href="https://github.com/SAP/open-ux-tools/commit/808fc4e872b1e67a27b9a1e045e59856707844f2">공식 커밋</a></div>
+<div class="analysis"><b>분석.</b> 기존에는 생성 후 개발자가 <code>mta.yaml</code>을 직접 보정하고 서비스 이름·plan·space를 맞추는 단계가 오류 지점이었다. 새 흐름은 wizard가 live CF service instance를 조회하고 FDC를 이용해 cloud-adaptable app을 가진 business service를 우선 제시한다. 필터 결과가 없거나 조회가 실패하면 전체 유효 목록으로 후퇴하므로, 자동화와 복구 가능성을 함께 둔 설계다.</div>
+<div class="limit"><b>제약.</b> <code>destination</code>, <code>xsuaa</code>, <code>html5-apps-repo</code>는 ADP binding 후보에서 제외된다. 기존 MTA의 persisted space와 현재 target space가 다르면 재사용을 막으며, FDC 호출·CF CLI token·서비스 key의 <code>sap.cloud.service</code> 정보가 필터 품질에 영향을 준다.</div>
+<div class="suggestion"><b>제안.</b> 정식 패키지 버전이 나온 뒤 빈 Adaptation Project와 기존 MTA 두 경로를 각각 실습하고, 생성된 <code>org.cloudfoundry.existing-service</code> resource가 중복 없이 재실행되는지 비교한다.</div>
+<div class="diagram"><svg viewBox="0 0 900 230" role="img" aria-label="Adaptation Project wizard가 MTA와 Cloud Foundry 서비스 연결을 자동화하는 흐름">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0a6ed1"/></marker></defs>
+<rect x="20" y="62" width="170" height="80" rx="14" fill="#e8f3ff" stroke="#0a6ed1"/><text x="105" y="92" text-anchor="middle" font-weight="700">ADP Wizard</text><text x="105" y="118" text-anchor="middle" font-size="13">신규/기존 MTA 선택</text>
+<rect x="260" y="30" width="190" height="64" rx="14" fill="#eaf7ef" stroke="#087f8c"/><text x="355" y="59" text-anchor="middle" font-weight="700">CF Space 확인</text><text x="355" y="80" text-anchor="middle" font-size="13">persisted target 검증</text>
+<rect x="260" y="126" width="190" height="64" rx="14" fill="#eaf7ef" stroke="#087f8c"/><text x="355" y="155" text-anchor="middle" font-weight="700">서비스 탐색</text><text x="355" y="176" text-anchor="middle" font-size="13">FDC 필터 + fallback</text>
+<rect x="535" y="62" width="170" height="80" rx="14" fill="#fff6da" stroke="#c47b00"/><text x="620" y="92" text-anchor="middle" font-weight="700">mta.yaml</text><text x="620" y="118" text-anchor="middle" font-size="13">existing-service 기록</text>
+<rect x="770" y="62" width="110" height="80" rx="14" fill="#f1ebfa" stroke="#6d49a8"/><text x="825" y="92" text-anchor="middle" font-weight="700">배포 준비</text><text x="825" y="118" text-anchor="middle" font-size="13">정식 버전 확인</text>
+<path d="M190 90L255 62" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/><path d="M190 115L255 155" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/><path d="M450 62L530 90" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/><path d="M450 158L530 116" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/><path d="M705 102L765 102" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/>
+</svg><div class="small">자체 제작 도표. 근거: SAP/open-ux-tools 커밋 808fc4e.</div></div>
+<table><tr><th>기존 방식</th><th>변경 후</th><th>실무 영향</th></tr><tr><td>MTA 생성·service binding YAML을 수동 보정</td><td>wizard가 신규/기존 MTA와 live instance 선택을 연결</td><td>오타·중복 binding·잘못된 space 위험 감소</td></tr><tr><td>전체 서비스 목록에서 수동 판단</td><td>adaptable app 보유 service 우선, 실패 시 fallback</td><td>후보 탐색 시간 단축, 단 자동 필터를 최종 검증으로 오해하면 안 됨</td></tr></table>
+
+<h2>2. OpenUI5 생성 패키지의 type export 교정</h2>
+<div class="score">★★★★☆ 권장 · 실무/심화</div>
+<div class="fact"><b>사실.</b> 공식 OpenUI5 저장소의 두 커밋은 <code>sap.f</code>와 <code>sap.ui.geomap</code> 생성 package module에서 CEM의 namespace를 module path에 반영하도록 고쳤다. <a href="https://github.com/UI5/openui5/commit/835fdac5c39c5ec3f3964f825f86094fc9a02b87">sap.f 커밋</a> · <a href="https://github.com/UI5/openui5/commit/57fc2a6197a9d1982f648f7e7a4153c483eb5555">sap.ui.geomap 커밋</a></div>
+<div class="analysis"><b>분석.</b> 수정 전에는 생성된 별칭과 interface/type reference가 CEM 구조와 어긋나 IDE 자동완성·타입 해석·문서화 도구가 잘못된 경로를 볼 수 있었다. 변경은 runtime 기능 추가가 아니라 generated metadata/package surface의 정확도 개선이다.</div>
+<div class="limit"><b>제약.</b> main 브랜치 커밋이므로 사용 중인 OpenUI5/SAPUI5 버전에 즉시 존재한다고 가정하면 안 된다. 실제 프로젝트에서는 설치 버전의 package module과 release note를 확인해야 한다.</div>
+<div class="suggestion"><b>제안.</b> Web Components wrapper를 TypeScript에서 사용하는 샘플로 before/after import 및 IDE type resolution을 비교하되, 정식 포함 버전을 먼저 고정한다.</div>
+<table><tr><th>대상</th><th>수정 요지</th><th>실습 조건</th></tr><tr><td><code>sap.f</code></td><td>Fiori Web Components wrapper의 enum/interface 경로를 namespace 구조와 일치</td><td>TypeScript, 생성 package module, Web Components 기반 샘플</td></tr><tr><td><code>sap.ui.geomap</code></td><td>Geomap wrapper type export와 package module 경로 교정</td><td>Geomap 패키지 포함 버전 및 IDE type resolution 확인</td></tr></table>
+
+<h2>조사 범위와 미변경 영역</h2>
+<p>ABAP/ADT/ABAP Cloud, CDS/RAP, S/4HANA, CAP, MDK, Joule/AI/MCP, Integration Suite 및 라이선스 공식 채널을 확인했다. 조사 창 내에는 위 두 주제와 동급으로 분류할 신규 GA·Preview·Roadmap 변경을 확인하지 못했다. OpenUI5 의존성 갱신과 내부 샘플·문서 정리는 반복 유지보수로 제외했다.</p>
+<p class="small">상태 구분: 두 주제 모두 공식 저장소 main 병합. 정식 제품/패키지 release 포함 여부는 미확인. [추정] Adaptation Project 자동화는 다음 minor 패키지 릴리스 후보이나 실제 배포 시점은 changeset만으로 단정할 수 없다.</p>
+
+<h2>모델·검증 기록</h2>
+<table><tr><th>작업</th><th>실제 모델</th><th>추론 수준</th><th>확인</th></tr><tr><td>조사·분석·HTML·카탈로그</td><td>확인 불가</td><td>확인 불가</td><td>OpenAI 공식 모델 목록에서 최신 Sol은 GPT-6.1 Sol이며 후속 Sol 정식 출시는 확인되지 않음. 현재 계정의 실제 배정 모델은 실행 인터페이스에서 독립 검증 불가.</td></tr></table>
+</main>
+<button id="termBtn" aria-haspopup="dialog">용어 설명</button>
+<dialog id="terms"><div class="dlgHead"><b>주요 용어</b><button class="close" id="closeBtn">닫기</button></div><div class="dlgBody">
+<h3>Adaptation Project (ADP)</h3><p>표준 SAP Fiori/UI5 애플리케이션을 원본 수정 없이 변형하는 프로젝트 유형.</p>
+<h3>MTA / mta.yaml</h3><p>여러 모듈과 리소스를 하나의 배포 단위로 기술하는 SAP BTP Cloud Foundry의 Multi-Target Application descriptor.</p>
+<h3>existing-service</h3><p>MTA가 새 서비스를 만들지 않고 이미 존재하는 Cloud Foundry 서비스 인스턴스에 binding하도록 나타내는 resource 유형.</p>
+<h3>FDC</h3><p>UI5 flexibility design/configuration 관련 서비스. 이번 변경에서는 adaptable app 보유 business service 판별에 사용된다.</p>
+<h3>CEM</h3><p>Custom Elements Manifest. Web Component의 API와 타입 구조를 기계가 읽을 수 있게 기술하는 메타데이터.</p>
+<h3>GA / Preview / main</h3><p>GA는 정식 제공, Preview는 제한·사전 제공, main은 저장소에 병합됐지만 제품 릴리스 포함을 보장하지 않는 개발 상태다.</p>
+</div></dialog>
+<script>const d=document.getElementById('terms');document.getElementById('termBtn').onclick=()=>d.showModal();document.getElementById('closeBtn').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});</script>
+</body></html>

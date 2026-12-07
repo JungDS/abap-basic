@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 2026-10-22</title>
+<style>
+:root{--ink:#16324a;--muted:#66798a;--line:#dce7ef;--blue:#1677c8;--pale:#f4f9fd;--mint:#e9f7f3;--amber:#fff6dc}
+*{box-sizing:border-box}body{margin:0;background:#edf4f8;color:#203647;font:15px/1.68 "Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 22px 90px}.hero,.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(29,72,103,.07)}
+.hero{padding:32px;background:linear-gradient(135deg,#fff 20%,#eaf6ff)}h1{margin:0;color:var(--ink);font-size:31px}.sub{color:var(--muted);margin:8px 0 0}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.metric{padding:15px;border-radius:13px;background:#fff;border:1px solid var(--line)}.metric b{display:block;font-size:22px;color:var(--blue)}
+.card{padding:25px;margin-top:20px}h2{font-size:22px;color:var(--ink);margin:0 0 14px}h3{font-size:18px;color:var(--ink);margin:0 0 8px}.tag{display:inline-block;border-radius:999px;padding:3px 9px;margin-right:5px;background:#e8f2fb;color:#075e9f;font-size:12px;font-weight:700}
+.rating{color:#e59b00;font-size:18px;letter-spacing:1px}.fact,.impact,.note{padding:12px 14px;border-left:4px solid var(--blue);background:var(--pale);margin:12px 0;border-radius:0 10px 10px 0}.impact{border-color:#24a37b;background:var(--mint)}.note{border-color:#e4a321;background:var(--amber)}
+code{background:#eef3f6;padding:2px 5px;border-radius:5px}.source{font-size:13px;color:var(--muted)}a{color:#075fa4;word-break:break-all}.flow{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fbfdff}
+table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f3f8fb;color:var(--ink)}
+.glossary-btn{position:fixed;right:22px;bottom:22px;border:0;border-radius:999px;background:#126caf;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 6px 20px rgba(0,64,110,.3);cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(11,31,46,.48);padding:7vh 18px;z-index:5}.modal.open{display:block}.panel{max-width:680px;max-height:84vh;overflow:auto;margin:auto;background:#fff;border-radius:18px;padding:25px}.close{float:right;border:0;background:#eaf1f5;border-radius:8px;padding:7px 11px;cursor:pointer}
+footer{color:#758796;text-align:center;margin-top:24px;font-size:13px}@media(max-width:720px){.summary{grid-template-columns:1fr}h1{font-size:25px}.card,.hero{padding:20px}table{display:block;overflow-x:auto}}
+</style></head>
+<body><main>
+<section class="hero"><span class="tag">일일 리포트</span><span class="tag">공식 GitHub main 병합</span>
+<h1>SAP 개발 동향 · 2026-10-22</h1><p class="sub">조사 기간: 2026-10-21 08:00 ~ 2026-10-22 08:12 KST · 제품 GA/정식 패키지 배포와 저장소 병합을 구분했습니다.</p>
+<div class="summary"><div class="metric"><b>2건</b>핵심 변경</div><div class="metric"><b>2개</b>직접 보존 원문</div><div class="metric"><b>0건</b>확인된 제품 GA</div></div></section>
+
+<section class="card"><h2>오늘의 결론</h2>
+<p>오늘의 실무 가치가 가장 큰 변화는 OpenUI5 <code>sap.m.Dialog</code>에서 Header·Content·Footer의 접근성 landmark를 선택적으로 표시하고 이름을 지정할 수 있게 된 점입니다. UI5 CLI는 빈 JSON과 잘못된 JSON을 구분해 빌드 오류의 원본 파일을 명시하도록 진단을 개선했습니다.</p>
+<div class="note"><b>상태:</b> 두 변경 모두 10월 21일 공식 저장소 <code>main</code> 병합 기준입니다. OpenUI5 기능은 소스 주석상 <code>@since 1.155</code>로 표시됐지만, 이 조사 시점에 정식 1.155 배포 포함 여부는 확인하지 못했습니다.</div></section>
+
+<section class="card"><h2>1. Dialog 접근성 landmark 제어</h2>
+<p><span class="rating">★★★★☆</span> <b>권장 · 실무</b></p>
+<div class="fact"><b>사실</b> — <code>sap.m.DialogAccessibleLandmarkInfo</code>와 <code>landmarkInfo</code> aggregation이 추가됐습니다. Header·Content·Footer를 각각 region landmark로 노출할지 결정하고, 사용자 지정 접근성 이름을 줄 수 있습니다.</div>
+<svg class="flow" viewBox="0 0 900 230" role="img" aria-label="Dialog landmark 처리 구조 자체 제작 도표">
+<rect x="32" y="35" width="190" height="160" rx="15" fill="#eaf6ff" stroke="#1677c8"/><text x="127" y="70" text-anchor="middle" font-size="20" fill="#16324a">sap.m.Dialog</text>
+<rect x="270" y="25" width="250" height="180" rx="15" fill="#fff" stroke="#9fb8c9"/><text x="395" y="60" text-anchor="middle" font-size="18" fill="#16324a">DialogAccessibleLandmarkInfo</text>
+<text x="395" y="98" text-anchor="middle" font-size="15">showHeader / headerLabel</text><text x="395" y="128" text-anchor="middle" font-size="15">showContent / contentLabel</text><text x="395" y="158" text-anchor="middle" font-size="15">showFooter / footerLabel</text>
+<path d="M222 115H266" stroke="#1677c8" stroke-width="3" marker-end="url(#a)"/><path d="M520 115H567" stroke="#1677c8" stroke-width="3" marker-end="url(#a)"/>
+<rect x="570" y="25" width="295" height="180" rx="15" fill="#e9f7f3" stroke="#24a37b"/><text x="717" y="62" text-anchor="middle" font-size="18" fill="#16324a">렌더링 결과</text><text x="717" y="101" text-anchor="middle" font-size="15">role="region"</text><text x="717" y="132" text-anchor="middle" font-size="15">aria-label="업무 의미"</text><text x="717" y="163" text-anchor="middle" font-size="15">필요 시 landmark 억제</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1677c8"/></marker></defs></svg>
+<p class="source">그림: 자체 제작 · 공식 diff의 구조를 요약. 원문은 아래 공식 커밋 참조.</p>
+<div class="impact"><b>실무 영향</b> — Dialog 안에 자체 landmark를 가진 <code>sap.m.Page</code>를 넣을 때 중복 region을 억제할 수 있습니다. 스크린리더 사용자는 “영역” 안내가 반복되는 문제를 줄이고 업무 의미가 있는 이름을 들을 수 있습니다.</div>
+<p><b>적용 조건:</b> 해당 API가 포함된 UI5 버전이 필요합니다. 기존 Dialog는 설정하지 않아도 세 영역을 기본 region으로 노출합니다.</p>
+<p><b>실습:</b> 기본 Dialog, Content landmark를 끈 Dialog, 사용자 지정 label을 적용한 Dialog를 만들고 브라우저 접근성 트리 또는 NVDA로 비교합니다.</p>
+<p class="source">원문: <a href="https://github.com/UI5/openui5/commit/f2c2d0bf0429655a9440faec542900b27fd95109">OpenUI5 — sap.m.Dialog landmarkInfo 병합</a> · 병합 시각 2026-10-21 23:01 KST</p></section>
+
+<section class="card"><h2>2. UI5 CLI JSDoc JSON 오류 진단 개선</h2>
+<p><span class="rating">★★★☆☆</span> <b>선택 · 실무</b></p>
+<div class="fact"><b>사실</b> — JSDoc 변환 과정이 빈 파일과 문법 오류가 있는 JSON을 구분합니다. 오류 메시지에 실패한 파일 경로와 JSON 파서 메시지를 포함하며, 필수가 아닌 종속 라이브러리 JSON 오류는 상세 로그를 남기고 계속 처리합니다.</div>
+<div class="impact"><b>실무 영향</b> — <code>api.json</code>, version info, library dependency metadata가 비어 있거나 손상됐을 때 단순 <code>Unexpected end of JSON input</code>보다 원인을 빠르게 찾을 수 있습니다. 정상 프로젝트의 기능 변화가 아니라 빌드 장애 진단성 개선입니다.</div>
+<p><b>실습:</b> 테스트용 빈 <code>api.json</code>과 쉼표가 잘못된 JSON을 준비하고, 수정 전후 오류 메시지에서 파일 식별 가능 여부를 비교합니다.</p>
+<p class="source">원문: <a href="https://github.com/UI5/cli/commit/97e5ac7133df778cc69bb52311627ae4cbcc97a5">UI5 CLI — empty/invalid JSON handling</a> · 병합 시각 2026-10-22 00:02 KST</p></section>
+
+<section class="card"><h2>평가 및 학습 후보</h2><table><thead><tr><th>후보</th><th>수준</th><th>예상 시간</th><th>선행지식</th><th>준비사항·활용</th></tr></thead>
+<tbody><tr><td>Dialog landmark 설계</td><td>실무 · ★★★★☆</td><td>[ 추정 ] 25분</td><td>UI5 XML View, ARIA landmark</td><td>UI5 1.155 포함 환경 확인, NVDA 또는 접근성 트리. UI5 접근성 강의의 실습 후보.</td></tr>
+<tr><td>UI5 빌드 JSON 진단</td><td>실무 · ★★★☆☆</td><td>[ 추정 ] 15분</td><td>UI5 CLI, JSDoc 빌드</td><td>빈/손상 JSON 샘플. CI 장애 분석 체크리스트에 활용.</td></tr></tbody></table></section>
+
+<section class="card"><h2>조사 범위와 미확인 사항</h2><p>ABAP/ADT·ABAP Cloud·CDS/RAP·Fiori elements·S/4HANA·BTP/CAP·MDK·Joule/AI/MCP·통합·라이선스 및 주요 공식 저장소를 확인했습니다. 조사 구간에서 위 두 항목 외에 별도 심층 보고가 필요한 신규 GA·preview·라이선스 변화는 확인되지 않았습니다.</p>
+<p class="note">OpenAI 공식 안내에서 GPT-6.1 Sol 이후의 정식 Sol 버전과 현재 환경의 사용 가능 여부를 확인했으나 후속 버전을 확인하지 못했습니다. 작업의 실제 선택 모델·추론 수준은 런타임 정보가 제공되지 않아 확인 불가입니다.</p></section>
+<footer>개인 학습용 · 배포자 정훈영 · 2026-10-22</footer>
+</main>
+<button class="glossary-btn" id="glossaryOpen">용어 설명</button>
+<div class="modal" id="glossary"><div class="panel"><button class="close" id="glossaryClose">닫기</button><h2>통합 용어집</h2>
+<h3>ARIA landmark</h3><p>보조기술이 페이지의 Header, Main, Region 등 구조를 빠르게 탐색하도록 제공하는 의미 영역입니다.</p>
+<h3>aggregation</h3><p>UI5 컨트롤이 다른 컨트롤이나 Element를 소유하도록 선언하는 메타데이터 관계입니다.</p>
+<h3>main 병합</h3><p>공식 저장소 기본 개발 브랜치에 코드가 들어간 상태입니다. 제품 정식 배포 또는 고객 시스템 지원을 뜻하지 않습니다.</p>
+<h3>JSDoc</h3><p>JavaScript 주석에서 API 문서를 생성하는 도구와 문법입니다. UI5 CLI 빌드가 API JSON을 처리할 때 사용합니다.</p>
+</div></div>
+<script>const m=document.getElementById('glossary');document.getElementById('glossaryOpen').onclick=()=>m.classList.add('open');document.getElementById('glossaryClose').onclick=()=>m.classList.remove('open');m.onclick=e=>{if(e.target===m)m.classList.remove('open')};document.addEventListener('keydown',e=>{if(e.key==='Escape')m.classList.remove('open')});</script>
+</body></html>

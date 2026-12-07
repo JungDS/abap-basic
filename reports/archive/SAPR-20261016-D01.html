@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 일일 리포트 — 2026-10-16</title>
+<style>
+:root{--ink:#16324f;--muted:#65758b;--blue:#0a6ed1;--sky:#eaf5ff;--line:#d9e4ef;--green:#1b7f5b;--amber:#a85d00;--paper:#fff;--bg:#f5f8fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#263746;line-height:1.68}main{max-width:1080px;margin:auto;padding:36px 22px 90px}.hero{background:linear-gradient(135deg,#f7fbff,#e9f5ff);border:1px solid #cfe4f7;border-radius:24px;padding:34px}.kicker{color:var(--blue);font-weight:800;letter-spacing:.08em}h1{font-size:clamp(30px,5vw,48px);line-height:1.15;color:var(--ink);margin:.3rem 0 1rem}h2{color:var(--ink);margin:42px 0 14px}h3{color:#123c63;margin:0}.meta,.note{color:var(--muted);font-size:.94rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 8px 28px rgba(20,54,84,.05)}.badge{display:inline-block;background:var(--sky);color:#075caa;border-radius:999px;padding:4px 10px;font-size:.84rem;font-weight:700;margin-right:6px}.fact{border-left:4px solid var(--green);padding-left:14px}.infer{border-left:4px solid var(--amber);padding-left:14px}.stars{color:#e59a00;letter-spacing:.05em;font-weight:800}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.flow div{background:#f8fbfe;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}.flow b{display:block;color:var(--blue)}table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid var(--line);padding:11px;text-align:left;vertical-align:top}th{background:#edf6ff;color:#174a73}code{background:#eef3f7;padding:2px 5px;border-radius:5px}a{color:#0867b2}footer{margin-top:48px;color:var(--muted);font-size:.9rem}.glossary-btn{position:fixed;right:22px;bottom:22px;border:0;border-radius:999px;background:#0a6ed1;color:#fff;padding:14px 18px;font-weight:800;box-shadow:0 9px 26px #0a6ed155;cursor:pointer}.modal{display:none;position:fixed;inset:0;background:#13283c99;padding:28px;z-index:9}.modal.open{display:grid;place-items:center}.panel{background:#fff;border-radius:20px;padding:22px;max-width:720px;max-height:78vh;overflow:auto;width:100%}.close{float:right;border:0;background:#eaf1f7;border-radius:9px;padding:8px 11px;cursor:pointer}@media(max-width:720px){.flow{grid-template-columns:1fr 1fr}.hero{padding:24px}th,td{font-size:.88rem}}@media(max-width:480px){.flow{grid-template-columns:1fr}}
+</style></head><body><main>
+<section class="hero"><div class="kicker">SAP DEVELOPMENT DAILY · 2026-10-16</div><h1>에이전트 실습은 “실제 AI Core 연결”로,<br>런타임은 “정확성 경계”를 더 단단하게</h1>
+<p>조사 구간: 2026-10-15 09:03 KST 이후 ~ 2026-10-16 08:20 KST. 공식 SAP Developer Center, SAP Community, 공식 GitHub 저장소를 우선 확인했다.</p>
+<p class="meta">상태 구분: 공식 튜토리얼=공개 실습 · GitHub main commit=병합됨(제품 릴리스와 별개) · Community 제목=공식 게시물이나 본문 검증 제한</p></section>
+
+<h2>오늘의 결론</h2><div class="grid">
+<div class="card"><h3>1. CAP 에이전트 → AI Core</h3><p class="stars">★★★★★ · 실무</p><p>모의 LLM에서 실제 SAP AI Core 연결로 넘어가는 15분 공식 실습이 공개됐다. 단, TechEd 현장용이며 추후 확장판으로 교체 예정이다.</p></div>
+<div class="card"><h3>2. 다국어 $count 정확성</h3><p class="stars">★★★★☆ · 실무/심화</p><p>번역 필드가 결과 집합 크기를 결정할 때만 localized view를 유지해 데이터 정확성과 비용을 함께 조정한다.</p></div>
+<div class="card"><h3>3. UI5 동시성·적응 안전성</h3><p class="stars">★★★★☆ · 심화</p><p>OData V4 side-effects 중 grand total 경합과 RTA mover prototype 오염을 줄이는 수정이 main에 병합됐다.</p></div></div>
+
+<h2>1. CAP-level agent를 SAP AI Core에 연결</h2><section class="card">
+<p><span class="badge">공식 튜토리얼</span><span class="badge">공개 2026-10-15</span><span class="badge">★★★★★ 필독</span></p>
+<p class="fact"><b>사실.</b> 공식 튜토리얼은 로컬 CAP 에이전트를 원격 SAP AI Core에 연결한다. <code>@cap-js/agents</code>가 SAP Cloud SDK for AI를 사용하며, 예시에서 <code>kind: aicore</code>, <code>AICORE_SERVICE_KEY</code>, resource group을 쓴다. AI Core <b>extended</b> 플랜이 필요하다고 명시한다.</p>
+<div class="flow"><div><b>CAP 서비스</b>로컬 <code>cds watch</code></div><div><b>@cap-js/agents</b>LLM service 설정</div><div><b>AI Core</b>extended plan / resource group</div><div><b>Foundation model</b>응답·content filter</div></div>
+<p><b>기존 방식과 차이.</b> 이전 단계의 mocked LLM을 유지한 채 에이전트 구조를 먼저 학습한 뒤, 동일 애플리케이션을 “hybrid” 방식으로 실 AI Core에 연결한다.</p>
+<p><b>실무 영향.</b> 강의에서는 “에이전트 로직”과 “모델 접속 자격증명”을 분리해 설명하기 좋다. 서비스 키는 소스·로그에 남기지 말고 수명과 권한을 제한해야 한다.</p>
+<p class="infer"><b>[제안]</b> 50분 실습 후보: mock 응답 기준선 → AI Core 연결 → 연결 실패 관찰 → 자격증명 주입 → 동일 질문 비교. <b>제약:</b> TechEd Berlin 현장용 임시 키·리소스 그룹 전제를 일반 환경에 그대로 복제하면 안 된다.</p>
+<p><a href="https://developers.sap.com/tutorials/cap-connect-agent-to-llm/">공식 튜토리얼</a> · <a href="https://drive.google.com/file/d/1GajwM-ZW28ySKXiMm44snkiVA3EhLnpl/view">보존 텍스트</a></p></section>
+
+<h2>2. SAP Business AI Platform, ABAP environment on Alibaba Cloud</h2><section class="card">
+<p><span class="badge">공식 Community</span><span class="badge">본문 접근 제한</span><span class="badge">★★★★☆ 권장</span></p>
+<p class="fact"><b>사실.</b> SAP 공식 Technology Blog 목록과 검색 결과에 해당 제목이 노출됐다. 직접 요청과 실제 브라우저 모두 <b>403 Forbidden</b>으로 본문·그림을 열 수 없었다.</p>
+<p><b>무엇이 달라졌나.</b> 제목 수준에서는 ABAP environment의 Alibaba Cloud 제공 확대를 가리킨다. 그러나 지역, 상용 플랜, 서비스 범위와 GA 조건은 본문 미확인 상태이므로 확정하지 않는다.</p>
+<p class="infer"><b>[추정]</b> 중국권 또는 Alibaba Cloud 채택 고객의 배치 선택 폭이 넓어질 수 있다. 실제 교육·프로젝트 반영 전 Discovery Center와 계약 계정의 region/entitlement 목록을 확인해야 한다.</p>
+<p><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/sap-business-ai-platform-abap-environment-on-alibaba-cloud/ba-p/14504661">공식 게시물</a> · <a href="https://drive.google.com/file/d/1ujhfCtsywf71K_EsVV8Scu7GAEyCQEKW/view">접근·보존 실패 기록</a></p></section>
+
+<h2>3. CAP 다국어 결과의 $count 정합성 수정</h2><section class="card">
+<p><span class="badge">GitHub main</span><span class="badge">2026-10-15 15:08 UTC</span><span class="badge">★★★★☆ 권장</span></p>
+<p class="fact"><b>사실.</b> <code>cap-js/cds-dbs</code>는 WHERE/HAVING/GROUP BY 또는 path filter가 localized element를 참조할 때 <code>localizedCountRelevant</code>를 표시하고, 별도 count 질의가 localized view를 유지하도록 수정했다. 비다국어 조건은 기존처럼 base table을 사용한다.</p>
+<table><tr><th>질의 조건</th><th>count 소스</th><th>의도</th></tr><tr><td>번역 필드가 필터·그룹에 관여</td><td>localized view</td><td>화면 행과 <code>$count</code> 일치</td></tr><tr><td>재고 등 비번역 필드만 관여</td><td>base table</td><td>불필요한 localized join 회피</td></tr></table>
+<p><b>실무 영향.</b> 다국어 Fiori 목록에서 페이지네이션 총건수가 실제 행과 달랐던 경계를 바로잡는다. main commit이므로 사용하는 CAP DB 패키지 릴리스에 포함됐는지는 별도 확인해야 한다.</p>
+<p class="infer"><b>[제안]</b> 독일어 locale에서 번역 제목 필터를 걸고 <code>$top=1&amp;$count=true</code>를 비교하는 회귀 테스트를 둔다.</p>
+<p><a href="https://github.com/cap-js/cds-dbs/commit/0cae7cef4db02d4bad0b80c5fb38c86c38dfa126">공식 commit</a> · <a href="https://drive.google.com/file/d/1XLfinL7841vSX4MWmYXBzfbDfEok3XAh/view">보존본</a></p></section>
+
+<h2>4. OpenUI5: 집계 갱신 경합과 RTA prototype 오염 수정</h2><section class="card">
+<p><span class="badge">GitHub main</span><span class="badge">★★★★☆ 권장</span><span class="badge">심화</span></p>
+<p class="fact"><b>사실.</b> OData V4 AggregationCache는 side-effects refresh가 겹치는 동안 이전 요청이 최신 상태의 grand total을 덮어쓰지 않도록 reset counter를 검사한다. 별도 RTA 수정은 <code>ElementMover.prototype</code>에 걸었던 override를 <code>RTAElementMover.prototype</code> 범위로 좁혔다.</p>
+<p><b>실무 영향.</b> 분석 테이블의 삭제·재계산·side effects가 겹칠 때 합계가 흔들리는 경계와, adaptation 실행이 공용 design-time 동작에 영향을 주는 경계를 줄인다.</p>
+<p class="infer"><b>[제안]</b> 네트워크 지연을 인위적으로 늘리고 delete → requestSideEffects를 연속 호출해 합계가 최신 요청 기준인지 확인한다. RTA는 동일 세션에서 일반 mover와 RTA mover를 교차 실행한다.</p>
+<p><a href="https://github.com/UI5/openui5/commit/95346e3240a5">grand total commit</a> · <a href="https://drive.google.com/file/d/1iQWf1j4OeHKkrLriIhmWiP7boV3zdawq/view">보존본</a> · <a href="https://github.com/UI5/openui5/commit/95fa657d428d">RTA commit</a> · <a href="https://drive.google.com/file/d/1Km7PRVs_FjZ_0-AJAvxgB6trsTBliAAp/view">보존본</a></p></section>
+
+<h2>5. 작은 변화 묶음</h2><section class="card"><table><tr><th>항목</th><th>평가</th><th>핵심</th><th>실습 조건</th></tr>
+<tr><td>OpenUI5 Menu End 키</td><td>★★★☆☆ · 실무</td><td>숨김 항목이 있을 때 전체 개수 대신 visible item 수를 사용해 TypeError 방지</td><td>hidden item 포함 메뉴·키보드 접근성 테스트</td></tr>
+<tr><td>Fiori migration writer 안정화</td><td>★★★☆☆ · 실무</td><td>release마다 바뀌는 sourceTemplate.version을 조건부 정규화하고 UI5 버전 네트워크 호출을 mock 처리</td><td>고정 fixture·snapshot·오프라인 CI</td></tr>
+<tr><td>MAIF no-code Entity/Feature</td><td>★★★☆☆ · 입문</td><td>Service and Asset Manager의 offline entity와 feature/persona 연결을 Config Panel에서 구성</td><td><code>/SYCLO/CONFIGPANEL</code>, Note 3634246, 테스트 사용자</td></tr></table>
+<p><a href="https://github.com/UI5/openui5/commit/ddc67fff529b">Menu commit</a> · <a href="https://drive.google.com/file/d/1QiZzCZtLR4QanLrGTeWt2LrBdInCVFoD/view">보존본</a> · <a href="https://github.com/SAP/open-ux-tools/commit/435329c6063769e4cb3c39064bcdcbba8ed79279">Migration commit</a> · <a href="https://drive.google.com/file/d/1_GmoKesMiLFmQVZu2SeayjAhocFtAitL/view">보존본</a> · <a href="https://drive.google.com/file/d/1Da31EfcjzDKEsx0TGFd-BS763agEpsgA/view">MAIF 보존본</a></p></section>
+
+<h2>강의·개인 학습 우선순위</h2><table><tr><th>후보</th><th>점수/수준</th><th>예상 시간</th><th>준비</th></tr>
+<tr><td>CAP agent–AI Core hybrid 실습</td><td>5 / 실무</td><td>[추정] 50분</td><td>CAP agent 프로젝트, AI Core extended, 별도 secret 주입</td></tr>
+<tr><td>localized $count 회귀 테스트</td><td>4 / 실무·심화</td><td>[추정] 35분</td><td>다국어 fixture, OData V4 count</td></tr>
+<tr><td>OData V4 grand total 경합 재현</td><td>4 / 심화</td><td>[추정] 40분</td><td>aggregation, side effects, 지연 mock</td></tr>
+<tr><td>MAIF no-code 확장</td><td>3 / 입문</td><td>[추정] 30분</td><td>SSAM/MAIF 시스템 권한</td></tr></table>
+
+<h2>검증 및 한계</h2><div class="card"><ul>
+<li>직접 실행 결과: 저장소 diff와 테스트 코드를 읽어 동작 경계를 분석했으며, SAP 제품 시스템에서 실행하지 않았다.</li>
+<li>Community 본문은 HTTP와 브라우저 모두 403만 표시되어 화면 보존도 불가능했다. 사용자 지침에 따라 링크와 실패 근거만 기록했다.</li>
+<li>GitHub main commit은 GA 제품 릴리스와 동일하지 않다. 패키지/제품 버전 반영 여부를 따로 확인해야 한다.</li>
+<li>모델 확인: OpenAI 공식 문서에서 GPT-6.1 Sol과 High 지원을 확인했고 후속 Sol은 확인되지 않았다. 실제 작업 실행 모델·추론 수준은 런타임에서 확인 불가.</li></ul></div>
+<footer>작성일 2026-10-16 · 조사/분석/리포트 모델: 확인 불가 · 요청 모델: GPT-6.1 Sol / High · 작성자 정훈영</footer>
+</main><button class="glossary-btn" onclick="document.getElementById('g').classList.add('open')">용어 설명</button>
+<div id="g" class="modal" onclick="if(event.target===this)this.classList.remove('open')"><div class="panel"><button class="close" onclick="document.getElementById('g').classList.remove('open')">닫기</button><h2>용어 설명</h2><p><b>CAP-level agent</b>: CAP 서비스 계층에서 도구·모델 호출을 조정하는 에이전트.</p><p><b>AI Core extended</b>: foundation model과 Generative AI Hub 기능 접근을 포함하는 서비스 플랜 전제.</p><p><b>localized view</b>: 요청 locale의 번역 값을 반영하는 데이터베이스 view.</p><p><b>$count</b>: OData 결과 전체 건수.</p><p><b>side effects</b>: 변경 뒤 관련 속성·집계를 다시 읽도록 하는 OData/Fiori 메커니즘.</p><p><b>RTA</b>: SAPUI5 Runtime Adaptation.</p><p><b>MAIF</b>: SAP Service and Asset Manager의 모바일 애플리케이션 통합·구성 프레임워크.</p></div></div>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('g').classList.remove('open')})</script></body></html>

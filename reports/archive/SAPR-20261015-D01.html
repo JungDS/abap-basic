@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 2026-10-15</title>
+<style>
+:root{--bg:#f5f8fb;--card:#fff;--ink:#172334;--muted:#5f6f82;--blue:#0a6ed1;--navy:#163a5f;--line:#dce5ee;--green:#188918;--amber:#b06a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Arial,"Noto Sans KR",sans-serif}main{max-width:1120px;margin:auto;padding:40px 28px 90px}
+h1{font-size:34px;line-height:1.25;margin:0 0 8px}h2{font-size:23px;margin:38px 0 14px;border-bottom:2px solid var(--line);padding-bottom:8px}h3{font-size:19px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 22px}.summary{background:linear-gradient(135deg,#eaf4ff,#fff);border:1px solid #cfe1f4;border-radius:16px;padding:20px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 12px #18344d0d}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e8f3ff;color:#075aa9;font-size:12px;font-weight:700}.ga{background:#e8f8eb;color:#147a27}.pending{background:#fff2dd;color:#8a5500}
+.stars{color:#ef9b00;font-weight:700}.fact,.proposal,.estimate{border-left:4px solid var(--blue);padding:8px 12px;background:#f7fbff;margin:10px 0}.proposal{border-color:var(--green)}.estimate{border-color:var(--amber)}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:10px 12px;border:1px solid var(--line);vertical-align:top}th{background:#eaf2f9;text-align:left}code{background:#edf2f7;padding:2px 5px;border-radius:4px}
+a{color:#075fae}.diagram{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0;overflow:auto}.diagram svg{display:block;max-width:100%;height:auto;margin:auto}
+.src{font-size:13px;color:var(--muted)}.note{color:var(--muted);font-size:13px}.scope li{margin:4px 0}
+#glossaryBtn{position:fixed;right:22px;bottom:22px;border:0;border-radius:999px;background:var(--navy);color:#fff;padding:13px 18px;font-weight:700;box-shadow:0 5px 18px #0004;cursor:pointer}
+#modal{display:none;position:fixed;inset:0;background:#0007;z-index:20;padding:40px 16px}.modalbox{max-width:720px;max-height:80vh;overflow:auto;margin:auto;background:#fff;border-radius:16px;padding:24px;position:relative}.close{position:sticky;float:right;top:0;border:0;background:#edf2f7;padding:8px 12px;border-radius:8px;cursor:pointer}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}@media(max-width:650px){main{padding:24px 14px 80px}h1{font-size:27px}table{display:block;overflow-x:auto}}
+</style></head>
+<body><main>
+<header><h1>SAP 개발 동향 일일 리포트</h1><p class="sub">조사일 2026-10-15 · 조사 구간 2026-10-14 08:17~2026-10-15 08:56 KST</p></header>
+<section class="summary"><strong>결론</strong><br>
+CAP 개발 문서를 AI 도구에서 검색하는 <code>@cap-js/mcp-server</code>가 <code>v0.0.8</code>로 정식 릴리스됐습니다. Fiori tools 공식 저장소에는 레거시 SAP Fiori 프로젝트를 현재 프로젝트 구조로 변환하는 Migration Writer가 병합됐습니다. 전자는 즉시 검토 가능한 릴리스이며, 후자는 패키지 배포 버전이 확인되기 전까지 교육·실험용으로 구분해야 합니다.</section>
+
+<h2>1. CAP MCP Server v0.0.8 정식 릴리스</h2>
+<article class="card">
+<p><span class="badge ga">공식 GitHub Release</span> <span class="stars">★★★★★</span> · 실무/심화 · 필독</p>
+<div class="fact"><strong>사실.</strong> 2026-10-15 01:03 KST에 <code>v0.0.8</code> 릴리스가 게시됐습니다. 기본 임베딩 모델은 <code>BAAI/bge-small-en-v1.5</code>로 변경됐고, <code>canonicalChunks</code> 입력, 기본 모델 상수 공개, 검색어 설명 개선, 네트워크 요청 제한시간이 포함됐습니다. 이는 오픈소스 패키지 릴리스이며 SAP BTP 상용 서비스의 GA 선언과는 별개입니다.</div>
+<h3>기존 방식과 차이</h3>
+<table><tr><th>영역</th><th>이전</th><th>v0.0.8</th><th>실무 의미</th></tr>
+<tr><td>임베딩</td><td>MiniLM 기본</td><td>BGE small EN v1.5</td><td>검색 품질 기준선이 바뀌므로 기존 벡터를 동일 조건으로 재생성해 비교해야 함</td></tr>
+<tr><td>청크</td><td>검색·표시 청크 결합</td><td>문맥을 보강한 canonical chunk 입력 가능</td><td>검색용 문맥과 사용자에게 반환할 원문을 분리 가능</td></tr>
+<tr><td>장애 경계</td><td>외부 응답 지연이 길어질 수 있음</td><td>manifest 6초, bundle 10초</td><td>프록시·폐쇄망에서 무한 대기 위험 감소</td></tr>
+</table>
+<div class="diagram"><svg viewBox="0 0 900 230" role="img" aria-labelledby="d1t d1d"><title id="d1t">CAP MCP v0.0.8 검색 흐름</title><desc id="d1d">원문 청크에 문맥을 보강해 임베딩을 만들고, 검색 결과에서는 canonical 원문 청크를 반환하는 구조</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0a6ed1"/></marker></defs>
+<g font-family="Arial" font-size="17"><rect x="30" y="65" width="165" height="90" rx="14" fill="#edf6ff" stroke="#0a6ed1"/><text x="112" y="102" text-anchor="middle">CAP 문서 원문</text><text x="112" y="128" text-anchor="middle">canonicalChunks</text>
+<rect x="255" y="65" width="170" height="90" rx="14" fill="#eefaf0" stroke="#188918"/><text x="340" y="102" text-anchor="middle">문맥 보강</text><text x="340" y="128" text-anchor="middle">headingPath 등</text>
+<rect x="485" y="65" width="170" height="90" rx="14" fill="#fff6e6" stroke="#b06a00"/><text x="570" y="102" text-anchor="middle">BGE 임베딩</text><text x="570" y="128" text-anchor="middle">검색 벡터</text>
+<rect x="715" y="65" width="155" height="90" rx="14" fill="#f4efff" stroke="#6d48b5"/><text x="792" y="102" text-anchor="middle">검색 결과</text><text x="792" y="128" text-anchor="middle">원문 반환</text>
+<path d="M195 110H250M425 110H480M655 110H710" stroke="#0a6ed1" stroke-width="3" marker-end="url(#a)"/></g></svg>
+<p class="src">자체 제작 도표. 근거: CAP MCP Server v0.0.8 changelog·공식 커밋.</p></div>
+<div class="proposal"><strong>제안.</strong> 동일한 CAP 문서 묶음과 10개 이상의 실제 질문을 고정한 뒤 v0.0.7과 v0.0.8의 Top-3 적중률, 응답시간, 잘못된 문서 인용을 비교하십시오.</div>
+<p><strong>실습 조건:</strong> Node.js 20 이상, <code>@sap/cds</code> 9 이상, MCP 클라이언트, 비교용 CAP 문서 corpus. 기존 임베딩 캐시는 별도 보관 후 재생성하는 편이 안전합니다.</p>
+<p class="src">원문: <a href="https://github.com/cap-js/mcp-server/releases/tag/v0.0.8">v0.0.8 Release</a> · <a href="https://github.com/cap-js/mcp-server/commit/52ca3304342db99c27a3f2a0cd765af42980b955">release commit</a><br>
+보관: <a href="https://drive.google.com/file/d/1IwU6LeQdgTudFK5E0C7p3jPnrip1qwxH/view">commit patch</a> · <a href="https://drive.google.com/file/d/1UGsSuCIb1ZPGpKyDi3qPhM4y3KYxb2ZV/view">release metadata</a></p>
+</article>
+
+<h2>2. Fiori Migration Writer가 공식 저장소 main에 병합</h2>
+<article class="card">
+<p><span class="badge pending">main 병합 · 배포 버전 미확인</span> <span class="stars">★★★★☆</span> · 실무 · 권장</p>
+<div class="fact"><strong>사실.</strong> SAP <code>open-ux-tools</code> 저장소에 <code>fiori-migration-writer</code> 패키지가 병합됐습니다. 프로젝트 유형 판별, WebIDE·Maven 구조 인식, <code>package.json</code>·UI5 설정 변환, 단일·일괄 마이그레이션 결과와 메시지 처리를 포함합니다.</div>
+<h3>구조와 적용 경계</h3>
+<div class="diagram"><svg viewBox="0 0 900 275" role="img" aria-labelledby="d2t d2d"><title id="d2t">Fiori Migration Writer 처리 흐름</title><desc id="d2d">레거시 프로젝트를 탐지하고 유형을 판별한 뒤 파일과 설정을 변환하고 결과를 검증하는 흐름</desc>
+<defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0a6ed1"/></marker></defs>
+<g font-family="Arial" font-size="16"><rect x="25" y="78" width="160" height="110" rx="14" fill="#fff4e7" stroke="#b06a00"/><text x="105" y="112" text-anchor="middle">레거시 프로젝트</text><text x="105" y="139" text-anchor="middle">WebIDE / Maven</text><text x="105" y="165" text-anchor="middle">Adaptation</text>
+<rect x="245" y="78" width="160" height="110" rx="14" fill="#edf6ff" stroke="#0a6ed1"/><text x="325" y="112" text-anchor="middle">유형·구조 탐지</text><text x="325" y="139" text-anchor="middle">webapp 경로</text><text x="325" y="165" text-anchor="middle">설정 판별</text>
+<rect x="465" y="78" width="175" height="110" rx="14" fill="#eefaf0" stroke="#188918"/><text x="552" y="112" text-anchor="middle">변환</text><text x="552" y="139" text-anchor="middle">package / ui5.yaml</text><text x="552" y="165" text-anchor="middle">manifest / 파일 이동</text>
+<rect x="700" y="78" width="170" height="110" rx="14" fill="#f4efff" stroke="#6d48b5"/><text x="785" y="112" text-anchor="middle">결과 검증</text><text x="785" y="139" text-anchor="middle">성공·경고·오류</text><text x="785" y="165" text-anchor="middle">변경 파일 목록</text>
+<path d="M185 133H240M405 133H460M640 133H695" stroke="#0a6ed1" stroke-width="3" marker-end="url(#b)"/></g></svg>
+<p class="src">자체 제작 도표. 근거: 공식 병합 커밋의 패키지 구조와 테스트.</p></div>
+<p><strong>실무 영향.</strong> 여러 형태로 남아 있는 레거시 Fiori 프로젝트를 동일한 절차로 진단하고 변환하는 기반이 생겼습니다. 특히 adaptation project를 일반 프로젝트보다 먼저 분류하고, <code>src/main/webapp</code> Maven 구조를 인식하는 수정은 실제 고객 프로젝트에 가깝습니다.</p>
+<div class="estimate"><strong>[ 추정 ]</strong> 공개 패키지 API가 안정화되면 교육용 “변환 전 → 자동 변환 → lint/build 비교” 실습을 45~60분으로 구성할 수 있습니다. 현재는 배포 버전과 공개 API 문서가 확인되지 않아 고정 커밋 기반의 개인 검증이 먼저 필요합니다.</div>
+<p><strong>제약:</strong> 병합 커밋에는 대량 마이그레이션 테스트 일부를 임시 제외한 이력이 포함됩니다. 실제 프로젝트에서는 Git 분기, 변환 전 백업, <code>npm install</code>·UI5 build·lint·실행 검증을 별도 수행해야 합니다.</p>
+<p class="src">원문: <a href="https://github.com/SAP/open-ux-tools/commit/0410fa113d720274cc2ca2ae89499d853a4046c3">공식 병합 커밋</a><br>
+보관: <a href="https://drive.google.com/file/d/1NOl0sw-aS87cxwNoyZKHUuha2lCr1gG9/view">commit patch</a></p>
+</article>
+
+<h2>조사 범위와 신규 동향 없음</h2>
+<ul class="scope"><li>ABAP/ADT/ABAP Cloud, CDS/RAP: 별도의 중요 GA·Preview·공식 저장소 변경을 확인하지 못함.</li>
+<li>OpenUI5/UI5 CLI: 전일 리포트 이후 중요 신규 변경 없음.</li><li>CAP: MCP Server v0.0.8만 신규 확정 릴리스로 반영.</li>
+<li>MDK, S/4HANA, BTP Integration, Joule·AI, 라이선스: 조사 구간 내 새로운 중요 공지 없음.</li></ul>
+
+<h2>학습·강의 후보</h2>
+<div class="grid"><section class="card"><h3>CAP MCP v0.0.8 검색 품질 비교</h3><p><span class="stars">★★★★★</span> · 심화/실무</p><p>선행지식: CAP·MCP·임베딩 기초<br>예상 시간: <strong>[ 추정 ] 55분</strong><br>활용: 개인 실습 후 동향 소개</p></section>
+<section class="card"><h3>Fiori 레거시 프로젝트 마이그레이션</h3><p><span class="stars">★★★★☆</span> · 실무</p><p>선행지식: UI5 Tooling·manifest·npm<br>예상 시간: <strong>[ 추정 ] 50분</strong><br>활용: 배포 버전 확인 후 강의 실습</p></section></div>
+
+<h2>모델·검증 기록</h2>
+<table><tr><th>항목</th><th>결과</th></tr><tr><td>후속 Sol 확인</td><td>OpenAI 공식 모델 목록에서 GPT-6.1 Sol보다 뒤의 정식 Sol 버전을 확인하지 못함</td></tr>
+<tr><td>공식 사용 가능성</td><td><code>gpt-6.1-sol</code>과 High reasoning 지원을 공식 문서에서 확인</td></tr><tr><td>실제 실행 모델</td><td>확인 불가</td></tr><tr><td>실제 추론 수준</td><td>확인 불가</td></tr></table>
+<p class="src">OpenAI 공식 근거: <a href="https://developers.openai.com/api/docs/models/gpt-6.1-sol">GPT-6.1 Sol Model</a> · <a href="https://developers.openai.com/api/docs/models">Models</a></p>
+
+<footer>비공개 개인 학습자료 · 배포자 정훈영 · 사실, 제안, [ 추정 ]을 구분해 작성함</footer>
+</main>
+<button id="glossaryBtn" aria-haspopup="dialog" aria-controls="modal">용어 설명</button>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="modalbox"><button class="close" aria-label="닫기">닫기</button><h2 id="gt">용어 설명</h2>
+<dl><dt><strong>MCP</strong></dt><dd>AI 클라이언트가 외부 도구와 문맥을 표준 방식으로 호출하도록 연결하는 Model Context Protocol.</dd>
+<dt><strong>Embedding</strong></dt><dd>문장을 의미 기반 숫자 벡터로 변환해 유사 문서를 검색하는 방식.</dd>
+<dt><strong>canonicalChunks</strong></dt><dd>검색 벡터 생성용 문맥과 구분해 결과로 반환할 기준 원문 청크.</dd>
+<dt><strong>Fiori Migration Writer</strong></dt><dd>레거시 SAP Fiori 프로젝트 구조와 설정을 현재 도구 체계로 변환하기 위한 코드 생성·수정 모듈.</dd>
+<dt><strong>main 병합</strong></dt><dd>기능 코드가 공식 저장소의 기본 브랜치에 포함된 상태. 패키지 배포나 제품 GA와 동일하지 않음.</dd>
+<dt><strong>GA</strong></dt><dd>일반 고객에게 정식 제공되는 General Availability. 이번 CAP MCP 항목은 공식 GitHub 릴리스이며 SAP BTP 서비스 GA를 뜻하지 않음.</dd></dl></div></div>
+<script>const m=document.getElementById('modal'),b=document.getElementById('glossaryBtn'),c=document.querySelector('.close');function openG(){m.style.display='block';c.focus()}function closeG(){m.style.display='none';b.focus()}b.onclick=openG;c.onclick=closeG;m.onclick=e=>{if(e.target===m)closeG()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.style.display==='block')closeG()});</script>
+</body></html>

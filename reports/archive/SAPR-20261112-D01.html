@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SAP 개발 동향 일일 리포트 — 2026-11-12</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#5f6b7a;--line:#dfe6ef;--blue:#0a6ed1;--navy:#123a63;--teal:#087f8c;--amber:#a15c00;--soft:#eaf3fc;--warn:#fff5e5;--ok:#eaf8f1;--shadow:0 12px 32px rgba(29,58,92,.08)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif;line-height:1.65}a{color:#075cab;text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1120px;margin:auto;padding:28px 22px 100px}.hero{background:linear-gradient(135deg,#0b4f86,#0a6ed1 58%,#28a7b5);color:white;border-radius:24px;padding:38px;box-shadow:var(--shadow)}.hero h1{font-size:clamp(27px,4vw,44px);line-height:1.18;margin:8px 0 14px}.eyebrow{font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:13px;opacity:.85}.meta{display:flex;gap:10px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.15);font-size:13px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:20px}.card{grid-column:span 12;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}.half{grid-column:span 6}.third{grid-column:span 4}h2{font-size:24px;margin:0 0 15px;color:var(--navy)}h3{font-size:20px;margin:0 0 10px}h4{margin:18px 0 8px}.lead{font-size:17px}.muted{color:var(--muted)}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.fact{padding:16px;border-radius:14px;background:var(--soft)}.fact b{display:block;font-size:25px;color:var(--blue)}.banner{padding:14px 16px;border-left:4px solid var(--amber);background:var(--warn);border-radius:10px}.ok{border-left-color:#13845b;background:var(--ok)}.tag{display:inline-block;font-size:12px;font-weight:720;padding:4px 8px;border-radius:999px;background:#edf2f7;color:#425466;margin:2px 4px 2px 0}.tag.ga{background:#e5f6ec;color:#13734c}.tag.pre{background:#fff0d9;color:#8f5000}.tag.repo{background:#e8f1fb;color:#075cab}.rating{font-weight:800;color:#a15c00;letter-spacing:.04em}.item{border-top:1px solid var(--line);padding-top:20px;margin-top:20px}.item:first-of-type{border-top:0;padding-top:0}.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;margin:12px 0}.kv dt{font-weight:750;color:#34465a}.kv dd{margin:0}.callout{padding:13px 15px;border-radius:12px;background:#f7f9fc;border:1px solid var(--line);margin:12px 0}.label{font-weight:800;color:var(--navy)}ul{padding-left:22px}li+li{margin-top:5px}.diagram{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fbfdff;overflow-x:auto}.diagram svg{display:block;max-width:100%;height:auto;margin:auto}.source{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}.source a{overflow-wrap:anywhere}.matrix{width:100%;border-collapse:collapse;font-size:14px}.matrix th,.matrix td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.matrix th{background:#edf4fb;color:var(--navy)}code{background:#edf2f7;border-radius:5px;padding:2px 5px}.foot{font-size:13px;color:var(--muted);text-align:center;margin-top:24px}.glossary-btn{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;background:#0a6ed1;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 10px 30px rgba(10,110,209,.35);cursor:pointer}.modal{position:fixed;inset:0;background:rgba(14,27,45,.52);display:none;align-items:center;justify-content:center;padding:22px;z-index:30}.modal.open{display:flex}.modal-panel{background:#fff;border-radius:20px;max-width:720px;width:100%;max-height:78vh;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.25)}.modal-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-body{padding:18px 22px;overflow:auto}.close{border:0;background:#eef3f8;border-radius:9px;padding:7px 10px;font-weight:800;cursor:pointer}.term{margin-bottom:15px}.term b{display:block;color:var(--navy)}@media(max-width:780px){.wrap{padding:14px 12px 90px}.hero{padding:26px 22px}.half,.third{grid-column:span 12}.facts{grid-template-columns:repeat(2,1fr)}.kv{grid-template-columns:1fr}.matrix{display:block;overflow-x:auto}.glossary-btn{right:14px;bottom:14px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Private instructor briefing · Daily</div>
+    <h1>SAP 개발 동향 일일 리포트</h1>
+    <p class="lead">OpenUI5 1.155 릴리스 준비와 UI Flex 버전 출처 메타데이터 기반 작업</p>
+    <div class="meta">
+      <span class="pill">작성 2026-11-12 08:59 KST</span>
+      <span class="pill">조사 구간 2026-11-11 08:44 ~ 2026-11-12 08:59 KST</span>
+      <span class="pill">일일 · 최종</span>
+    </div>
+  </header>
+
+  <section class="grid">
+    <article class="card">
+      <h2>오늘의 결론</h2>
+      <p class="lead"><b>새로운 정식 GA 발표는 확인되지 않았습니다.</b> 다만 OpenUI5 저장소에서 1.155.0 릴리스 노트가 준비되었고, UI Flex 버전의 원천 시스템을 식별하기 위한 메타데이터 기반 구현이 병합되었습니다. 둘 다 운영 적용 시점을 뜻하지 않으므로 <b>릴리스 준비/default branch</b>와 <b>공식 릴리스</b>를 분리해 읽어야 합니다.</p>
+      <div class="facts">
+        <div class="fact"><b>5</b>직접 관련 변경</div>
+        <div class="fact"><b>0</b>신규 GA 확인</div>
+        <div class="fact"><b>1</b>주변 학습 행사</div>
+        <div class="fact"><b>6</b>신규 보관 자료</div>
+      </div>
+      <div class="banner" style="margin-top:16px"><b>사실:</b> 공식 OpenUI5 릴리스 페이지의 최신 버전은 조사 시점에 1.154.0이며, 1.155.0은 저장소 릴리스 노트 준비 단계입니다. <b>[ 제안 ]</b> 1.155를 전제로 한 교육·운영 변경은 공식 버전 게시 후 확정하세요.</div>
+    </article>
+
+    <article class="card half">
+      <h2>상태 판독</h2>
+      <div class="diagram" aria-label="저장소 변경에서 운영 적용까지의 상태 구분 도식">
+        <svg viewBox="0 0 760 230" role="img">
+          <title>저장소 변경과 GA 사이의 단계</title>
+          <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#6382a0"/></marker></defs>
+          <rect x="18" y="70" width="160" height="90" rx="16" fill="#e8f1fb" stroke="#0a6ed1"/><text x="98" y="105" text-anchor="middle" font-weight="700" fill="#123a63">default branch</text><text x="98" y="130" text-anchor="middle" font-size="14" fill="#425466">구현·테스트 병합</text>
+          <line x1="178" y1="115" x2="274" y2="115" stroke="#6382a0" stroke-width="3" marker-end="url(#a)"/>
+          <rect x="282" y="70" width="190" height="90" rx="16" fill="#fff0d9" stroke="#c77a12"/><text x="377" y="105" text-anchor="middle" font-weight="700" fill="#7a4700">릴리스 노트 준비</text><text x="377" y="130" text-anchor="middle" font-size="14" fill="#6b5b45">1.155.0 후보 내용</text>
+          <line x1="472" y1="115" x2="568" y2="115" stroke="#6382a0" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#a)"/>
+          <rect x="576" y="70" width="166" height="90" rx="16" fill="#eaf8f1" stroke="#13845b"/><text x="659" y="105" text-anchor="middle" font-weight="700" fill="#116342">공식 릴리스</text><text x="659" y="130" text-anchor="middle" font-size="14" fill="#425466">아직 확인 안 됨</text>
+          <text x="380" y="205" text-anchor="middle" font-size="13" fill="#5f6b7a">자체 제작 도식 · 저장소 상태와 제품 가용성은 동일하지 않음</text>
+        </svg>
+      </div>
+    </article>
+
+    <article class="card half">
+      <h2>조사 범위와 무변화 영역</h2>
+      <p>ABAP/ADT/ABAP Cloud, CDS/RAP, UI5/Fiori elements, S/4HANA, BTP/CAP/MDK, Joule/AI/MCP, 통합·라이선스를 공식 문서·공식 저장소 중심으로 증분 확인했습니다.</p>
+      <div class="banner ok"><b>신규 동향 없음:</b> 이번 구간에는 ABAP·ADT·RAP·CAP·MDK·S/4HANA·Integration Suite·라이선스에서 새 GA/Preview/Roadmap를 확인하지 못했습니다. 전일 November Patch Day와 SAP AI SDK 2.18.0은 중복 제외했습니다.</div>
+      <p class="muted">SAP AI SDK 저장소에는 개발 의존성 갱신만 확인되어 런타임 기능 변화로 집계하지 않았습니다.</p>
+    </article>
+
+    <article class="card">
+      <h2>1. OpenUI5 1.155.0 릴리스 노트 준비</h2>
+      <div><span class="tag pre">릴리스 준비</span><span class="tag repo">공식 저장소</span><span class="rating">★★★★☆ 권장</span> · 실무·심화</div>
+      <p><b>사실:</b> 1.155.0용 릴리스 노트 전용 커밋에 Table, Integration Card·Editor, Runtime Authoring과 여러 접근성·입력·OData 수정 항목이 모였습니다. 공식 릴리스 페이지에는 아직 1.155.0이 게시되지 않았습니다.</p>
+      <div class="kv"><dt>무엇이 달라지나</dt><dd>RowActionItem 비활성 상태, column freeze 비활성 안내, Card 요청 오류의 <code>responseStatus</code>, Integration Editor 비동기 필드 로딩 경합 방지 등이 1.155 후보 변경으로 문서화되었습니다.</dd><dt>기존 방식과 차이</dt><dd>단순 오류·비활성 상태가 묵시적이던 부분을 사용자 메시지와 명시적 상태로 보완하고, 빌드에서는 LESS 기능 금지 lint 기반을 도입합니다.</dd><dt>실무 영향</dt><dd>테이블 행 액션·freeze, Integration Card 오류 처리, 날짜·캘린더·OData 키 회귀 테스트를 미리 준비할 수 있습니다.</dd><dt>적용 조건·제약</dt><dd>공식 1.155 릴리스와 SAPUI5 제공 채널을 확인해야 합니다. 릴리스 노트 준비만으로 productive 가용성을 단정할 수 없습니다.</dd></div>
+      <div class="callout"><span class="label">실습 조건:</span> 별도 브랜치에서 1.154 기준 테스트를 고정하고, 1.155 정식 공개 후 동일 시나리오를 재실행. 소개 예상 시간 <b>[ 추정 ] 20분</b>.</div>
+      <div class="source">원문: <a href="https://github.com/UI5/openui5/commit/6dc2f7309bf93b3153126daae23c66e18d6b05">OpenUI5 commit 6dc2f7 — RELEASE NOTES ONLY</a> · 버전 1.155.0 후보 · 공식 릴리스 현황: <a href="https://openui5.org/releases/">OpenUI5 Releases</a></div>
+    </article>
+
+    <article class="card">
+      <h2>2. UI Flex 버전 출처 메타데이터 기반</h2>
+      <div><span class="tag repo">default branch</span><span class="tag pre">내부 기반 작업</span><span class="rating">★★★★☆ 권장</span> · 심화</div>
+      <p><b>사실:</b> CUSTOMER 계층 설정에 <code>isVersionMetadataUpdateAvailable</code> 기능 플래그를 추가하고, 버전의 <code>sourceSystem</code>·<code>sourceClient</code>를 현재 시스템과 비교해 <code>isFromOtherSystem</code>을 계산하는 구현이 들어갔습니다.</p>
+      <div class="diagram" aria-label="UI Flex 버전 출처 판정 흐름">
+        <svg viewBox="0 0 920 190" role="img">
+          <rect x="20" y="50" width="190" height="80" rx="14" fill="#e8f1fb" stroke="#0a6ed1"/><text x="115" y="83" text-anchor="middle" font-weight="700">버전 메타데이터</text><text x="115" y="108" text-anchor="middle" font-size="13">sourceSystem/client</text>
+          <path d="M210 90 H315" stroke="#6382a0" stroke-width="3"/><rect x="315" y="50" width="225" height="80" rx="14" fill="#f3f6fa" stroke="#8091a5"/><text x="428" y="83" text-anchor="middle" font-weight="700">현재 시스템과 비교</text><text x="428" y="108" text-anchor="middle" font-size="13">누락 시 현재 시스템 처리</text>
+          <path d="M540 90 H645" stroke="#6382a0" stroke-width="3"/><rect x="645" y="50" width="250" height="80" rx="14" fill="#eaf8f1" stroke="#13845b"/><text x="770" y="83" text-anchor="middle" font-weight="700">isFromOtherSystem</text><text x="770" y="108" text-anchor="middle" font-size="13">버전 이동·편집 정책의 기반</text>
+          <text x="460" y="165" text-anchor="middle" font-size="13" fill="#5f6b7a">자체 제작 도식 · 공개 사용자 기능의 완결 상태를 의미하지 않음</text>
+        </svg>
+      </div>
+      <div class="kv"><dt>실무 영향</dt><dd>다른 시스템에서 유입된 adaptation/version을 구분해 향후 표시·업데이트·제약 정책을 설계할 기반이 됩니다.</dd><dt>적용 조건·제약</dt><dd>백엔드 capability와 UI5 버전이 함께 맞아야 하며, 현재 커밋만으로 최종 UX·정책은 확정되지 않습니다.</dd></div>
+      <div class="callout"><span class="label">실습 조건:</span> 동일·상이한 system/client 메타데이터, 누락 메타데이터, 신규 activation 케이스를 격리 테스트. 소개 예상 시간 <b>[ 추정 ] 15분</b>.</div>
+      <div class="source">원문: <a href="https://github.com/UI5/openui5/commit/c2f304817b341e88a3dc13901123c091bd209b46">OpenUI5 commit c2f3048 — UI Flex version metadata</a></div>
+    </article>
+
+    <article class="card half">
+      <h2>3. RTA iframe 파라미터 검색 개선</h2>
+      <div><span class="tag repo">병합 수정</span><span class="rating">★★★☆☆ 선택</span> · 실무·심화</div>
+      <p><b>사실:</b> iframe 추가 대화상자의 파라미터 검색이 대소문자를 구분하지 않고 label과 value를 모두 검색하도록 바뀌었으며, 좁은 폭을 고려해 정보 popover header를 숨깁니다.</p>
+      <div class="callout"><b>실무 영향:</b> Adaptation Project/RTA에서 파라미터가 많은 iframe을 구성할 때 탐색 비용을 낮춥니다. <b>제약:</b> 포함 릴리스가 확인되기 전에는 운영 UX로 단정하지 않습니다.</div>
+      <p><span class="label">실습 조건:</span> label/value·대소문자·빈 결과·좁은 폭을 QUnit/브라우저로 비교. <b>[ 추정 ] 10분</b>.</p>
+      <div class="source">원문: <a href="https://github.com/UI5/openui5/commit/094887aedd2f76141a6274aa38d6d00660085838">OpenUI5 commit 094887a — iframe parameter search</a></div>
+    </article>
+
+    <article class="card half">
+      <h2>4. Web Components wrapper 빌드 검증</h2>
+      <div><span class="tag repo">빌드 인프라</span><span class="rating">★★★☆☆ 선택</span> · 심화</div>
+      <p><b>사실:</b> sap.f·sap.ui.geomap Web Components 버전을 package.json, <code>.library</code>, 생성 wrapper 메타데이터 사이에서 검증하고, npm 의존성 그래프의 SHA-256 fingerprint를 <code>.build-info.json</code>에 기록합니다.</p>
+      <div class="callout"><b>실무 영향:</b> 직접·전이 의존성 drift와 생성 wrapper 불일치를 빌드 단계에서 조기에 탐지해 재현성을 높입니다. 앱 개발자용 신규 API는 아닙니다.</div>
+      <p><span class="label">실습 조건:</span> lockfile 고정 후 전이 의존성 한 항목을 바꿔 <code>webcomponents.verify</code> 실패를 확인. <b>[ 추정 ] 15분</b>.</p>
+      <div class="source">원문: <a href="https://github.com/UI5/openui5/commit/2a08e24af2c7dc821328d63f2f69a271205cfbec">OpenUI5 commit 2a08e24 — Web Components build verification</a></div>
+    </article>
+
+    <article class="card">
+      <h2>5. Fiori tools Copilot 파이프라인 경로 수정</h2>
+      <div><span class="tag repo">CI 유지보수</span><span class="rating">★★☆☆☆ 참고</span> · 심화</div>
+      <p><b>사실:</b> upstream 디렉터리 이동에 맞춰 Awesome Copilot 카탈로그 스크립트 경로와 권한을 수정했습니다. Fiori runtime, generator, annotation 또는 MCP 기능 변화는 확인되지 않았습니다.</p>
+      <p><b>해석:</b> 공개 확장 카탈로그 유지보수 신호로는 의미가 있지만 강의 내용이나 운영 버전을 바꿀 근거는 아닙니다.</p>
+      <div class="source">원문: <a href="https://github.com/SAP/open-ux-tools/commit/755578f8c2a976f87fe239d2fdc6bd871313ad55">SAP/open-ux-tools commit 755578f — pipeline path fix</a></div>
+    </article>
+
+    <article class="card">
+      <h2>오늘의 학습 일정 · CAP MCP Max</h2>
+      <div><span class="tag pre">행사</span><span class="rating">★★★☆☆ 선택</span> · 입문·실무</div>
+      <p><b>사실:</b> SAP Community의 CAP·MCP 실습 행사가 2026-11-12 17:00 KST로 안내되어 있습니다. MCP Inspector와 custom CAP agent를 다루지만, 행사 내용은 제품의 GA/Preview 근거가 아닙니다.</p>
+      <p><b>[ 제안 ]</b> CAP 서비스의 도구 노출 경계, 인증, 쓰기 작업 승인, 오류 반환을 체크리스트로 두고 실습 결과를 기록하세요. 소개·실습 예상 시간은 행사 일정에 따르며 별도 산정하지 않습니다.</p>
+      <div class="source">원문: <a href="https://community.sap.com/t5/sap-builders-events/cap-mcp-max/ev-p/14263072">SAP Community — CAP MCP Max</a> · 주변 기술 자료로 분류</div>
+    </article>
+
+    <article class="card">
+      <h2>강의·개인 학습 후보</h2>
+      <table class="matrix">
+        <thead><tr><th>후보</th><th>평가</th><th>핵심</th><th>준비사항</th><th>시간</th></tr></thead>
+        <tbody>
+          <tr><td>OpenUI5 1.155 사전 회귀 체크</td><td>★★★★☆<br>실무·심화</td><td>릴리스 노트 준비와 GA의 차이를 실제 테스트로 연결</td><td>1.154 baseline, Table·Card·Calendar·OData 테스트 앱</td><td>[ 추정 ] 20분</td></tr>
+          <tr><td>UI Flex 버전 출처 판정</td><td>★★★★☆<br>심화</td><td>시스템 간 이동 버전의 출처 메타데이터와 정책 경계</td><td>RTA/Flex sandbox, system/client 조합 fixture</td><td>[ 추정 ] 15분</td></tr>
+          <tr><td>Web Components 의존성 fingerprint</td><td>★★★☆☆<br>심화</td><td>생성 wrapper의 재현성과 전이 의존성 drift</td><td>Node.js, lockfile, Maven/npm verify</td><td>[ 추정 ] 15분</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="card">
+      <h2>검증·모델 기록</h2>
+      <ul>
+        <li><b>문서 근거:</b> 공식 UI5·SAP GitHub 저장소, OpenUI5 릴리스 페이지, SAP Community 행사 페이지.</li>
+        <li><b>직접 실행:</b> 저장소 코드를 빌드·실행하지 않았습니다. 내용은 문서·diff 근거 분석입니다.</li>
+        <li><b>후속 Sol 확인:</b> OpenAI 공식 모델 카탈로그에서 GPT-6.1 Sol보다 후속인 정식 Sol 버전을 확인하지 못했습니다.</li>
+        <li><b>작업별 실제 모델·추론:</b> 조사·분석·HTML·자료 보관·XLSX 갱신 모두 <b>확인 불가</b>. 요청 설정은 GPT-6.1 Sol / High이며, 계정의 실제 런타임 배정은 독립 검증할 수 없습니다.</li>
+      </ul>
+      <p class="muted">[ 추정 ] 표시는 시간·실습 제안에만 사용했습니다. 공식 SAP 평점이 아니라 강의·학습 우선순위 평가입니다.</p>
+    </article>
+  </section>
+  <footer class="foot">배포자: 정훈영 · 비공개 개인 학습 자료 · 조사일 2026-11-12</footer>
+</main>
+
+<button class="glossary-btn" id="glossaryOpen" aria-haspopup="dialog" aria-controls="glossary">용어 설명</button>
+<div class="modal" id="glossary" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+  <div class="modal-panel">
+    <div class="modal-head"><h2 id="glossaryTitle" style="margin:0">용어 설명</h2><button class="close" id="glossaryClose" aria-label="닫기">닫기</button></div>
+    <div class="modal-body">
+      <div class="term"><b>GA (General Availability)</b>제품 기능이 정식으로 제공되는 상태. 저장소 병합이나 릴리스 노트 초안과 다릅니다.</div>
+      <div class="term"><b>default branch</b>저장소의 기본 개발 브랜치. 구현이 존재해도 아직 제품 버전에 포함되지 않을 수 있습니다.</div>
+      <div class="term"><b>UI Flexibility / RTA</b>UI 변경을 기록·적용하는 OpenUI5/SAPUI5 계층과 런타임 저작 도구(Runtime Authoring).</div>
+      <div class="term"><b>CUSTOMER layer</b>고객 범위 UI adaptation이 저장되는 Flex 계층.</div>
+      <div class="term"><b>dependency fingerprint</b>의존성 그래프를 해시로 요약한 값. 잠금 파일이나 전이 의존성이 바뀌면 달라져 재현성 검증에 쓰입니다.</div>
+      <div class="term"><b>MCP</b>Model Context Protocol. AI 클라이언트가 외부 도구·데이터와 상호작용하는 계약.</div>
+      <div class="term"><b>CAP</b>SAP Cloud Application Programming Model. 서비스·도메인 모델 중심의 애플리케이션 개발 프레임워크.</div>
+    </div>
+  </div>
+</div>
+<script>
+  const modal=document.getElementById('glossary');
+  const openBtn=document.getElementById('glossaryOpen');
+  const closeBtn=document.getElementById('glossaryClose');
+  function openGlossary(){modal.classList.add('open');closeBtn.focus();}
+  function closeGlossary(){modal.classList.remove('open');openBtn.focus();}
+  openBtn.addEventListener('click',openGlossary);closeBtn.addEventListener('click',closeGlossary);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeGlossary();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeGlossary();});
+</script>
+</body>
+</html>

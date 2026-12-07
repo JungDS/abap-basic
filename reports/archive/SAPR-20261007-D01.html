@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP 개발 동향 일일 리포트 — 2026-10-07</title>
+<style>
+:root{--ink:#18243a;--muted:#60708b;--line:#dce5f1;--blue:#0a6ed1;--navy:#123c70;--sky:#eef6ff;--green:#18864b;--amber:#b56a00;--red:#b42318;--paper:#fff;--bg:#f4f7fb;--shadow:0 12px 32px rgba(24,36,58,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR","Segoe UI",sans-serif;line-height:1.68}a{color:var(--blue);text-decoration:none;overflow-wrap:anywhere}a:hover{text-decoration:underline}.wrap{max-width:1080px;margin:auto;padding:32px 22px 92px}.hero{background:linear-gradient(135deg,#0d447d,#0a6ed1 62%,#56b5ff);color:#fff;border-radius:24px;padding:34px;box-shadow:var(--shadow)}.eyebrow{font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-size:.78rem}.hero h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.18;margin:.35rem 0 1rem}.hero p{max-width:820px;margin:.35rem 0;opacity:.94}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;font-size:.84rem}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:22px}.card{grid-column:span 12;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 5px 18px rgba(24,36,58,.05)}.half{grid-column:span 6}.card h2{margin:.1rem 0 1rem;font-size:1.35rem}.card h3{margin:1.2rem 0 .55rem;font-size:1.08rem}.lead{font-size:1.08rem}.note{border-left:4px solid var(--blue);background:var(--sky);padding:13px 16px;border-radius:0 10px 10px 0}.fact,.analysis,.suggestion{padding:11px 13px;border-radius:10px;margin:.7rem 0}.fact{background:#effaf4;border:1px solid #bfe5ce}.analysis{background:#fff8e8;border:1px solid #f1d79a}.suggestion{background:#f3f0ff;border:1px solid #d4c9ff}.tag{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.77rem;font-weight:700;margin-right:5px}.ga{background:#d9f4e5;color:#0c6535}.main{background:#e8f2ff;color:#0a5caf}.guide{background:#e5f6f2;color:#08705d}.watch{background:#f0eafd;color:#5f35a8}.score{font-weight:800;color:#8a5200}.facts{display:grid;grid-template-columns:158px 1fr;gap:6px 14px}.facts dt{font-weight:700;color:var(--muted)}.facts dd{margin:0;min-width:0}.viz{margin:18px 0;border:1px solid var(--line);border-radius:14px;background:#fbfdff;padding:14px;overflow:auto}.viz svg{display:block;min-width:680px;width:100%;height:auto}.caption{font-size:.82rem;color:var(--muted);margin-top:8px}.coverage{width:100%;border-collapse:collapse;font-size:.92rem}.coverage th,.coverage td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}.coverage th{background:#edf4fc;color:var(--navy)}.coverage tr:last-child td{border-bottom:0}.risk{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}.small{font-size:.86rem;color:var(--muted)}code{background:#eef2f7;border-radius:5px;padding:.12rem .34rem;word-break:break-word}.source-list li{margin:.55rem 0}.footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}.glossary-btn{position:fixed;right:22px;bottom:20px;z-index:10;border:0;border-radius:999px;background:var(--navy);color:#fff;padding:12px 17px;font-weight:800;box-shadow:var(--shadow);cursor:pointer}.modal{display:none;position:fixed;inset:0;background:rgba(8,22,40,.58);z-index:20;padding:24px}.modal.open{display:flex;align-items:center;justify-content:center}.modal-panel{background:#fff;border-radius:18px;width:min(720px,100%);max-height:82vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.modal-body{padding:18px 22px;overflow:auto}.close{border:0;background:#edf2f8;border-radius:9px;padding:8px 11px;cursor:pointer;font-weight:700}@media(max-width:760px){.half{grid-column:span 12}.wrap{padding:18px 12px 84px}.hero,.card{padding:20px}.facts{grid-template-columns:1fr}.coverage{display:block;overflow-x:auto}.glossary-btn{right:14px;bottom:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Private Instructor Briefing · Daily</div>
+    <h1>SAP 개발 동향 일일 리포트</h1>
+    <p><strong>CAP IntelliJ 플러그인 3.1.1이 정식 태그로 배포</strong>됐고, CAP MCP·AsyncAPI·UI5 도구에는 다음 릴리스 후보 변경이 집중됐습니다. Integration Suite는 접근 정책을 Git과 승인 흐름으로 관리하는 공식 실무 가이드가 새로 공개됐습니다.</p>
+    <div class="meta"><span class="pill">작성일 2026-10-07 KST</span><span class="pill">조사 구간 2026-10-06 08:15 ~ 2026-10-07 08:22 KST</span><span class="pill">요청 모델 GPT-6.1 Sol · High</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>한눈에 보는 결론</h2>
+      <p class="lead">오늘 즉시 확인할 항목은 <strong>CDS IntelliJ 3.1.1</strong>입니다. 빈 Node.js 인터프리터 경로에서 언어 서버 시작을 막는 보호 로직이 정식 태그에 포함됐습니다. 그 밖의 CAP MCP, CAP AsyncAPI, UI5 CLI, Open UX Tools, OpenUI5 변경은 모두 저장소 <code>main</code> 또는 기능 브랜치 단계로, 패키지 GA와 구분해야 합니다.</p>
+      <div class="note"><strong>강의 준비 우선순위:</strong> IntelliJ 사용자는 3.1.1 업데이트와 LSP 시작 확인 → CAP MCP 사용자는 OData containment 모델 회귀 테스트 → Integration Suite 운영자는 접근 정책을 Git에서 검토·승인하는 PoC 순서가 효율적입니다.</div>
+    </section>
+
+    <section class="card">
+      <span class="tag ga">정식 태그 3.1.1</span>
+      <h2>1. CDS IntelliJ 3.1.1: 빈 Node.js 인터프리터 보호</h2>
+      <dl class="facts"><dt>릴리스 커밋</dt><dd><a href="https://github.com/cap-js/cds-intellij/releases/tag/3.1.1">3.1.1</a> · 2026-10-07 00:10 KST</dd><dt>핵심 수정</dt><dd>Node.js 인터프리터가 비어 있을 때 CDS 언어 서버 시작을 시도하지 않도록 방어</dd><dt>상태</dt><dd>공식 Git 태그 3.1.1 확인</dd><dt>평가</dt><dd><span class="score">★★★★☆ 4/5 권장</span> · 실무</dd></dl>
+      <div class="fact"><strong>사실:</strong> 3.1.0 대비 3.1.1 변경에는 언어 서버 시작 전에 빈 Node.js 인터프리터를 검사하는 수정과 테스트가 포함됩니다. 배포 커밋의 플러그인 변경 기록도 이 한 가지 수정으로 정리됐습니다.</div>
+      <div class="analysis"><strong>해석:</strong> 새 기능보다 설정 오류로 인한 시작 실패를 조기에 차단하는 안정성 패치입니다. IntelliJ 기반 CAP 강의에서 수강생별 Node.js SDK 설정 차이로 생기는 모호한 LSP 장애를 줄일 가능성이 큽니다.</div>
+      <div class="suggestion"><strong>적용·실습:</strong> IntelliJ 2025.1 이상과 플러그인 3.1.1, CAP 프로젝트가 필요합니다. 정상 Node.js SDK 설정과 빈 설정을 각각 재현해 언어 서버 로그·오류 안내 차이를 확인하십시오. <a href="https://drive.google.com/file/d/1WqqRoIEPTrfGULFMK8NAl5UZfEVHZA8o/view">보관 패치</a></div>
+    </section>
+
+    <section class="card">
+      <span class="tag guide">공식 실무 가이드</span><span class="tag ga">공개 저장소 v1.3.0</span>
+      <h2>2. Integration Suite: Access Policies as Code</h2>
+      <dl class="facts"><dt>공개</dt><dd>2026-10-06 SAP Community 직원 게시물</dd><dt>저장 형식</dt><dd><code>btp-insuite/AccessPolicies/{RoleName}/AccessPolicy.json</code> + <code>ArtifactReferences.json</code></dd><dt>워크플로</dt><dd>DEV에서 Git으로 내려받기, DEV→TST 전파, 선택 환경 업로드·삭제</dd><dt>평가</dt><dd><span class="score">★★★★☆ 4/5 권장</span> · 실무/심화</dd></dl>
+      <div class="fact"><strong>사실:</strong> SAP 공식 예시는 RoleName을 환경 간 안정 식별자로 사용하고, 정책 메타데이터와 artifact matching rule을 두 JSON 파일로 나눕니다. GitHub Actions 템플릿은 정책 다운로드, DEV→TST 동기화, 대상 환경 업로드·삭제를 제공합니다.</div>
+      <div class="analysis"><strong>해석:</strong> UI에서 수동 변경하던 접근 정책을 PR, 변경 이력, 환경 승격 흐름으로 이동시켜 configuration drift를 줄이는 운영 패턴입니다. 다만 이 게시물은 새 Integration Suite 런타임 GA 발표가 아니라, 공개 CI/CD 자산을 활용하는 구현 가이드입니다.</div>
+      <div class="suggestion"><strong>적용·제약:</strong> GitHub 조직/저장소, BTP API 사용자와 기술 사용자, token/API URL, 환경 보호·승인 설정이 필요합니다. 삭제 워크플로는 권한·승인·rollback을 먼저 설계하고 DEV→TST로 제한한 PoC부터 권장합니다. <a href="https://github.com/SAP/cicd-actions-for-sap-integration-suite">공식 저장소</a> · <a href="https://drive.google.com/file/d/1pytuV_NwhxvyOlcmjXlgcgmyC01mlBZ-/view">보관 README</a></div>
+      <div class="viz">
+        <svg viewBox="0 0 940 300" role="img" aria-label="Integration Suite 접근 정책을 Git으로 관리하는 흐름">
+          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0a6ed1"/></marker></defs>
+          <rect x="25" y="70" width="150" height="88" rx="14" fill="#eaf4ff" stroke="#0a6ed1"/><text x="100" y="104" text-anchor="middle" font-weight="700" fill="#123c70">Integration Suite</text><text x="100" y="132" text-anchor="middle" font-size="14" fill="#60708b">DEV 정책</text>
+          <rect x="240" y="38" width="250" height="155" rx="14" fill="#fff8e8" stroke="#b56a00"/><text x="365" y="70" text-anchor="middle" font-weight="700" fill="#7c4c00">Git 저장소</text><text x="365" y="99" text-anchor="middle" font-size="13" fill="#60708b">AccessPolicy.json</text><text x="365" y="124" text-anchor="middle" font-size="13" fill="#60708b">ArtifactReferences.json</text><text x="365" y="157" text-anchor="middle" font-size="13" fill="#60708b">PR · 리뷰 · 변경 이력</text>
+          <rect x="555" y="70" width="150" height="88" rx="14" fill="#eaf8ef" stroke="#18864b"/><text x="630" y="104" text-anchor="middle" font-weight="700" fill="#126b3c">승인된 승격</text><text x="630" y="132" text-anchor="middle" font-size="14" fill="#60708b">GitHub Actions</text>
+          <rect x="770" y="70" width="145" height="88" rx="14" fill="#f1edff" stroke="#5f35a8"/><text x="842" y="104" text-anchor="middle" font-weight="700" fill="#4c2b8e">Integration Suite</text><text x="842" y="132" text-anchor="middle" font-size="14" fill="#60708b">TST/대상 환경</text>
+          <path d="M175 114H240" stroke="#0a6ed1" stroke-width="3" marker-end="url(#arr)"/><path d="M490 114H555" stroke="#0a6ed1" stroke-width="3" marker-end="url(#arr)"/><path d="M705 114H770" stroke="#0a6ed1" stroke-width="3" marker-end="url(#arr)"/>
+          <path d="M842 165C842 245 100 245 100 165" fill="none" stroke="#60708b" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arr)"/><text x="470" y="267" text-anchor="middle" font-size="13" fill="#60708b">환경 차이 점검 및 drift 재수집</text>
+        </svg>
+        <div class="caption">자체 제작 · SAP Community 게시물과 공식 GitHub 템플릿을 구조화한 설명도. 원문 페이지는 자동 다운로드가 403으로 차단되어 링크와 공개 저장소 원본을 보존했습니다.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="tag main">저장소 변경</span><span class="tag watch">0.0.6 이후·미배포</span>
+      <h2>3. CAP MCP Server: 런타임 필터와 OData containment 수정</h2>
+      <dl class="facts"><dt>커밋</dt><dd><a href="https://github.com/cap-js/mcp-server/commit/b4a43e5962e87e0b6c4189729cc571381dd2dbe3">runtimeFilter</a> · <a href="https://github.com/cap-js/mcp-server/commit/73844cbfff77c507def8a4e8de275a14f10372d7">containment</a></dd><dt>현재 릴리스</dt><dd>v0.0.6, 변경은 이후 브랜치/커밋에 존재</dd><dt>평가</dt><dd><span class="score">★★★★☆ 4/5 권장</span> · 실무/심화</dd></dl>
+      <div class="fact"><strong>사실:</strong> <code>CDS_MCP_RUNTIME_FILTER</code>가 설정되면 문서 임베딩 요청에 <code>runtimeFilter=true</code>가 붙습니다. 별도 수정은 OData containment가 활성화된 모델에서 composition target을 독립 entity set처럼 노출하거나 <code>_containedEntities</code> 접근으로 실패하던 문제를 컴파일된 모델 순회로 바로잡고, 평면·composition·self-composition 테스트를 추가합니다.</div>
+      <div class="analysis"><strong>해석:</strong> 첫 변경은 Node/Java 등 현재 CAP 런타임과 맞는 검색 문맥을 좁히는 실험적 제어점이고, 둘째는 MCP가 모델을 도구로 노출할 때 서비스 계약을 잘못 설명하지 않도록 하는 정확성 수정입니다. AI 보조 개발에서 잘못된 entity endpoint 제안 가능성을 줄이는 쪽이 더 중요한 변화입니다.</div>
+      <div class="suggestion"><strong>적용·실습:</strong> 현재 태그 v0.0.6에는 포함되지 않았습니다. main/기능 브랜치를 직접 운영에 넣기보다 다음 태그를 기다리고, <code>odata.containment=true</code> 모델로 root와 contained entity 노출 목록을 검증하십시오. <a href="https://drive.google.com/file/d/1P0lAQXBstKe0OOZBKDZ41Bhqz2QuZate/view">containment 보관 패치</a> · <a href="https://drive.google.com/file/d/1zGdV03Hrkqscz4QFftf2IHObcFdom5V_/view">runtimeFilter 보관 패치</a></div>
+    </section>
+
+    <section class="card half">
+      <span class="tag main">main 반영</span><span class="tag watch">미배포</span>
+      <h2>4. CAP AsyncAPI 왕복 변환 보정</h2>
+      <p><code>namespace</code>가 없는 CAP 모델이 만든 AsyncAPI 문서를 다시 import할 때, 메시지 이름이 다중 소문자 namespace 규칙을 만족하지 않아 실패하던 경로를 보정했습니다. exporter가 메시지에 <code>x-service-name</code>을 기록하고 importer가 이를 우선 사용합니다.</p>
+      <p><span class="score">★★★☆☆ 3/5 선택</span> · 실무</p>
+      <p><strong>변화:</strong> <code>cds compile -2 asyncapi</code>와 <code>cds import --asyncapi</code>의 roundtrip이 namespace 없는 서비스에서도 성립하도록 맞춘 것입니다. <strong>제약:</strong> CHANGELOG의 <em>Unreleased</em> 섹션이며 최신 정식 태그는 v1.1.0입니다.</p>
+      <p class="small">실습 조건: @cap-js/asyncapi main 또는 후속 버전, namespace 없는 서비스, export→import 결과 CSN 비교. <a href="https://drive.google.com/file/d/1Olx5cazA2ygX0YXFEDfehud5akwtX-AR/view">보관 패치</a></p>
+    </section>
+
+    <section class="card half">
+      <span class="tag main">main 변경 묶음</span><span class="tag watch">정식 버전 미확인</span>
+      <h2>5. UI5/Fiori 도구 안정성 수정</h2>
+      <p>UI5 CLI는 XML·properties·JSON·HTML 자원에서 UTF-8 BOM을 제거해 변환 시 손상을 막는 수정을 병합했습니다. Open UX Tools에는 Fiori section title의 쉼표를 탐지하는 ESLint 규칙이 추가됐고, OpenUI5는 GenericTile action mode 배치와 HeroBanner action icon 표시를 수정했습니다.</p>
+      <p><span class="score">★★★☆☆ 3/5 선택</span> · 실무</p>
+      <p><strong>해석:</strong> BOM 수정은 플랫폼·편집기별 인코딩 차이로 생기는 빌드 장애에 직접적이고, 나머지는 UI 품질과 프로젝트 lint 품질을 높입니다. 모두 커밋 단계이므로 적용 버전은 후속 changelog에서 확인해야 합니다.</p>
+      <p class="small"><a href="https://drive.google.com/file/d/1zYt1E0bwgDcZQWJecyaDv_zjdlEMoL6t/view">UI5 CLI 패치</a> · <a href="https://drive.google.com/file/d/1s_pXGo9JXe0fZpAVbYeO_UBldfMm544X/view">Open UX 패치</a> · <a href="https://drive.google.com/file/d/1JtMjrNPdHBAg5l8_UMa0QgVmg1IICG06/view">GenericTile</a> · <a href="https://drive.google.com/file/d/1olBrlVD8GBFWnPgxUjX_IsuRBMtn-1NW/view">HeroBanner</a></p>
+    </section>
+
+    <section class="card">
+      <h2>범위별 점검 결과</h2>
+      <table class="coverage"><thead><tr><th>분야</th><th>지난 실행 이후 확인</th><th>판정</th></tr></thead><tbody>
+        <tr><td>ABAP / ADT / ABAP Cloud</td><td>공식 Help·Community·샘플 및 10월 6일 라운드테이블 아카이브 재점검</td><td>녹화·슬라이드 미게시, 신규 확정 동향 없음</td></tr>
+        <tr><td>CDS / RAP</td><td>RAP 샘플·공식 저장소와 CAP CDS 도구 변경 탐색</td><td>RAP 신규 없음; CDS IntelliJ 3.1.1 있음</td></tr>
+        <tr><td>UI5 / Fiori elements</td><td>UI5 CLI, Open UX Tools, OpenUI5 커밋</td><td class="ok">미배포 수정 4건군</td></tr>
+        <tr><td>BTP / CAP / MCP</td><td>CAP MCP와 AsyncAPI 커밋·태그 비교</td><td class="ok">미배포 기능·수정 3건</td></tr>
+        <tr><td>Integration Suite</td><td>Access Policies as Code 게시물·공식 GitHub 템플릿</td><td class="ok">신규 실무 가이드</td></tr>
+        <tr><td>Joule / AI</td><td>Joule Studio governed agents 세션 예고 확인</td><td>행사 예고, 제품 릴리스 아님</td></tr>
+        <tr><td>MDK / S/4HANA / 라이선스</td><td>공식 Help·Community·저장소 변화 탐색</td><td>신규 확정 동향 없음</td></tr>
+      </tbody></table>
+      <p class="small">Cloud SDK의 의존성 갱신과 OpenUI5의 대량 CSS custom-property 내부 마이그레이션은 기능 설명 가치가 낮아 핵심 항목에서 제외했습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>개인 학습·강의 후보</h2>
+      <table class="coverage"><thead><tr><th>후보</th><th>별점·수준</th><th>핵심 내용</th><th>소개 시간</th><th>준비사항</th></tr></thead><tbody>
+        <tr><td>Integration Access Policies as Code PoC</td><td>★★★★☆ · 실무/심화</td><td>RoleName 기반 JSON, PR 승인, DEV→TST 승격과 drift 관리</td><td>[ 추정 ] 20분</td><td>샌드박스 테넌트, GitHub 환경 보호, 기술 사용자</td></tr>
+        <tr><td>CAP MCP containment 모델 검증</td><td>★★★★☆ · 심화</td><td>composition root와 contained entity의 MCP 노출 경계</td><td>[ 추정 ] 15분</td><td>CAP Node.js, MCP client, containment 모델</td></tr>
+        <tr><td>CDS IntelliJ LSP 진단</td><td>★★★★☆ · 실무</td><td>SDK 설정과 언어 서버 시작 로그를 이용한 장애 분리</td><td>[ 추정 ] 10분</td><td>IntelliJ 2025.1+, 플러그인 3.1.1</td></tr>
+        <tr><td>CAP AsyncAPI roundtrip</td><td>★★★☆☆ · 실무</td><td>namespace 없는 서비스의 export/import 계약 보존</td><td>[ 추정 ] 12분</td><td>후속 패키지 버전 또는 격리된 main 테스트</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>자료·검증 기록</h2>
+      <ul class="source-list">
+        <li><a href="https://github.com/cap-js/cds-intellij/releases/tag/3.1.1">cap-js/cds-intellij 3.1.1</a> — 정식 태그와 3.1.0 대비 diff.</li>
+        <li><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/cicd-actions-for-sap-integration-suite-access-policies-as-code/ba-p/14496356">CICD Actions for SAP Integration Suite / Access Policies as Code</a> — 2026-10-06 SAP 직원 게시물.</li>
+        <li><a href="https://github.com/SAP/cicd-actions-for-sap-integration-suite/blob/main/templates/README.md">CICD Actions workflow templates</a> — 필수 변수·입력·정책 다운로드/업로드/삭제 워크플로.</li>
+        <li><a href="https://github.com/cap-js/mcp-server/commits/main/">cap-js/mcp-server</a> — 커밋 시각·diff·테스트 직접 확인.</li>
+        <li><a href="https://github.com/cap-js/asyncapi/commit/82a5b7e2e21d26a03a4e94ad2d39eada120867fa">cap-js/asyncapi commit 82a5b7e</a> — CHANGELOG Unreleased와 코드·fixture 비교.</li>
+        <li><a href="https://github.com/UI5/cli/commit/35385526b568cc2e2a521ef4279f955ee1b39b06">UI5 CLI BOM fix</a> · <a href="https://github.com/SAP/open-ux-tools/commit/4d2a60a7e0f1dadb6557e2671c64d3f476569a00">Open UX ESLint rule</a> · <a href="https://github.com/UI5/openui5/commits/main/">OpenUI5</a>.</li>
+      </ul>
+      <p class="small">신규 확보 자료 11개: 패치 8, 공식 GitHub 문서 2, 원문 링크·수집 실패 사유 1. 각 파일의 원본 URL, 수집일, 크기, SHA-256, Drive ID를 관리 XLSX에 기록합니다. SAP Community HTML은 HTTP 403으로 직접 보존하지 못해 링크와 연결된 공식 저장소 문서를 보존했습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>모델·실행 정보</h2>
+      <p>OpenAI 공식 모델 안내에서 <strong>GPT-6.1 Sol (<code>gpt-6.1-sol</code>)</strong>이 권장 모델로 표시됐고, 후속 Sol 정식 버전은 확인되지 않았습니다. 이 실행 환경은 실제 모델 ID와 추론 수준 메타데이터를 리포트에 노출하지 않으므로 아래처럼 구분합니다.</p>
+      <table class="coverage"><thead><tr><th>작업</th><th>요청 설정</th><th>실제 모델·추론</th></tr></thead><tbody>
+        <tr><td>조사·분석</td><td>GPT-6.1 Sol · High</td><td>확인 불가</td></tr>
+        <tr><td>HTML 리포트·자료 보관</td><td>GPT-6.1 Sol · High</td><td>확인 불가</td></tr>
+        <tr><td>XLSX 갱신·검증</td><td>GPT-6.1 Sol · High</td><td>확인 불가</td></tr>
+      </tbody></table>
+      <p class="small">직접 제품 테넌트 실행은 수행하지 않았습니다. 코드 동작은 공식 저장소 diff와 포함된 테스트를 근거로 했고, 본 실행에서 upstream 전체 테스트를 재실행하지 않았습니다.</p>
+    </section>
+  </div>
+  <p class="footer">비공개 개인 학습 자료 · 2026-10-07</p>
+</main>
+<button class="glossary-btn" id="openGlossary" aria-haspopup="dialog">용어 설명</button>
+<div class="modal" id="glossary" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+  <div class="modal-panel"><div class="modal-head"><strong id="glossaryTitle">주요 용어 설명</strong><button class="close" id="closeGlossary">닫기</button></div><div class="modal-body">
+    <p><strong>CDS LSP</strong> — Core Data Services 편집을 위한 Language Server Protocol 서버로, 완성·진단·탐색 기능을 제공합니다.</p>
+    <p><strong>Access Policy</strong> — Integration Suite 아티팩트와 관련 데이터에 대한 사용자·그룹 접근 범위를 정의하는 정책입니다.</p>
+    <p><strong>Configuration drift</strong> — DEV·TST·PRD 등 환경의 설정이 시간이 지나며 서로 달라지는 현상입니다.</p>
+    <p><strong>OData containment</strong> — 하위 엔터티를 독립 루트가 아니라 상위 엔터티에 포함된 경로로 노출하는 모델링 방식입니다.</p>
+    <p><strong>MCP</strong> — Model Context Protocol. AI 클라이언트가 도구·데이터·문맥에 구조적으로 접근하는 프로토콜입니다.</p>
+    <p><strong>AsyncAPI roundtrip</strong> — CAP 모델을 AsyncAPI로 내보낸 뒤 다시 가져와 핵심 서비스·이벤트 계약이 보존되는 과정입니다.</p>
+    <p><strong>UTF-8 BOM</strong> — 일부 UTF-8 파일 앞에 붙는 바이트 표식으로, 파서·변환기 조합에 따라 원치 않는 문자나 손상을 유발할 수 있습니다.</p>
+    <p><strong>GA</strong> — General Availability. 일반 제공 상태입니다. 저장소 main 반영과 동일하지 않습니다.</p>
+  </div></div>
+</div>
+<script>
+const modal=document.getElementById('glossary'),openBtn=document.getElementById('openGlossary'),closeBtn=document.getElementById('closeGlossary');
+function openGlossary(){modal.classList.add('open');closeBtn.focus()}function closeGlossary(){modal.classList.remove('open');openBtn.focus()}
+openBtn.addEventListener('click',openGlossary);closeBtn.addEventListener('click',closeGlossary);modal.addEventListener('click',e=>{if(e.target===modal)closeGlossary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeGlossary()});
+</script>
+</body>
+</html>
