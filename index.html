@@ -714,10 +714,21 @@ html.entered .landing { display: none; }
 .lg-ch > span { display: block; padding: 0.42rem 0.6rem; border: 1px solid var(--line); border-radius: 9px; font-size: 0.86rem; line-height: 1.4; }
 .lg-ch b { font-family: var(--font-head); color: var(--accent); margin-right: 0.2rem; }
 .lg-wall-sec h2 { font-family: var(--font-head); font-size: 1.05rem; margin: 0 0 0.8rem; padding: 0; border: 0; color: var(--muted); }
-.lg-wall { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.lg-wall li { margin: 0; max-width: 100%; padding: 0.4rem 0.8rem; border-radius: 14px 14px 14px 4px; background: var(--accent-soft); font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
-.lg-wall li.mine { background: var(--mark); color: var(--mark-fg); }
-.lg-wall b { font-family: var(--font-head); margin-right: 0.4rem; }
+.lg-wall-cnt { margin-left: 0.35rem; font-weight: 400; font-size: 0.85rem; }
+/* 같은 문구는 한 말풍선으로 묶고(이름만 작게 나열), 직접 쓴 한마디는 작은 말풍선으로 따로 보여 준다. */
+.lg-wall { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.lg-wall > li { margin: 0; min-width: 0; }
+.lg-grp { padding: 0.7rem 0.9rem; border-radius: 14px 14px 14px 4px; background: var(--accent-soft); }
+.lg-grp-t { margin: 0; font-family: var(--font-head); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.lg-grp-n { display: inline-block; margin-left: 0.4rem; padding: 0 0.5rem; border-radius: 999px; background: var(--accent); color: #ffffff; font-size: 0.8rem; line-height: 1.6; vertical-align: 0.1em; }
+.lg-grp-names { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.6; overflow-wrap: anywhere; }
+.lg-grp-names mark { background: var(--mark); color: var(--mark-fg); border-radius: 3px; padding: 0 0.2em; }
+.lg-solo { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lg-chip { max-width: 100%; padding: 0.4rem 0.8rem; border-radius: 14px 14px 14px 4px; background: var(--accent-soft); font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.lg-chip.mine { background: var(--mark); color: var(--mark-fg); }
+.lg-chip b { font-family: var(--font-head); margin-right: 0.4rem; }
+.lg-more { appearance: none; font: inherit; font-family: var(--font-head); font-size: 0.85rem; font-weight: 600; color: var(--accent); background: none; border: 1px dashed var(--line); border-radius: 14px; padding: 0.4rem 0.8rem; cursor: pointer; }
+.lg-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lg-wall-msg { margin: 0; color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 900px) {
   .lg-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "side" "wall"; grid-template-rows: none; }
@@ -1109,16 +1120,64 @@ window.addEventListener('afterprint', function () { document.querySelectorAll('d
     hello.textContent = name ? name + ' 님, 반가워요!' : '반가워요!';
     if (focus) hello.focus();
   }
-  function wallItem(c, mine) {
-    var li = el('li', mine ? 'mine' : null); li.appendChild(el('b', null, c.name)); li.appendChild(el('span', null, c.text)); return li;
+  // 한마디 목록: 같은 문구를 GROUP_MIN 명 이상이 남겼으면 한 말풍선으로 묶어 이름만 나열하고,
+  // 나머지(직접 쓴 한마디)는 사람·문구가 같으면 한 번만, 최근 SOLO_MAX 개까지 보여 준 뒤 "더 보기"로 접는다.
+  var wallAll = [], wallOpen = false, GROUP_MIN = 3, SOLO_MAX = 8, wallCnt = null;
+  function normText(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
+  function renderWall() {
+    var groups = [], byText = {}, people = {}, seen = {}, solo = [];
+    wallAll.forEach(function (c) {   // 최근 것부터
+      var t = normText(c.text), n = normText(c.name);
+      if (!t || !n) return;
+      people[n] = 1;
+      var g = byText[t];
+      if (!g) { g = byText[t] = { text: t, names: [], mine: {} }; groups.push(g); }
+      if (g.names.indexOf(n) < 0) g.names.push(n);
+      if (mineId && c.id === mineId) g.mine[n] = 1;
+    });
+    wallAll.forEach(function (c) {
+      var t = normText(c.text), n = normText(c.name), k = n + '\n' + t;
+      if (!t || !n || byText[t].names.length >= GROUP_MIN || seen[k]) return;
+      seen[k] = 1; solo.push({ name: n, text: t, mine: !!byText[t].mine[n] });
+    });
+    wall.textContent = '';
+    groups.filter(function (g) { return g.names.length >= GROUP_MIN; })
+      .sort(function (a, b) { return b.names.length - a.names.length; })
+      .forEach(function (g) {
+        var li = el('li', 'lg-grp'), t = el('p', 'lg-grp-t', g.text), ns = el('p', 'lg-grp-names');
+        t.appendChild(el('span', 'lg-grp-n', g.names.length + '명'));
+        g.names.forEach(function (n, i) {
+          if (i) ns.appendChild(document.createTextNode(' · '));
+          ns.appendChild(g.mine[n] ? el('mark', null, n) : document.createTextNode(n));
+        });
+        li.appendChild(t); li.appendChild(ns); wall.appendChild(li);
+      });
+    if (solo.length) {
+      var box = el('li', 'lg-solo'), shown = wallOpen ? solo.length : Math.min(solo.length, SOLO_MAX);
+      solo.slice(0, shown).forEach(function (s) {
+        var chip = el('span', 'lg-chip' + (s.mine ? ' mine' : ''));
+        chip.appendChild(el('b', null, s.name)); chip.appendChild(el('span', null, s.text)); box.appendChild(chip);
+      });
+      if (solo.length > SOLO_MAX) {
+        var more = el('button', 'lg-more', wallOpen ? '접기' : '+ ' + (solo.length - SOLO_MAX) + '개 더 보기');
+        more.type = 'button'; more.setAttribute('aria-expanded', wallOpen ? 'true' : 'false');
+        more.addEventListener('click', function () { wallOpen = !wallOpen; renderWall(); var b = wall.querySelector('.lg-more'); if (b) b.focus(); });
+        box.appendChild(more);
+      }
+      wall.appendChild(box);
+    }
+    var cnt = Object.keys(people).length;
+    if (!wallCnt) { wallCnt = el('span', 'lg-wall-cnt'); $('lgWallT').appendChild(wallCnt); }
+    wallCnt.textContent = cnt ? cnt + '명' : '';
+    wallMsg.hidden = wall.children.length > 0;
   }
   nameI.value = lsGet('abap-name') || ''; noI.value = myNo;
   if (lsGet(GATE) === 'posted') showStep2(lsGet('abap-name') || '', false);
   getList().then(function (all) {
-    var items = all.filter(function (c) { return c.sec === 'cover' && c.id !== mineId; }).reverse().slice(0, 60);
-    items.forEach(function (c) { wall.appendChild(wallItem(c, false)); });
-    wallMsg.hidden = wall.children.length > 0;
+    var mine = wallAll.filter(function (c) { return c.id === mineId; });
+    wallAll = mine.concat(all.filter(function (c) { return c.sec === 'cover' && c.id !== mineId; }).reverse());
     wallMsg.textContent = '아직 아무도 없어요. 첫 번째로 남겨 보세요!';
+    renderWall();
   }, function () {
     wallMsg.hidden = wall.children.length > 0;
     wallMsg.textContent = '한마디를 불러오지 못했어요.';
@@ -1134,7 +1193,7 @@ window.addEventListener('afterprint', function () { document.querySelectorAll('d
     add({ sec: 'cover', el: '', title: '첫 페이지', name: n, text: t, hp: hp.value }).then(function (res) {
       if (!res || !res.ok) throw (res || {});
       lsSet('abap-name', n); setNo(no); lsSet(GATE, 'posted');
-      if (res.comment) { mineId = res.comment.id; wall.insertBefore(wallItem(res.comment, true), wall.firstChild); wallMsg.hidden = true; }
+      if (res.comment) { mineId = res.comment.id; wallAll.unshift(res.comment); renderWall(); }
       showStep2(n, true);
     }).catch(function (res) {
       // 저장이 되어야만 들어갈 수 있다. 실패하면 이 자리에서 다시 시도한다.
