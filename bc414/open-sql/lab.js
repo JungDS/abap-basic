@@ -6,7 +6,8 @@
     { id: '102', title: '바다 탐험', qty: 0 },
     { id: '103', title: '숲속 지도', qty: 0 }
   ];
-  const tableName = 'zbc414_book';
+  const tableName = 'yta_g##_libstock';
+  const studentNumberKey = 'bc414-open-sql-no';
   const newBooks = [
     { id: '104', title: '구름 일기', qty: 4 },
     { id: '105', title: '별의 지도', qty: 6 }
@@ -126,6 +127,13 @@
   const $ = id => document.getElementById(id);
   let operation = 'SELECT';
   let activeCase = 0;
+  let studentNumber = '';
+  try {
+    const saved = localStorage.getItem(studentNumberKey) ?? localStorage.getItem('abap-no') ?? '';
+    if (/^\d{1,2}$/.test(saved)) studentNumber = saved.padStart(2, '0');
+  } catch {
+    // Keep the template visible if browser storage is unavailable.
+  }
 
   function element(tag, content = '', className = '') {
     const node = document.createElement(tag);
@@ -191,6 +199,7 @@
 
   function showSource(source) {
     const code = $('example-code');
+    source = source.replaceAll('##', studentNumber || '##');
     code.replaceChildren();
     const tokens = /('[^']*')|\b(SELECT|SINGLE|FROM|INTO|TABLE|WHERE|INSERT|VALUES|UPDATE|SET|MODIFY|DELETE|CLEAR|REFRESH|APPEND|TO)\b|\b(\d+)\b/g;
     let position = 0;
@@ -268,6 +277,25 @@
     $('variants').replaceChildren(...buttons);
   }
 
+  function showStudentNumber() {
+    $('student-number').value = studentNumber;
+    for (const placeholder of document.querySelectorAll('[data-student-number]')) {
+      placeholder.textContent = studentNumber || '##';
+    }
+  }
+
+  $('student-form').addEventListener('submit', event => {
+    event.preventDefault();
+    studentNumber = $('student-number').value.padStart(2, '0');
+    try {
+      localStorage.setItem(studentNumberKey, studentNumber);
+    } catch {
+      // The number still applies while this page is open.
+    }
+    showStudentNumber();
+    showSource(sourceFor(examples[operation].cases[activeCase]));
+    $('student-number-status').textContent = `그림과 예제 코드에 ${studentNumber}번을 적용했어요.`;
+  });
   $('operations').append(...Object.entries(examples).map(([name, group]) => choice(name, name, name === operation, group.label)));
   $('operations').addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -294,18 +322,21 @@
   $('copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText($('example-code').textContent);
-      $('status').textContent = '코드를 복사했어요.';
+      $('status').textContent = studentNumber ? '코드를 복사했어요.' : '코드를 복사했어요. ## 자리에 내 학생 번호를 넣어 주세요.';
     } catch {
       const range = document.createRange();
       range.selectNodeContents($('example-code'));
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      $('status').textContent = '코드를 선택했어요. 복사 단축키를 눌러 주세요.';
+      $('status').textContent = studentNumber
+        ? '코드를 선택했어요. 복사 단축키를 눌러 주세요.'
+        : '코드를 선택했어요. 복사한 코드의 ## 자리에 내 학생 번호를 넣어 주세요.';
     }
   });
 
   showVariants();
   showExample();
+  showStudentNumber();
   $('workbench').hidden = false;
 })();

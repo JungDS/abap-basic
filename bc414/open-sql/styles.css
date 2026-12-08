@@ -80,7 +80,7 @@ h1 { grid-column: 1; letter-spacing: -.055em; font-size: clamp(2.6rem, 5.35vw, 4
 .flow-book, .flow-db { display: grid; align-content: center; justify-items: center; gap: .4rem; padding: .85rem .35rem; border-radius: .6rem; text-align: center; }
 .flow-book { color: var(--accent-deep); background: var(--accent-soft); }
 .flow-db { color: var(--db); background: var(--db-soft); }
-.flow-db code { font-size: clamp(.8rem, 1.25vw, 1rem); }
+.flow-db code { font-size: clamp(.8rem, 1.25vw, 1rem); overflow-wrap: anywhere; }
 .flow-name { font-weight: 800; font-size: .92rem; }
 .memory-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; width: 100%; }
 .memory-tiles > div { display: grid; justify-items: center; align-content: center; gap: .3rem; }
@@ -100,7 +100,16 @@ h1 { grid-column: 1; letter-spacing: -.055em; font-size: clamp(2.6rem, 5.35vw, 4
 .lesson > h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); letter-spacing: -.045em; margin-bottom: .4rem; }
 .lesson > p { max-width: 57rem; color: var(--muted); margin-bottom: 1rem; }
 .workbench { border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); box-shadow: 0 12px 35px #273e5d0b; }
-.choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; padding: .65rem; border-bottom: 1px solid var(--line); background: #f1f5fa; border-radius: 1rem 1rem 0 0; }
+.student-number { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .55rem; padding: .7rem .85rem; border-bottom: 1px solid var(--line); }
+.student-number label { font-size: .9rem; font-weight: 800; }
+.student-number input { width: 3.2rem; text-align: center; font: 700 1rem/1.4 var(--font-code); }
+.student-number :is(input, button) { min-height: 2.35rem; padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--paper); color: var(--fg); }
+.student-number button { color: var(--accent-deep); font-size: .89rem; font-weight: 800; }
+.student-number button:hover { background: var(--accent-soft); }
+.student-number p { color: var(--muted); font-size: .89rem; }
+#student-number-status { color: var(--accent-deep); }
+#student-number-status:empty { display: none; }
+.choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; padding: .65rem; border-bottom: 1px solid var(--line); background: #f1f5fa; }
 .choices button { display: grid; justify-items: center; gap: .05rem; padding: .5rem .2rem; border: 1px solid transparent; border-radius: .55rem; background: transparent; font: 700 1.08rem/1.45 var(--font-code); }
 .choices button span { font: 700 .8rem/1.4 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif; }
 .choices button:hover, .variants button:hover { background: var(--accent-soft); }
