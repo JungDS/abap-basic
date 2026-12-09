@@ -220,7 +220,6 @@ table.info{border-collapse:collapse;width:100%;font-size:13.5px;background:var(-
 .lbody{padding:8px 12px 10px;overflow-x:auto}
 .lline{font-family:var(--mono);font-size:15px;line-height:1.65;white-space:pre;min-height:1.65em}
 .lline.rul{color:#b3b8bf;line-height:1.25;min-height:0;font-size:15px}
-.map .f.none{opacity:.55;border-style:dashed}
 .lline.new{background:#fff4b8;border-radius:3px}
 .uline{height:0;border-top:2px solid #39414c;margin:9px 0;width:100%;min-width:300px}
 .lnote{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
@@ -243,18 +242,30 @@ table.info{border-collapse:collapse;width:100%;font-size:13.5px;background:var(-
 .cn .bx{width:38px;height:46px;display:grid;place-items:center;border:2px solid #244266;border-radius:7px;background:#fff;font:700 20px var(--mono);transition:all .35s}
 .cn .bx.fill{background:#dce8f6;color:var(--accent)}
 .cn .bx.zero{background:#fdf2d4;color:var(--warn)}
-.map{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:6px 4px;align-items:center}
-.map h6{margin:0;font-size:12px;color:var(--muted)}
-.map .f{font-family:var(--mono);font-size:13.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfaf6;transition:all .35s;overflow-wrap:anywhere}
-.map .f small{display:block;font-size:12px;color:var(--muted)}
-.map .f.lit{border-color:var(--c);background:var(--cb);color:var(--ink)}
-.map .f.skip{opacity:.4;text-decoration:line-through}
-.map .ar{text-align:center;color:#c9c3b4;font-weight:700;transition:color .35s}
-.map .ar.lit{color:var(--c)}
 .dbt{border-collapse:collapse;font-family:var(--mono);font-size:13px;background:#fff;width:100%}
 .dbt th{font-family:"IBM Plex Sans KR",sans-serif;font-size:11.5px;color:var(--muted);background:var(--subtle);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .dbt td{padding:6px 8px;border-bottom:1px solid #ece9e1;white-space:nowrap}
 .dbt .key{background:#fbf1cf}
+.map{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px}
+.map .mh{margin:0 0 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.map .mtop{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.map .mtop .f{flex:1 1 0;min-width:84px;max-width:200px}
+.map .f{position:relative;z-index:1;font-family:var(--mono);font-size:13.5px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfaf6;text-align:center;transition:all .4s;overflow-wrap:anywhere}
+.map .f small{display:block;font-size:12px;font-weight:400;color:var(--muted);min-height:1.5em}
+.map .f.lit{border-color:var(--c);background:var(--cb);box-shadow:0 0 0 2px var(--cb)}
+.map .f.skip{opacity:.45}
+.map .f .nt{display:none;font:600 11px "IBM Plex Sans KR",sans-serif;color:var(--bad)}
+.map .f.skip .nt{display:block}
+.map .mgap{height:84px}
+.map .mbot{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.map .sbox{position:relative;z-index:1;border:2px solid var(--navy);border-radius:12px;padding:8px 10px 10px;background:#f4f7fb;width:min(100%,380px)}
+.map .vbox{position:relative;z-index:1;border:2px solid var(--navy);border-radius:12px;padding:8px 10px 10px;background:#f4f7fb;width:min(100%,190px)}
+.map .sh{margin:7px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+.map .sh b{font-family:var(--mono);color:var(--navy);font-size:14.5px;margin-right:4px}
+.map .scells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.map svg.marr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+@media (max-width:600px){.map{padding:12px 8px 14px}.map .mtop{flex-wrap:nowrap;gap:4px}.map .mtop .f{min-width:0;font-size:11px;padding:5px 3px}.map .f small{font-size:10.5px}.map .mbot .f{font-size:12px;padding:5px 4px}}
+.map svg line{stroke-width:2.6;stroke-linecap:round;fill:none;transition:stroke-dashoffset .9s ease}
 .errbox{border:2px solid var(--bad);border-radius:10px;background:var(--bad-soft);padding:10px 14px;font-size:14px;color:#7c2412;font-weight:600}
 .ctabs .crow{display:flex;gap:6px;margin-bottom:-1px;flex-wrap:wrap}
 .ctabs .crow button{padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--subtle);font-size:13.5px;font-weight:600;color:var(--muted);min-height:40px}
@@ -840,21 +851,38 @@ function cnAnim(el,kind,src,id){
 function mapAnim(el,m,id){
   const box=el.querySelector('.map');
   const C=[['#1b4f8a','#dce8f6'],['#156e43','#e2f3ea']];
-  const draw=st=>{
-    let h='<h6>읽은 필드 (SCARR · AA)</h6><span></span><h6>들어가는 곳</h6>';
-    const rows=Math.max(m.left.length,m.right.length);
-    m.left.forEach((f,i)=>{
-      const pi=m.pairs.findIndex(p=>p[0]===i), lit=pi>=0&&st>pi, skip=pi<0&&st>m.pairs.length-1;
-      const ri=pi>=0?m.pairs[pi][1]:-1;
-      const sty=pi>=0?`style="--c:${C[pi][0]};--cb:${C[pi][1]}"`:'';
-      const rv=ri>=0?m.right[ri]:'';
-      h+=`<div class="f ${lit?'lit':''} ${skip?'skip':''}" ${sty}>${esc(f)}<small>${esc(m.vals[i]||'')}</small></div>`;
-      h+=`<div class="ar ${lit?'lit':''}" ${sty}>${pi>=0?'→':''}</div>`;
-      h+= pi>=0?`<div class="f ${lit?'lit':''}" ${sty}>${esc(rv)}<small>${lit?esc(m.vals[i]):'(아직 비어 있음)'}</small></div>`:`<div class="f none" style="${skip?'':'visibility:hidden'}">넣지 않음<small>같은 이름의 필드 없음</small></div>`;
+  const pc=i=>`--c:${C[i][0]};--cb:${C[i][1]}`;
+  const top=m.left.map((f,i)=>`<div class="f" data-l="${i}">${esc(f)}<small>${esc(m.vals[i]||'')}</small><em class="nt">넣지 않음</em></div>`).join('');
+  const cell=(r,k)=>`<div class="f" data-r="${k}">${esc(r)}<small></small></div>`;
+  const bot=m.struct
+    ? `<div class="sbox"><div class="scells">${m.right.map(cell).join('')}</div><p class="sh"><b>GS_DATA</b>Structure 변수 · 필드 2개</p></div>`
+    : m.right.map((r,k)=>`<div class="vbox">${cell(r,k)}<p class="sh">변수</p></div>`).join('');
+  box.innerHTML=`<p class="mh">SCARR에서 읽은 필드 · CARRID = 'AA'</p><div class="mtop">${top}</div><div class="mgap"></div><div class="mbot">${bot}</div>
+   <svg class="marr" aria-hidden="true"><defs>${C.map((c,i)=>`<marker id="ah${id}_${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c[0]}"/></marker>`).join('')}</defs>${m.pairs.map((_,i)=>`<line data-p="${i}" stroke="${C[i][0]}"/>`).join('')}</svg>`;
+  const lines=[...box.querySelectorAll('svg line')];
+  const place=()=>{
+    const r=box.getBoundingClientRect();
+    m.pairs.forEach(([l,k],i)=>{
+      const a=box.querySelector(`[data-l="${l}"]`).getBoundingClientRect(), b=box.querySelector(`[data-r="${k}"]`).getBoundingClientRect(), ln=lines[i];
+      const x1=a.left+a.width/2-r.left, y1=a.bottom-r.top+3, x2=b.left+b.width/2-r.left, y2=b.top-r.top-2;
+      const len=Math.hypot(x2-x1,y2-y1);
+      ln.setAttribute('x1',x1); ln.setAttribute('y1',y1); ln.setAttribute('x2',x2); ln.setAttribute('y2',y2);
+      ln.style.strokeDasharray=len; if(!ln.classList.contains('on')) ln.style.strokeDashoffset=len;
     });
-    box.innerHTML=h;
   };
-  play(id,Array.from({length:m.pairs.length+1},(_,i)=>()=>draw(i)),1100);
+  place();
+  if(box._ro) box._ro.disconnect(); box._ro=new ResizeObserver(place); box._ro.observe(box);
+  const steps=m.pairs.map(([l,k],i)=>()=>{
+    const tl=box.querySelector(`[data-l="${l}"]`), tr=box.querySelector(`[data-r="${k}"]`), ln=lines[i];
+    tl.style.cssText=pc(i); tl.classList.add('lit');
+    ln.classList.add('on'); ln.style.strokeDashoffset=0;
+    setTimeout(()=>{ ln.setAttribute('marker-end',`url(#ah${id}_${i})`); tr.style.cssText=pc(i); tr.classList.add('lit'); tr.querySelector('small').textContent=m.vals[l]; },900);
+  });
+  steps.push(()=>{
+    box.querySelectorAll('.mtop .f').forEach(f=>{ if(!m.pairs.some(p=>p[0]===+f.dataset.l)) f.classList.add('skip'); });
+    if(!box.querySelector('[data-replay]')) box.insertAdjacentHTML('beforeend','<div class="btns" style="position:relative;z-index:1"><button class="btn" type="button" data-replay="'+id+'">다시 보기</button></div>');
+  });
+  play(id,[()=>{}, ...steps],1400);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-replay]'); if(!b) return;
@@ -1044,7 +1072,7 @@ SELECT SINGLE *
          INTO GS_DATA
         WHERE CARRID EQ 'AA'.`,q:'INTO GS_DATA 는 무엇을 기준으로 GS_DATA의 필드에 값을 넣을까요?',
    o:['SELECT 목록 순서대로 앞 필드부터 넣습니다','필드 이름이 같은 것끼리 넣습니다'],a:0,wrong:{1:'이름으로 맞추는 방법은 따로 있습니다. 세 번째 SELECT에서 확인합니다.'},
-   map:{left:['CARRNAME','CURRCODE'],right:['GS_DATA-CARRNAME','GS_DATA-CURRCODE'],pairs:[[0,0],[1,1]],vals:['American Airlines','USD']},
+   map:{struct:true,left:['CARRNAME','CURRCODE'],right:['CARRNAME','CURRCODE'],pairs:[[0,0],[1,1]],vals:['American Airlines','USD']},
    say:'INTO GS_DATA는 SELECT 목록 순서대로 GS_DATA의 앞 필드부터 넣습니다. 그래서 GS_DATA의 필드 순서를 SELECT 목록과 같게 CARRNAME, CURRCODE로 만들어 두었습니다.',tips:['order']},
   {t:'CORRESPONDING FIELDS',pre:`SELECT SINGLE *
          FROM SCARR
@@ -1052,7 +1080,7 @@ SELECT SINGLE *
         WHERE CARRID EQ 'AA'.`,q:'SELECT SINGLE * 는 SCARR의 모든 필드를 읽습니다. INTO CORRESPONDING FIELDS OF GS_DATA 는 GS_DATA에 무엇을 넣을까요?',
    o:['이름이 같은 CARRNAME, CURRCODE만 넣습니다','앞에서부터 MANDT, CARRID를 넣습니다','필드 수가 달라서 문법 오류가 납니다'],a:0,
    wrong:{1:'CORRESPONDING FIELDS는 순서를 보지 않습니다.',2:'CORRESPONDING FIELDS는 필드 수가 달라도 됩니다.'},
-   map:{left:['MANDT','CARRID','CARRNAME','CURRCODE','URL'],right:['GS_DATA-CARRNAME','GS_DATA-CURRCODE'],pairs:[[2,0],[3,1]],vals:['(Client)','AA','American Airlines','USD','http://www.aa.com']},
+   map:{struct:true,left:['MANDT','CARRID','CARRNAME','CURRCODE','URL'],right:['CARRNAME','CURRCODE'],pairs:[[2,0],[3,1]],vals:['(Client)','AA','American Airlines','USD','http://www.aa.com']},
    say:'CORRESPONDING FIELDS는 이름이 같은 필드끼리만 넣습니다. MANDT, CARRID, URL은 GS_DATA에 같은 이름의 필드가 없어서 넣지 않습니다.',tips:['subrc']}
  ],
  concept:[['INTO (v1, v2)','SELECT 목록 순서대로 변수에 넣습니다.'],['INTO wa','SELECT 목록 순서대로 Structure의 앞 필드부터 넣습니다.'],['INTO CORRESPONDING FIELDS OF wa','이름이 같은 필드끼리만 넣습니다.']]}
