@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRITE 복습 랩</title>
+<meta name="claude:search" content="ABAP WRITE 문장이 목록 화면의 몇 번째 줄 몇 번째 칸에 출력되는지 한 문장씩 실행하며 예측해 보는 복습 랩입니다. 칸 번호가 적힌 목록 화면 눈금판에서 칸을 눌러 답하고, GAP과 출력 길이, AT 위치 지정을 확인합니다. 표준 타입 분류와 P 타입 LENGTH 3 DECIMALS 2의 Byte 계산 과정도 단계별 그림으로 봅니다. 밝은 종이색 바탕에 남색 강조의 학습 페이지입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Open SQL 랩과 같은 차분한 자습 랩. 종이색 바탕, 남색 강조.
+IDEA: SAP 목록 화면(List)을 칸 번호가 적힌 눈금판으로 펼쳐 놓고, 문장을 하나씩 실행하는 작업대.
+PICTURE: 1단계는 눈금판 위에 글자가 찍히는 모습, 2단계는 P 타입 3 Byte가 반 Byte씩 나뉘는 상자 그림.
+COLOUR and TYPE: 남색 #1b4f8a, 초록 #156e43, 노랑 강조, IBM Plex Sans KR + D2Coding.
+LAYOUT: 왼쪽 단계 목록, 오른쪽 단계 카드. 980px 아래는 목록이 위로. 다크 모드 없음.
+*/
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2Coding.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2CodingBold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  color-scheme:light;
+  --mono:"D2Coding","Nanum Gothic Coding",Consolas,ui-monospace,monospace;
+  --bg:#f5f4ef;--rail:#eeece5;--surface:#fff;--subtle:#f0eee8;
+  --ink:#161a20;--muted:#555e6b;--line:#dcd8ce;
+  --accent:#1b4f8a;--accent-soft:#e6eef7;--navy:#244266;
+  --bad:#b5381f;--bad-soft:#fbeae5;--good:#156e43;--good-soft:#e2f3ea;
+  --warn:#8a5c00;--warn-soft:#fdf2d4;--hl:#ffd84d;
+  --kw:#1b4f8a;--str:#a43e1b;--com:#5d6c50;--num:#743a99;
+  --shadow:0 2px 10px rgba(22,26,32,.05);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:38px;padding:0 9px;border-radius:10px;background:var(--navy);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+.brand h1{margin:0;font-size:17px;line-height:1.25}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.testbtn{min-height:34px;padding:4px 12px;border:2px dashed #b5541f;border-radius:8px;background:#fff;color:#b5541f;font-size:12.5px;font-weight:700}
+
+.shell{max-width:1320px;margin:0 auto;padding:28px 28px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:start}
+.rail{position:sticky;top:82px;background:var(--rail);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.rail h2{margin:0 0 10px 8px;font-size:12.5px;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.rail button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:7px 9px;font-size:13.5px;color:var(--ink)}
+.rail button .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--subtle);border-radius:6px;padding:1px 6px}
+.rail button:disabled{color:#9a9f97;cursor:default}
+.rail button small{margin-left:auto;font-size:11px;color:#a2a69d;white-space:nowrap;flex:none}
+.rail button[aria-current=true]{background:var(--surface);border-color:var(--accent);font-weight:700;color:var(--accent)}
+.rail .done::after{content:"✓";margin-left:auto;color:var(--good);font-weight:700}
+.rail p{margin:12px 6px 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+.step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 34px 34px;box-shadow:var(--shadow)}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.step h2{margin:10px 0 6px;font-size:clamp(22px,2.6vw,28px);line-height:1.25;text-wrap:balance}
+.lead{margin:0 0 18px;color:var(--muted)}
+.panel{background:var(--subtle);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:22px}
+.ptitle{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15.5px}
+.ptitle i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.guide{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--accent);border-radius:8px;background:#eef3f9;font-size:14px}
+.guide p{margin:2px 0}
+
+.code{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 10px;overflow-x:auto;font-size:14.5px;line-height:1.8;margin:0;white-space:pre}
+.code .ln{display:block;border-radius:4px;padding:0 6px;transition:background .2s}
+.code .ln.cur{background:var(--hl)}
+.code .ln.past{color:#8a8f96}
+.code .ln.past .k,.code .ln.past .s{color:inherit;font-weight:400}
+.k{color:var(--kw);font-weight:700}.s{color:var(--str)}.c{color:var(--com)}.d{color:var(--num)}
+
+.work{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #c9c3b4}
+.sw.out{background:#fff;border-color:#244266}
+.sw.gap{background:repeating-linear-gradient(135deg,#fff 0 3px,#f2b8a8 3px 5px)}
+.sw.len{background:#dce8f6}
+.sw.cur{border:2px dashed var(--accent);background:#fff}
+
+.listwin{border:1px solid #9fb2c9;border-radius:10px;overflow:hidden;background:#fdfdf8}
+.listwin .bar{background:var(--navy);color:#fff;padding:6px 12px;font-weight:600;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.listwin .bar small{font-weight:400;opacity:.85}
+.gridwrap{overflow-x:auto;padding:10px 10px 12px}
+.lgrid{display:grid;grid-template-columns:38px repeat(24,22px);gap:2px;width:max-content}
+.lgrid .hd{font-family:var(--mono);font-size:10.5px;color:#8a8f96;text-align:center;line-height:18px}
+.lgrid .hd.mk{color:var(--accent);font-weight:700}
+.lgrid .rl{font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;white-space:nowrap}
+.cell{height:30px;border:1px solid #e3e0d7;border-radius:4px;background:#fff;font:700 16px/28px var(--mono);text-align:center;color:var(--ink);padding:0}
+.cell.gap{background:repeating-linear-gradient(135deg,#fff 0 4px,#f6cfc4 4px 7px);border-color:#e9b3a4}
+.cell.len{background:#dce8f6;border-color:#b9cde6}
+.cell.out{border-color:#244266}
+.cell.over{border-color:#244266;box-shadow:inset 0 0 0 2px #d9a400}
+.cell.cur{outline:2px dashed var(--accent);outline-offset:-2px}
+.cell.now{animation:pop .6s;background:var(--hl)}
+.cell.pick{cursor:pointer}
+.cell.pick:hover{background:#fff4b8}
+.cell.wrong{animation:shake .4s;background:var(--bad-soft)!important;border-color:var(--bad)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.lgrid.picking{cursor:crosshair}
+.pos{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid #9fb2c9;background:#e6ecf4;font-size:13px}
+.pos span{font-family:var(--mono)}
+
+.ask{margin-top:12px;padding:14px 16px;border:2px solid #e2c86a;border-radius:12px;background:#fffbe3}
+.ask p{margin:0}
+.ask .q{font-weight:700;font-size:16px}
+.ask .how{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.say{margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--navy);color:#fff;font-weight:600;font-size:14.5px}
+.say.ok{background:var(--good)}
+.say code{background:rgba(255,255,255,.16);padding:0 5px;border-radius:4px}
+.fb{margin:10px 0 0;padding:10px 14px;border-radius:9px;font-size:14px}
+.fb:empty{display:none}
+.fb.ok{background:var(--good-soft);color:var(--good);font-weight:600}
+.fb.no{background:var(--warn-soft);color:var(--warn)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;color:var(--ink)}
+.opts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
+.opts button.wrongo{background:var(--bad-soft);border-color:#e0a08f;color:var(--bad)}
+.opts button:disabled{cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{min-height:42px;padding:7px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover:not(:disabled){color:#fff;filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.counter{font-size:13px;color:var(--muted);margin-left:auto}
+
+.chiprow{display:flex;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.tipchip{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:3px 11px 3px 4px;border:1px solid #c5d3e3;border-radius:999px;background:#f4f8fc;color:var(--accent);font-size:13px;font-weight:600;line-height:1.5}
+.tipchip::before{content:"?";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+.tipchip:hover{background:var(--accent-soft)}
+.qm{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:5px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;font:700 12px/1 "IBM Plex Sans KR",sans-serif;vertical-align:1px}
+.pop{position:absolute;z-index:60;width:min(420px,calc(100vw - 24px));padding:14px 16px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(22,26,32,.18);font-size:14px;line-height:1.7}
+.pop h5{margin:0 0 6px;font-size:14.5px;color:var(--accent);padding-right:30px}
+.pop p{margin:4px 0}
+.pop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--subtle);color:var(--muted);font-size:15px}
+.pop .ex{font-family:var(--mono);background:var(--subtle);border-radius:6px;padding:6px 10px;margin:6px 0;white-space:pre;overflow-x:auto}
+
+.concept{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 18px;margin-top:22px}
+.concept h3{margin:0 0 8px;font-size:15px}
+.concept table{border-collapse:collapse;width:100%;font-size:14px}
+.concept td{border-top:1px solid #ece9e1;padding:7px 8px;vertical-align:top}
+.concept td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap;color:var(--kw);width:1%}
+.gatenote{margin:22px 0 0;padding:16px 18px;border:2px dashed #c9c3b4;border-radius:14px;color:var(--muted);font-weight:600;text-align:center;background:var(--subtle)}
+.nextbtn{margin-top:18px;min-height:50px;font-size:15.5px;padding:10px 22px}
+
+/* 2단계 */
+.sort{width:100%;border-collapse:collapse;background:var(--surface);border-radius:10px;overflow:hidden;font-size:14px}
+.sort td{padding:8px 10px;border-bottom:1px solid #ece9e1;vertical-align:middle}
+.sort td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.sort td:nth-child(2){color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.seg button{min-height:36px;padding:4px 12px;border:0;background:var(--surface);font-size:13px;font-weight:600;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.sort tr.okr td{background:var(--good-soft)}
+.sort tr.nor td{background:var(--bad-soft)}
+.sort td.res{font-size:12.5px;color:var(--muted)}
+.wrap-t{overflow-x:auto}
+table.info{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);margin-top:12px}
+.info th,.info td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.info th{background:var(--subtle);font-size:12.5px;color:var(--muted)}
+.info td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.info td.grp{background:#f4f8fc;font-weight:700;color:var(--accent);font-family:inherit}
+
+.pstage{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+.pdecl{font-family:var(--mono);font-size:17px;font-weight:700;margin:0 0 14px}
+.pdecl .hlL,.pdecl .hlD{border-radius:4px;padding:0 3px;transition:background .3s}
+.pdecl .hlL.on{background:var(--hl)}
+.pdecl .hlD.on{background:#cfe9da}
+.bytes{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.byte{display:flex;flex-direction:column;align-items:center;gap:4px}
+.byte .bx{display:flex;border:2px solid #244266;border-radius:8px;overflow:hidden;background:#fff}
+.byte .hf{width:44px;height:52px;display:grid;place-items:center;font:700 20px var(--mono);color:#9aa3ad;transition:background .35s,color .35s}
+.byte .hf+.hf{border-left:2px dashed transparent;transition:border-color .35s}
+.bytes.split .byte .hf+.hf{border-left-color:#9fb2c9}
+.bytes:not(.split) .byte .hf{width:44px}
+.byte small{font-size:12px;color:var(--muted);font-weight:600}
+.hf.sign{background:#ece9e1;color:#5b5f66;font-size:16px}
+.hf.dec{background:#cfe9da;color:var(--good)}
+.hf.int{background:#dce8f6;color:var(--accent)}
+.hf.dot{position:relative}
+.hf.dot::before{content:"";position:absolute;left:-6px;bottom:6px;width:9px;height:9px;border-radius:50%;background:var(--bad);z-index:2}
+.braces{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.braces span{padding:3px 10px;border-radius:999px;font-weight:700}
+.b-int{background:#dce8f6;color:var(--accent)}.b-dec{background:#cfe9da;color:var(--good)}.b-sign{background:#ece9e1;color:#5b5f66}
+.pnote{margin-top:14px;min-height:52px;padding:12px 16px;border-radius:10px;background:var(--navy);color:#fff;font-weight:600;font-size:14.5px}
+.pnote code{background:rgba(255,255,255,.16);padding:0 5px;border-radius:4px}
+.dots{display:inline-flex;gap:5px;align-items:center}
+.dots b{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
+.dots b.on{background:var(--accent)}
+.formula{margin-top:14px;padding:12px 16px;border:2px solid #244266;border-radius:12px;background:#fff;font-size:15px;font-weight:700;text-align:center}
+.formula code{font-size:15.5px}
+.explore{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.stepper{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:700}
+.stepper button{width:38px;height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:18px;font-weight:700;color:var(--accent)}
+.stepper output{min-width:28px;text-align:center;font-size:18px}
+.maxv{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent)}
+.answerin{font-family:var(--mono);font-size:18px;height:44px;width:90px;border:2px solid #d9a400;border-radius:8px;background:#fffef0;text-align:center}
+
+/* 3~9단계 */
+.qitem{margin-top:18px;padding-top:4px}
+.qitem+.qitem{border-top:1px dashed #d6d1c4;padding-top:18px}
+.qh{margin:0 0 8px;font-size:14.5px;color:var(--accent)}
+.qh span{display:inline-block;margin-right:8px;padding:1px 9px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px}
+.reveal{margin-top:10px;display:grid;gap:10px}
+.reveal .say{margin-top:0}
+.ansrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ansrow input{font-family:var(--mono);font-size:18px;height:44px;width:150px;border:2px solid #d9a400;border-radius:8px;background:#fffef0;text-align:center;text-transform:uppercase}
+.lbox{border:1px solid #9fb2c9;border-radius:10px;overflow:hidden;background:#fdfdf8}
+.lbox .lbar{background:var(--navy);color:#fff;padding:5px 12px;font-weight:600;font-size:12.5px}
+.lbody{padding:8px 12px 10px;overflow-x:auto}
+.lline{font-family:var(--mono);font-size:15px;line-height:1.65;white-space:pre;min-height:1.65em}
+.lline.rul{color:#b3b8bf;line-height:1.25;min-height:0;font-size:15px}
+.map .f.none{opacity:.55;border-style:dashed}
+.lline.new{background:#fff4b8;border-radius:3px}
+.uline{height:0;border-top:2px solid #39414c;margin:9px 0;width:100%;min-width:300px}
+.lnote{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.src{max-height:none}
+.dec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.digits{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.digits b{width:34px;height:44px;display:grid;place-items:center;border:2px solid #244266;border-radius:7px;background:#fff;font:700 20px var(--mono);transition:all .4s}
+.digits b.pt{width:22px;border-color:var(--bad);color:var(--bad)}
+.digits b.pt.drop{opacity:.15;transform:translateY(14px) scale(.6)}
+.digits b.dd{background:#cfe9da}
+.digits .big{margin-left:12px;font:700 26px var(--mono);color:var(--bad)}
+.dlabel{margin:10px 0 0;padding:10px 14px;border-radius:9px;background:#eef3f9;font-size:14px;font-weight:600;min-height:46px}
+.cn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.cn .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.cn .row>small{width:72px;font-size:12px;color:var(--muted);font-weight:600}
+.cn .t{width:34px;height:42px;display:grid;place-items:center;border:1px solid #c9c3b4;border-radius:7px;background:#fff;font:700 19px var(--mono);transition:all .35s}
+.cn .t.go{background:#dce8f6;border-color:var(--accent);color:var(--accent)}
+.cn .t.cut{background:var(--bad-soft);border-color:#e0a08f;color:var(--bad);text-decoration:line-through}
+.cn .t.no{opacity:.3}
+.cn .bx{width:38px;height:46px;display:grid;place-items:center;border:2px solid #244266;border-radius:7px;background:#fff;font:700 20px var(--mono);transition:all .35s}
+.cn .bx.fill{background:#dce8f6;color:var(--accent)}
+.cn .bx.zero{background:#fdf2d4;color:var(--warn)}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:6px 4px;align-items:center}
+.map h6{margin:0;font-size:12px;color:var(--muted)}
+.map .f{font-family:var(--mono);font-size:13.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfaf6;transition:all .35s;overflow-wrap:anywhere}
+.map .f small{display:block;font-size:12px;color:var(--muted)}
+.map .f.lit{border-color:var(--c);background:var(--cb);color:var(--ink)}
+.map .f.skip{opacity:.4;text-decoration:line-through}
+.map .ar{text-align:center;color:#c9c3b4;font-weight:700;transition:color .35s}
+.map .ar.lit{color:var(--c)}
+.dbt{border-collapse:collapse;font-family:var(--mono);font-size:13px;background:#fff;width:100%}
+.dbt th{font-family:"IBM Plex Sans KR",sans-serif;font-size:11.5px;color:var(--muted);background:var(--subtle);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.dbt td{padding:6px 8px;border-bottom:1px solid #ece9e1;white-space:nowrap}
+.dbt .key{background:#fbf1cf}
+.errbox{border:2px solid var(--bad);border-radius:10px;background:var(--bad-soft);padding:10px 14px;font-size:14px;color:#7c2412;font-weight:600}
+.ctabs .crow{display:flex;gap:6px;margin-bottom:-1px;flex-wrap:wrap}
+.ctabs .crow button{padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--subtle);font-size:13.5px;font-weight:600;color:var(--muted);min-height:40px}
+.ctabs .crow button[aria-selected="true"]{background:#fff;color:var(--ink)}
+.ctabs .cbody{padding:12px;border:1px solid var(--line);border-radius:0 10px 10px 10px;background:#fff}
+.copyrow{display:flex;justify-content:flex-end;margin-bottom:8px}
+.fullsrc{max-height:560px;overflow:auto;font-size:13.5px}
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:18px 14px 60px;gap:16px}
+  .rail{position:static}
+  .rail ol{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail li{flex:none}
+  .rail button{white-space:nowrap}
+  .rail p{display:none}
+  .work{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .step{padding:20px 16px 24px;border-radius:14px}
+  .panel{padding:16px 12px}
+  .topbar{padding:10px 14px}
+  .byte .hf{width:36px;height:46px;font-size:17px}
+  .sort td{display:block;border:0;padding:4px 10px}
+  .sort tr{display:block;border-bottom:1px solid #ece9e1;padding:6px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">BC405</div>
+    <div>
+      <h1>WRITE 복습 랩</h1>
+      <p>Unit 1 · YG00_022 소스를 한 문장씩 실행하며 출력 위치와 타입을 확인합니다</p>
+    </div>
+  </div>
+  <div class="tools">
+    <span class="badge">BC405 Unit 1</span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="단계 목록">
+    <h2>단계</h2>
+    <ol id="rail"></ol>
+    <p>앞 단계를 끝내면 다음 단계가 열립니다.</p>
+  </nav>
+
+  <main>
+    <!-- 1단계 -->
+    <section class="step" id="s1">
+      <span class="tag">1단계 · WRITE 위치</span>
+      <h2>글자는 몇 번째 줄, 몇 번째 칸에 출력될까요?</h2>
+      <p class="lead">WRITE 문장 11개를 위에서부터 하나씩 실행합니다. 질문이 있는 문장에서는 출력될 위치를 먼저 예측하고, 목록 화면 눈금판에서 그 칸을 눌러 답합니다.</p>
+
+      <div class="panel">
+        <h3 class="ptitle"><i>1</i>한 문장씩 실행하기</h3>
+        <div class="guide">
+          <p><b>무엇을 보나요</b> · 왼쪽은 소스, 오른쪽은 실행 결과인 목록 화면(List)입니다. 노란 줄이 지금 실행할 문장입니다.</p>
+          <p><b>어떻게 하나요</b> · 질문이 나오면 눈금판의 칸을 눌러 답하고, 맞히면 <b>다음 문장 실행</b>을 누릅니다.</p>
+        </div>
+        <div class="chiprow">
+          <button class="tipchip" data-tip="list" type="button">목록 화면의 줄과 칸</button>
+          <button class="tipchip" data-tip="cursor" type="button">점선 칸은 무엇인가요</button>
+        </div>
+        <div class="work">
+          <pre class="code" id="src1" aria-label="실행할 소스"></pre>
+          <div>
+            <div class="legend">
+              <span><i class="sw out"></i>출력된 글자</span>
+              <span><i class="sw gap"></i>GAP</span>
+              <span><i class="sw len"></i>출력 길이로 잡힌 자리</span>
+              <span><i class="sw cur"></i>현재 위치</span>
+            </div>
+            <div class="listwin">
+              <div class="bar">YG00_022 · 목록 화면 <small>줄 1~4 · 칸 1~24</small></div>
+              <div class="gridwrap"><div class="lgrid" id="grid"></div></div>
+              <div class="pos" id="pos"></div>
+            </div>
+          </div>
+        </div>
+        <div id="askbox"></div>
+        <div class="btns">
+          <button class="btn" id="reset1" type="button">처음부터</button>
+          <button class="btn pri" id="next1" type="button">다음 문장 실행 ▶</button>
+          <span class="counter" id="count1"></span>
+        </div>
+      </div>
+
+      <div id="sum1" hidden>
+        <div class="concept">
+          <h3>핵심 정리 · WRITE 위치 규칙</h3>
+          <table>
+            <tr><td>WRITE 'B'.</td><td>앞 출력 바로 다음 칸을 GAP(빈 칸 한 개)으로 두고 그다음 칸에 출력합니다. 줄의 처음에서는 GAP이 없습니다.</td></tr>
+            <tr><td>NEW-LINE.</td><td>출력 없이 현재 위치만 다음 줄 1번째 칸으로 옮깁니다.</td></tr>
+            <tr><td>WRITE / 'E'.</td><td>줄을 바꾼 뒤 1번째 칸에 출력합니다.</td></tr>
+            <tr><td>WRITE AT 20 'F'.</td><td>20번째 칸부터 출력합니다. GAP을 계산하지 않습니다.</td></tr>
+            <tr><td>WRITE (20) 'G'.</td><td>출력 길이를 20칸으로 잡습니다. 다음 출력은 21번째 칸(GAP) 뒤부터입니다.</td></tr>
+            <tr><td>WRITE AT 2 'I'.</td><td>순서대로 출력하다가도 AT으로 이미 지나간 앞쪽 칸에 다시 출력할 수 있습니다.</td></tr>
+          </table>
+        </div>
+        <button class="btn pri nextbtn" data-go="2" type="button">2단계 · 표준 타입으로 ▶</button>
+      </div>
+      <p class="gatenote" id="gate1">11개 문장을 모두 실행하면 핵심 정리와 2단계 버튼이 나타납니다.</p>
+    </section>
+
+    <!-- 2단계 -->
+    <section class="step" id="s2" hidden>
+      <span class="tag">2단계 · 표준 타입</span>
+      <h2>LENGTH를 적는 타입과 적지 않는 타입</h2>
+      <p class="lead">ABAP 표준 타입은 타입 이름만으로 길이가 정해지는 <b>완성형</b>과, 선언할 때 LENGTH로 길이를 정하는 <b>미완성형</b>으로 나눕니다.</p>
+
+      <div class="panel">
+        <h3 class="ptitle"><i>1</i>선언문 읽기</h3>
+        <pre class="code" id="src2"></pre>
+      </div>
+
+      <div class="panel">
+        <h3 class="ptitle"><i>2</i>완성형과 미완성형으로 나누기</h3>
+        <div class="guide"><p>타입마다 <b>완성형</b> 또는 <b>미완성형</b>을 고른 뒤 <b>확인</b>을 누르세요. 위 선언문에서 LENGTH가 붙어 있는지 보면 알 수 있습니다.</p></div>
+        <div class="chiprow"><button class="tipchip" data-tip="nolen" type="button">LENGTH를 안 적으면 어떻게 되나요</button></div>
+        <div class="wrap-t"><table class="sort" id="sort"></table></div>
+        <div class="btns"><button class="btn pri" id="chk2" type="button">확인</button></div>
+        <p class="fb" id="fb2"></p>
+        <div id="info2" hidden>
+          <div class="wrap-t"><table class="info">
+            <tr><th>타입</th><th>뜻</th><th>길이</th></tr>
+            <tr><td class="grp" colspan="3">완성형 · 타입 이름만 적습니다</td></tr>
+            <tr><td>STRING</td><td>문자열</td><td>들어 있는 글자 수만큼 길이가 자동으로 바뀝니다</td></tr>
+            <tr><td>I</td><td>정수</td><td>4 Byte · −2,147,483,648 ~ 2,147,483,647</td></tr>
+            <tr><td>D</td><td>날짜</td><td>8자리 · YYYYMMDD (예 20261201)</td></tr>
+            <tr><td>T</td><td>시간</td><td>6자리 · HHMMSS (예 091122)</td></tr>
+            <tr><td class="grp" colspan="3">미완성형 · LENGTH로 길이를 정합니다</td></tr>
+            <tr><td>C LENGTH 5</td><td>문자</td><td>글자 5자리</td></tr>
+            <tr><td>N LENGTH 5</td><td>숫자형 문자</td><td>숫자 0~9만 5자리</td></tr>
+            <tr><td>P LENGTH 3</td><td>Packed 숫자</td><td><b>3 Byte</b> · 숫자는 5자리 (아래 3번에서 계산합니다)</td></tr>
+          </table></div>
+        </div>
+      </div>
+
+      <p class="gatenote" id="gate2a">2번을 확인하면 P 타입 계산 과정이 나타납니다.</p>
+
+      <div class="panel" id="p3" hidden>
+        <h3 class="ptitle"><i>3</i>P LENGTH 3 DECIMALS 2 계산 과정</h3>
+        <div class="guide">
+          <p><b>무엇을 보나요</b> · LENGTH 3이 어떻게 "정수 3자리, 소수 2자리"가 되는지 Byte 상자로 봅니다.</p>
+          <p><b>어떻게 하나요</b> · <b>다음 ▶</b>을 눌러 다섯 단계를 차례로 봅니다.</p>
+        </div>
+        <div class="pstage">
+          <p class="pdecl">DATA GV_DEC3_2 TYPE P <span class="hlL" id="hlL">LENGTH 3</span> <span class="hlD" id="hlD">DECIMALS 2</span>.</p>
+          <div class="bytes" id="bytes"></div>
+          <div class="braces" id="braces"></div>
+          <div class="pnote" id="pnote"></div>
+          <div class="btns">
+            <button class="btn" id="pprev" type="button">◀ 이전</button>
+            <button class="btn pri" id="pnext" type="button">다음 ▶</button>
+            <span class="dots" id="pdots"></span>
+          </div>
+          <div class="formula" id="formula" hidden>숫자 자리 수 = <code>LENGTH × 2 − 1</code> &nbsp;·&nbsp; 정수 자리 수 = 숫자 자리 수 − <code>DECIMALS</code></div>
+        </div>
+      </div>
+
+      <p class="gatenote" id="gate2b" hidden>3번의 다섯 단계를 끝까지 보면 직접 바꿔 보기가 나타납니다.</p>
+
+      <div class="panel" id="p4" hidden>
+        <h3 class="ptitle"><i>4</i>직접 바꿔 보기</h3>
+        <div class="guide"><p>LENGTH와 DECIMALS를 바꾸면 Byte 상자와 넣을 수 있는 가장 큰 값이 바로 바뀝니다. 공식이 맞는지 눈으로 확인해 보세요.</p></div>
+        <div class="pstage">
+          <div class="explore">
+            <span class="stepper">LENGTH <button type="button" data-d="L-" aria-label="LENGTH 줄이기">−</button><output id="eL">3</output><button type="button" data-d="L+" aria-label="LENGTH 늘리기">+</button></span>
+            <span class="stepper">DECIMALS <button type="button" data-d="D-" aria-label="DECIMALS 줄이기">−</button><output id="eD">2</output><button type="button" data-d="D+" aria-label="DECIMALS 늘리기">+</button></span>
+          </div>
+          <p class="pdecl" id="edecl"></p>
+          <div class="bytes split" id="ebytes"></div>
+          <div class="braces" id="ebraces"></div>
+          <p style="margin:12px 0 0">넣을 수 있는 가장 큰 값 <span class="maxv" id="emax"></span></p>
+        </div>
+        <div class="ask">
+          <p class="q">DATA GV_AMT TYPE P LENGTH 5 DECIMALS 2. 로 선언했습니다. 정수는 몇 자리까지 넣을 수 있을까요?</p>
+          <div class="btns"><input class="answerin" id="pans" inputmode="numeric" aria-label="정수 자리 수"><span>자리</span><button class="btn pri" id="pchk" type="button">확인</button></div>
+          <p class="fb" id="pfb"></p>
+        </div>
+      </div>
+
+      <div id="sum2" hidden>
+        <div class="concept">
+          <h3>핵심 정리 · 표준 타입</h3>
+          <table>
+            <tr><td>STRING I D T</td><td>완성형입니다. 타입 이름만 적으면 길이가 정해집니다.</td></tr>
+            <tr><td>C N</td><td>미완성형입니다. LENGTH n은 글자(숫자) n자리입니다.</td></tr>
+            <tr><td>P</td><td>미완성형입니다. LENGTH n은 <b>n Byte</b>이고, 숫자는 n × 2 − 1자리입니다. 그중 DECIMALS만큼이 소수입니다.</td></tr>
+          </table>
+        </div>
+        <button class="btn pri nextbtn" data-go="3" type="button">3단계 · 변수와 문자 리터럴로 ▶</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 단계 목록 ---------- */
+const STEPS = ['WRITE 위치','표준 타입','변수와 문자 리터럴','출력 모양','TYPE과 LIKE','CURRENCY','C · N 변환','SELECT SINGLE INTO','마무리'];
+const done = {};
+let open = 1, cur = 1;
+function rail(){
+  $('#rail').innerHTML = STEPS.map((t,i)=>{
+    const n=i+1, dis = n>open, cls = done[n]?'done':'';
+    return `<li><button type="button" data-step="${n}" class="${cls}" ${dis?'disabled':''} aria-current="${n===cur}"><span class="n">${n}</span>${esc(t)}</button></li>`;
+  }).join('');
+}
+function go(n){
+  if(n>9||n>open) return;
+  cur=n; for(let i=1;i<=9;i++){const el=document.getElementById('s'+i); if(el) el.hidden=i!==n;}
+  if(n===9){done[9]=true;} rail();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('button[data-step]'); if(b) go(+b.dataset.step);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){open=Math.max(open,+b.dataset.go); go(+b.dataset.go);}});
+
+/* ---------- ? 팝업 ---------- */
+const TIPS = {
+  list:['목록 화면의 줄과 칸','<p>WRITE로 출력한 결과 화면을 목록 화면(List)이라고 합니다.</p><p>목록 화면에서는 글자 하나가 칸 하나를 차지합니다. 칸 번호는 왼쪽부터 1, 2, 3 … 이고, 줄 번호는 위에서부터 1, 2, 3 … 입니다.</p>'],
+  cursor:['점선 칸 · 현재 위치','<p>점선으로 표시한 칸은 <b>마지막 출력이 끝난 바로 다음 칸</b>입니다.</p><p>WRITE를 이어서 쓰면 이 칸을 GAP으로 비워 두고 그다음 칸에 출력합니다. 줄의 처음(1번째 칸)일 때는 GAP 없이 바로 출력합니다.</p>'],
+  gap:['GAP','<p>WRITE를 이어서 쓰면 앞 출력과 다음 출력 사이에 빈 칸 한 개가 자동으로 생깁니다. 이 빈 칸을 GAP이라고 합니다.</p><div class="ex">WRITE \'A\'.\nWRITE \'B\'.\n→ A B   (A 1번째, GAP 2번째, B 3번째)</div><p>줄의 처음에 출력할 때와 AT으로 위치를 정한 출력에는 GAP이 생기지 않습니다.</p>'],
+  newline:['NEW-LINE과 /','<p><b>NEW-LINE.</b> 은 줄만 바꾸는 문장입니다. 출력은 하지 않습니다.</p><p><b>WRITE / \'E\'.</b> 의 / 는 WRITE 안에서 줄을 바꾼 뒤 바로 출력합니다.</p><p>지금 줄에 아직 아무것도 출력하지 않았다면 NEW-LINE은 줄을 더 바꾸지 않습니다.</p>'],
+  at:['AT 위치','<p><b>AT 20</b> 은 20번째 칸부터 출력하라는 위치 지정입니다.</p><p>위치를 직접 정했기 때문에 GAP을 계산하지 않습니다. 20 대신 변수를 쓸 수도 있습니다.</p>'],
+  len:['출력 길이 (20)','<p><b>WRITE (20) \'G\'.</b> 의 (20)은 출력 길이입니다. G는 한 글자지만 20칸을 차지하고, 남는 19칸은 빈 칸으로 출력됩니다.</p><p>그래서 다음 WRITE는 21번째 칸을 GAP으로 두고 22번째 칸부터 출력합니다.</p><div class="ex">WRITE AT 5(10) \'X\'.  → 5번째 칸부터 10칸</div>'],
+  back:['앞쪽 칸에 다시 출력','<p>WRITE는 보통 순서대로 오른쪽으로 이어 출력합니다. 하지만 AT으로 칸을 지정하면 이미 지나간 앞쪽 칸에도 다시 출력할 수 있습니다.</p><p>그 자리에 이미 출력된 글자가 있으면 새 글자로 덮어씁니다. 이번 예제의 2번째 칸은 G의 출력 길이로 잡힌 빈 자리라서, I가 G 바로 옆에 붙어 보입니다.</p>'],
+  nolen:['LENGTH를 생략하면','<p>C, N은 LENGTH를 생략하면 1자리가 되고, P는 8 Byte가 됩니다.</p><p>대부분 원하는 길이가 따로 있기 때문에 C, N, P는 LENGTH를 적어서 선언합니다.</p>'],
+  byte:['Byte와 반 Byte','<p>Byte는 메모리 크기의 단위입니다.</p><p>P 타입은 숫자 한 자리를 반 Byte에 저장합니다. 그래서 1 Byte에 숫자 2개가 들어갑니다. 이런 저장 방식을 Packed(압축) 숫자라고 부릅니다.</p>'],
+  sign:['부호 자리','<p>P 타입은 마지막 반 Byte에 + 또는 − 부호를 저장합니다. 이 자리에는 숫자를 넣을 수 없습니다.</p><p>그래서 숫자 자리 수는 LENGTH × 2 에서 1을 뺍니다.</p>']
+};
+let popEl=null;
+function closePop(){ if(popEl){popEl.remove(); popEl=null;} }
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tip]');
+  if(t){ e.stopPropagation(); const k=t.dataset.tip, d=TIPS[k]; closePop();
+    popEl=document.createElement('div'); popEl.className='pop'; popEl.setAttribute('role','dialog');
+    popEl.innerHTML=`<button class="x" type="button" aria-label="닫기">✕</button><h5>${d[0]}</h5>${d[1]}`;
+    document.body.appendChild(popEl);
+    const r=t.getBoundingClientRect(), w=popEl.offsetWidth;
+    popEl.style.left=Math.max(12,Math.min(r.left+scrollX, scrollX+innerWidth-w-12))+'px';
+    popEl.style.top=(r.bottom+scrollY+8)+'px';
+    return; }
+  if(popEl && (e.target.closest('.x') || !e.target.closest('.pop'))) closePop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
+
+/* ---------- 1단계 · WRITE 위치 ---------- */
+const S1 = [
+  {c:"WRITE 'A'.", w:'A',
+   say:"A는 1번째 줄 1번째 칸에 출력됩니다. 줄의 처음이라 GAP이 없습니다. 점선 칸(2번째)이 현재 위치입니다."},
+  {c:"WRITE 'B'.", w:'B', ask:[1,3],
+   q:"A가 1번째 줄 1번째 칸에 출력된 상태입니다. WRITE 'B'. 가 실행되면 B는 몇 번째 줄 몇 번째 칸에 출력될까요?",
+   hint:{'1,2':"A 바로 옆 칸이 아닙니다. WRITE를 이어서 쓰면 사이에 빈 칸 하나가 생깁니다."},
+   say:"2번째 칸은 GAP으로 비워 두고, B는 3번째 칸에 출력됩니다.", tips:['gap']},
+  {c:"WRITE 'C'.", w:'C', ask:[1,5],
+   q:"지금 1번째 줄에 A, B가 출력되어 있습니다. WRITE 'C'. 가 실행되면 C는 몇 번째 칸에 출력될까요?",
+   hint:{'1,4':"B 바로 옆이 아닙니다. B와 C 사이에도 GAP이 생깁니다."},
+   say:"4번째 칸이 GAP, C는 5번째 칸입니다. A · B · C 사이마다 GAP이 하나씩 있습니다.", tips:['gap']},
+  {c:"NEW-LINE.", nl:true,
+   say:"출력은 없습니다. 현재 위치만 2번째 줄 1번째 칸으로 옮겨집니다.", tips:['newline']},
+  {c:"WRITE 'D'.", w:'D', ask:[2,1],
+   q:"NEW-LINE. 다음에 WRITE 'D'. 가 실행됩니다. D는 몇 번째 줄 몇 번째 칸에 출력될까요?",
+   hint:{'2,2':"줄의 처음에서는 GAP이 생기지 않습니다."},
+   say:"D는 2번째 줄 1번째 칸에 출력됩니다. 줄의 처음이라 GAP 없이 바로 출력됩니다."},
+  {c:"WRITE / 'E'.", w:'E', slash:true, ask:[3,1],
+   q:"2번째 줄에 D가 출력된 상태입니다. WRITE / 'E'. 가 실행되면 E는 몇 번째 줄 몇 번째 칸에 출력될까요?",
+   hint:{'2,3':"/ 가 붙어 있습니다. / 는 같은 줄에 이어 쓰라는 뜻이 아닙니다."},
+   say:"E는 3번째 줄 1번째 칸에 출력됩니다.",
+   mcq:{q:"/ 는 무슨 역할일까요?",o:["줄을 바꾼 뒤 출력합니다","빈 줄을 하나 출력합니다","나누기 계산을 합니다"],a:0,
+        ok:"정답입니다! / 는 줄을 바꾼 뒤 출력합니다. NEW-LINE. 과 WRITE를 한 문장으로 쓴 것과 같습니다."}, tips:['newline']},
+  {c:"WRITE AT 20 'F'.", w:'F', at:20, ask:[3,20],
+   q:"3번째 줄 1번째 칸에 E가 출력된 상태입니다. WRITE AT 20 'F'. 가 실행되면 F는 몇 번째 칸에 출력될까요?",
+   hint:{'3,3':"AT 20이 붙어 있습니다. 숫자 20을 다시 보세요.",'3,22':"AT 20은 20칸을 띄우라는 뜻이 아닙니다.",'3,21':"AT 20은 20칸을 띄우라는 뜻이 아닙니다."},
+   say:"F는 3번째 줄 20번째 칸에 출력됩니다.",
+   mcq:{q:"AT 20은 무슨 역할일까요?",o:["20번째 칸부터 출력합니다","20칸을 띄우고 출력합니다","20글자 길이로 출력합니다"],a:0,
+        ok:"정답입니다! AT은 출력 위치를 정하는 말이고, 20은 칸 번호입니다. 위치를 직접 정했으니 GAP은 계산하지 않습니다."}, tips:['at']},
+  {c:"NEW-LINE.", nl:true, say:"현재 위치가 4번째 줄 1번째 칸으로 옮겨집니다."},
+  {c:"WRITE (20) 'G'.", w:'G', len:20,
+   say:"G는 4번째 줄 1번째 칸에 출력됩니다. (20) 때문에 1~20번째 칸이 모두 G의 자리로 잡힙니다. 파란 칸은 화면에서는 빈 칸으로 보입니다.", tips:['len']},
+  {c:"WRITE      'H'.", w:'H', ask:[4,22],
+   q:"WRITE (20) 'G'. 다음에 WRITE 'H'. 가 실행됩니다. H는 몇 번째 칸에 출력될까요?",
+   hint:{'4,3':"G는 한 글자지만 차지한 칸은 한 칸이 아닙니다. 파란 칸을 보세요.",'4,21':"G의 자리는 20번째 칸에서 끝납니다. 그다음 칸은 GAP입니다."},
+   say:"G의 자리가 20번째 칸까지라서 21번째 칸이 GAP, H는 22번째 칸에 출력됩니다.",
+   mcq:{q:"H가 22번째 칸까지 밀려난 원인은 어디에 있을까요?",o:["WRITE (20) 'G'. 의 (20)","WRITE AT 20 'F'. 의 AT 20","NEW-LINE."],a:0,
+        ok:"정답입니다! (20)이 G의 출력 길이를 20칸으로 잡았기 때문입니다."}, tips:['len','gap']},
+  {c:"WRITE AT 2 'I'.", w:'I', at:2, ask:[4,2],
+   q:"4번째 줄에 G와 H가 출력되어 현재 위치는 23번째 칸입니다. WRITE AT 2 'I'. 가 실행되면 I는 몇 번째 줄 몇 번째 칸에 출력될까요?",
+   hint:{'4,24':"AT 2는 23번째 칸 뒤에 이어 쓰라는 뜻이 아닙니다.",'5,2':"AT은 줄을 바꾸지 않습니다. 같은 줄의 칸 번호입니다."},
+   say:"I는 4번째 줄 2번째 칸에 출력됩니다. 오른쪽으로 순서대로 출력하다가도 AT으로 앞쪽 칸에 다시 출력할 수 있습니다.", tips:['back','at']}
+];
+const ROWS=4, COLS=24;
+let L1, idx, phase, tries, lastCells;
+function hl(c){
+  return esc(c).replace(/&#39;[^&]*&#39;/g,m=>`<span class="s">${m}</span>`)
+    .replace(/\b(WRITE|NEW-LINE|AT)\b/g,'<span class="k">$1</span>');
+}
+function reset1(){
+  L1={cells:{},row:1,col:1,empty:true}; idx=0; phase='run'; tries=0; lastCells=[];
+  $('#askbox').innerHTML=''; $('#next1').disabled=false; draw1(); src1();
+}
+function src1(){
+  $('#src1').innerHTML=S1.map((s,i)=>`<span class="ln ${i===idx?'cur':''} ${i<idx?'past':''}">${hl(s.c)}</span>`).join('');
+}
+function key(r,c){return r+','+c;}
+function draw1(pick){
+  let h='<span></span>';
+  for(let c=1;c<=COLS;c++) h+=`<span class="hd ${c===L1.col&&!L1.done?'mk':''}">${c}</span>`;
+  for(let r=1;r<=ROWS;r++){
+    h+=`<span class="rl">${r}줄</span>`;
+    for(let c=1;c<=COLS;c++){
+      const v=L1.cells[key(r,c)]||{}, cls=['cell'];
+      if(v.t) cls.push(v.t);
+      if(lastCells.includes(key(r,c))) cls.push('now');
+      if(!L1.done && r===L1.row && c===L1.col) cls.push('cur');
+      if(pick) cls.push('pick');
+      h+=`<button type="button" class="${cls.join(' ')}" data-r="${r}" data-c="${c}" ${pick?'':'tabindex="-1"'} aria-label="${r}번째 줄 ${c}번째 칸">${esc(v.ch||'')}</button>`;
+    }
+  }
+  $('#grid').innerHTML=h; $('#grid').classList.toggle('picking',!!pick);
+  $('#pos').innerHTML=L1.done?'<span>11개 문장 실행 끝</span>':`<span>현재 위치</span><span><b>${L1.row}</b>번째 줄 <b>${L1.col}</b>번째 칸</span>`;
+  $('#count1').textContent=`${Math.min(idx,S1.length)} / ${S1.length} 문장 실행`;
+}
+function exec(s){
+  lastCells=[];
+  if(s.nl){ if(!L1.empty){L1.row++;L1.col=1;L1.empty=true;} return; }
+  if(s.slash){L1.row++;L1.col=1;L1.empty=true;}
+  let start;
+  if(s.at) start=s.at;
+  else if(L1.empty) start=L1.col;
+  else { const g=key(L1.row,L1.col); if(!L1.cells[g]) L1.cells[g]={t:'gap'}; start=L1.col+1; }
+  const k0=key(L1.row,start), prev=L1.cells[k0];
+  L1.cells[k0]={ch:s.w,t:(prev&&prev.t==='len')?'over':'out'}; lastCells.push(k0);
+  for(let i=1;i<(s.len||1);i++){const k=key(L1.row,start+i); if(!L1.cells[k]) L1.cells[k]={t:'len'}; lastCells.push(k);}
+  L1.col=start+(s.len||1); L1.empty=false;
+}
+function finish(){
+  L1.done=true; phase='end'; draw1(); src1();
+  $('#next1').disabled=true; $('#next1').textContent='실행 끝';
+  $('#sum1').hidden=false; $('#gate1').hidden=true; done[1]=true; open=Math.max(open,2); rail();
+}
+function advance(){
+  const s=S1[idx]; if(!s){finish(); return;}
+  tries=0;
+  if(s.ask){
+    phase='ask'; $('#next1').disabled=true;
+    $('#askbox').innerHTML=`<div class="ask"><p class="q">${esc(s.q)}</p><p class="how">눈금판에서 출력될 칸을 누르세요.</p><p class="fb" id="fb1"></p><div class="btns" id="reveal" hidden><button class="btn" id="showans" type="button">정답 보기</button></div></div>`;
+    draw1(true);
+  } else { exec(s); explain(s,false); after(s); }
+}
+function explain(s, wasAsk){
+  const chips=(s.tips||[]).map(k=>`<button class="tipchip" data-tip="${k}" type="button">${TIPS[k][0]}</button>`).join('');
+  let h=`<div class="say ${wasAsk?'ok':''}">${wasAsk?'정답입니다! ':''}<code>${esc(s.c.replace(/\s+/g,' '))}</code> ${esc(s.say)}</div>`;
+  if(s.mcq) h+=`<div class="ask" id="mcq"><p class="q">${esc(s.mcq.q)}</p><div class="opts">${s.mcq.o.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join('')}</div><p class="fb" id="fbm"></p></div>`;
+  if(chips) h+=`<div class="chiprow">${chips}</div>`;
+  $('#askbox').innerHTML=h;
+}
+function after(s){
+  idx++; src1(); draw1();
+  if(s.mcq){ phase='mcq'; $('#next1').disabled=true; return; }
+  if(idx>=S1.length){ finish(); return; }
+  phase='run'; $('#next1').disabled=false;
+}
+$('#next1').addEventListener('click',()=>{ if(phase==='run') advance(); });
+$('#grid').addEventListener('click',e=>{
+  const b=e.target.closest('.cell'); if(!b||phase!=='ask') return;
+  const s=S1[idx], r=+b.dataset.r, c=+b.dataset.c;
+  if(r===s.ask[0]&&c===s.ask[1]){ exec(s); explain(s,true); after(s); return; }
+  tries++; b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+  const fb=$('#fb1'); fb.className='fb no';
+  fb.textContent=(s.hint&&s.hint[key(r,c)])||`${r}번째 줄 ${c}번째 칸이 아닙니다. 현재 위치(점선 칸)에서 다시 생각해 보세요.`;
+  if(tries>=2) $('#reveal').hidden=false;
+});
+$('#askbox').addEventListener('click',e=>{
+  if(e.target.id==='showans'){ const s=S1[idx]; exec(s); explain(s,false); after(s); return; }
+  const o=e.target.closest('[data-o]'); if(!o) return;
+  const s=S1[idx-1], i=+o.dataset.o, fb=$('#fbm');
+  if(i===s.mcq.a){ o.classList.add('right'); document.querySelectorAll('#mcq [data-o]').forEach(x=>x.disabled=true);
+    fb.className='fb ok'; fb.textContent=s.mcq.ok;
+    if(idx>=S1.length) finish(); else { phase='run'; $('#next1').disabled=false; }
+  } else { o.classList.add('wrongo'); fb.className='fb no'; fb.textContent='다시 생각해 보세요. 문장에 붙은 기호와 숫자를 보세요.'; }
+});
+$('#reset1').addEventListener('click',()=>{ $('#next1').textContent='다음 문장 실행 ▶'; $('#sum1').hidden=true; $('#gate1').hidden=false; reset1(); });
+reset1();
+
+/* ---------- 2단계 · 표준 타입 ---------- */
+$('#src2').innerHTML=[
+ ['* 완성형 표준 타입','c'],
+ ['DATA GV_STR  TYPE STRING. " 문자열'],
+ ['DATA GV_INT  TYPE I.      " 정수'],
+ ['DATA GV_DATE TYPE D.      " 날짜'],
+ ['DATA GV_TIME TYPE T.      " 시간'],
+ [''],
+ ['* 미완성 표준 타입 ( LENGTH 를 적어야 하는 타입 )','c'],
+ ['DATA GV_CHAR5  TYPE C LENGTH 5. " 문자 5자리'],
+ ['DATA GV_NUMC5  TYPE N LENGTH 5. " 숫자형 문자 5자리'],
+ ['DATA GV_DEC3_2 TYPE P LENGTH 3 DECIMALS 2. " 정수 3자리, 소수 2자리']
+].map(([t,c])=>{
+  if(c) return `<span class="c">${esc(t)}</span>`;
+  const [code,com]=t.split('"');
+  return esc(code).replace(/\b(DATA|TYPE|LENGTH|DECIMALS)\b/g,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="d">$1</span>')+(com!==undefined?`<span class="c">"${esc(com)}</span>`:'');
+}).join('\n');
+
+const TYPES=[['STRING','문자열',0],['I','정수',0],['D','날짜',0],['T','시간',0],['C','문자',1],['N','숫자형 문자',1],['P','Packed 숫자',1]];
+const pick2={};
+function drawSort(res){
+  $('#sort').innerHTML=TYPES.map(([t,d,a],i)=>{
+    const r=res?(pick2[i]===a?'okr':'nor'):'';
+    return `<tr class="${r}"><td>TYPE ${t}</td><td>${d}</td><td><span class="seg"><button type="button" data-i="${i}" data-v="0" aria-pressed="${pick2[i]===0}">완성형</button><button type="button" data-i="${i}" data-v="1" aria-pressed="${pick2[i]===1}">미완성형</button></span></td></tr>`;
+  }).join('');
+}
+drawSort();
+$('#sort').addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(!b) return; pick2[b.dataset.i]=+b.dataset.v; drawSort();});
+$('#chk2').addEventListener('click',()=>{
+  const fb=$('#fb2');
+  if(Object.keys(pick2).length<TYPES.length){fb.className='fb no'; fb.textContent='7개 타입을 모두 고른 뒤 확인을 누르세요.'; return;}
+  const wrong=TYPES.filter(([,,a],i)=>pick2[i]!==a).length; drawSort(true);
+  if(wrong){fb.className='fb no'; fb.textContent=`${wrong}개가 다릅니다. 빨간 줄을 다시 골라 보세요. 선언문에 LENGTH가 붙어 있는지 확인하면 됩니다.`; return;}
+  fb.className='fb ok'; fb.textContent='정답입니다! STRING · I · D · T는 완성형, C · N · P는 미완성형입니다.';
+  $('#info2').hidden=false; $('#p3').hidden=false; $('#gate2a').hidden=true; $('#gate2b').hidden=false; drawP();
+});
+
+/* P 계산 다섯 단계 */
+const PST=[
+  {note:'<code>LENGTH 3</code> 은 숫자 3자리가 아니라 <b>3 Byte</b>라는 뜻입니다. P 타입의 LENGTH는 Byte 수입니다.', tip:'byte'},
+  {note:'P 타입은 숫자 한 자리를 반 Byte에 저장합니다. 1 Byte에 숫자 2개, 3 Byte면 자리가 <b>6개</b>입니다.', tip:'byte'},
+  {note:'마지막 반 Byte는 + / − <b>부호</b> 자리입니다. 숫자는 6 − 1 = <b>5자리</b>까지 넣을 수 있습니다.', tip:'sign'},
+  {note:'<code>DECIMALS 2</code> 는 5자리 중 뒤의 <b>2자리를 소수</b>로 쓴다는 뜻입니다. 빨간 점이 소수점 위치입니다.'},
+  {note:'남은 <b>3자리가 정수</b>입니다. 그래서 정수 3자리, 소수 2자리가 되고, 가장 큰 값은 <b>999.99</b>입니다.'}
+];
+let ps=0;
+function cellsP(Lb,Dc,stage,fill){
+  // stage: 0 상자만, 1 반 Byte, 2 부호, 3 소수, 4 정수+값
+  const n=Lb*2, digits=n-1, ints=digits-Dc; let h='';
+  for(let b=0;b<Lb;b++){
+    let hs='';
+    for(let k=0;k<2;k++){
+      const p=b*2+k, cls=['hf']; let ch='';
+      if(stage>=2 && p===n-1){cls.push('sign'); ch='±';}
+      else if(stage>=3 && p>=ints && p<digits){cls.push('dec'); if(p===ints&&Dc>0) cls.push('dot');}
+      else if(stage>=4 && p<ints){cls.push('int');}
+      if(stage>=4 && p<digits) ch=fill?'9':'';
+      if(stage>=1 && stage<4 && !ch && p<n) ch=stage>=1?'·':'';
+      hs+=`<span class="${cls.join(' ')}">${ch}</span>`;
+    }
+    h+=`<div class="byte"><div class="bx">${hs}</div><small>Byte ${b+1}</small></div>`;
+  }
+  return h;
+}
+function bracesHtml(Lb,Dc,stage){
+  const digits=Lb*2-1, ints=digits-Dc; const a=[];
+  if(stage>=4) a.push(`<span class="b-int">정수 ${ints}자리</span>`);
+  if(stage>=3) a.push(`<span class="b-dec">소수 ${Dc}자리</span>`);
+  if(stage>=2) a.push(`<span class="b-sign">부호 1자리</span>`);
+  return a.join('');
+}
+function drawP(){
+  const st=PST[ps];
+  $('#bytes').innerHTML=cellsP(3,2,ps,true);
+  $('#bytes').classList.toggle('split',ps>=1);
+  $('#braces').innerHTML=bracesHtml(3,2,ps);
+  $('#hlL').classList.toggle('on',ps<=2); $('#hlD').classList.toggle('on',ps>=3);
+  $('#pnote').innerHTML=st.note+(st.tip?` <button class="qm" data-tip="${st.tip}" type="button" aria-label="설명 보기">?</button>`:'');
+  $('#pdots').innerHTML=PST.map((_,i)=>`<b class="${i<=ps?'on':''}"></b>`).join('');
+  $('#pprev').disabled=ps===0; $('#pnext').disabled=ps===PST.length-1;
+  if(ps===PST.length-1){ $('#formula').hidden=false; $('#p4').hidden=false; $('#gate2b').hidden=true; drawE(); }
+}
+$('#pnext').addEventListener('click',()=>{if(ps<PST.length-1){ps++;drawP();}});
+$('#pprev').addEventListener('click',()=>{if(ps>0){ps--;drawP();}});
+
+/* 직접 바꿔 보기 */
+let eL=3,eD=2;
+function drawE(){
+  const digits=eL*2-1; if(eD>digits) eD=digits;
+  $('#eL').textContent=eL; $('#eD').textContent=eD;
+  $('#edecl').innerHTML=`TYPE P <span class="k">LENGTH</span> ${eL} <span class="k">DECIMALS</span> ${eD} · 숫자 ${eL} × 2 − 1 = ${digits}자리`;
+  $('#ebytes').innerHTML=cellsP(eL,eD,4,true);
+  $('#ebraces').innerHTML=bracesHtml(eL,eD,4);
+  const ints=digits-eD;
+  $('#emax').textContent=(ints?'9'.repeat(ints).replace(/\B(?=(\d{3})+(?!\d))/g,','):'0')+(eD?'.'+'9'.repeat(eD):'');
+}
+document.querySelector('.explore').addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]'); if(!b) return;
+  const d=b.dataset.d;
+  if(d==='L+'&&eL<8) eL++; if(d==='L-'&&eL>1) eL--;
+  if(d==='D+'&&eD<eL*2-1) eD++; if(d==='D-'&&eD>0) eD--;
+  drawE();
+});
+$('#pchk').addEventListener('click',()=>{
+  const v=$('#pans').value.trim(), fb=$('#pfb');
+  if(v==='7'){ fb.className='fb ok'; fb.textContent='정답입니다! 5 Byte → 숫자 5 × 2 − 1 = 9자리, 소수 2자리를 빼면 정수 7자리입니다. 가장 큰 값은 9,999,999.99입니다.';
+    $('#sum2').hidden=false; done[2]=true; open=Math.max(open,3); rail(); }
+  else if(v==='5'){ fb.className='fb no'; fb.textContent='LENGTH 5를 정수 5자리로 읽었습니다. LENGTH는 Byte 수입니다. 위 공식으로 다시 계산해 보세요.'; }
+  else if(v==='9'){ fb.className='fb no'; fb.textContent='9자리는 숫자 전체 자리 수입니다. 그중 소수 2자리를 빼 보세요.'; }
+  else { fb.className='fb no'; fb.textContent='다시 계산해 보세요. 숫자 자리 수 = LENGTH × 2 − 1, 정수 자리 수 = 숫자 자리 수 − DECIMALS 입니다.'; }
+});
+$('#pans').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pchk').click();});
+
+/* ---------- 3~9단계 공통 ---------- */
+const KW = 'REPORT|WRITE|NEW-LINE|AT|ULINE|DATA|TYPE|LIKE|LENGTH|DECIMALS|CURRENCY|SELECT|SINGLE|FROM|INTO|WHERE|EQ|CORRESPONDING|FIELDS|OF|BEGIN|END|TABLES';
+const kwRe = new RegExp('(?<![\\w-])(' + KW + ')(?![\\w-])', 'g');
+function kwPart(t){ return esc(t).replace(kwRe,'<span class="k">$1</span>').replace(/(?<![\w-])(\d+)(?![\w-])/g,'<span class="d">$1</span>'); }
+function abap(src){
+  return src.split('\n').map(line=>{
+    if(/^\*/.test(line)) return `<span class="c">${esc(line)}</span>`;
+    let out='', buf='', inS=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(inS){ buf+=ch; if(ch==="'"){ out+=`<span class="s">${esc(buf)}</span>`; buf=''; inS=false; } continue; }
+      if(ch==="'"){ out+=kwPart(buf); buf="'"; inS=true; continue; }
+      if(ch==='"'){ out+=kwPart(buf)+`<span class="c">${esc(line.slice(i))}</span>`; buf=''; return out; }
+      buf+=ch;
+    }
+    return out+(inS?`<span class="s">${esc(buf)}</span>`:kwPart(buf));
+  }).join('\n');
+}
+function listBox(lines,o={}){
+  const w=Math.max(30,...lines.map(l=>l==='@ULINE'?0:[...l].reduce((a,c)=>a+(/[ㄱ-힝]/.test(c)?2:1),0)+2));
+  let rul='';
+  if(o.ruler){ let a='',b=''; for(let i=1;i<=w;i++){ a+= i%10===0?String(i/10):' '; b+= String(i%10); } rul=`<div class="lline rul">${a}</div><div class="lline rul">${b}</div>`; }
+  const body=lines.map((l,i)=> l==='@ULINE'?'<div class="uline"></div>':`<div class="lline ${o.newFrom!=null&&i>=o.newFrom?'new':''}">${esc(l)}</div>`).join('');
+  return `<div class="lbox"><div class="lbar">목록 화면</div><div class="lbody">${rul}${body}</div></div>${o.note?`<p class="lnote">${esc(o.note)}</p>`:''}`;
+}
+Object.assign(TIPS,{
+  literal:['문자 리터럴','<p>따옴표로 감싼 글자를 문자 리터럴이라고 합니다. 프로그램에 적은 글자가 그대로 값이 됩니다.</p><div class="ex">WRITE GV_STR.     → 변수에 들어있는 값\nWRITE \'GV_STR\'.   → 글자 GV_STR</div>'],
+  hangul:['한글은 몇 칸인가요','<p>목록 화면에서 한글 한 글자는 영문 두 글자만큼, 즉 두 칸을 차지합니다. 그래서 \'ABCD 안녕하세요\'는 14칸에 출력됩니다.</p>'],
+  dats:['날짜 · 시간 양식이 적용되는 경우','<p>WRITE에서 날짜 · 시간 양식은 Dictionary 타입일 때 적용됩니다.</p><div class="ex">DATA GV_DATE  TYPE D.         → 20261201\nDATA GV_DATE2 LIKE SY-DATUM.  → 2026.12.01\nDATA GV_DATE3 TYPE SYDATUM.   → 2026.12.01</div><p>Data Element가 DATS(날짜) · TIMS(시간) 타입이거나, 그런 타입의 변수를 LIKE로 참조해서 선언하면 양식이 적용됩니다. TYPE D · TYPE T는 ABAP 기본 타입이라 저장된 값 그대로 출력됩니다.</p>'],
+  userfmt:['모양은 사용자 설정을 따릅니다','<p>천 단위 구분 기호(10,000 / 10.000)와 날짜 양식의 모양(2026.12.01 / 12/01/2026 등)은 로그인한 사용자의 기본값 설정(SU01 → Defaults)을 따릅니다.</p><p>이 페이지의 예시는 날짜가 YYYY.MM.DD, 천 단위 구분이 쉼표인 사용자를 기준으로 합니다.</p>'],
+  sydatum:['SY-DATUM과 SY-UZEIT','<p>SY-DATUM은 오늘 날짜, SY-UZEIT은 현재 시간이 들어있는 System Field입니다. 프로그램을 실행한 시점의 값이 들어있습니다.</p>'],
+  like1:['LIKE','<p>LIKE 뒤에는 이미 있는 변수(Data Object)를 씁니다. 그 변수와 같은 타입으로 새 변수를 선언합니다.</p><div class="ex">DATA GV_DATE2 LIKE SY-DATUM.  → SYDATUM (DATS)\nDATA GV_TIME2 LIKE SY-UZEIT.  → SYUZEIT (TIMS)</div>'],
+  tables:['TABLES SCARR.','<p>TABLES SCARR. 는 SCARR와 같은 이름(SCARR)의 Structure 변수를 만듭니다. 소스에서는 주석으로 막아 두었습니다.</p><p>TABLES로 만든 SCARR가 있으면 LIKE SCARR는 이 변수를 참조합니다.</p>'],
+  likeold:['LIKE SCARR는 왜 되나요','<p>원래 LIKE는 변수를 참조하는 말입니다. 다만 REPORT 프로그램에서는 예전부터 Dictionary의 Table · Structure와 그 필드도 LIKE로 참조할 수 있게 허용합니다.</p><p>Class 안에서는 허용하지 않으므로, Dictionary를 참조할 때는 TYPE을 씁니다.</p>'],
+  tcurx:['통화마다 소수 자리가 다릅니다','<p>소수 자리가 2가 아닌 통화는 Table TCURX에 소수 자리 수가 등록되어 있습니다. KRW, JPY는 0입니다.</p><p>TCURX에 없는 통화(USD, EUR 등)는 소수 2자리로 처리합니다.</p>'],
+  krwstore:['KRW 금액은 어떻게 저장하나요','<p>CURR 필드는 통화와 관계없이 소수 2자리로 저장합니다. 그래서 KRW 100,000원을 바르게 저장하려면 1000.00을 넣어야 합니다.</p><div class="ex">GS_FLIGHT-PRICE = \'1000.00\'.\nWRITE GS_FLIGHT-PRICE CURRENCY \'KRW\'.  → 100,000</div>'],
+  nlong:['숫자가 5자리보다 많으면','<p>N LENGTH 5에 숫자가 5자리보다 많이 들어오면 오른쪽부터 5자리만 남고 왼쪽 숫자가 잘립니다.</p><div class="ex">GV_NUMC5 = \'1234567\'.  → 34567</div>'],
+  order:['순서가 다르면','<p>INTO GS_DATA는 필드 이름을 보지 않습니다. GS_DATA의 필드 순서가 SELECT 목록과 다르면 엉뚱한 필드에 값이 들어갑니다.</p><p>필드 이름으로 맞추려면 INTO CORRESPONDING FIELDS OF를 씁니다.</p>'],
+  subrc:['SY-SUBRC','<p>SELECT SINGLE이 데이터를 찾으면 SY-SUBRC에 0, 찾지 못하면 4가 들어갑니다. 실제 프로그램에서는 SELECT 다음에 SY-SUBRC를 확인합니다.</p>']
+});
+
+/* ---------- 애니메이션 ---------- */
+const timers={};
+function play(id,steps,ms){ (timers[id]||[]).forEach(clearTimeout); timers[id]=steps.map((f,i)=>setTimeout(f,i*ms)); }
+function decAnim(el){
+  const box=el.querySelector('.dec');
+  const notes=['PRICE 필드는 CURR 타입이라 소수 2자리로 저장합니다. 100000을 넣으면 100000.00이 저장됩니다.',
+    'KRW는 소수 자리가 0인 통화입니다. CURRENCY \'KRW\'는 저장된 숫자에서 소수점을 빼고 KRW의 소수 자리(0)에 맞춰 출력합니다.',
+    '그래서 10000000, 즉 10,000,000이 출력됩니다. 넣은 값의 100배입니다.'];
+  const draw=st=>{
+    const d=['1','0','0','0','0','0','.','0','0'];
+    const cells=d.map((c,i)=> c==='.'?`<b class="pt ${st>=1?'drop':''}">.</b>`:`<b class="${st>=2&&i>6?'dd':''}">${c}</b>`).join('');
+    box.innerHTML=`<div class="digits">${cells}${st>=2?'<span class="big">→ 10,000,000</span>':''}</div><p class="dlabel">${esc(notes[st])}</p><div class="btns"><button class="btn" type="button" data-replay="dec">다시 보기</button></div>`;
+  };
+  play('dec',[()=>draw(0),()=>draw(1),()=>draw(2)],2200);
+}
+function cnAnim(el,kind,src,id){
+  const box=el.querySelector('.cn');
+  const chars=[...src];
+  const digits=chars.map((c,i)=>/\d/.test(c)?i:-1).filter(i=>i>=0);
+  const draw=st=>{
+    let tiles, out=Array(5).fill(''), cls=Array(5).fill('');
+    if(kind==='C'){
+      tiles=chars.map((c,i)=>`<span class="t ${st>=1?(i<5?'go':'cut'):''}">${esc(c)}</span>`).join('');
+      if(st>=1) chars.slice(0,5).forEach((c,i)=>{out[i]=c;cls[i]='fill';});
+    } else {
+      tiles=chars.map((c,i)=>`<span class="t ${st>=1?(/\d/.test(c)?'go':'no'):''}">${esc(c)}</span>`).join('');
+      const ds=digits.map(i=>chars[i]).slice(-5);
+      if(st>=2) ds.forEach((c,k)=>{const p=5-ds.length+k; out[p]=c; cls[p]='fill';});
+      if(st>=3) for(let p=0;p<5-ds.length;p++){out[p]='0';cls[p]='zero';}
+    }
+    const boxes=out.map((c,i)=>`<span class="bx ${cls[i]}">${esc(c)}</span>`).join('');
+    const msgC=['넣으려는 값 10자리','왼쪽부터 5자리만 들어가고, 나머지는 잘립니다'];
+    const msgN=['넣으려는 값','숫자만 고릅니다','고른 숫자를 오른쪽부터 채웁니다','남은 왼쪽 자리는 0으로 채웁니다'];
+    box.innerHTML=`<div class="row"><small>넣는 값</small>${tiles}</div><div class="row"><small>${kind} LENGTH 5</small>${boxes}</div><p class="dlabel">${esc((kind==='C'?msgC:msgN)[st])}</p><div class="btns"><button class="btn" type="button" data-replay="${id}">다시 보기</button></div>`;
+  };
+  const n=kind==='C'?2:4;
+  play(id,Array.from({length:n},(_,i)=>()=>draw(i)),1300);
+}
+function mapAnim(el,m,id){
+  const box=el.querySelector('.map');
+  const C=[['#1b4f8a','#dce8f6'],['#156e43','#e2f3ea']];
+  const draw=st=>{
+    let h='<h6>읽은 필드 (SCARR · AA)</h6><span></span><h6>들어가는 곳</h6>';
+    const rows=Math.max(m.left.length,m.right.length);
+    m.left.forEach((f,i)=>{
+      const pi=m.pairs.findIndex(p=>p[0]===i), lit=pi>=0&&st>pi, skip=pi<0&&st>m.pairs.length-1;
+      const ri=pi>=0?m.pairs[pi][1]:-1;
+      const sty=pi>=0?`style="--c:${C[pi][0]};--cb:${C[pi][1]}"`:'';
+      const rv=ri>=0?m.right[ri]:'';
+      h+=`<div class="f ${lit?'lit':''} ${skip?'skip':''}" ${sty}>${esc(f)}<small>${esc(m.vals[i]||'')}</small></div>`;
+      h+=`<div class="ar ${lit?'lit':''}" ${sty}>${pi>=0?'→':''}</div>`;
+      h+= pi>=0?`<div class="f ${lit?'lit':''}" ${sty}>${esc(rv)}<small>${lit?esc(m.vals[i]):'(아직 비어 있음)'}</small></div>`:`<div class="f none" style="${skip?'':'visibility:hidden'}">넣지 않음<small>같은 이름의 필드 없음</small></div>`;
+    });
+    box.innerHTML=h;
+  };
+  play(id,Array.from({length:m.pairs.length+1},(_,i)=>()=>draw(i)),1100);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-replay]'); if(!b) return;
+  const it=b.closest('.qitem'); const q=QREG[it.id]; if(q&&q.anim) q.anim(it);
+});
+
+/* ---------- 3~9단계 내용 ---------- */
+const DB_AA={MANDT:'(Client)',CARRID:'AA',CARRNAME:'American Airlines',CURRCODE:'USD',URL:'http://www.aa.com'};
+const L4=['     10,000 20261201 091122','2026.12.01 09:11:22','2026.12.01 09:11:22'];
+const P20=s=>' '.repeat(20-s.length)+s;
+const SD={
+3:{tag:'변수와 문자 리터럴',h:'따옴표가 있을 때와 없을 때',lead:'같은 GV_STR이라도 따옴표로 감싸면 출력 결과가 달라집니다. 가로줄을 출력하는 ULINE도 함께 확인합니다.',
+ src:`GV_STR = 'ABCD 안녕하세요'.
+
+WRITE / GV_STR.
+WRITE / 'GV_STR'.
+
+ULINE.`,
+ items:[
+  {t:'변수와 문자 리터럴',q:"GV_STR에는 'ABCD 안녕하세요'가 들어있습니다. WRITE / GV_STR. 과 WRITE / 'GV_STR'. 가 차례로 실행되면 두 줄에는 각각 무엇이 출력될까요?",
+   o:['1줄 ABCD 안녕하세요 · 2줄 GV_STR','두 줄 모두 ABCD 안녕하세요','두 줄 모두 GV_STR'],a:0,
+   wrong:{1:"두 번째 문장의 GV_STR은 따옴표로 감싸져 있습니다.",2:"첫 번째 문장의 GV_STR에는 따옴표가 없습니다."},
+   out:['ABCD 안녕하세요','GV_STR'],say:"따옴표가 없는 GV_STR은 변수 이름이라 변수에 들어있는 값을 출력합니다. 따옴표로 감싼 'GV_STR'은 문자 리터럴이라 적은 글자를 그대로 출력합니다.",tips:['literal','hangul']},
+  {t:'ULINE',q:'두 줄을 출력한 다음 ULINE. 이 실행됩니다. 목록 화면에는 무엇이 나타날까요?',
+   o:['새 줄에 가로줄이 출력됩니다','빈 줄이 하나 생깁니다','앞 줄 글자에 밑줄이 그어집니다'],a:0,
+   out:['ABCD 안녕하세요','GV_STR','@ULINE'],newFrom:2,say:'ULINE은 새 줄에 가로줄을 출력합니다. 그다음 WRITE는 가로줄 아래 줄부터 출력합니다.'}
+ ],
+ concept:[['WRITE GV_STR.','변수에 들어있는 값을 출력합니다.'],["WRITE 'GV_STR'.",'따옴표 안의 글자를 그대로 출력합니다. (문자 리터럴)'],['ULINE.','새 줄에 가로줄을 출력합니다.']]},
+4:{tag:'출력 모양',h:'저장된 값과 화면 모양은 다릅니다',lead:'WRITE로 출력할 때 I 타입은 정해진 모양으로 바뀌지만, TYPE D · TYPE T 변수는 저장된 값 그대로 출력됩니다. 날짜 · 시간 양식이 언제 적용되는지 확인합니다. 예시는 오늘이 2026년 12월 1일, 지금이 9시 11분 22초라고 가정합니다.',
+ src:`GV_INT = 10000.
+GV_DATE = SY-DATUM. " '20261201'
+GV_TIME = SY-UZEIT. " '091122'
+
+WRITE GV_INT.
+WRITE GV_DATE.
+WRITE GV_TIME.
+
+NEW-LINE.
+WRITE SY-DATUM.
+WRITE SY-UZEIT.
+
+DATA GV_DATE2 LIKE SY-DATUM.
+DATA GV_TIME2 LIKE SY-UZEIT.
+
+GV_DATE2 = '20261201'.
+GV_TIME2 = '091122'.
+
+NEW-LINE.
+WRITE GV_DATE2.
+WRITE GV_TIME2.`,
+ items:[
+  {t:'I 타입',q:'GV_INT에 10000이 들어있습니다. WRITE GV_INT. 는 어떤 모양으로 출력될까요? (보기의 · 는 빈 칸입니다)',
+   o:['10000','·····10,000','10,000.00'],a:1,wrong:{0:'I 타입은 출력할 때 천 단위 구분 기호가 붙습니다.',2:'I 타입은 정수라 소수 자리가 없습니다.'},
+   out:['     10,000'],ruler:true,say:'I 타입은 11칸 안에서 오른쪽 정렬로 출력되고, 천 단위 구분 기호가 붙습니다. 10,000은 6칸이라 앞에 빈 칸 5개가 생깁니다.',tips:['userfmt']},
+  {t:'D 타입',q:'GV_DATE에는 SY-DATUM, 즉 20261201이 들어있습니다. WRITE GV_DATE. 는 어떤 모양으로 출력될까요?',
+   o:['20261201','2026.12.01','2026년 12월 1일'],a:0,wrong:{1:'TYPE D로 선언한 변수에는 날짜 양식이 적용되지 않습니다.',2:'한글 단위는 붙지 않습니다.'},
+   out:['     10,000 20261201'],ruler:true,say:'TYPE D로 선언한 변수는 저장된 8자리 그대로 출력됩니다. 날짜 양식(2026.12.01)이 적용되려면 Data Element가 DATS 타입이거나, 그런 타입의 변수를 LIKE로 참조해서 선언해야 합니다. 앞 출력과 사이에는 GAP 한 칸이 있습니다.',tips:['dats','sydatum']},
+  {t:'T 타입',q:'GV_TIME에는 SY-UZEIT, 즉 091122가 들어있습니다. WRITE GV_TIME. 는 어떤 모양으로 출력될까요?',
+   o:['091122','09:11:22','9시 11분 22초'],a:0,wrong:{1:'TYPE T로 선언한 변수에도 시간 양식이 적용되지 않습니다.',2:'한글 단위는 붙지 않습니다.'},
+   out:[L4[0]],ruler:true,say:'TYPE T로 선언한 변수도 저장된 6자리 그대로 출력됩니다. 시간 양식(09:11:22)은 Data Element가 TIMS 타입이거나, 그런 타입의 변수를 LIKE로 참조해서 선언했을 때 적용됩니다.'},
+  {t:'SY-DATUM · SY-UZEIT',q:'NEW-LINE. 다음에 WRITE SY-DATUM. WRITE SY-UZEIT. 가 실행됩니다. 윗줄의 GV_DATE, GV_TIME과 비교하면 어떻게 출력될까요?',
+   o:['윗줄처럼 20261201 091122로 출력됩니다','2026.12.01 09:11:22로 출력됩니다'],a:1,wrong:{0:'SY-DATUM은 TYPE D로 선언한 GV_DATE와 타입이 다릅니다. SY-DATUM의 Data Element를 생각해 보세요.'},
+   out:L4.slice(0,2),newFrom:1,say:'SY-DATUM의 Data Element(SYDATUM)는 DATS 타입, SY-UZEIT의 Data Element(SYUZEIT)는 TIMS 타입입니다. 그래서 날짜 · 시간 양식이 적용되어 2026.12.01, 09:11:22로 출력됩니다.',tips:['dats','userfmt']},
+  {t:'LIKE SY-DATUM',q:"GV_DATE2는 LIKE SY-DATUM, GV_TIME2는 LIKE SY-UZEIT으로 선언하고 각각 '20261201', '091122'를 넣었습니다. NEW-LINE. 다음에 두 변수를 WRITE하면 어떻게 출력될까요?",
+   o:['2026.12.01 09:11:22','20261201 091122'],a:0,wrong:{1:'LIKE SY-DATUM은 SY-DATUM의 타입을 그대로 가져옵니다. 바로 위에서 SY-DATUM은 어떻게 출력되었나요?'},
+   out:L4,newFrom:2,say:'LIKE SY-DATUM으로 선언하면 SY-DATUM과 같은 DATS 타입이 되어 날짜 양식이 적용됩니다. LIKE SY-UZEIT도 TIMS 타입이라 시간 양식이 적용됩니다. 값을 넣을 때는 저장 모양(YYYYMMDD, HHMMSS)으로 넣습니다.',tips:['like1','dats']}
+ ],
+ concept:[['I','10000 → ·····10,000 (11칸, 오른쪽 정렬, 천 단위 구분)'],['TYPE D · TYPE T','20261201, 091122 → 저장된 값 그대로 출력합니다.'],['SY-DATUM · SY-UZEIT','DATS · TIMS 타입이라 2026.12.01, 09:11:22 양식으로 출력합니다.'],['LIKE SY-DATUM','SY-DATUM과 같은 DATS 타입이 되어 날짜 양식으로 출력합니다.'],['양식 적용 조건','Data Element가 DATS · TIMS 타입이거나, 그런 타입의 변수를 LIKE로 참조해서 선언해야 합니다.']]},
+5:{tag:'TYPE과 LIKE',h:'TYPE은 타입을, LIKE는 변수를 참조합니다',lead:'Dictionary의 Table · Structure · 필드를 참조해서 변수를 선언하는 방법을 비교합니다.',
+ src:`*TABLES SCARR. " Dictionary Structure 변수 선언
+
+DATA GS_CARR  TYPE SCARR. " Structure 변수 선언
+DATA GS_CARR2 LIKE SCARR.
+
+DATA GV_CARRID  TYPE SCARR-CARRID. " 문자 3자리 변수 선언
+DATA GV_CARRID2 LIKE SCARR-CARRID. " 문자 3자리 변수 선언
+
+DATA GS_CARRIER LIKE BC400_S_CARRIER.
+DATA GV_CARRID3 LIKE BC400_S_CARRIER-CARRID.
+
+*DATA GV_CARRID4 LIKE S_CARR_ID. " Data Element 는 어떨까?`,
+ items:[
+  {t:'TYPE SCARR',q:'DATA GS_CARR TYPE SCARR. 로 선언한 GS_CARR는 어떤 변수일까요?',
+   o:['SCARR와 같은 필드를 가진 Structure 변수','SCARR의 데이터가 모두 들어있는 Internal Table','DB Table SCARR 자체'],a:0,
+   wrong:{1:'TYPE으로 선언하면 필드 구성만 가져옵니다. 데이터는 들어있지 않습니다.',2:'DATA는 프로그램 안의 변수를 선언합니다.'},
+   post:()=>`<div class="wrap-t"><table class="dbt"><tr><th colspan="5">GS_CARR · 필드 구성 (값은 아직 비어 있음)</th></tr><tr>${Object.keys(DB_AA).map(k=>`<td>${k}</td>`).join('')}</tr></table></div>`,
+   say:'DB Table SCARR의 필드 구성(MANDT, CARRID, CARRNAME, CURRCODE, URL)을 그대로 가진 Structure 변수가 만들어집니다. 데이터는 아직 들어있지 않습니다.',tips:['tables']},
+  {t:'TYPE SCARR-CARRID',q:'DATA GV_CARRID TYPE SCARR-CARRID. 로 선언한 GV_CARRID는 어떤 변수일까요?',
+   o:['문자 3자리 변수','SCARR 전체 Structure 변수','숫자 변수'],a:0,wrong:{1:'SCARR-CARRID는 SCARR 전체가 아니라 필드 하나입니다.'},
+   say:'SCARR-CARRID는 SCARR의 CARRID 필드입니다. CARRID 필드의 Data Element S_CARR_ID가 문자 3자리라서, GV_CARRID도 문자 3자리 변수가 됩니다.'},
+  {t:'LIKE SCARR',q:'DATA GS_CARR2 LIKE SCARR. 처럼 Dictionary Table을 LIKE로 참조하면 어떻게 될까요? (REPORT 프로그램 기준)',
+   o:['오류 없이 SCARR와 같은 Structure 변수가 됩니다','문법 오류가 납니다'],a:0,
+   say:'REPORT 프로그램에서는 Dictionary의 Table · Structure와 그 필드를 LIKE로도 참조할 수 있습니다. 그래서 GS_CARR2, GV_CARRID2, GS_CARRIER, GV_CARRID3 모두 오류가 없습니다. 다만 예전 방식이라 Class 안에서는 문법 오류가 납니다.',tips:['likeold']},
+  {t:'LIKE Data Element',q:'S_CARR_ID는 Data Element입니다. 주석을 풀어서 DATA GV_CARRID4 LIKE S_CARR_ID. 를 실행하면 어떻게 될까요?',
+   o:['문법 오류가 납니다','문자 3자리 변수가 됩니다'],a:0,wrong:{1:'LIKE 뒤에 무엇이 와야 하는지 다시 생각해 보세요. S_CARR_ID는 변수가 아닙니다.'},
+   post:()=>`<div class="errbox">✕ DATA GV_CARRID4 LIKE S_CARR_ID.  → 문법 오류</div><pre class="code">${abap("DATA GV_CARRID4 TYPE S_CARR_ID. \" Data Element는 TYPE으로 참조합니다")}</pre>`,
+   say:'Data Element는 LIKE로 참조할 수 없습니다. LIKE 뒤에는 변수(Data Object)가 와야 하고, REPORT에서만 예외로 Dictionary Table · Structure와 그 필드를 쓸 수 있습니다. Data Element는 TYPE으로 참조합니다.'}
+ ],
+ concept:[['TYPE SCARR','SCARR와 같은 필드를 가진 Structure 변수'],['TYPE SCARR-CARRID','CARRID 필드와 같은 문자 3자리 변수'],['LIKE SCARR','REPORT에서만 허용하는 예전 방식입니다. Dictionary는 TYPE으로 참조합니다.'],['LIKE S_CARR_ID','문법 오류입니다. Data Element는 TYPE S_CARR_ID로 씁니다.']]},
+6:{tag:'CURRENCY',h:'10만원을 넣었는데 1,000만원이 출력됩니다',lead:'금액 필드를 CURRENCY와 함께 출력할 때, 처음 배우는 사람이 하기 쉬운 실수를 직접 확인합니다.',
+ src:`DATA GS_FLIGHT TYPE SFLIGHT.
+
+GS_FLIGHT-PRICE = 100000.   " 10만원을 기록해야지~
+GS_FLIGHT-CURRENCY = 'KRW'. " 원화니깐 KRW 를 넣어야지
+
+NEW-LINE.
+WRITE GS_FLIGHT-PRICE CURRENCY GS_FLIGHT-CURRENCY.
+WRITE GS_FLIGHT-CURRENCY.
+
+NEW-LINE.
+WRITE GS_FLIGHT-PRICE CURRENCY 'USD'.`,
+ items:[
+  {t:'CURRENCY KRW',q:"10만원을 기록하려고 GS_FLIGHT-PRICE에 100000, GS_FLIGHT-CURRENCY에 'KRW'를 넣었습니다. WRITE GS_FLIGHT-PRICE CURRENCY GS_FLIGHT-CURRENCY. 가 실행되면 어떻게 출력될까요?",
+   o:['100,000','10,000,000','100,000.00','1,000.00'],a:1,quick:true,
+   wrong:{0:'그렇게 생각하기 쉽지만 실제 출력은 다릅니다. 정답을 보고 이유를 확인해 보세요.',2:'KRW는 소수 자리가 없는 통화입니다.',3:'값이 줄어들지 않습니다.'},
+   out:[P20('10,000,000')],say:'PRICE에 넣은 값은 100000인데 화면에는 100배인 10,000,000이 출력됩니다. 아래에서 이유를 확인해 보세요.',
+   post:()=>'<div class="dec"></div>',anim:decAnim,tips:['tcurx','krwstore']},
+  {t:'통화 코드',q:'CURRENCY GS_FLIGHT-CURRENCY 를 붙여서 출력하면 금액 뒤에 KRW도 같이 출력될까요?',
+   o:['출력되지 않습니다','금액 뒤에 같이 출력됩니다'],a:0,
+   out:[P20('10,000,000')+' KRW'],say:'CURRENCY는 소수 자리를 맞추는 데만 쓰이고 통화 코드는 출력하지 않습니다. 그래서 WRITE GS_FLIGHT-CURRENCY. 로 통화 코드를 한 번 더 출력합니다.'},
+  {t:'CURRENCY USD',q:"NEW-LINE. 다음에 같은 PRICE(100000.00)를 WRITE GS_FLIGHT-PRICE CURRENCY 'USD'. 로 출력하면 어떻게 출력될까요?",
+   o:['100,000.00','10,000,000','1,000.00'],a:0,wrong:{1:'USD는 소수 2자리 통화입니다.'},
+   out:[P20('10,000,000')+' KRW',P20('100,000.00')],newFrom:1,say:'USD는 소수 2자리 통화라 저장된 값 그대로 100,000.00이 출력됩니다. 같은 값이라도 CURRENCY에 쓴 통화에 따라 출력이 달라집니다.'}
+ ],
+ concept:[['PRICE (CURR)','통화와 관계없이 소수 2자리로 저장합니다.'],['CURRENCY c','통화 c의 소수 자리에 맞춰 출력합니다. KRW는 0자리, USD는 2자리입니다.'],['통화 코드','CURRENCY는 통화 코드를 출력하지 않으므로 따로 WRITE합니다.'],['KRW 100,000원',"1000.00으로 저장해야 CURRENCY 'KRW'에서 100,000으로 출력됩니다."]]},
+7:{tag:'C · N 변환',h:'길이보다 긴 값, 숫자가 아닌 값을 넣으면',lead:'C LENGTH 5, N LENGTH 5 변수에 규칙에 맞지 않는 값을 넣었을 때 무엇이 들어가는지 확인합니다. 답은 직접 입력합니다.',
+ src:`GV_CHAR5 = 'ABCDEFGHIJ'.
+WRITE / GV_CHAR5.
+
+GV_NUMC5 = 'AB123'.
+WRITE / GV_NUMC5.
+
+GV_NUMC5 = '123AB'.
+WRITE / GV_NUMC5.
+
+GV_NUMC5 = 'A1B2C'.
+WRITE / GV_NUMC5.`,
+ items:[
+  {t:'C LENGTH 5',type:'in',q:"GV_CHAR5(C LENGTH 5)에 'ABCDEFGHIJ'를 넣었습니다. WRITE / GV_CHAR5. 는 무엇을 출력할까요?",ans:'ABCDE',
+   wrongs:{FGHIJ:'C 타입은 왼쪽부터 채웁니다.',ABCDEFGHIJ:'GV_CHAR5에는 5자리만 들어갑니다.'},
+   say:'C 타입은 왼쪽부터 5자리만 들어가고, 넘치는 FGHIJ는 잘립니다.',post:()=>'<div class="cn"></div>',anim:it=>cnAnim(it,'C','ABCDEFGHIJ','cn1')},
+  {t:"N LENGTH 5 · 'AB123'",type:'in',q:"GV_NUMC5(N LENGTH 5)에 'AB123'을 넣었습니다. WRITE / GV_NUMC5. 는 무엇을 출력할까요?",ans:'00123',
+   wrongs:{'123':'N LENGTH 5는 항상 5자리입니다. 빈 자리는 무엇으로 채워질까요?',AB123:'N 타입에는 숫자만 들어갑니다.','12300':'숫자를 고른 뒤 오른쪽부터 채웁니다.'},
+   say:'N 타입은 숫자만 골라 오른쪽부터 채우고, 남은 왼쪽 자리는 0으로 채웁니다.',post:()=>'<div class="cn"></div>',anim:it=>cnAnim(it,'N','AB123','cn2'),tips:['nlong']},
+  {t:"N LENGTH 5 · '123AB'",type:'in',q:"이번에는 GV_NUMC5에 '123AB'를 넣었습니다. WRITE / GV_NUMC5. 는 무엇을 출력할까요?",ans:'00123',
+   wrongs:{'12300':'숫자가 앞에 있어도 왼쪽부터 채우지 않습니다. 고른 숫자는 오른쪽부터 채웁니다.','123':'N LENGTH 5는 항상 5자리입니다.'},
+   say:'숫자 123을 골라 오른쪽부터 채우므로 00123입니다. 숫자가 앞에 있어도 12300이 되지 않습니다.',post:()=>'<div class="cn"></div>',anim:it=>cnAnim(it,'N','123AB','cn3')},
+  {t:"N LENGTH 5 · 'A1B2C'",type:'in',q:"GV_NUMC5에 'A1B2C'를 넣었습니다. WRITE / GV_NUMC5. 는 무엇을 출력할까요?",ans:'00012',
+   wrongs:{'12':'N LENGTH 5는 항상 5자리입니다.','12000':'고른 숫자는 오른쪽부터 채웁니다.','01020':'숫자만 고른 뒤 붙여서 오른쪽부터 채웁니다.'},
+   say:'숫자 1, 2만 골라 오른쪽부터 채우고, 나머지 세 자리는 0입니다.',post:()=>'<div class="cn"></div>',anim:it=>cnAnim(it,'N','A1B2C','cn4')}
+ ],
+ concept:[['C LENGTH 5','왼쪽부터 5자리만 들어가고 나머지는 잘립니다. ABCDEFGHIJ → ABCDE'],['N LENGTH 5','숫자만 골라 오른쪽부터 채우고, 빈 왼쪽은 0입니다. AB123 · 123AB → 00123, A1B2C → 00012']]},
+8:{tag:'SELECT SINGLE INTO',h:'읽은 값은 어디에 들어갈까요?',lead:'SCARR에서 항공사 AA 한 줄을 읽어 세 가지 방법으로 변수에 넣습니다. 이 소스에는 WRITE가 없으므로, 변수에 들어간 값을 Debugger에서 확인하는 모양으로 보여 줍니다.',
+ src:`DATA GV_CARRNAME TYPE SCARR-CARRNAME. " 항공사명 (단일값)
+DATA GV_CURRCODE TYPE SCARR-CURRCODE. " 통화코드 (단일값)
+
+SELECT SINGLE CARRNAME CURRCODE
+         FROM SCARR
+         INTO (GV_CARRNAME, GV_CURRCODE)
+        WHERE CARRID EQ 'AA'.
+
+DATA: BEGIN OF GS_DATA,
+        CARRNAME LIKE SCARR-CARRNAME,
+        CURRCODE LIKE SCARR-CURRCODE,
+      END OF GS_DATA.
+
+SELECT SINGLE CARRNAME CURRCODE
+         FROM SCARR
+         INTO GS_DATA
+        WHERE CARRID EQ 'AA'.
+
+SELECT SINGLE *
+         FROM SCARR
+         INTO CORRESPONDING FIELDS OF GS_DATA
+        WHERE CARRID EQ 'AA'.`,
+ extra:()=>`<div class="wrap-t"><table class="dbt"><tr><th colspan="5">DB Table SCARR · CARRID = 'AA' 인 데이터</th></tr><tr>${Object.keys(DB_AA).map(k=>`<th class="${k==='MANDT'||k==='CARRID'?'key':''}">${k}</th>`).join('')}</tr><tr>${Object.values(DB_AA).map(v=>`<td>${esc(v)}</td>`).join('')}</tr></table></div>`,
+ items:[
+  {t:'변수 목록',pre:`SELECT SINGLE CARRNAME CURRCODE
+         FROM SCARR
+         INTO (GV_CARRNAME, GV_CURRCODE)
+        WHERE CARRID EQ 'AA'.`,q:'이 SELECT가 실행되면 GV_CURRCODE에는 무엇이 들어있을까요?',
+   o:['USD','American Airlines','AA'],a:0,wrong:{1:'American Airlines는 1번째로 읽은 CARRNAME입니다.',2:'CARRID는 읽는 목록에 없습니다.'},
+   map:{left:['CARRNAME','CURRCODE'],right:['GV_CARRNAME','GV_CURRCODE'],pairs:[[0,0],[1,1]],vals:['American Airlines','USD']},
+   say:'SELECT 목록의 순서대로 들어갑니다. 1번째 CARRNAME은 GV_CARRNAME에, 2번째 CURRCODE는 GV_CURRCODE에 들어갑니다.'},
+  {t:'Structure',pre:`SELECT SINGLE CARRNAME CURRCODE
+         FROM SCARR
+         INTO GS_DATA
+        WHERE CARRID EQ 'AA'.`,q:'INTO GS_DATA 는 무엇을 기준으로 GS_DATA의 필드에 값을 넣을까요?',
+   o:['SELECT 목록 순서대로 앞 필드부터 넣습니다','필드 이름이 같은 것끼리 넣습니다'],a:0,wrong:{1:'이름으로 맞추는 방법은 따로 있습니다. 세 번째 SELECT에서 확인합니다.'},
+   map:{left:['CARRNAME','CURRCODE'],right:['GS_DATA-CARRNAME','GS_DATA-CURRCODE'],pairs:[[0,0],[1,1]],vals:['American Airlines','USD']},
+   say:'INTO GS_DATA는 SELECT 목록 순서대로 GS_DATA의 앞 필드부터 넣습니다. 그래서 GS_DATA의 필드 순서를 SELECT 목록과 같게 CARRNAME, CURRCODE로 만들어 두었습니다.',tips:['order']},
+  {t:'CORRESPONDING FIELDS',pre:`SELECT SINGLE *
+         FROM SCARR
+         INTO CORRESPONDING FIELDS OF GS_DATA
+        WHERE CARRID EQ 'AA'.`,q:'SELECT SINGLE * 는 SCARR의 모든 필드를 읽습니다. INTO CORRESPONDING FIELDS OF GS_DATA 는 GS_DATA에 무엇을 넣을까요?',
+   o:['이름이 같은 CARRNAME, CURRCODE만 넣습니다','앞에서부터 MANDT, CARRID를 넣습니다','필드 수가 달라서 문법 오류가 납니다'],a:0,
+   wrong:{1:'CORRESPONDING FIELDS는 순서를 보지 않습니다.',2:'CORRESPONDING FIELDS는 필드 수가 달라도 됩니다.'},
+   map:{left:['MANDT','CARRID','CARRNAME','CURRCODE','URL'],right:['GS_DATA-CARRNAME','GS_DATA-CURRCODE'],pairs:[[2,0],[3,1]],vals:['(Client)','AA','American Airlines','USD','http://www.aa.com']},
+   say:'CORRESPONDING FIELDS는 이름이 같은 필드끼리만 넣습니다. MANDT, CARRID, URL은 GS_DATA에 같은 이름의 필드가 없어서 넣지 않습니다.',tips:['subrc']}
+ ],
+ concept:[['INTO (v1, v2)','SELECT 목록 순서대로 변수에 넣습니다.'],['INTO wa','SELECT 목록 순서대로 Structure의 앞 필드부터 넣습니다.'],['INTO CORRESPONDING FIELDS OF wa','이름이 같은 필드끼리만 넣습니다.']]}
+};
+const FULLSRC=`*&---------------------------------------------------------------------*
+*& Report YG00_022
+*&---------------------------------------------------------------------*
+*& WRITE 복습
+*&---------------------------------------------------------------------*
+REPORT YG00_022.
+
+WRITE 'A'.
+WRITE 'B'. " A가 출력된 줄 다음 칸에 B가 출력된다.
+WRITE 'C'. " C는 어디에 출력되는가? 5칸
+
+NEW-LINE.
+
+WRITE 'D'.    " D는 어디에 출력되는가? 2번째 줄 첫번째 칸
+WRITE / 'E'.  " E는 어디에 출력되는가? /은 무엇인가? 3번째 줄 첫번째 칸
+
+WRITE AT 20 'F'. " F는 어디에 출력되는가? AT이랑 20은 무슨 역할인가?
+
+NEW-LINE.
+
+WRITE (20) 'G'.
+WRITE      'H'. " H는 어디에 출력되는가? H가 이렇게 출력된 원인은 어디에 있는가?
+WRITE AT 2 'I'. " I는 어디에 출력되는가?
+
+* 완성형 표준 타입
+DATA GV_STR  TYPE STRING. " 문자열
+DATA GV_INT  TYPE I.      " 정수
+DATA GV_DATE TYPE D.      " 날짜
+DATA GV_TIME TYPE T.      " 시간
+
+* 미완성 표준 타입 ( LENGTH 를 적어야 하는 타입 )
+DATA GV_CHAR5  TYPE C LENGTH 5. " 문자 5자리
+DATA GV_NUMC5  TYPE N LENGTH 5. " 숫자형 문자 5자리
+DATA GV_DEC3_2 TYPE P LENGTH 3 DECIMALS 2. " 정수 3자리, 소수 2자리
+
+GV_STR = 'ABCD 안녕하세요'.
+
+WRITE / GV_STR.
+WRITE / 'GV_STR'. " 이 문장은 뭐가 출력되는가?
+
+ULINE.
+
+GV_INT = 10000.
+GV_DATE = SY-DATUM. " '20261201'. "
+GV_TIME = SY-UZEIT. " '091122'.   "
+
+WRITE GV_INT.   " 모양이 어떻게 출력될까?
+WRITE GV_DATE.  " 모양이 어떻게 출력될까?
+WRITE GV_TIME.  " 모양이 어떻게 출력될까?
+
+NEW-LINE.
+WRITE SY-DATUM.
+WRITE SY-UZEIT.
+
+DATA GV_DATE2 LIKE SY-DATUM.
+DATA GV_TIME2 LIKE SY-UZEIT.
+
+GV_DATE2 = '20261201'.
+GV_TIME2 = '091122'.
+
+NEW-LINE.
+WRITE GV_DATE2.
+WRITE GV_TIME2.
+
+*TABLES SCARR. " Dictionary Structure 변수 선언
+
+DATA GS_CARR  TYPE SCARR. " Structure 변수 선언
+DATA GS_CARR2 LIKE SCARR.
+
+DATA GV_CARRID  TYPE SCARR-CARRID. " 문자 3자리 변수 선언
+DATA GV_CARRID2 LIKE SCARR-CARRID. " 문자 3자리 변수 선언
+
+DATA GS_CARRIER LIKE BC400_S_CARRIER.
+DATA GV_CARRID3 LIKE BC400_S_CARRIER-CARRID.
+
+*DATA GV_CARRID4 LIKE S_CARR_ID. " Data Element 는 어떨까?
+
+
+DATA GS_FLIGHT TYPE SFLIGHT.
+
+GS_FLIGHT-PRICE = 100000.   " 10만원을 기록해야지~
+GS_FLIGHT-CURRENCY = 'KRW'. " 원화니깐 KRW 를 넣어야지
+
+NEW-LINE.
+WRITE GS_FLIGHT-PRICE CURRENCY GS_FLIGHT-CURRENCY.
+" 출력 결과는 어떻게 되는가?
+" CURRENCY 써도 단위가 출력되는 건 아니라서
+" 아래처럼 무슨 단위인지 한번 더 출력하는 과정을 거친다.
+WRITE GS_FLIGHT-CURRENCY.
+
+
+NEW-LINE.
+WRITE GS_FLIGHT-PRICE CURRENCY 'USD'.
+
+
+GV_CHAR5 = 'ABCDEFGHIJ'.
+WRITE / GV_CHAR5. " 어떻게 출력이 될까?
+
+GV_NUMC5 = 'AB123'. " => 00123
+WRITE / GV_NUMC5.   " 어떻게 출력이 될까?
+
+GV_NUMC5 = '123AB'. " => 12300(X) 00123(O)
+WRITE / GV_NUMC5.   " 어떻게 출력이 될까?
+
+GV_NUMC5 = 'A1B2C'. " => 00012
+WRITE / GV_NUMC5.   " 어떻게 출력이 될까?
+
+*DATA GS_DATA TYPE SCARR.
+DATA GV_CARRNAME TYPE SCARR-CARRNAME. " 항공사명 (단일값)
+DATA GV_CURRCODE TYPE SCARR-CURRCODE. " 통화코드 (단일값)
+
+SELECT SINGLE CARRNAME CURRCODE
+         FROM SCARR
+         INTO (GV_CARRNAME, GV_CURRCODE)
+        WHERE CARRID EQ 'AA'.
+
+DATA: BEGIN OF GS_DATA,
+        CARRNAME LIKE SCARR-CARRNAME,
+        CURRCODE LIKE SCARR-CURRCODE,
+      END OF GS_DATA.
+
+SELECT SINGLE CARRNAME CURRCODE
+         FROM SCARR
+         INTO GS_DATA
+        WHERE CARRID EQ 'AA'.
+
+SELECT SINGLE *
+         FROM SCARR
+         INTO CORRESPONDING FIELDS OF GS_DATA
+        WHERE CARRID EQ 'AA'.`;
+const FULLOUT=['A B C','D','E                  F','GI                   H','ABCD 안녕하세요','GV_STR','@ULINE',L4[0],L4[1],L4[2],P20('10,000,000')+' KRW',P20('100,000.00'),'ABCDE','00123','00123','00012'];
+const SUMROWS=[['1 WRITE 위치','이어 쓰면 GAP 한 칸, / 와 NEW-LINE은 줄 바꿈, AT n은 n번째 칸, (n)은 출력 길이입니다.'],['2 표준 타입','STRING · I · D · T는 완성형, C · N · P는 LENGTH로 길이를 정합니다. P LENGTH n은 n Byte, 숫자 n × 2 − 1자리입니다.'],['3 리터럴','GV_STR은 변수 값, \'GV_STR\'은 글자 그대로 출력합니다.'],['4 출력 모양','I는 11칸 오른쪽 정렬입니다. TYPE D · T 변수는 그대로, DATS · TIMS 타입(SY-DATUM, LIKE SY-DATUM)은 2026.12.01 · 09:11:22 양식으로 출력됩니다.'],['5 TYPE · LIKE','TYPE은 타입, LIKE는 변수를 참조합니다. Data Element를 LIKE로 쓰면 문법 오류입니다.'],['6 CURRENCY','CURR 필드는 소수 2자리로 저장하고, CURRENCY는 통화의 소수 자리에 맞춰 출력합니다.'],['7 C · N 변환','C는 왼쪽부터 자르고, N은 숫자만 골라 오른쪽부터 채우고 0을 붙입니다.'],['8 SELECT INTO','변수 목록 · Structure는 순서대로, CORRESPONDING FIELDS는 이름대로 넣습니다.']];
+
+/* ---------- 섹션 만들기 ---------- */
+const QREG={};
+function buildStep(n){
+  const d=SD[n];
+  let h=`<section class="step" id="s${n}" hidden><span class="tag">${n}단계 · ${esc(d.tag)}</span><h2>${esc(d.h)}</h2><p class="lead">${esc(d.lead)}</p>`;
+  h+=`<div class="panel"><h3 class="ptitle"><i>1</i>소스 읽기</h3><pre class="code">${abap(d.src)}</pre>${d.extra?'<div style="margin-top:12px">'+d.extra()+'</div>':''}</div>`;
+  h+=`<div class="panel"><h3 class="ptitle"><i>2</i>예측하고 확인하기</h3><div class="guide"><p>질문을 읽고 답을 고르거나 입력하세요. 맞히면 실행 결과와 설명이 나타나고, 다음 질문이 이어집니다. 두 번 틀리면 <b>정답 보기</b>를 누를 수 있습니다.</p></div><div id="ql${n}"></div></div>`;
+  h+=`<p class="gatenote" id="gate${n}">질문 ${d.items.length}개를 모두 풀면 핵심 정리와 다음 단계 버튼이 나타납니다.</p>`;
+  h+=`<div id="sum${n}" hidden><div class="concept"><h3>핵심 정리 · ${esc(d.tag)}</h3><table>${d.concept.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div><button class="btn pri nextbtn" data-go="${n+1}" type="button">${n+1}단계 · ${esc(STEPS[n])}로 ▶</button></div></section>`;
+  return h;
+}
+function itemHtml(n,i){
+  const it=SD[n].items[i], id=`q${n}_${i}`; QREG[id]=it; it._tries=0;
+  let h=`<div class="qitem" id="${id}"><h4 class="qh"><span>Q${i+1}</span>${esc(it.t)}</h4>`;
+  if(it.pre) h+=`<pre class="code" style="margin-bottom:10px">${abap(it.pre)}</pre>`;
+  h+=`<div class="ask"><p class="q">${esc(it.q)}</p>`;
+  if(it.type==='in') h+=`<div class="ansrow"><input type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-label="출력 결과"><button class="btn pri" type="button" data-chk="1">확인</button></div>`;
+  else h+=`<div class="opts">${it.o.map((o,k)=>`<button type="button" data-q="${k}">${esc(o)}</button>`).join('')}</div>`;
+  h+=`<p class="fb"></p><div class="btns" data-rv hidden><button class="btn" type="button" data-show="1">정답 보기</button></div></div><div class="reveal" hidden></div></div>`;
+  return h;
+}
+function revealItem(n,i,right){
+  const it=SD[n].items[i], el=document.getElementById(`q${n}_${i}`);
+  el.querySelectorAll('.opts button,.ansrow input,.ansrow button').forEach(b=>b.disabled=true);
+  if(it.type!=='in'){ const rb=el.querySelector(`[data-q="${it.a}"]`); if(rb) rb.classList.add('right'); }
+  else el.querySelector('.ansrow input').value=it.ans;
+  el.querySelector('[data-rv]').hidden=true;
+  const fb=el.querySelector('.fb'); fb.className=right?'fb ok':'fb no'; fb.textContent=right?'정답입니다!':`정답은 ${it.type==='in'?it.ans:it.o[it.a]} 입니다. 아래 설명을 확인해 보세요.`;
+  let r=`<div class="say ok">${esc(it.say)}</div>`;
+  if(it.out) r+=listBox(it.out,{ruler:it.ruler,newFrom:it.newFrom!=null?it.newFrom:it.out.length-1,note:n===4||n===6?'날짜 · 숫자 모양은 사용자 설정에 따라 다를 수 있습니다.':''});
+  if(it.type==='in') r+=listBox([it.ans],{newFrom:0});
+  if(it.map) r+='<div class="map"></div>';
+  if(it.post) r+=it.post();
+  if(it.tips) r+=`<div class="chiprow">${it.tips.map(k=>`<button class="tipchip" data-tip="${k}" type="button">${TIPS[k][0]}</button>`).join('')}</div>`;
+  const rv=el.querySelector('.reveal'); rv.innerHTML=r; rv.hidden=false;
+  if(it.map) it.anim=e=>mapAnim(e,it.map,'map'+n+'_'+i);
+  if(it.anim){ it.anim(el); }
+  const list=document.getElementById('ql'+n);
+  if(i+1<SD[n].items.length){ list.insertAdjacentHTML('beforeend',itemHtml(n,i+1)); }
+  else { document.getElementById('sum'+n).hidden=false; document.getElementById('gate'+n).hidden=true; done[n]=true; open=Math.max(open,n+1); rail(); }
+}
+function buildFinal(){
+  return `<section class="step" id="s9" hidden><span class="tag">9단계 · 마무리</span><h2>YG00_022 전체 소스와 실행 결과</h2><p class="lead">지금까지 한 문장씩 본 소스를 실행 순서대로 모았습니다. 탭을 눌러 전체 소스, 실행 결과, 핵심 문장을 확인하세요.</p>
+  <div class="panel ctabs"><div class="crow" role="tablist">
+   <button type="button" role="tab" aria-selected="true" data-ct="a">전체 소스</button><button type="button" role="tab" aria-selected="false" data-ct="b">실행 결과</button><button type="button" role="tab" aria-selected="false" data-ct="c">핵심 문장</button></div>
+   <div class="cbody" data-cb="a"><div class="copyrow"><button class="btn" type="button" id="copysrc">소스 복사</button></div><pre class="code fullsrc">${abap(FULLSRC)}</pre></div>
+   <div class="cbody" data-cb="b" hidden>${listBox(FULLOUT,{ruler:true,note:'날짜 · 시간은 예시 값(2026.12.01 09:11:22)입니다. 실제로는 실행한 날짜와 시간이 출력되고, 모양은 사용자 설정을 따릅니다. SELECT 결과는 출력하지 않으므로 화면에 나타나지 않습니다.'})}</div>
+   <div class="cbody" data-cb="c" hidden><div class="concept" style="margin:0"><table>${SUMROWS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div></div>
+  </div><p class="gatenote">모든 단계를 끝냈습니다. 수고했습니다!</p></section>`;
+}
+document.querySelector('main').insertAdjacentHTML('beforeend',[3,4,5,6,7,8].map(buildStep).join('')+buildFinal());
+[3,4,5,6,7,8].forEach(n=>document.getElementById('ql'+n).innerHTML=itemHtml(n,0));
+
+document.querySelector('main').addEventListener('click',e=>{
+  const ct=e.target.closest('[data-ct]');
+  if(ct){ const p=ct.closest('.ctabs'); p.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-selected',b===ct)); p.querySelectorAll('[data-cb]').forEach(c=>c.hidden=c.dataset.cb!==ct.dataset.ct); return; }
+  if(e.target.id==='copysrc'){ const b=e.target; navigator.clipboard.writeText(FULLSRC).then(()=>{b.textContent='복사했습니다';},()=>{b.textContent='복사할 수 없습니다. 직접 선택해 복사하세요';}); return; }
+  const qi=e.target.closest('.qitem'); if(!qi) return;
+  const m=qi.id.match(/^q(\d)_(\d)$/); if(!m) return;
+  const n=+m[1], i=+m[2], it=SD[n].items[i], fb=qi.querySelector('.fb');
+  if(e.target.closest('[data-show]')){ revealItem(n,i,false); return; }
+  const ob=e.target.closest('[data-q]');
+  if(ob && !ob.disabled){
+    const k=+ob.dataset.q;
+    if(k===it.a){ revealItem(n,i,true); return; }
+    ob.classList.add('wrongo'); it._tries++;
+    fb.className='fb no'; fb.textContent=(it.wrong&&it.wrong[k])||'다시 생각해 보세요.';
+    if(it._tries>=2||it.quick) qi.querySelector('[data-rv]').hidden=false;
+    return;
+  }
+  if(e.target.closest('[data-chk]')) checkIn(qi,n,i);
+});
+function checkIn(qi,n,i){
+  const it=SD[n].items[i], inp=qi.querySelector('.ansrow input'), fb=qi.querySelector('.fb');
+  const v=inp.value.replace(/[\s'"]/g,'').toUpperCase();
+  if(!v){ fb.className='fb no'; fb.textContent='출력될 글자를 입력하세요.'; return; }
+  if(v===it.ans){ revealItem(n,i,true); return; }
+  it._tries++; fb.className='fb no'; fb.textContent=(it.wrongs&&it.wrongs[v])||`${v}가 아닙니다. 다시 생각해 보세요.`;
+  if(it._tries>=2) qi.querySelector('[data-rv]').hidden=false;
+}
+document.querySelector('main').addEventListener('keydown',e=>{
+  if(e.key==='Enter' && e.target.matches('.ansrow input')){ const qi=e.target.closest('.qitem'); const m=qi.id.match(/^q(\d)_(\d)$/); checkIn(qi,+m[1],+m[2]); }
+});
+
+rail();
+}
+</script>
+</body>
+</html>
