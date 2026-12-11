@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAP 프로그램 템플릿 구조</title>
+<meta name="claude:search" content="BC405 수업에서 쓰는 ABAP 프로그램 템플릿(INCLUDE 5개와 ABAP Event 4개)을 단계별로 배우는 학생용 자습 페이지입니다. INCLUDE 펼치기 애니메이션, Event 실행 순서도 따라가기, 가짜 Selection Screen에서 Enter와 실행 버튼을 눌러 보는 체험, 상황별 실행표와 확인 문제가 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: ALV 기초 랩 · Open SQL 랩과 같은 차분한 자습 랩. 합니다체.
+IDEA: 템플릿 = 부품(INCLUDE) + 실행 순서(ABAP Event). 순서도 위에서 지금 위치에 불이 들어옴.
+COLOUR: 랩 변수 그대로(남색 #1b4f8a). Event마다 색 하나씩(빨강 없음 — 빨강은 오답 표시만).
+LAYOUT: 왼쪽 5단계 목록, 오른쪽 단계 카드. 980px 아래는 목록이 위로. 다크 모드 없음.
+*/
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2Coding.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2CodingBold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  color-scheme:light;
+  --mono:"D2Coding","Nanum Gothic Coding",Consolas,ui-monospace,monospace;
+  --bg:#f5f4ef;--rail:#eeece5;--surface:#fff;--subtle:#f0eee8;
+  --ink:#161a20;--muted:#555e6b;--line:#dcd8ce;
+  --accent:#1b4f8a;--accent-soft:#e6eef7;
+  --bad:#b5381f;--bad-soft:#fbeae5;--good:#156e43;--good-soft:#e2f3ea;
+  --warn:#8a5c00;--warn-soft:#fdf2d4;
+  --kw:#1b4f8a;--str:#a43e1b;--com:#5d6c50;--num:#743a99;
+  --sap:#244266;--sapline:#9fb2c9;
+  --ev-init:#0f766e;--ev-out:#743a99;--ev-ass:#1b4f8a;--ev-sos:#156e43;
+  --shadow:0 2px 10px rgba(22,26,32,.05);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
+p code,li code,td code{font-size:.95em;background:var(--subtle);border-radius:4px;padding:0 4px}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:38px;padding:0 9px;border-radius:10px;background:var(--sap);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+.brand h1{margin:0;font-size:17px;line-height:1.25}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.testbtn{min-height:34px;padding:4px 12px;border:2px dashed #b5541f;border-radius:8px;background:#fff;color:#b5541f;font-size:12.5px;font-weight:700}
+
+.shell{max-width:1680px;margin:0 auto;padding:24px 16px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.rail{position:sticky;top:82px;background:var(--rail);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.rail h2{margin:0 0 10px 8px;font-size:12.5px;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.rail button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:7px 9px;font-size:14px;color:var(--ink)}
+.rail button .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--subtle);border-radius:6px;padding:1px 6px}
+.rail button:disabled{color:#9a9f97;cursor:default}
+.rail button small{margin-left:auto;font-size:11px;color:#a2a69d;white-space:nowrap;flex:none}
+.rail button[aria-current=true]{background:var(--surface);border-color:var(--accent);font-weight:700;color:var(--accent)}
+.rail .done::after{content:"✓";margin-left:auto;color:var(--good);font-weight:700}
+.rail p{margin:12px 6px 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+.step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 22px 30px;box-shadow:var(--shadow)}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.step h2{margin:10px 0 6px;font-size:clamp(22px,2.6vw,28px);line-height:1.25;text-wrap:balance}
+.lead{margin:0 0 22px;color:var(--muted)}
+.panel{background:var(--subtle);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:22px}
+.ptitle{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15.5px;flex-wrap:wrap}
+.ptitle i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--sap);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.guide{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--accent);border-radius:8px;background:#eef3f9;font-size:14px}
+.gatenote{margin:22px 0 0;padding:16px 18px;border:2px dashed #c9c3b4;border-radius:14px;color:var(--muted);font-weight:600;text-align:center;background:var(--subtle)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+
+.code{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.75;margin:0;white-space:pre}
+.k{color:var(--kw);font-weight:700}.s{color:var(--str)}.c{color:var(--com)}.d{color:var(--num)}
+.code .ln{display:inline-block;min-width:100%;border-radius:4px;transition:background .3s,box-shadow .3s;padding:0 4px;margin:0 -4px}
+.code .ln.zin{background:#fdf2d4}
+.code .ln.zev{background:#eef4ea}
+.code .ln.zev.evname{background:#cfe8d8;font-weight:700}
+.copybtn{position:absolute;top:8px;right:8px;min-height:32px;padding:3px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:var(--accent)}
+.codewrap{position:relative}
+
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{min-height:40px;padding:7px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover:not(:disabled){color:#fff;filter:brightness(1.08)}
+.btn.big{min-height:50px;font-size:15.5px;padding:10px 22px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.fb{margin:10px 0 0;padding:10px 14px;border-radius:9px;font-size:14px}
+.fb:empty{display:none}
+.fb.ok{background:var(--good-soft);color:var(--good);font-weight:600}
+.fb.no{background:var(--warn-soft);color:var(--warn)}
+.fb.bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+
+.concept{background:var(--surface);border-radius:12px;padding:16px 18px;margin-top:22px;border:1px solid var(--line);border-left:4px solid var(--accent)}
+.concept h3{margin:0 0 10px;font-size:15px}
+.target{font-size:16px;font-weight:600;background:var(--subtle);border:1px dashed #b9b4a6;border-radius:10px;padding:12px 14px;line-height:1.8;user-select:none;-webkit-user-select:none}
+.typer{display:flex;gap:8px;margin-top:10px}
+.typer input{flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fffef7}
+.typer input:disabled{background:var(--subtle);cursor:not-allowed}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);gap:10px;flex-wrap:wrap}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a.off{color:#a2a69d;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161a20;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+/* 팝업 · 탭 */
+.tipchip{display:inline-flex;align-items:center;gap:6px;margin:0 6px 8px 0;padding:3px 11px 3px 4px;border:1px solid #c5d3e3;border-radius:999px;background:#f4f8fc;color:var(--accent);font-size:13px;font-weight:600;line-height:1.5}
+.tipchip::before{content:"?";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+.tipchip:hover{background:var(--accent-soft)}
+.chiprow{display:flex;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.pop{position:absolute;z-index:60;width:min(440px,calc(100vw - 24px));padding:14px 16px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(22,26,32,.18);font-size:14px;line-height:1.7}
+.pop h5{margin:0 0 6px;font-size:14.5px;color:var(--accent);padding-right:30px}
+.pop p{margin:4px 0}.pop ol,.pop ul{margin:4px 0;padding-left:20px}
+.pop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--subtle);color:var(--muted);font-size:15px}
+.htabs{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.htabs .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
+.htabs .hrow > b{margin-right:4px;font-size:14px;color:var(--accent)}
+.htabs .hrow button{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--subtle);font-size:13px;font-weight:600;color:var(--ink)}
+.htabs .hrow button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.htabs .hrow small{margin-left:auto;color:var(--muted);font-size:12.5px}
+.htabs .hbody{padding:0 16px 14px;font-size:14px;border-top:1px solid var(--line)}
+.htabs .hbody h6{margin:12px 0 4px;font-size:14px}
+table.mini{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--surface)}
+.mini th,.mini td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.mini th{background:var(--subtle);font-size:13px;white-space:nowrap}
+
+/* 0단계 */
+.zonebox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px;min-height:150px}
+.zonebox h4{margin:0 0 6px;font-size:15px}
+.zonebox.in{border-left:5px solid #d9a400}
+.zonebox.ev{border-left:5px solid var(--good)}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.road div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.road b{display:block;color:var(--c);font-size:14px;margin-bottom:2px}
+.road small{color:var(--muted)}
+
+/* 1단계 · INCLUDE 펼치기 */
+.expand{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:var(--mono);font-size:14px}
+.expand .row{border-radius:8px;padding:4px 10px;transition:all .45s}
+.expand .row.inc{border:1px dashed #b9b4a6;background:#fbfaf6}
+.expand .row.inc.cur{border:2px solid #d9a400;background:#fffbe3}
+.expand .row.open{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);padding:8px 12px;animation:grow .45s}
+.expand .row .src{display:block;color:var(--muted);font-size:12.5px}
+.expand .row .body{display:block;font-family:"IBM Plex Sans KR",sans-serif;font-size:13.5px;color:var(--ink)}
+.expand .row .body b{color:var(--c)}
+.expand .row .body code{background:#fff}
+@keyframes grow{from{transform:scaleY(.7);opacity:.3}to{transform:none;opacity:1}}
+.inctiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.inctiles button{border:2px solid var(--line);border-top:5px solid var(--c);border-radius:12px;background:var(--surface);padding:10px 8px;text-align:center;font-weight:700;color:var(--ink);position:relative}
+.inctiles button small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.inctiles button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.inctiles button.seen::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--good);font-size:13px}
+.incdetail{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:14px 18px;font-size:14.5px}
+.incdetail h4{margin:0 0 8px;font-size:16px}
+.incdetail dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;margin:0}
+.incdetail dt{font-weight:700;color:var(--muted);font-size:13.5px}
+.incdetail dd{margin:0}
+.predict{border:2px solid #e2c86a;background:#fffdf3;border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.predict p.q{margin:0 0 8px;font-weight:700}
+.predict p.q::before{content:"예측 · ";color:var(--warn)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--subtle);font-size:13.5px;color:var(--ink);text-align:left}
+.opts button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.opts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.orderfig{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:10px}
+.orderfig .col{flex:1 1 240px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:1.9}
+.orderfig .col h5{margin:0 0 4px;font-family:"IBM Plex Sans KR",sans-serif;font-size:13.5px}
+.orderfig .col .ok{color:var(--good);font-weight:700}
+.orderfig .col .ng{color:var(--bad);font-weight:700}
+.orderfig .col span.blk{display:block;border-radius:5px;padding:0 6px}
+.orderfig .col span.top{background:#fdf2d4}
+.orderfig .col span.use{background:#e6eef7}
+
+/* 순서도 */
+.flowwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+.flow{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.flow .nd rect,.flow .nd polygon{stroke-width:2;transition:all .3s}
+.flow .nd text{font-family:"IBM Plex Sans KR",sans-serif;font-size:19px;font-weight:700;pointer-events:none}
+.flow .nd text.mono{font-family:var(--mono);font-size:19px}
+.flow .nd text.sub{font-size:14px;font-weight:500}
+.flow .ev rect{fill:#fff;stroke:var(--c)}
+.flow .ev text{fill:var(--c)}
+.flow .ev .band{fill:var(--c);stroke:none}
+.flow .pill rect{fill:#eef0f3;stroke:#9aa3ae}
+.flow .pill text{fill:#38414c}
+.flow .scrn rect{fill:#e6ecf4;stroke:var(--sap)}
+.flow .scrn text{fill:var(--sap)}
+.flow .dia polygon{fill:#fffbe3;stroke:#c9a227}
+.flow .dia text{fill:#6b5200}
+.flow .eg{fill:none;stroke:#8f98a3;stroke-width:2;transition:stroke .3s}
+.flow .elab{font-family:"IBM Plex Sans KR",sans-serif;font-size:15px;font-weight:700;fill:#555e6b}
+.flow .elabbg{fill:#fff}
+.flow .nd.past rect,.flow .nd.past polygon{stroke-width:3}
+.flow .nd.on rect,.flow .nd.on polygon{stroke:#e2a400;stroke-width:5;filter:drop-shadow(0 0 6px rgba(226,164,0,.65))}
+.flow .nd.dim{opacity:.35}
+.flow .eg.on{stroke:#e2a400;stroke-width:4;stroke-dasharray:8 6;animation:dash .8s linear infinite}
+.flow .eg.past{stroke:#5c7da3;stroke-width:2.5}
+.flow .eg.dim{opacity:.3}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.flow .cntb{font-family:var(--mono);font-size:19px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 4px 0;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:14px;border:2px solid;border-radius:3px}
+.legend i.dia{transform:rotate(45deg) scale(.7);border-color:#c9a227;background:#fffbe3}
+
+/* 따라가기 */
+.walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.say{min-height:96px;padding:12px 16px;border-radius:12px;background:var(--sap);color:#fff;font-weight:600;font-size:15px;line-height:1.7}
+.say small{display:block;font-size:12px;opacity:.75;font-weight:600;margin-bottom:2px}
+.say mark{background:#ffe27a;color:#3a2a00;border-radius:4px;padding:0 4px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ctrl .cnt{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.tl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:40px;margin-top:12px;padding:8px 10px;background:var(--surface);border:1px dashed #c9c3b4;border-radius:10px}
+.tl:empty::before{content:"실행된 Event가 여기에 차례로 쌓입니다";color:#9a9f97;font-size:13px}
+.tl .ch{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;color:#fff;background:var(--c);font-family:var(--mono);font-size:12.5px;font-weight:700;animation:pop .35s}
+.tl .ch b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:50%;background:#fff;color:var(--c);font-size:11px}
+.tl .act{padding:2px 9px;border-radius:6px;background:#e6ecf4;color:var(--sap);font-size:12px;font-weight:700;border:1px solid var(--sapline);animation:pop .35s}
+.tl .act.err{background:var(--warn-soft);color:var(--warn);border-color:#e2c86a}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.counts div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:8px 10px;font-size:12px;font-family:var(--mono);color:var(--c);font-weight:700;line-height:1.35;transition:box-shadow .3s}
+.counts div b{display:block;font-size:22px;color:var(--ink)}
+.counts div.flash{box-shadow:0 0 0 4px #ffe27a}
+
+/* SAP 창 */
+.sapwin{border:1px solid var(--sapline);border-radius:10px;overflow:hidden;background:#fdfdf8;box-shadow:0 4px 14px rgba(36,66,102,.08);transition:opacity .3s}
+.sapwin.off{opacity:.35}
+.sapwin .bar{background:var(--sap);color:#fff;padding:6px 12px;font-weight:600;font-size:13.5px;display:flex;gap:10px;align-items:center}
+.sapwin .bar small{margin-left:auto;font-weight:500;opacity:.8;font-family:var(--mono);font-size:12px}
+.sapwin .fkeys{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#e6ecf4;border-bottom:1px solid var(--sapline);font-size:12.5px}
+.sapwin .fkeys button,.sapwin .fkeys span{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--sapline);border-radius:5px;padding:2px 10px;font-weight:700;font-size:12.5px;color:var(--sap);min-height:32px;transition:all .2s}
+.sapwin .fkeys button:hover:not(:disabled){background:#dfe9f5}
+.sapwin .fkeys .press{background:var(--sap)!important;color:#fff!important}
+.sapwin .fkeys button:disabled{opacity:.5;cursor:not-allowed}
+.sapwin .body{padding:12px 14px;min-height:150px}
+.sapwin .status{border-top:1px solid var(--sapline);background:#e6ecf4;padding:6px 12px;font-size:13px;min-height:36px;display:flex;align-items:center;gap:8px}
+.sapwin .status.err{background:var(--warn-soft);color:#6b4600;font-weight:600}
+.selrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;padding:5px 2px}
+.selrow > b{width:118px;font-weight:600}
+.selrow i,.selrow input[type=text]{display:inline-block;width:70px;height:28px;border:1px solid var(--sapline);background:#fffef0;border-radius:3px;font-style:normal;font-family:var(--mono);font-size:15px;padding:0 6px;line-height:26px;text-transform:uppercase}
+.selrow i.hot{background:#fff0a8;box-shadow:0 0 0 2px #e2c86a}
+.selrow em{font-style:normal;color:var(--muted)}
+.selrow label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.selrow input[type=checkbox]{width:18px;height:18px}
+.selrow.appear{animation:pop .4s;background:#fffbe3;border-radius:6px}
+.result{display:grid;place-items:center;text-align:center;min-height:150px;color:var(--ev-sos);font-weight:700}
+.result small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-weight:700;font-size:11px;color:#fff;flex:none}
+.ic.s{background:var(--good)}.ic.e{background:#c07a00}.ic.i{background:var(--accent)}
+
+/* 체험 */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:16px;align-items:start}
+.missions{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.missions li{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
+.missions li::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #b9b4a6;background:#fff}
+.missions li.ok{border-color:#9fd1b4;background:var(--good-soft)}
+.missions li.ok::before{background:var(--good) no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");border-color:var(--good)}
+.simnote{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:#fffbe3;border:1px solid #e2c86a;font-size:14px}
+.simnote:empty{display:none}
+
+/* 3단계 */
+.evtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-1px}
+.evtabs button{padding:8px 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--subtle);font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--muted);position:relative}
+.evtabs button[aria-selected=true]{background:#fff;color:var(--c);box-shadow:inset 0 4px 0 var(--c)}
+.evtabs button.seen::after{content:" ✓";color:var(--good)}
+.evbody{padding:16px;border:1px solid var(--line);border-radius:0 10px 10px 10px;background:#fff}
+.evgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.evgrid .flow{max-width:300px}
+.note{margin-top:12px;background:#fbfaf6;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.note h5{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.note pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.7;white-space:pre-wrap;color:var(--com)}
+.matrix{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}
+.matrix th,.matrix td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.matrix th{background:var(--subtle);font-family:var(--mono);font-size:12px;color:var(--c,var(--ink));line-height:1.3}
+.matrix td:first-child,.matrix th:first-child{text-align:left;font-family:"IBM Plex Sans KR",sans-serif;font-size:13.5px;color:var(--ink)}
+.matrix td button{width:44px;height:38px;border:2px dashed #c9c3b4;border-radius:8px;background:#fff;font-size:18px;color:var(--accent)}
+.matrix td button[aria-pressed=true]{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.matrix td button.okc{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.matrix td button.badc{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+
+/* 4단계 */
+.quiz{display:grid;gap:8px}
+.quiz .it{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.quiz .it > p{margin:0 0 8px;font-size:14.5px}
+.quiz .it > p code{font-size:14px;font-weight:700}
+.quiz .seg{display:flex;gap:6px;flex-wrap:wrap}
+.quiz .seg button{min-height:38px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--subtle);font-size:12.5px;font-weight:700;color:var(--ink);font-family:var(--mono)}
+.quiz .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.quiz .it.okit{border-color:#9fd1b4;background:var(--good-soft)}
+.quiz .it.badit{border-color:#e7b9a9;background:var(--bad-soft)}
+.quiz .why{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sheet h4{margin:0 0 8px;font-size:15px}
+.sheet .mini td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr;padding:16px 14px 60px;gap:16px}
+  .rail{position:static}
+  .rail ol{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .step{padding:22px 18px 26px}
+  .two,.walk,.sim,.evgrid,.sheet{grid-template-columns:1fr}
+  .road{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inctiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ABAP</div>
+    <div>
+      <h1>ABAP 프로그램 템플릿 구조 · BC405</h1>
+      <p>INCLUDE 5개 · ABAP Event 4개 · 5단계</p>
+    </div>
+  </div>
+  <div class="tools">
+    <span class="badge" id="prog">0 / 5 완료</span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="단계 목록">
+    <h2>5단계</h2>
+    <ol id="rail"></ol>
+    <p>단계 끝의 연습을 마치면 완료(✓) 표시가 켜지고 다음 단계가 열립니다.</p>
+  </nav>
+
+  <main>
+  <!-- ======================= STEP 00 ======================= -->
+  <section class="step" id="step0" aria-labelledby="t0" hidden>
+    <span class="tag">STEP 00</span>
+    <h2 id="t0">템플릿 한눈에 보기</h2>
+    <p class="lead">Exercise 7 'ALV를 위한 화면 준비'에서 정리한 ABAP 프로그램의 기본 틀(템플릿)입니다. 템플릿은 위쪽의 <b>INCLUDE 영역</b>과 아래쪽의 <b>ABAP Event 영역</b>으로 나뉩니다. 먼저 전체 소스를 보고, 두 영역이 각각 어떤 역할인지 확인합니다.</p>
+
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i>템플릿 전체 소스</h3>
+      <p class="guide">오른쪽의 두 버튼을 하나씩 눌러 보세요. 누른 영역이 소스에서 색으로 표시되고, 그 영역의 역할이 나타납니다. 두 영역을 모두 보면 2번이 나타납니다.</p>
+      <div class="two">
+        <div class="codewrap"><pre class="code" id="tplSrc"></pre><button type="button" class="copybtn" data-copy="tpl">소스 복사</button></div>
+        <div>
+          <div class="btns" style="margin:0 0 10px">
+            <button type="button" class="btn" id="zIn" aria-pressed="false">① INCLUDE 영역</button>
+            <button type="button" class="btn" id="zEv" aria-pressed="false">② ABAP Event 영역</button>
+          </div>
+          <div class="zonebox" id="zBox"><p style="margin:0;color:var(--muted)">버튼을 누르면 여기에 설명이 나타납니다.</p></div>
+          <div class="chiprow"><button type="button" class="tipchip" data-tip="evblock">Event의 소스는 어디까지인가요?</button><button type="button" class="tipchip" data-tip="evorder">Event를 적는 순서를 바꾸면?</button></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="gatenote" data-gatenote="g0">두 영역을 모두 보면 2번 '이 페이지에서 배우는 것'이 나타납니다.</p>
+    <div data-gate="g0" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>2</i>이 페이지에서 배우는 것</h3>
+        <div class="road">
+          <div style="--c:#b07a00"><b>1단계 · INCLUDE 5개</b><small>INCLUDE가 무엇인지, 다섯 개에 각각 무엇을 쓰는지, TOP이 맨 앞인 이유</small></div>
+          <div style="--c:var(--accent)"><b>2단계 · Event 실행 순서</b><small>순서도로 따라가고, 가짜 Selection Screen에서 직접 눌러 봅니다</small></div>
+          <div style="--c:var(--ev-out)"><b>3단계 · Event 4개 자세히</b><small>언제 · 몇 번 · 주로 하는 일, 상황별 실행표</small></div>
+          <div style="--c:var(--good)"><b>4단계 · 확인 문제 · 정리</b><small>이 로직은 어느 Event에? 이 문장은 어느 INCLUDE에?</small></div>
+        </div>
+        <div class="btns" style="margin-top:14px"><button class="btn pri big" id="s0go">1단계 시작하기 →</button></div>
+      </div>
+    </div>
+    <div class="foot"><span>0 / 4</span><a href="#step1" data-next="1">1단계 INCLUDE 5개 →</a></div>
+  </section>
+
+  <!-- ======================= STEP 01 ======================= -->
+  <section class="step" id="step1" aria-labelledby="t1" hidden>
+    <span class="tag">STEP 01</span>
+    <h2 id="t1">메인 프로그램과 INCLUDE 5개</h2>
+    <p class="lead">메인 프로그램에는 INCLUDE 문장 다섯 줄만 있고, 실제 소스는 INCLUDE 프로그램 다섯 개에 나뉘어 있습니다. INCLUDE가 어떻게 동작하는지 보고, 다섯 INCLUDE에 각각 무엇을 쓰는지 확인합니다.</p>
+
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i>INCLUDE 펼쳐 보기</h3>
+      <p class="guide"><b>INCLUDE</b> 문장은 다른 프로그램(INCLUDE 프로그램)의 소스를 그 자리에 끼워 넣습니다. 아래 '다음 INCLUDE 펼치기 ▶'를 누를 때마다 INCLUDE 한 줄이 실제 소스 자리로 바뀝니다. 다섯 줄을 모두 펼치면 2번이 나타납니다.</p>
+      <div class="expand" id="exp"></div>
+      <div class="ctrl">
+        <button type="button" class="btn pri" id="expNext">다음 INCLUDE 펼치기 ▶</button>
+        <button type="button" class="btn" id="expReset">처음으로</button>
+        <span class="cnt" id="expCnt">0 / 5</span>
+      </div>
+      <p class="fb ok" id="expFb"></p>
+      <div class="chiprow"><button type="button" class="tipchip" data-tip="incmake">INCLUDE는 어떻게 만드나요?</button><button type="button" class="tipchip" data-tip="incrun">INCLUDE만 따로 실행할 수 있나요?</button></div>
+    </div>
+
+    <p class="gatenote" data-gatenote="g1a">INCLUDE 다섯 줄을 모두 펼치면 2번 'INCLUDE 다섯 개 살펴보기'가 나타납니다.</p>
+    <div data-gate="g1a" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>2</i>INCLUDE 다섯 개 살펴보기</h3>
+        <p class="guide">카드를 하나씩 눌러 보세요. 그 INCLUDE에 무엇을 쓰는지 아래에 나타납니다. 다섯 개를 모두 보면 3번이 나타납니다.</p>
+        <div class="inctiles" id="incTiles"></div>
+        <div class="incdetail" id="incDetail" hidden></div>
+      </div>
+    </div>
+
+    <p class="gatenote" data-gatenote="g1b" hidden>카드 다섯 개를 모두 보면 3번 '순서가 중요한 이유'가 나타납니다.</p>
+    <div data-gate="g1b" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>3</i>TOP이 맨 앞에 있는 이유</h3>
+        <div class="predict">
+          <p class="q">TOP INCLUDE 줄을 맨 아래(F01 다음)로 옮기고 활성화하면 어떻게 될까요?</p>
+          <div class="opts" id="p1opts"></div>
+          <p class="fb" id="p1fb"></p>
+        </div>
+        <div id="p1more" hidden>
+          <div class="orderfig">
+            <div class="col"><h5><span class="ok">✓</span> 템플릿 순서</h5>
+              <span class="blk top">TOP  · 변수 선언</span>
+              <span class="blk use">SCR  · 변수 사용</span>
+              <span class="blk use">PBO  · 변수 사용</span>
+              <span class="blk use">PAI  · 변수 사용</span>
+              <span class="blk use">F01  · 변수 사용</span>
+              <small style="font-family:'IBM Plex Sans KR';color:var(--good)">선언이 먼저 나오고 사용이 뒤에 나옵니다.</small>
+            </div>
+            <div class="col"><h5><span class="ng">✗</span> TOP을 맨 아래로 옮기면</h5>
+              <span class="blk use">SCR  · 변수 사용 ← 아직 선언 전</span>
+              <span class="blk use">PBO  · 변수 사용</span>
+              <span class="blk use">PAI  · 변수 사용</span>
+              <span class="blk use">F01  · 변수 사용</span>
+              <span class="blk top">TOP  · 변수 선언</span>
+              <small style="font-family:'IBM Plex Sans KR';color:var(--bad)">사용이 선언보다 먼저 나와서 문법 오류가 납니다.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>핵심 문장 · 직접 입력하기</h3>
+        <div class="target" id="c1t">TOP INCLUDE에는 전역 변수를 선언하고, 다른 INCLUDE보다 먼저 둡니다.</div>
+        <div class="typer"><input id="c1i" autocomplete="off" aria-label="핵심 문장 입력"><button class="btn pri" id="c1b">확인</button></div>
+        <p class="fb" id="c1f"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step0">← 0단계</a><a href="#step2" data-next="2">2단계 Event 실행 순서 →</a></div>
+  </section>
+
+  <!-- ======================= STEP 02 ======================= -->
+  <section class="step" id="step2" aria-labelledby="t2" hidden>
+    <span class="tag">STEP 02</span>
+    <h2 id="t2">ABAP Event가 실행되는 순서</h2>
+    <p class="lead">프로그램을 실행하면 ABAP Event 4개가 정해진 순서로 실행됩니다. 어떤 Event가 실행될지는 사용자가 Selection Screen에서 무엇을 눌렀는지에 따라 달라집니다. 먼저 예측해 보고, 순서도를 따라간 다음, 직접 눌러 봅니다.</p>
+
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i>먼저 예측해 보기</h3>
+      <div class="predict">
+        <p class="q">Selection Screen이 출력된 상태에서 사용자가 Enter를 한 번 누릅니다. 어떤 Event가 어떤 순서로 실행될까요?</p>
+        <div class="opts" id="p2opts"></div>
+        <p class="fb" id="p2fb"></p>
+      </div>
+      <p style="margin:0;font-size:13.5px;color:var(--muted)">정답은 고른 뒤 바로 알려 주지 않습니다. 2번 순서도를 따라가면서 확인합니다.</p>
+    </div>
+
+    <p class="gatenote" data-gatenote="g2a">하나를 고르면 2번 '순서도 따라가기'가 나타납니다.</p>
+    <div data-gate="g2a" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>2</i>순서도 따라가기</h3>
+        <p class="guide">순서도는 위에서 아래로 화살표를 따라 읽습니다. <b>다음 ▶</b>을 누를 때마다 한 칸씩 진행하고, 지금 위치에 노란 불이 들어옵니다. 장면은 '프로그램 실행 → Enter 한 번 → 실행(F8)'입니다. 마지막 장면까지 보면 3번이 나타납니다.</p>
+        <div class="walk">
+          <div class="flowwrap"><div id="flowW"></div>
+            <div class="legend">
+              <span><i style="border-color:var(--ev-ass)"></i>ABAP Event</span>
+              <span><i style="border-color:var(--sap);background:#e6ecf4"></i>화면</span>
+              <span><i class="dia"></i>판단 (질문에 따라 길이 갈라짐)</span>
+              <span><i style="border-color:#9aa3ae;background:#eef0f3;border-radius:9px"></i>시작 · 끝</span>
+            </div>
+          </div>
+          <div>
+            <div class="say" id="wSay"></div>
+            <div class="ctrl">
+              <button type="button" class="btn" id="wPrev">◀ 이전</button>
+              <button type="button" class="btn pri" id="wNext">다음 ▶</button>
+              <span class="cnt" id="wCnt">1 / 14</span>
+            </div>
+            <div style="margin-top:12px" id="wScr"></div>
+            <div class="tl" id="wTl"></div>
+            <div class="counts" id="wCounts"></div>
+          </div>
+        </div>
+        <p class="fb ok" id="wFb"></p>
+      </div>
+    </div>
+
+    <p class="gatenote" data-gatenote="g2b" hidden>순서도를 마지막 장면까지 보면 3번 '직접 눌러 보기'가 나타납니다.</p>
+    <div data-gate="g2b" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>3</i>직접 눌러 보기</h3>
+        <p class="guide">아래 가짜 Selection Screen에서 버튼을 눌러 보세요. 누를 때마다 오른쪽 순서도에 불이 들어오고, 실행된 Event가 아래에 쌓입니다. 미션 다섯 개를 모두 끝내면 핵심 문장 입력이 열립니다.</p>
+        <ul class="missions" id="mList"></ul>
+        <div class="sim">
+          <div>
+            <div class="sapwin" id="sWin">
+              <div class="bar">항공편 조회 <small>ZBC405_G00_EX07_ALV</small></div>
+              <div class="fkeys"><button type="button" id="sEnter">✓ Enter</button><button type="button" id="sF8">▶ Execute (F8)</button></div>
+              <div class="body" id="sBody"></div>
+              <div class="status" id="sStatus">프로그램을 실행하기 전입니다</div>
+            </div>
+            <div class="btns">
+              <button type="button" class="btn pri" id="sRun">▶ 프로그램 실행</button>
+              <button type="button" class="btn" id="sReset" hidden>↺ 처음부터 다시 실행</button>
+              <button type="button" class="tipchip" data-tip="err" style="margin:0 0 0 auto">오류 메시지가 나오면 어떻게 되나요?</button>
+            </div>
+            <div class="simnote" id="sNote"></div>
+            <div class="tl" id="sTl"></div>
+            <div class="counts" id="sCounts"></div>
+          </div>
+          <div class="flowwrap"><div id="flowS"></div></div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>핵심 문장 · 직접 입력하기</h3>
+        <div class="target" id="c2t">INITIALIZATION은 단 한 번만 실행되고, AT SELECTION-SCREEN OUTPUT은 Selection Screen이 출력될 때마다 실행됩니다.</div>
+        <div class="typer"><input id="c2i" autocomplete="off" aria-label="핵심 문장 입력"><button class="btn pri" id="c2b">확인</button></div>
+        <p class="fb" id="c2f"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step1">← 1단계</a><a href="#step3" data-next="3">3단계 Event 4개 자세히 →</a></div>
+  </section>
+
+  <!-- ======================= STEP 03 ======================= -->
+  <section class="step" id="step3" aria-labelledby="t3" hidden>
+    <span class="tag">STEP 03</span>
+    <h2 id="t3">Event 4개 자세히</h2>
+    <p class="lead">4개 Event를 하나씩 정리합니다. Event마다 ① 언제 실행되나 ② 몇 번 실행되나 ③ 주로 하는 일을 보고, 템플릿의 주석과 순서도 위치도 함께 확인합니다. 자주 하는 실수는 ? 버튼에 있습니다.</p>
+
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i>Event 카드</h3>
+      <p class="guide">탭을 하나씩 눌러 보세요. 4개를 모두 보면 2번이 나타납니다.</p>
+      <div class="evtabs" id="evTabs" role="tablist"></div>
+      <div class="evbody" id="evBody"></div>
+    </div>
+
+    <p class="gatenote" data-gatenote="g3">Event 탭 4개를 모두 보면 2번 '상황별 실행표'가 나타납니다.</p>
+    <div data-gate="g3" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>2</i>상황별 실행표 채우기</h3>
+        <p class="guide">상황마다 실행되는 Event의 칸을 눌러 ●를 표시하세요. 한 줄에 여러 개를 표시할 수 있습니다. 다 표시했으면 <b>확인</b>을 누르세요. 틀린 칸은 빨간색으로 표시됩니다.</p>
+        <div style="overflow-x:auto"><table class="matrix" id="mx"></table></div>
+        <div class="btns"><button type="button" class="btn pri" id="mxChk">확인</button><button type="button" class="btn" id="mxClr">모두 지우기</button></div>
+        <p class="fb" id="mxFb"></p>
+        <div class="htabs">
+          <div class="hp" data-t="순서도로 풀기"><p>2단계의 순서도를 떠올려 보세요. 상황의 시작점(프로그램 실행, 또는 Selection Screen에서 누른 것)에서 출발해 화살표를 따라가며 지나는 Event를 모두 표시합니다.</p></div>
+          <div class="hp" data-t="Enter와 실행 버튼"><p>Enter도 실행 버튼도 모두 사용자 액션입니다. 사용자 액션이 발생하면 무엇이 먼저 실행되었는지 떠올려 보세요.</p></div>
+          <div class="hp" data-t="오류 메시지가 나오면"><p>AT SELECTION-SCREEN에서 오류 메시지가 나오면 Selection Screen은 종료되지 않고 메시지와 함께 그대로 남습니다.</p></div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>핵심 문장 · 직접 입력하기</h3>
+        <div class="target" id="c3t">입력값 점검은 AT SELECTION-SCREEN에서 하고, 데이터 조회와 출력은 START-OF-SELECTION에서 합니다.</div>
+        <div class="typer"><input id="c3i" autocomplete="off" aria-label="핵심 문장 입력"><button class="btn pri" id="c3b">확인</button></div>
+        <p class="fb" id="c3f"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step2">← 2단계</a><a href="#step4" data-next="4">4단계 확인 문제 · 정리 →</a></div>
+  </section>
+
+  <!-- ======================= STEP 04 ======================= -->
+  <section class="step" id="step4" aria-labelledby="t4" hidden>
+    <span class="tag">STEP 04</span>
+    <h2 id="t4">확인 문제 · 정리</h2>
+    <p class="lead">지금까지 배운 내용을 문제로 확인합니다. 1번은 '이 로직은 어느 Event에 작성할까', 2번은 '이 문장은 어느 INCLUDE에 쓸까'입니다. 두 문제를 모두 맞히면 한 장 정리가 나타납니다.</p>
+
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i>이 로직은 어느 Event에 작성할까요?</h3>
+      <div class="quiz" id="qE"></div>
+      <div class="btns"><button type="button" class="btn pri" id="qEchk">확인</button></div>
+      <p class="fb" id="qEfb"></p>
+    </div>
+
+    <div class="panel">
+      <h3 class="ptitle"><i>2</i>이 문장은 어느 INCLUDE에 쓸까요?</h3>
+      <div class="quiz" id="qI"></div>
+      <div class="btns"><button type="button" class="btn pri" id="qIchk">확인</button></div>
+      <p class="fb" id="qIfb"></p>
+    </div>
+
+    <p class="gatenote" data-gatenote="g4">1번과 2번을 모두 맞히면 3번 '한 장 정리'가 나타납니다.</p>
+    <div data-gate="g4" hidden>
+      <div class="panel">
+        <h3 class="ptitle"><i>3</i>한 장 정리</h3>
+        <div class="sheet">
+          <div>
+            <h4>INCLUDE 5개 · 프로그램의 부품</h4>
+            <table class="mini"><thead><tr><th>INCLUDE</th><th>무엇을 쓰나</th></tr></thead><tbody id="sumInc"></tbody></table>
+          </div>
+          <div>
+            <h4>ABAP Event 4개 · 실행 순서</h4>
+            <table class="mini"><thead><tr><th>Event</th><th>언제 · 몇 번 · 주로 하는 일</th></tr></thead><tbody id="sumEv"></tbody></table>
+          </div>
+        </div>
+        <div class="codewrap" style="margin-top:14px"><pre class="code" id="tplSrc2"></pre><button type="button" class="copybtn" data-copy="tpl">소스 복사</button></div>
+        <p class="fb ok" style="margin-top:14px">5단계를 모두 마쳤습니다. 템플릿 소스는 오른쪽 위의 '소스 복사' 버튼으로 복사할 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step3">← 3단계</a><span>4 / 4</span></div>
+  </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,60):ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400);}
+
+/* ---------- 템플릿 소스 (강사 소스 · 오타와 띄어쓰기만 고침) ---------- */
+const TPL=`*&---------------------------------------------------------------------*
+*& Report ZBC405_G00_EX07_ALV
+*&---------------------------------------------------------------------*
+*& Exercise 7 ALV를 위한 화면 준비
+*&---------------------------------------------------------------------*
+REPORT ZBC405_G00_EX07_ALV.
+
+INCLUDE ZBC405_G00_EX07_ALV_TOP.  " 1. 전역 변수 선언
+INCLUDE ZBC405_G00_EX07_ALV_SCR.  " 2. Selection Screen
+INCLUDE ZBC405_G00_EX07_ALV_PBO.  " 3. PBO Modules
+INCLUDE ZBC405_G00_EX07_ALV_PAI.  " 4. PAI Modules
+INCLUDE ZBC405_G00_EX07_ALV_F01.  " 5. Subroutines ( FORM )
+
+*--------------------------------------------------------------------*
+INITIALIZATION.
+* 프로그램 실행 직후 Selection Screen이 출력되기 직전에
+* 단 한번만 실행되는 ABAP Event.
+* 주로 Selection Screen의 변수의 초기값을 설정한다.
+*--------------------------------------------------------------------*
+
+*--------------------------------------------------------------------*
+AT SELECTION-SCREEN OUTPUT.
+* Selection Screen 출력 직전에 호출되는 ABAP Event
+* 주로 Selection Screen 화면에 관련된 로직을 작성한다.
+* 예: LOOP AT SCREEN
+*--------------------------------------------------------------------*
+
+*--------------------------------------------------------------------*
+AT SELECTION-SCREEN.
+* Selection Screen에서 사용자의 액션이 발생할 때 호출하는 ABAP Event
+* 사용자 액션이란? Enter, 버튼 클릭( 예: 실행 버튼 )을 이야기한다.
+* 주로 Selection Screen에서 Enter에 대해서는 입력값 점검
+* 버튼에 대해서는 해당 버튼에 대한 로직 처리
+* 실행 버튼을 눌렀을 경우 권한 점검까지 로직을 다룬다.
+*--------------------------------------------------------------------*
+
+*--------------------------------------------------------------------*
+START-OF-SELECTION.
+* Selection Screen에서 실행 버튼을 눌렀을 때
+* [ AT SELECTION-SCREEN ]에서 오류/경고 메시지가 없을 경우
+* Selection Screen을 종료하고, 본 ABAP Event를 실행한다.
+* 주로 데이터 조회 & 출력 등 프로그램의 주요 목적을 담당한다.
+*--------------------------------------------------------------------*`;
+const TPL_L=TPL.split('\n');
+const noteOf=name=>{const i=TPL_L.findIndex(l=>l.trim()===name+'.');const out=[];for(let k=i+1;k<TPL_L.length&&!TPL_L[k].startsWith('*---');k++)out.push(TPL_L[k]);return out.join('\n');};
+
+const KW=new Set('REPORT INCLUDE INITIALIZATION AT SELECTION-SCREEN OUTPUT START-OF-SELECTION DATA TYPE TABLE OF PARAMETERS MODULE INPUT FORM SELECT-OPTIONS BEGIN BLOCK WITH FRAME FOR'.split(' '));
+function hlLine(line){
+  if(/^\s*\*/.test(line))return `<span class="c">${esc(line)}</span>`;
+  let out='',i=0;const re=/("[^\n]*$)|('[^']*')|([A-Za-z_][\w\-]*)|(\d+)/g;let m;
+  while((m=re.exec(line))){out+=esc(line.slice(i,m.index));
+    if(m[1])out+=`<span class="c">${esc(m[1])}</span>`;
+    else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+    else if(m[3]){const w=m[3];out+=(KW.has(w.toUpperCase())&&w===w.toUpperCase())?`<span class="k">${w}</span>`:esc(w);}
+    else out+=`<span class="d">${m[4]}</span>`;
+    i=re.lastIndex;}
+  return out+esc(line.slice(i));
+}
+const codeHTML=src=>src.split('\n').map((l,i)=>`<span class="ln" data-i="${i}">${hlLine(l)}</span>`).join('\n');
+$('tplSrc').innerHTML=codeHTML(TPL);$('tplSrc2').innerHTML=codeHTML(TPL);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  const done=()=>toast('템플릿 소스를 복사했습니다.');
+  if(navigator.clipboard)navigator.clipboard.writeText(TPL).then(done,()=>toast('복사하지 못했습니다. 소스를 드래그해서 복사해 주세요.'));});
+
+/* ---------- 단계 · 문 열기 ---------- */
+const done=new Set();
+let reviewAll=false;
+function openGate(key){document.querySelectorAll(`[data-gate="${key}"]`).forEach(el=>el.hidden=false);
+  document.querySelectorAll(`[data-gatenote="${key}"]`).forEach(el=>el.hidden=true);
+  const nxt={g1a:'g1b'}[key];if(nxt){const n=document.querySelector(`[data-gatenote="${nxt}"]`);if(n&&document.querySelector(`[data-gate="${nxt}"]`).hidden)n.hidden=false;}
+  const nx2={g2a:'g2b'}[key];if(nx2){const n=document.querySelector(`[data-gatenote="${nx2}"]`);if(n&&document.querySelector(`[data-gate="${nx2}"]`).hidden)n.hidden=false;}
+}
+function finish(n,msg){if(done.has(n))return;done.add(n);railDraw();if(msg)toast(msg);}
+
+/* =====================================================
+   STEP 0 · 영역 보기
+   ===================================================== */
+const zSeen=new Set();
+const Z={
+  in:{h:'① INCLUDE 영역 · 프로그램의 부품',cls:'in',p:'<p style="margin:0 0 6px">INCLUDE 다섯 줄입니다. 소스를 역할별로 다섯 개의 INCLUDE 프로그램에 나눠 두고, 메인 프로그램은 그것들을 불러오기만 합니다.</p><p style="margin:0">전역 변수 선언(TOP) → Selection Screen(SCR) → PBO Modules → PAI Modules → Subroutines(F01) 순서입니다. 1단계에서 자세히 봅니다.</p>'},
+  ev:{h:'② ABAP Event 영역 · 실행 순서',cls:'ev',p:'<p style="margin:0 0 6px"><b>ABAP Event</b>는 프로그램이 실행되는 동안 정해진 때가 되면 ABAP 실행 환경이 자동으로 호출하는 처리 블록입니다.</p><p style="margin:0">INITIALIZATION · AT SELECTION-SCREEN OUTPUT · AT SELECTION-SCREEN · START-OF-SELECTION 4개가 있습니다. 진하게 표시된 줄이 Event 이름이고, 그 아래 주석이 그 Event의 설명입니다. 2 · 3단계에서 자세히 봅니다.</p>'}
+};
+function zShow(k){
+  const lines=[...$('tplSrc').querySelectorAll('.ln')];lines.forEach(l=>l.classList.remove('zin','zev','evname'));
+  $('zIn').setAttribute('aria-pressed',String(k==='in'));$('zEv').setAttribute('aria-pressed',String(k==='ev'));
+  const first=TPL_L.findIndex(l=>l.trim()==='INITIALIZATION.')-1;
+  lines.forEach((el,i)=>{const t=TPL_L[i];
+    if(k==='in'&&/^INCLUDE /.test(t))el.classList.add('zin');
+    if(k==='ev'&&i>=first&&t.trim()!==''){el.classList.add('zev');if(/^[A-Z]/.test(t))el.classList.add('evname');}});
+  const z=Z[k];$('zBox').className='zonebox '+z.cls;$('zBox').innerHTML=`<h4>${z.h}</h4>${z.p}`;
+  zSeen.add(k);if(zSeen.size===2)openGate('g0');
+}
+$('zIn').onclick=()=>zShow('in');$('zEv').onclick=()=>zShow('ev');
+$('s0go').onclick=()=>{finish(0);location.hash='step1';};
+
+/* =====================================================
+   STEP 1 · INCLUDE
+   ===================================================== */
+const INC=[
+  {k:'TOP',c:'#b07a00',name:'ZBC405_G00_EX07_ALV_TOP',t:'전역 변수 선언',
+   body:'<b>전역 변수 선언</b> · 프로그램 전체에서 쓰는 변수 · 상수 · 타입을 선언합니다. (<code>DATA</code> · <code>TYPES</code> · <code>CONSTANTS</code> · <code>TABLES</code> 문장)',
+   what:'프로그램 전체에서 쓰는 변수 · 상수 · 타입 선언',stm:'<code>DATA</code> · <code>TYPES</code> · <code>CONSTANTS</code> · <code>TABLES</code>',
+   name2:'소스의 맨 위(top)에 오기 때문에 TOP이라고 부릅니다.',memo:'여기서 선언한 변수는 SCR · PBO · PAI · F01과 ABAP Event 어디에서나 쓸 수 있습니다.'},
+  {k:'SCR',c:'#1b4f8a',name:'ZBC405_G00_EX07_ALV_SCR',t:'Selection Screen',
+   body:'<b>Selection Screen</b> · 프로그램을 실행하면 처음 나타나는 입력 화면을 정의합니다. (<code>PARAMETERS</code> · <code>SELECT-OPTIONS</code> · <code>SELECTION-SCREEN</code> 문장)',
+   what:'프로그램을 실행하면 처음 나타나는 입력 화면(Selection Screen) 정의',stm:'<code>PARAMETERS</code> · <code>SELECT-OPTIONS</code> · <code>SELECTION-SCREEN</code> (BEGIN OF BLOCK, COMMENT, PUSHBUTTON 등)',
+   name2:'Screen을 줄여서 SCR이라고 부릅니다.',memo:'SELECT-OPTIONS의 FOR처럼 TOP에서 선언한 변수를 사용할 때가 많아서, TOP 바로 다음에 둡니다.'},
+  {k:'PBO',c:'#743a99',name:'ZBC405_G00_EX07_ALV_PBO',t:'PBO Modules',
+   body:'<b>PBO Modules</b> · Screen이 출력되기 직전에 실행되는 Module을 모아 둡니다. (<code>MODULE … OUTPUT</code> ~ <code>ENDMODULE</code>)',
+   what:'Screen이 출력되기 직전에 실행되는 Module',stm:'<code>MODULE … OUTPUT.</code> ~ <code>ENDMODULE.</code>',
+   name2:'PBO는 Process Before Output(출력 전 처리)의 줄임말입니다.',memo:'예: GUI Status · GUI Title 설정. Screen(예: Screen 0100)을 만들 때 사용합니다.'},
+  {k:'PAI',c:'#0f766e',name:'ZBC405_G00_EX07_ALV_PAI',t:'PAI Modules',
+   body:'<b>PAI Modules</b> · 사용자가 Screen에서 Enter나 버튼을 누른 뒤 실행되는 Module을 모아 둡니다. (<code>MODULE … INPUT</code> ~ <code>ENDMODULE</code>)',
+   what:'사용자가 Screen에서 Enter나 버튼을 누른 뒤 실행되는 Module',stm:'<code>MODULE … INPUT.</code> ~ <code>ENDMODULE.</code>',
+   name2:'PAI는 Process After Input(입력 후 처리)의 줄임말입니다.',memo:'예: BACK · EXIT · CANCEL 버튼 처리.'},
+  {k:'F01',c:'#555e6b',name:'ZBC405_G00_EX07_ALV_F01',t:'Subroutines ( FORM )',
+   body:'<b>Subroutines</b> · <code>PERFORM</code>으로 호출하는 FORM을 모아 둡니다. (<code>FORM</code> ~ <code>ENDFORM</code>)',
+   what:'PERFORM으로 호출하는 Subroutine(FORM)',stm:'<code>FORM … .</code> ~ <code>ENDFORM.</code>',
+   name2:'FORM을 모아 두는 첫 번째 INCLUDE라는 뜻으로 F01이라고 부릅니다. 많아지면 F02, F03처럼 더 만들 수 있습니다.',memo:'예: 데이터를 조회하는 FORM. ABAP Event나 Module 안에서 PERFORM으로 호출합니다.'}
+];
+let expN=0;
+function expDraw(){
+  $('exp').innerHTML=`<div class="row">REPORT ZBC405_G00_EX07_ALV.</div>`+INC.map((x,i)=>{
+    if(i<expN)return `<div class="row open" style="--c:${x.c}"><span class="src">INCLUDE ${x.name}. → 이 자리에 ${x.k}의 소스가 들어옴</span><span class="body">${x.body}</span></div>`;
+    return `<div class="row inc${i===expN?' cur':''}">INCLUDE ${x.name}.</div>`;}).join('')+`<div class="row" style="color:var(--muted)">INITIALIZATION. … (ABAP Event 영역)</div>`;
+  $('expCnt').textContent=`${expN} / 5`;$('expNext').disabled=expN>=5;
+  if(expN>=5){$('expFb').textContent='다섯 줄을 모두 펼쳤습니다. 실행할 때는 이렇게 하나로 이어진 소스처럼 동작합니다. 위에서부터 읽기 때문에 TOP의 변수 선언이 가장 먼저 나옵니다.';openGate('g1a');}
+  else $('expFb').textContent='';
+}
+$('expNext').onclick=()=>{if(expN<5){expN++;expDraw();}};
+$('expReset').onclick=()=>{expN=0;expDraw();};
+expDraw();
+
+const incSeen=new Set();let incCur=-1;
+function incDraw(){
+  $('incTiles').innerHTML=INC.map((x,i)=>`<button type="button" style="--c:${x.c}" data-i="${i}" aria-pressed="${i===incCur}" class="${incSeen.has(i)?'seen':''}">${i+1}. ${x.k}<small>${esc(x.t)}</small></button>`).join('');
+  if(incCur<0)return;const x=INC[incCur];const d=$('incDetail');d.hidden=false;d.style.setProperty('--c',x.c);
+  d.innerHTML=`<h4 style="color:${x.c}">${incCur+1}. ${x.k} · ${esc(x.t)}</h4><dl><dt>INCLUDE 이름</dt><dd><code>${x.name}</code></dd><dt>무엇을 쓰나</dt><dd>${x.what}</dd><dt>주로 쓰는 문장</dt><dd>${x.stm}</dd><dt>이름의 뜻</dt><dd>${x.name2}</dd><dt>메모</dt><dd>${x.memo}</dd></dl>`;
+}
+$('incTiles').onclick=e=>{const b=e.target.closest('button');if(!b)return;incCur=+b.dataset.i;incSeen.add(incCur);incDraw();if(incSeen.size===5)openGate('g1b');};
+incDraw();
+
+function makePredict(box,fb,opts,ans,okMsg,noMsg,onDone,reveal=true){
+  let solved=false;
+  box.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||solved)return;const i=+b.dataset.i;
+    [...box.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    if(!reveal){solved=true;fb.className='fb no';fb.textContent=okMsg;onDone&&onDone(i);return;}
+    if(i===ans){solved=true;[...box.children].forEach((x,k)=>{x.classList.remove('wrong');if(k===ans)x.classList.add('right');});fb.className='fb ok';fb.innerHTML=okMsg;onDone&&onDone(i);}
+    else{b.classList.add('wrong');fb.className='fb bad';fb.innerHTML=noMsg;}};
+  return {solve(){if(solved)return;solved=true;[...box.children].forEach((x,k)=>{if(k===ans)x.classList.add('right');});fb.className='fb ok';fb.innerHTML=okMsg;onDone&&onDone(ans);}};
+}
+const P1=makePredict($('p1opts'),$('p1fb'),['아무 문제 없이 활성화된다','문법 오류가 나서 활성화되지 않는다','활성화는 되지만 실행하면 변수 값이 비어 있다'],1,
+  '정답입니다! ABAP은 소스를 위에서 아래로 읽습니다. 변수는 선언한 줄보다 아래에서만 쓸 수 있습니다. SCR · PBO · PAI · F01에서 TOP의 변수를 쓰는데 TOP이 맨 아래에 있으면, 그 변수는 아직 선언되지 않은 변수가 되어 문법 오류가 납니다.',
+  '다시 생각해 보세요. 1번에서 INCLUDE를 펼쳤을 때처럼, TOP을 맨 아래로 옮기면 변수 선언이 소스의 어디에 오게 되나요?',
+  ()=>{$('p1more').hidden=false;unlock('c1');});
+
+/* =====================================================
+   순서도
+   ===================================================== */
+const EV={init:{n:'INITIALIZATION',c:'#0f766e',short:'INIT'},out:{n:'AT SELECTION-SCREEN OUTPUT',c:'#743a99',short:'OUTPUT'},ass:{n:'AT SELECTION-SCREEN',c:'#1b4f8a',short:'AT SEL'},sos:{n:'START-OF-SELECTION',c:'#156e43',short:'SOS'}};
+const FN={
+  start:{x:150,y:14,w:340,h:44,type:'pill',t:'프로그램 실행'},
+  init:{x:150,y:92,w:340,h:50,type:'ev',ev:'init'},
+  out:{x:150,y:180,w:340,h:50,type:'ev',ev:'out'},
+  scr:{x:150,y:268,w:340,h:60,type:'scrn',t:'Selection Screen 출력',s:'사용자의 액션을 기다립니다'},
+  ass:{x:150,y:410,w:340,h:50,type:'ev',ev:'ass'},
+  q1:{cx:320,cy:540,hw:150,hh:46,type:'dia',t:'오류 · 경고 메시지?'},
+  q2:{cx:320,cy:672,hw:150,hh:46,type:'dia',t:'사용자가 누른 것은?'},
+  sos:{x:150,y:764,w:340,h:50,type:'ev',ev:'sos'},
+  main:{x:150,y:852,w:340,h:44,type:'pill',t:'데이터 조회 & 출력'}
+};
+const FE={
+  e_start_init:{d:'M320 58 V92'},
+  e_init_out:{d:'M320 142 V180'},
+  e_out_scr:{d:'M320 230 V268'},
+  e_scr_ass:{d:'M320 328 V410',lab:[{x:332,y:362,t:'사용자 액션'},{x:332,y:380,t:'Enter 또는 실행(F8)'}]},
+  e_ass_q1:{d:'M320 460 V494'},
+  e_q1_yes:{d:'M170 540 H60 V298 H150',lab:[{x:110,y:532,t:'예'}],box:{x:60,y:486,t:['메시지와 함께','화면 유지']}},
+  e_q1_no:{d:'M320 586 V626',lab:[{x:332,y:610,t:'아니오'}]},
+  e_q2_enter:{d:'M470 672 H580 V205 H490',lab:[{x:480,y:664,t:'Enter'}],box:{x:580,y:440,t:['화면을','다시 출력']}},
+  e_q2_f8:{d:'M320 718 V764',lab:[{x:332,y:744,t:'실행(F8)'}]},
+  e_sos_main:{d:'M320 814 V852'}
+};
+let flowUid=0;
+function makeFlow(host,opt={}){
+  const uid='f'+(++flowUid);
+  let s=`<svg class="flow" viewBox="0 0 642 910" role="img" aria-label="ABAP Event 실행 순서도"><defs><marker id="${uid}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8f98a3"/></marker><marker id="${uid}b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e2a400"/></marker></defs>`;
+  for(const k in FE){const e=FE[k];s+=`<path class="eg" data-e="${k}" d="${e.d}" marker-end="url(#${uid}a)"/>`;}
+  for(const k in FE){const e=FE[k];
+    (e.lab||[]).forEach(l=>{s+=`<text class="elab" x="${l.x}" y="${l.y}">${esc(l.t)}</text>`;});
+    if(e.box){const w=118,h=e.box.t.length*19+12;s+=`<rect class="elabbg" x="${e.box.x-w/2}" y="${e.box.y-h/2}" width="${w}" height="${h}" rx="6" stroke="#c9c3b4"/>`;
+      e.box.t.forEach((t,i)=>{s+=`<text class="elab" text-anchor="middle" x="${e.box.x}" y="${e.box.y-h/2+22+i*19}">${esc(t)}</text>`;});}
+  }
+  for(const k in FN){const n=FN[k];
+    if(n.type==='dia'){s+=`<g class="nd dia" data-n="${k}"><polygon points="${n.cx},${n.cy-n.hh} ${n.cx+n.hw},${n.cy} ${n.cx},${n.cy+n.hh} ${n.cx-n.hw},${n.cy}"/><text x="${n.cx}" y="${n.cy+5}" text-anchor="middle">${esc(n.t)}</text></g>`;continue;}
+    if(n.type==='ev'){const ev=EV[n.ev];s+=`<g class="nd ev" data-n="${k}" style="--c:${ev.c}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/><rect class="band" x="${n.x}" y="${n.y}" width="10" height="${n.h}" rx="3"/><text class="mono" x="${n.x+n.w/2+4}" y="${n.y+n.h/2+5}" text-anchor="middle">${ev.n}</text>${opt.counts?`<text class="cntb" data-cnt="${n.ev}" text-anchor="end" x="${n.x-8}" y="${n.y+n.h/2+5}" fill="${ev.c}"></text>`:''}</g>`;continue;}
+    if(n.type==='scrn'){s+=`<g class="nd scrn" data-n="${k}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="4"/><rect x="${n.x}" y="${n.y}" width="${n.w}" height="9" fill="#244266"/><text x="${n.x+n.w/2}" y="${n.y+33}" text-anchor="middle">${esc(n.t)}</text><text class="sub" x="${n.x+n.w/2}" y="${n.y+50}" text-anchor="middle">${esc(n.s)}</text></g>`;continue;}
+    s+=`<g class="nd pill" data-n="${k}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="22"/><text x="${n.x+n.w/2}" y="${n.y+n.h/2+5}" text-anchor="middle">${esc(n.t)}</text></g>`;
+  }
+  s+='</svg>';host.innerHTML=s;
+  const svg=host.querySelector('svg');
+  const nodes=k=>svg.querySelector(`[data-n="${k}"]`),edges=k=>svg.querySelector(`[data-e="${k}"]`);
+  const api={
+    clear(){svg.querySelectorAll('.on,.past,.dim').forEach(x=>x.classList.remove('on','past','dim'));svg.querySelectorAll('.eg').forEach(p=>p.setAttribute('marker-end',`url(#${uid}a)`));svg.querySelectorAll('[data-cnt]').forEach(t=>t.textContent='');},
+    go(n,e){svg.querySelectorAll('.on').forEach(x=>{x.classList.remove('on');x.classList.add('past');if(x.classList.contains('eg'))x.setAttribute('marker-end',`url(#${uid}a)`);});
+      if(e){const p=edges(e);p.classList.remove('past');p.classList.add('on');p.setAttribute('marker-end',`url(#${uid}b)`);}
+      if(n){const g=nodes(n);g.classList.remove('past');g.classList.add('on');}},
+    focus(n,es=[]){api.clear();svg.querySelectorAll('.nd').forEach(g=>{if(g.dataset.n!==n)g.classList.add('dim');});svg.querySelectorAll('.eg').forEach(p=>{if(!es.includes(p.dataset.e))p.classList.add('dim');});nodes(n).classList.remove('dim');nodes(n).classList.add('on');
+      es.forEach(k=>{const p=edges(k);p.classList.add('on');p.setAttribute('marker-end',`url(#${uid}b)`);});},
+    count(ev,v){const t=svg.querySelector(`[data-cnt="${ev}"]`);if(t)t.textContent=v?'×'+v:'';}
+  };
+  return api;
+}
+
+/* 공용: 타임라인 · 횟수 · 가짜 화면 */
+function tlAddEv(tl,ev,num){const e=EV[ev];const s=document.createElement('span');s.className='ch';s.style.setProperty('--c',e.c);s.innerHTML=`<b>${num}</b>${e.n}`;tl.appendChild(s);}
+function tlAddAct(tl,t,err){const s=document.createElement('span');s.className='act'+(err?' err':'');s.textContent=t;tl.appendChild(s);}
+function countsHTML(cnt){return Object.keys(EV).map(k=>`<div style="--c:${EV[k].c}" data-k="${k}"><b>${cnt[k]}</b>${EV[k].n}</div>`).join('');}
+function flashCount(host,k){const d=host.querySelector(`[data-k="${k}"]`);if(!d)return;d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');}
+function scrHTML(o){
+  // o: {state:'off'|'wait'|'end', air, hotAir, key, status, statusErr, cb, date}
+  if(o.state==='end')return `<div class="sapwin"><div class="bar">항공편 조회 <small>ZBC405_G00_EX07_ALV</small></div><div class="body"><div class="result"><div>START-OF-SELECTION<small>Selection Screen이 종료되고, 데이터 조회 & 출력 등 프로그램의 주요 처리가 실행됩니다</small></div></div></div><div class="status"><span class="ic s">✓</span>프로그램의 주요 처리 실행 중</div></div>`;
+  return `<div class="sapwin${o.state==='off'?' off':''}"><div class="bar">항공편 조회 <small>ZBC405_G00_EX07_ALV</small></div><div class="fkeys"><span class="${o.key==='enter'?'press':''}">✓ Enter</span><span class="${o.key==='f8'?'press':''}">▶ Execute (F8)</span></div><div class="body"><div class="selrow"><b>Airline</b><i class="${o.hotAir?'hot':''}">${esc(o.air||'')}</i></div>${o.state==='off'?'<p style="margin:8px 2px 0;font-size:13px;color:var(--muted)">아직 화면에 출력되기 전입니다</p>':''}</div><div class="status${o.statusErr?' err':''}">${o.status||''}</div></div>`;
+}
+
+/* =====================================================
+   STEP 2 · ① 예측
+   ===================================================== */
+let p2pick=-1;
+const P2_OPTS=['AT SELECTION-SCREEN만 실행된다','AT SELECTION-SCREEN → AT SELECTION-SCREEN OUTPUT','INITIALIZATION → AT SELECTION-SCREEN OUTPUT','AT SELECTION-SCREEN → START-OF-SELECTION'];
+makePredict($('p2opts'),$('p2fb'),P2_OPTS,1,'골랐습니다. 2번 순서도를 따라가면서 맞았는지 확인해 보세요. (5~9장면이 Enter를 누른 장면입니다)','',i=>{p2pick=i;openGate('g2a');},false);
+
+/* ② 따라가기 */
+const FW=makeFlow($('flowW'),{counts:true});
+const SC=[
+ {n:'start',scr:{state:'off',air:''},say:'프로그램을 실행합니다. 아직 Selection Screen은 나타나지 않았습니다.'},
+ {n:'init',e:'e_start_init',ev:'init',scr:{state:'off',air:'LH',hotAir:1},say:'가장 먼저 <mark>INITIALIZATION</mark>이 실행됩니다. 프로그램 실행 직후, Selection Screen이 출력되기 직전에 <mark>단 한 번만</mark> 실행됩니다. 여기서는 Airline 필드에 초기값 LH를 설정했습니다.'},
+ {n:'out',e:'e_init_out',ev:'out',scr:{state:'off',air:'LH'},say:'Selection Screen 출력 직전에 <mark>AT SELECTION-SCREEN OUTPUT</mark>이 실행됩니다. 화면에 관련된 로직(예: LOOP AT SCREEN)을 여기에 작성합니다.'},
+ {n:'scr',e:'e_out_scr',scr:{state:'wait',air:'LH',status:'Selection Screen이 출력되었습니다'},say:'Selection Screen이 출력되었습니다. 이제 프로그램은 사용자의 액션을 기다립니다.'},
+ {n:'ass',e:'e_scr_ass',ev:'ass',act:'Enter',scr:{state:'wait',air:'LH',key:'enter'},say:'사용자가 <mark>Enter</mark>를 누릅니다. 사용자 액션이 발생했으므로 <mark>AT SELECTION-SCREEN</mark>이 실행됩니다. Enter에 대해서는 주로 입력값을 점검합니다.'},
+ {n:'q1',e:'e_ass_q1',scr:{state:'wait',air:'LH'},say:'입력값에 문제가 없어서 오류 · 경고 메시지가 없습니다. 아래의 \'아니오\' 쪽으로 갑니다.'},
+ {n:'q2',e:'e_q1_no',scr:{state:'wait',air:'LH'},say:'사용자가 누른 것은 Enter입니다. Selection Screen을 종료하지 않고 <mark>다시 출력</mark>합니다. 오른쪽 위로 올라가는 화살표를 따라갑니다.'},
+ {n:'out',e:'e_q2_enter',ev:'out',scr:{state:'wait',air:'LH'},say:'화면을 다시 출력하기 직전이므로 <mark>AT SELECTION-SCREEN OUTPUT이 또 실행</mark>됩니다. INITIALIZATION은 다시 실행되지 않습니다.'},
+ {n:'scr',e:'e_out_scr',scr:{state:'wait',air:'LH',status:'Selection Screen이 다시 출력되었습니다'},say:'Selection Screen이 다시 출력되었습니다. 사용자의 다음 액션을 기다립니다.'},
+ {n:'ass',e:'e_scr_ass',ev:'ass',act:'실행(F8)',scr:{state:'wait',air:'LH',key:'f8'},say:'이번에는 <mark>실행(F8)</mark> 버튼을 누릅니다. 이것도 사용자 액션이므로 <mark>AT SELECTION-SCREEN</mark>이 먼저 실행됩니다. 실행 버튼을 눌렀을 때는 입력값 점검과 함께 <mark>권한 점검</mark>까지 합니다.'},
+ {n:'q1',e:'e_ass_q1',scr:{state:'wait',air:'LH'},say:'오류 · 경고 메시지가 없습니다. \'아니오\' 쪽으로 갑니다.'},
+ {n:'q2',e:'e_q1_no',scr:{state:'wait',air:'LH'},say:'사용자가 누른 것은 실행 버튼입니다. 아래의 \'실행(F8)\' 쪽으로 갑니다.'},
+ {n:'sos',e:'e_q2_f8',ev:'sos',scr:{state:'end'},say:'Selection Screen이 종료되고 <mark>START-OF-SELECTION</mark>이 실행됩니다.'},
+ {n:'main',e:'e_sos_main',scr:{state:'end'},say:'START-OF-SELECTION에서 데이터 조회 & 출력 같은 프로그램의 주요 처리를 합니다. 아래에서 실행된 순서와 횟수를 확인해 보세요. <mark>OUTPUT은 2번, INITIALIZATION은 1번</mark>입니다.'}
+];
+let wI=0,wDone=false;
+function wDraw(){
+  FW.clear();const cnt={init:0,out:0,ass:0,sos:0};const tl=$('wTl');tl.innerHTML='';let num=0;
+  for(let i=0;i<=wI;i++){const s=SC[i];FW.go(s.n,s.e);if(s.act)tlAddAct(tl,s.act);if(s.ev){cnt[s.ev]++;tlAddEv(tl,s.ev,++num);FW.count(s.ev,cnt[s.ev]);}}
+  const s=SC[wI];$('wSay').innerHTML=`<small>장면 ${wI+1}</small>${s.say}`;$('wScr').innerHTML=scrHTML(s.scr);
+  $('wCounts').innerHTML=countsHTML(cnt);if(s.ev)flashCount($('wCounts'),s.ev);
+  $('wCnt').textContent=`${wI+1} / ${SC.length}`;$('wPrev').disabled=wI===0;$('wNext').disabled=wI===SC.length-1;
+  if(wI===SC.length-1&&!wDone){wDone=true;
+    const right=p2pick===1;$('wFb').innerHTML=(right?'예측이 맞았습니다! ':`예측한 답은 '${esc(P2_OPTS[p2pick]||'-')}'였습니다. `)+'Enter를 누르면 AT SELECTION-SCREEN → AT SELECTION-SCREEN OUTPUT 순서로 실행되고, Selection Screen이 다시 출력됩니다.';
+    openGate('g2b');toast('3번 \'직접 눌러 보기\'가 나타났습니다.');}
+}
+$('wPrev').onclick=()=>{if(wI>0){wI--;wDraw();}};
+$('wNext').onclick=()=>{if(wI<SC.length-1){wI++;wDraw();}};
+wDraw();
+
+/* ③ 직접 눌러 보기 */
+const FS=makeFlow($('flowS'),{counts:true});
+const CARR=['AA','AB','AC','AF','AZ','BA','CO','DL','FJ','JL','LH','NG','NW','QF','SA','SQ','SR','UA'];
+const MIS=[
+  {k:'run',t:'<b>▶ 프로그램 실행</b>을 눌러 Selection Screen이 나타날 때까지 지켜보세요.'},
+  {k:'enter',t:'Airline을 다른 항공사(예: AA)로 바꾸고 <b>Enter</b>를 눌러 보세요.'},
+  {k:'cb',t:'<b>출발일 조건 사용</b>을 체크하고 Enter를 눌러 보세요. 체크만 했을 때와 Enter를 누른 뒤를 비교해 보세요.'},
+  {k:'err',t:'Airline에 없는 항공사(예: XX)를 입력하고 <b>실행(F8)</b>을 눌러 보세요.'},
+  {k:'sos',t:'올바른 항공사로 고친 뒤 <b>실행(F8)</b>을 눌러 START-OF-SELECTION까지 가 보세요.'}
+];
+const mOk=new Set();
+function mDraw(){$('mList').innerHTML=MIS.map(m=>`<li class="${mOk.has(m.k)?'ok':''}">${m.t}</li>`).join('');}
+function mDone(k){if(mOk.has(k))return;mOk.add(k);mDraw();if(mOk.size===MIS.length){unlock('c2');toast('미션 다섯 개를 모두 끝냈습니다. 핵심 문장을 입력해 보세요.');}}
+const S={phase:'idle',air:'',cb:false,dateShown:false,busy:false,cnt:{init:0,out:0,ass:0,sos:0},num:0};
+function sBody(){
+  if(S.phase==='end'){$('sBody').innerHTML='<div class="result"><div>START-OF-SELECTION<small>Selection Screen이 종료되고, 데이터 조회 & 출력 등 프로그램의 주요 처리가 실행됩니다</small></div></div>';return;}
+  const dis=S.phase!=='wait'||S.busy?'disabled':'';
+  $('sBody').innerHTML=`<div class="selrow"><b>Airline</b><input type="text" id="sAir" maxlength="3" value="${esc(S.air)}" ${dis} aria-label="Airline"></div>
+  <div class="selrow"><b></b><label><input type="checkbox" id="sCb" ${S.cb?'checked':''} ${dis}>출발일 조건 사용</label></div>
+  ${S.dateShown?`<div class="selrow" id="sDateRow"><b>Flight Date</b><input type="text" value="2026.12.15" style="width:120px" ${dis} aria-label="Flight Date"><em>to</em><input type="text" value="" style="width:120px" ${dis} aria-label="Flight Date to"></div>`:''}
+  ${S.phase==='idle'?'<p style="margin:8px 2px 0;font-size:13px;color:var(--muted)">아래의 ▶ 프로그램 실행을 누르세요</p>':''}`;
+  const a=$('sAir');if(a){a.oninput=()=>{a.value=a.value.toUpperCase().replace(/[^A-Z0-9]/g,'');S.air=a.value;};a.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sEnter();}};}
+  const c=$('sCb');if(c)c.onchange=()=>{S.cb=c.checked;$('sNote').innerHTML=S.cb!==S.dateShown?'체크 상태가 바뀌었지만 아직 화면은 그대로입니다. 화면에 관련된 로직은 AT SELECTION-SCREEN OUTPUT에서 실행되므로, Enter를 눌러야 반영됩니다.':'';};
+}
+function sKeys(){const can=S.phase==='wait'&&!S.busy;$('sEnter').disabled=!can;$('sF8').disabled=!can;$('sRun').disabled=S.phase!=='idle'||S.busy;$('sRun').hidden=S.phase!=='idle';$('sReset').hidden=S.phase==='idle';$('sReset').disabled=S.busy;}
+function sStatus(html,err){$('sStatus').innerHTML=html;$('sStatus').className='status'+(err?' err':'');}
+function sCounts(){$('sCounts').innerHTML=countsHTML(S.cnt);for(const k in S.cnt)FS.count(k,S.cnt[k]);}
+async function hop(n,e,ev,ms=750){FS.go(n,e);if(ev){S.cnt[ev]++;S.num++;tlAddEv($('sTl'),ev,S.num);sCounts();flashCount($('sCounts'),ev);}await sleep(ms);}
+function press(id){const b=$(id);b.classList.add('press');setTimeout(()=>b.classList.remove('press'),600);}
+async function sRun(){
+  if(S.busy)return;S.busy=true;S.phase='run';sKeys();FS.clear();$('sTl').innerHTML='';S.cnt={init:0,out:0,ass:0,sos:0};S.num=0;sCounts();
+  $('sWin').classList.add('off');$('sNote').innerHTML='';sStatus('프로그램 실행');
+  await hop('start',null,null,600);
+  await hop('init','e_start_init','init',300);S.air='LH';sBody();sStatus('<span class="ic i">i</span>INITIALIZATION · Airline 초기값 LH 설정');await sleep(700);
+  await hop('out','e_init_out','out',300);S.dateShown=S.cb;sBody();sStatus('<span class="ic i">i</span>AT SELECTION-SCREEN OUTPUT · 화면에 관련된 로직');await sleep(700);
+  await hop('scr','e_out_scr',null,200);
+  $('sWin').classList.remove('off');S.phase='wait';S.busy=false;sBody();sKeys();sStatus('Selection Screen이 출력되었습니다. 사용자의 액션을 기다립니다.');
+  mDone('run');
+}
+async function sAction(kind){
+  if(S.busy||S.phase!=='wait')return;S.busy=true;sBody();sKeys();press(kind==='enter'?'sEnter':'sF8');
+  tlAddAct($('sTl'),kind==='enter'?'Enter':'실행(F8)');$('sNote').innerHTML='';
+  await hop('ass','e_scr_ass','ass',300);
+  sStatus(kind==='enter'?'<span class="ic i">i</span>AT SELECTION-SCREEN · 입력값 점검':'<span class="ic i">i</span>AT SELECTION-SCREEN · 입력값 점검 + 권한 점검');await sleep(800);
+  const bad=S.air!==''&&!CARR.includes(S.air);
+  await hop('q1','e_ass_q1',null,650);
+  if(bad){
+    await hop('scr','e_q1_yes',null,200);tlAddAct($('sTl'),'오류 메시지',true);
+    S.phase='wait';S.busy=false;sBody();sKeys();
+    sStatus(`<span class="ic e">E</span>Airline ${esc(S.air)}이(가) 없습니다 (예시 메시지)`,true);
+    $('sNote').innerHTML='AT SELECTION-SCREEN에서 오류 메시지가 나와서 Selection Screen이 그대로 남았습니다. START-OF-SELECTION은 실행되지 않았습니다. 값을 고친 뒤 다시 눌러 보세요.';
+    if(kind==='f8')mDone('err');
+    return;
+  }
+  await hop('q2','e_q1_no',null,650);
+  if(kind==='enter'){
+    await hop('out','e_q2_enter','out',300);const before=S.dateShown;S.dateShown=S.cb;sBody();
+    sStatus('<span class="ic i">i</span>AT SELECTION-SCREEN OUTPUT · 화면에 관련된 로직');await sleep(700);
+    await hop('scr','e_out_scr',null,200);
+    S.phase='wait';S.busy=false;sBody();sKeys();sStatus('Selection Screen이 다시 출력되었습니다.');
+    if(S.dateShown&&!before){const r=$('sDateRow');if(r)r.classList.add('appear');$('sNote').innerHTML='Flight Date 필드가 나타났습니다. Enter 뒤에 AT SELECTION-SCREEN OUTPUT이 다시 실행되면서 체크 상태를 보고 필드를 보이게 했기 때문입니다. 이렇게 화면에 관련된 로직은 AT SELECTION-SCREEN OUTPUT에 작성합니다.';mDone('cb');}
+    else if(!S.dateShown&&before){$('sNote').innerHTML='체크를 풀고 Enter를 눌러서, AT SELECTION-SCREEN OUTPUT이 Flight Date 필드를 다시 숨겼습니다.';}
+    if(S.air!=='LH')mDone('enter');else if(!mOk.has('enter'))$('sNote').innerHTML+=($('sNote').innerHTML?' ':'')+'미션 2는 Airline을 LH가 아닌 다른 항공사로 바꾼 뒤 Enter를 누르는 것입니다.';
+    return;
+  }
+  await hop('sos','e_q2_f8','sos',300);S.phase='end';sBody();sStatus('<span class="ic s">✓</span>프로그램의 주요 처리 실행 중');await sleep(700);
+  await hop('main','e_sos_main',null,200);S.busy=false;sKeys();
+  $('sNote').innerHTML='실행(F8) → AT SELECTION-SCREEN → 오류 · 경고 메시지 없음 → START-OF-SELECTION 순서로 실행되었습니다. 다시 해 보려면 ↺ 처음부터 다시 실행을 누르세요.';
+  mDone('sos');
+}
+function sEnter(){sAction('enter');}
+$('sEnter').onclick=sEnter;$('sF8').onclick=()=>sAction('f8');$('sRun').onclick=sRun;
+$('sReset').onclick=()=>{if(S.busy)return;S.phase='idle';S.air='';S.cb=false;S.dateShown=false;FS.clear();$('sTl').innerHTML='';S.cnt={init:0,out:0,ass:0,sos:0};sCounts();sBody();sKeys();sStatus('프로그램을 실행하기 전입니다');$('sNote').innerHTML='';$('sWin').classList.remove('off');};
+mDraw();sBody();sKeys();sCounts();
+
+/* =====================================================
+   STEP 3 · Event 카드 · 실행표
+   ===================================================== */
+const EVD=[
+  {k:'init',when:'프로그램 실행 직후, Selection Screen이 출력되기 직전',times:'단 한 번',job:'Selection Screen 변수의 초기값 설정',
+   flow:['e_start_init'],tip:'initmis',tipq:'초기값을 AT SELECTION-SCREEN OUTPUT에 쓰면?'},
+  {k:'out',when:'Selection Screen이 출력되기 직전 (처음 출력될 때, 그리고 Enter 뒤 다시 출력될 때)',times:'Selection Screen이 출력될 때마다',job:'화면에 관련된 로직 (예: LOOP AT SCREEN으로 필드를 숨기거나 입력할 수 없게 만들기)',
+   flow:['e_init_out','e_q2_enter'],tip:'outmis',tipq:'왜 Enter 뒤에도 실행되나요?'},
+  {k:'ass',when:'Selection Screen에서 사용자의 액션(Enter, 버튼 클릭)이 발생할 때',times:'사용자 액션이 발생할 때마다',job:'Enter → 입력값 점검<br>버튼 → 그 버튼에 대한 로직 처리<br>실행 버튼 → 권한 점검까지',
+   flow:['e_scr_ass'],tip:'assmis',tipq:'Enter와 실행 버튼을 어떻게 구분하나요?',after:'오류 · 경고 메시지가 있으면 Selection Screen이 그대로 남습니다. 없으면 Enter는 화면을 다시 출력하고, 실행 버튼은 START-OF-SELECTION으로 넘어갑니다.'},
+  {k:'sos',when:'실행 버튼을 누르고, AT SELECTION-SCREEN에서 오류 · 경고 메시지가 없을 때 (Selection Screen이 종료된 뒤)',times:'실행할 때 한 번',job:'데이터 조회 & 출력 등 프로그램의 주요 목적',
+   flow:['e_q2_f8'],tip:'sosmis',tipq:'입력값 점검을 START-OF-SELECTION에서 하면?'}
+];
+const evSeen=new Set();let evCur=0;let FE3=null;
+function evDraw(){
+  $('evTabs').innerHTML=EVD.map((d,i)=>`<button type="button" role="tab" style="--c:${EV[d.k].c}" aria-selected="${i===evCur}" data-i="${i}" class="${evSeen.has(i)?'seen':''}">${EV[d.k].n}</button>`).join('');
+  const d=EVD[evCur],e=EV[d.k];
+  $('evBody').innerHTML=`<div class="evgrid"><div>
+    <h4 style="margin:0 0 10px;font-family:var(--mono);color:${e.c};font-size:17px">${e.n}</h4>
+    <table class="mini"><tr><th>① 언제</th><td>${d.when}</td></tr><tr><th>② 몇 번</th><td><b>${d.times}</b></td></tr><tr><th>③ 주로 하는 일</th><td>${d.job}</td></tr>${d.after?`<tr><th>그다음</th><td>${d.after}</td></tr>`:''}</table>
+    <div class="note"><h5>템플릿 주석 원문</h5><pre>${esc(noteOf(e.n))}</pre></div>
+    <div class="chiprow"><button type="button" class="tipchip" data-tip="${d.tip}">${esc(d.tipq)}</button></div>
+  </div><div class="flowwrap"><div id="flowE"></div><p style="margin:6px 4px 0;font-size:12.5px;color:var(--muted);text-align:center">순서도에서 이 Event의 위치</p></div></div>`;
+  FE3=makeFlow($('flowE'));FE3.focus(d.k,d.flow);
+}
+$('evTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;evCur=+b.dataset.i;evSeen.add(evCur);evDraw();if(evSeen.size===4)openGate('g3');};
+evSeen.add(0);evDraw();
+
+const MX_ROWS=[
+  {t:'프로그램 실행 직후 (Selection Screen이 처음 출력되기까지)',a:['init','out']},
+  {t:'Selection Screen에서 Enter (메시지 없음)',a:['ass','out']},
+  {t:'Selection Screen에서 실행(F8) (메시지 없음)',a:['ass','sos']},
+  {t:'Selection Screen에서 실행(F8) (오류 메시지가 나옴)',a:['ass']}
+];
+const EVK=['init','out','ass','sos'];
+const mx=MX_ROWS.map(()=>new Set());let mxOk=false;
+function mxDraw(res){
+  $('mx').innerHTML=`<thead><tr><th>상황</th>${EVK.map(k=>`<th style="--c:${EV[k].c}">${EV[k].n.replace('AT SELECTION-SCREEN OUTPUT','AT SELECTION-SCREEN<br>OUTPUT')}</th>`).join('')}</tr></thead><tbody>`+
+  MX_ROWS.map((r,i)=>`<tr><td>${esc(r.t)}</td>${EVK.map(k=>{const on=mx[i].has(k);let cls='';if(res){const should=r.a.includes(k);if(on&&should)cls='okc';else if(on!==should)cls='badc';}
+    return `<td><button type="button" data-r="${i}" data-k="${k}" aria-pressed="${on}" class="${cls}" aria-label="${esc(r.t)} · ${EV[k].n}" ${mxOk?'disabled':''}>${on?'●':(res&&r.a.includes(k)&&!on?'○':'')}</button></td>`;}).join('')}</tr>`).join('')+'</tbody>';
+}
+$('mx').onclick=e=>{const b=e.target.closest('button');if(!b||mxOk)return;const s=mx[+b.dataset.r];s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);$('mxFb').textContent='';mxDraw();};
+$('mxClr').onclick=()=>{if(mxOk)return;mx.forEach(s=>s.clear());$('mxFb').textContent='';mxDraw();};
+function mxSolve(){mxOk=true;MX_ROWS.forEach((r,i)=>{mx[i]=new Set(r.a);});mxDraw(true);$('mxFb').className='fb ok';$('mxFb').textContent='정답입니다! 실행 버튼을 눌러도 오류 메시지가 나오면 START-OF-SELECTION은 실행되지 않고, Enter 뒤에는 AT SELECTION-SCREEN OUTPUT이 다시 실행됩니다.';unlock('c3');$('mxChk').disabled=true;$('mxClr').disabled=true;}
+$('mxChk').onclick=()=>{
+  let wrong=0;MX_ROWS.forEach((r,i)=>{EVK.forEach(k=>{if(mx[i].has(k)!==r.a.includes(k))wrong++;});});
+  if(!wrong){mxSolve();return;}
+  mxDraw(true);$('mxFb').className='fb bad';$('mxFb').textContent=`틀린 칸이 ${wrong}개 있습니다. 빨간 칸을 다시 확인해 보세요. (○는 표시해야 하는데 빠진 칸입니다) 아래 도움말도 참고하세요.`;
+};
+mxDraw();
+
+/* =====================================================
+   STEP 4 · 확인 문제 · 정리
+   ===================================================== */
+const QE=[
+  {q:'Airline 입력 필드에 처음부터 LH가 들어가 있게 하고 싶습니다.',a:'init',why:'화면이 처음 출력되기 전에 한 번만 넣으면 됩니다. OUTPUT에 쓰면 사용자가 값을 바꾸고 Enter를 누를 때마다 다시 LH로 바뀝니다.'},
+  {q:'체크박스를 체크하면 출발일 필드가 보이게 하고 싶습니다.',a:'out',why:'화면에 관련된 로직입니다. Enter 뒤 화면이 다시 출력될 때마다 체크 상태를 보고 다시 정해야 합니다.'},
+  {q:'사용자가 입력한 Airline이 실제로 있는 항공사인지 점검하고 싶습니다.',a:'ass',why:'사용자 액션(Enter, 실행)이 발생했을 때 입력값을 점검합니다. 오류 메시지가 나오면 Selection Screen이 그대로 남아서 사용자가 값을 고칠 수 있습니다.'},
+  {q:'실행 버튼을 눌렀을 때 조회 권한이 있는지 점검하고 싶습니다.',a:'ass',why:'템플릿 주석대로, 실행 버튼을 눌렀을 경우의 권한 점검까지 AT SELECTION-SCREEN에서 다룹니다.'},
+  {q:'DB Table SFLIGHT의 데이터를 조회해서 출력하고 싶습니다.',a:'sos',why:'데이터 조회 & 출력은 프로그램의 주요 목적이므로 START-OF-SELECTION에서 합니다.'},
+  {q:'Selection Screen이 출력될 때마다 특정 필드를 입력할 수 없게(회색) 만들고 싶습니다.',a:'out',why:'화면에 관련된 로직(LOOP AT SCREEN)이고, 화면이 출력될 때마다 적용되어야 합니다.'}
+];
+const QI=[
+  {q:'DATA gt_flight TYPE TABLE OF sflight.',a:'TOP',why:'전역 변수 선언입니다.'},
+  {q:'PARAMETERS pa_car TYPE s_carr_id.',a:'SCR',why:'Selection Screen의 입력 필드입니다.'},
+  {q:'MODULE status_0100 OUTPUT.',a:'PBO',why:'OUTPUT Module은 Screen이 출력되기 직전에 실행되는 PBO Module입니다.'},
+  {q:'MODULE user_command_0100 INPUT.',a:'PAI',why:'INPUT Module은 사용자 액션 뒤에 실행되는 PAI Module입니다.'},
+  {q:'FORM get_data.',a:'F01',why:'Subroutine(FORM)입니다.'},
+  {q:'SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.',a:'SCR',why:'Selection Screen을 꾸미는 문장입니다.'}
+];
+function makeQuiz(host,items,choices,label,chk,fb,okMsg,onSolve){
+  const pick=items.map(()=>null);let ok=false;
+  const draw=res=>{host.innerHTML=items.map((it,i)=>{let cls='';if(res&&pick[i]!==null)cls=pick[i]===it.a?'okit':'badit';
+    return `<div class="it ${cls}"><p>${i+1}. ${label==='code'?`<code>${hlLine(it.q)}</code>`:esc(it.q)}</p><div class="seg">${choices.map(c=>`<button type="button" data-i="${i}" data-c="${c[0]}" aria-pressed="${pick[i]===c[0]}" ${ok?'disabled':''}>${c[1]}</button>`).join('')}</div>${ok?`<p class="why">${esc(it.why)}</p>`:''}</div>`;}).join('');};
+  host.onclick=e=>{const b=e.target.closest('button');if(!b||ok)return;pick[+b.dataset.i]=b.dataset.c;fb.textContent='';draw();};
+  const solve=()=>{ok=true;items.forEach((it,i)=>pick[i]=it.a);draw(true);fb.className='fb ok';fb.textContent=okMsg;chk.disabled=true;onSolve();};
+  chk.onclick=()=>{if(pick.includes(null)){fb.className='fb no';fb.textContent='아직 고르지 않은 문제가 있습니다.';return;}
+    const wrong=items.filter((it,i)=>pick[i]!==it.a).length;if(!wrong){solve();return;}
+    draw(true);fb.className='fb bad';fb.textContent=`${wrong}문제가 틀렸습니다. 빨간색 문제를 다시 골라 보세요.`;};
+  draw();return {solve};
+}
+const qState={e:false,i:false};
+function qCheck(){if(qState.e&&qState.i){openGate('g4');finish(4,'모든 단계를 마쳤습니다. 한 장 정리를 확인해 보세요.');}}
+const QEo=makeQuiz($('qE'),QE,EVK.map(k=>[k,EV[k].n]),'text',$('qEchk'),$('qEfb'),'모두 맞혔습니다! 각 문제 아래에 해설이 나타났습니다.',()=>{qState.e=true;qCheck();});
+const QIo=makeQuiz($('qI'),QI,INC.map(x=>[x.k,x.k]),'code',$('qIchk'),$('qIfb'),'모두 맞혔습니다! 각 문제 아래에 해설이 나타났습니다.',()=>{qState.i=true;qCheck();});
+$('sumInc').innerHTML=INC.map(x=>`<tr><td style="color:${x.c}">${x.k}</td><td>${x.what}<br><small style="color:var(--muted)">${x.stm}</small></td></tr>`).join('');
+$('sumEv').innerHTML=EVD.map(d=>`<tr><td style="color:${EV[d.k].c};white-space:normal">${EV[d.k].n}</td><td><b>언제</b> ${d.when}<br><b>몇 번</b> ${d.times}<br><b>주로</b> ${d.job.replace(/<br>/g,' · ')}</td></tr>`).join('');
+
+/* =====================================================
+   팝업
+   ===================================================== */
+const TIPS={
+  evblock:['Event의 소스는 어디까지인가요?','<p>Event 이름(예: <code>INITIALIZATION.</code>) 아래부터 다음 Event 이름이 나오기 전까지가 그 Event의 소스입니다.</p><p>템플릿에서는 각 Event 아래에 주석만 있지만, 실제 프로그램에서는 그 자리에 소스를 작성합니다.</p>'],
+  evorder:['Event를 적는 순서를 바꾸면?','<p>실행 순서는 바뀌지 않습니다. Event의 실행 순서는 소스에 적힌 순서가 아니라 ABAP 실행 환경이 정합니다.</p><p>다만 읽기 쉽도록 템플릿처럼 실행 순서대로 적습니다.</p>'],
+  incmake:['INCLUDE는 어떻게 만드나요?','<ol><li>메인 프로그램에 <code>INCLUDE ZBC405_G00_EX07_ALV_TOP.</code>처럼 INCLUDE 문장을 먼저 적습니다.</li><li>INCLUDE 이름을 더블클릭합니다.</li><li>INCLUDE 프로그램이 없다는 창에서 Yes를 눌러 새로 만듭니다.</li></ol>'],
+  incrun:['INCLUDE만 따로 실행할 수 있나요?','<p>아니요. INCLUDE 프로그램은 혼자 실행할 수 없고, 메인 프로그램을 실행해야 합니다.</p><p>INCLUDE의 문법 점검도 메인 프로그램 안에 끼워 넣어진 상태를 기준으로 합니다.</p>'],
+  err:['오류 메시지가 나오면 어떻게 되나요?','<p>AT SELECTION-SCREEN에서 오류 메시지(MESSAGE 유형 E)가 나오면 Selection Screen이 종료되지 않고 메시지와 함께 그대로 남습니다.</p><p>사용자는 값을 고친 뒤 다시 Enter나 실행을 누릅니다. START-OF-SELECTION은 실행되지 않습니다.</p><p>이 체험에서는 Airline에 없는 항공사를 입력하면 오류 메시지가 나오도록 만들어 두었습니다. 메시지 문장은 예시입니다.</p>'],
+  initmis:['초기값을 AT SELECTION-SCREEN OUTPUT에 쓰면?','<p>AT SELECTION-SCREEN OUTPUT은 Selection Screen이 출력될 때마다 실행됩니다.</p><p>그래서 사용자가 값을 바꾸고 Enter를 누르면 화면이 다시 출력되기 전에 초기값으로 다시 바뀝니다. 사용자가 입력한 값이 사라집니다.</p><p>초기값은 단 한 번 실행되는 INITIALIZATION에서 설정합니다.</p>'],
+  outmis:['왜 Enter 뒤에도 실행되나요?','<p>Enter를 누르면 AT SELECTION-SCREEN이 실행된 뒤 Selection Screen이 다시 출력됩니다. 다시 출력하기 직전이므로 AT SELECTION-SCREEN OUTPUT이 또 실행됩니다.</p><p>그래서 체크박스 값에 따라 필드를 보이고 숨기는 로직이 Enter를 누를 때마다 다시 적용됩니다. (2단계 미션 3)</p>'],
+  assmis:['Enter와 실행 버튼을 어떻게 구분하나요?','<p>AT SELECTION-SCREEN은 Enter에도, 실행 버튼에도 실행됩니다. 실행 버튼에서만 할 처리(예: 권한 점검)는 어떤 버튼을 눌렀는지 확인한 뒤에 처리합니다.</p><p>눌린 버튼은 기능 코드(Function Code)로 구분합니다. Selection Screen의 실행 버튼 기능 코드는 <code>ONLI</code>입니다.</p>'],
+  sosmis:['입력값 점검을 START-OF-SELECTION에서 하면?','<p>START-OF-SELECTION이 실행될 때는 이미 Selection Screen이 종료된 뒤입니다.</p><p>여기서 입력값의 문제를 발견해도 사용자가 Selection Screen에서 값을 바로 고칠 수 없습니다. 입력값 점검은 AT SELECTION-SCREEN에서 합니다.</p>']
+};
+let popEl=null,popBtn=null;
+function closePop(){if(popEl){popEl.remove();popEl=null;}if(popBtn){popBtn.setAttribute('aria-expanded','false');popBtn=null;}}
+function openPop(btn){
+  const t=TIPS[btn.dataset.tip];if(!t)return;
+  if(popBtn===btn){closePop();return;}
+  closePop();
+  const d=document.createElement('div');d.className='pop';d.setAttribute('role','dialog');d.setAttribute('aria-label',t[0]);
+  d.innerHTML=`<button type="button" class="x" aria-label="닫기">✕</button><h5>${t[0]}</h5>${t[1]}`;
+  document.body.appendChild(d);
+  const r=btn.getBoundingClientRect(),w=d.offsetWidth,vw=document.documentElement.clientWidth;
+  let left=r.left+window.scrollX;if(left+w>window.scrollX+vw-12)left=window.scrollX+vw-12-w;if(left<window.scrollX+12)left=window.scrollX+12;
+  d.style.left=left+'px';d.style.top=(r.bottom+window.scrollY+8)+'px';
+  d.querySelector('.x').onclick=closePop;
+  popEl=d;popBtn=btn;btn.setAttribute('aria-expanded','true');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tip]');
+  if(b){e.preventDefault();openPop(b);return;}
+  if(popEl&&!popEl.contains(e.target))closePop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
+window.addEventListener('resize',closePop);
+document.querySelectorAll('.htabs').forEach(box=>{
+  const ps=[...box.querySelectorAll('.hp')];
+  const row=document.createElement('div');row.className='hrow';row.setAttribute('role','tablist');row.innerHTML='<b>도움말</b>';
+  const body=document.createElement('div');body.className='hbody';body.hidden=true;
+  const names=['①','②','③','④'];
+  ps.forEach((p,i)=>{const h=document.createElement('h6');h.textContent=names[i]+' '+p.dataset.t;p.prepend(h);p.hidden=true;body.appendChild(p);});
+  const btns=ps.map((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.textContent=names[i]+' 힌트';b.title=p.dataset.t;row.appendChild(b);return b;});
+  const sm=document.createElement('small');sm.textContent='궁금하면 번호를 눌러 열어 보세요';row.appendChild(sm);
+  box.append(row,body);
+  btns.forEach((b,i)=>b.onclick=()=>{
+    const open=b.getAttribute('aria-selected')==='true';
+    btns.forEach((x,k)=>{x.setAttribute('aria-selected','false');ps[k].hidden=true;});
+    if(open){body.hidden=true;return;}
+    b.setAttribute('aria-selected','true');ps[i].hidden=false;body.hidden=false;
+  });
+});
+
+/* =====================================================
+   핵심 문장 · 단계 이동
+   ===================================================== */
+const norm=s=>s.replace(/[\s.,·!?()'"\-]/g,'').toLowerCase();
+function concept(key,n){
+  const inp=$(key+'i'),btn=$(key+'b'),fb=$(key+'f'),target=$(key+'t').textContent;
+  inp.addEventListener('paste',e=>{e.preventDefault();toast('붙여넣기는 막혀 있습니다. 직접 입력해 주세요.');});
+  inp.addEventListener('drop',e=>e.preventDefault());
+  const check=()=>{const a=norm(inp.value),b=norm(target);
+    if(a===b){fb.className='fb ok';fb.textContent='잘했습니다! 이 단계를 완료했습니다. 다음 단계가 열렸습니다.';inp.disabled=true;btn.disabled=true;finish(n);return;}
+    let k=0;while(k<a.length&&a[k]===b[k])k++;
+    fb.className='fb no';fb.textContent=a.length?`앞에서 ${k}번째 글자까지 맞습니다. 그 다음 글자부터 다시 확인해 보세요. (띄어쓰기, 문장 부호, 영문 대소문자는 상관없습니다)`:'문장을 직접 입력해 주세요.';};
+  btn.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  inp.disabled=true;btn.disabled=true;inp.placeholder='앞의 연습을 끝내면 입력할 수 있습니다';
+}
+function unlock(key){const i=$(key+'i'),b=$(key+'b');if(i.placeholder.startsWith('위'))return;i.disabled=false;b.disabled=false;i.placeholder='위 문장을 그대로 직접 입력하세요';}
+concept('c1',1);concept('c2',2);concept('c3',3);
+
+const STEPS=['템플릿 한눈에 보기','INCLUDE 5개','Event 실행 순서','Event 4개 자세히','확인 문제 · 정리'];
+let cur=0;
+const isOpen=n=>reviewAll||n===0||done.has(n-1);
+function railDraw(){
+  $('rail').innerHTML=STEPS.map((t,n)=>{const open=isOpen(n);
+    return `<li><button type="button" data-n="${n}" class="${done.has(n)?'done':''}" ${open?'':'disabled'} aria-current="${n===cur}"><span class="n">${String(n).padStart(2,'0')}</span>${esc(t)}${open?'':'<small>잠김</small>'}</button></li>`;}).join('');
+  $('prog').textContent=`${done.size} / ${STEPS.length} 완료`;
+  document.querySelectorAll('[data-next]').forEach(a=>a.classList.toggle('off',!isOpen(+a.dataset.next)));
+}
+$('rail').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;location.hash='step'+b.dataset.n;};
+function route(){
+  const m=/^#step(\d+)$/.exec(location.hash);let n=m?+m[1]:0;if(n>4||!isOpen(n))n=0;cur=n;
+  for(let k=0;k<5;k++)$('step'+k).hidden=k!==n;railDraw();
+}
+addEventListener('hashchange',()=>{closePop();route();scrollTo(0,0);});
+
+/* 검토용: 모든 단계 열기 */
+if($('openAll'))$('openAll').onclick=()=>{
+  reviewAll=true;['g0','g1a','g1b','g2a','g2b','g3','g4'].forEach(openGate);
+  expN=5;expDraw();for(let i=0;i<5;i++)incSeen.add(i);incDraw();P1.solve();
+  ['c1','c2','c3'].forEach(unlock);for(let i=0;i<4;i++)evSeen.add(i);evDraw();
+  railDraw();toast('검토용: 모든 단계와 섹션을 열었습니다.');
+};
+route();
+}
+</script>
+</body>
+</html>
