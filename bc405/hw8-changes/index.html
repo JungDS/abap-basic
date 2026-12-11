@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>8주차 실습과제 변경 안내</title>
+<meta name="claude:search" content="8주차 실습과제 ABAP2 Selection Screen 3A 3B 3C 변경 안내 이전 문제지와 달라진 점">
+<style>
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2Coding.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2CodingBold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#101418;--sub:#5b6470;--line:#dfe3e8;--bg:#f6f7f9;--blue:#1f5fbf;--bluebg:#eaf1fc;--old:#8a929c;--newbg:#fff6cc}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+code,.c{font-family:"D2Coding","Consolas",monospace;font-size:.93em;background:#eef1f5;border-radius:4px;padding:1px 5px}
+.wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+header h1{font-size:26px;margin:0 0 6px}
+header p{margin:0;color:var(--sub)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;margin:18px 0 6px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--blue);background:#fff;border:1px solid #c9d7ef;border-radius:999px;padding:5px 16px;font-weight:600}
+nav a:hover{background:var(--bluebg)}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:22px 0;scroll-margin-top:70px}
+section h2{margin:0 0 4px;font-size:21px}
+section h2 small{font-size:14px;color:var(--sub);font-weight:500;margin-left:8px}
+.lead{color:var(--sub);margin:0 0 14px}
+h3{font-size:16px;margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:#f1f4f8;font-weight:600;white-space:nowrap}
+td.t{white-space:nowrap;font-weight:600;color:var(--blue);width:70px}
+td.o{color:var(--old);width:36%}
+td.n{width:auto}
+.mk{background:var(--newbg);font-weight:700;padding:0 3px;border-radius:3px}
+.box{background:var(--bluebg);border:1px solid #c9d7ef;border-radius:10px;padding:12px 16px;margin:12px 0}
+.box b{color:var(--blue)}
+ul{margin:6px 0;padding-left:20px}
+li{margin:2px 0}
+.cap td:first-child{white-space:nowrap;font-weight:600;color:var(--blue);width:70px}
+.none{color:var(--sub)}
+footer{color:var(--sub);font-size:13px;text-align:center;margin-top:30px}
+@media(max-width:640px){td.o{width:auto}section{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>8주차 실습과제 변경 안내</h1>
+<p>먼저 받은 3A · 3B · 3C 문제지와 비교해, <b>작성할 소스나 제출물이 달라지는 부분만</b> 정리했습니다. 여기에 없는 내용은 이전과 같습니다.</p>
+</header>
+
+<nav>
+<a href="#common">공통</a><a href="#a">3A 노선 조회</a><a href="#b">3B 항공편 조회</a><a href="#c">3C 좌석 현황</a>
+</nav>
+
+<section id="common">
+<h2>공통</h2>
+<table>
+<tr><th>항목</th><th>이전</th><th>변경</th></tr>
+<tr><td class="t">GUI 이름</td><td class="o">GUI Status <code>STATUS_0100</code><br>GUI Title <code>TITLE_0100</code></td><td class="n">GUI Status <span class="mk">S0100</span><br>GUI Title <span class="mk">T0100</span></td></tr>
+<tr><td class="t">소스 제출</td><td class="o">메인 → _TOP → _SCR → _PBO → _PAI → _F01 순서로 이어 붙여 TXT 하나로 제출</td><td class="n"><span class="mk">메인 프로그램과 Include를 각각 TXT 파일로</span> 저장해 함께 제출<br>파일 이름은 SAP 이름 그대로 (예: <code>ZHWG##_3A.txt</code>, <code>ZHWG##_3A_TOP.txt</code>, <code>ZHWG##_3A_SCR.txt</code> …)<br><span class="none">한 프로그램으로 작성했다면 TXT 하나</span></td></tr>
+<tr><td class="t">선택 과제</td><td class="o">더 나아가기(선택)</td><td class="n">없음</td></tr>
+</table>
+</section>
+
+<section id="a">
+<h2>3A 노선 조회</h2>
+<table>
+<tr><th>Task</th><th>이전</th><th>변경</th></tr>
+<tr><td class="t">Task 1</td><td class="o">(Internal Table 선언 안내 없음)</td><td class="n">Internal Table <span class="mk">gt_pfli</span>와 Work Area <span class="mk">gs_pfli</span>를 문제지 그림대로 선언</td></tr>
+<tr><td class="t">Task 3</td><td class="o">조회 결과를 <code>gt_spfli</code>에 보관</td><td class="n">조회 결과를 <span class="mk">gt_pfli</span>에 보관 (Debugger 캡처도 gt_pfli)</td></tr>
+<tr><td class="t">Task 4</td><td class="o">GUI Title 제목 '노선 조회 결과'</td><td class="n">GUI Title 제목 <span class="mk">'노선 조회 결과 G##'</span><br><span class="none">G##도 GUI Title에 직접 입력합니다.</span></td></tr>
+</table>
+<h3>제출 캡처</h3>
+<table class="cap">
+<tr><th>Task</th><th>이전</th><th>변경</th></tr>
+<tr><td>Task 3</td><td class="o">Debugger에서 gt_spfli 내용이 보이는 화면 1장</td><td>Debugger에서 gt_pfli 내용이 보이는 화면 + <span class="mk">조회 결과가 없는 조건으로 실행해 메시지 038이 나온 화면</span></td></tr>
+</table>
+</section>
+
+<section id="b">
+<h2>3B 항공편 조회</h2>
+<table>
+<tr><th>Task</th><th>이전</th><th>변경</th></tr>
+<tr><td class="t">Task 1</td><td class="o">3A의 Selection Screen 선언은 지우고, 조회 부분은 주석 처리</td><td class="n">3A의 Selection Screen 관련 선언도 조회 부분과 함께 <span class="mk">주석 처리</span></td></tr>
+<tr><td class="t"></td><td class="o">Tabbed Block 이름 <code>TABS</code>, 탭 기능 코드 <code>FLT · CITY · OPT</code>, Block 이름 <code>B_TYPE</code> 지정</td><td class="n">Tabbed Block · 탭 기능 코드 · Block 이름은 <span class="mk">자유롭게 정함</span></td></tr>
+<tr><td class="t"></td><td class="o">국내선 Radio Button <code>PA_NAT</code></td><td class="n">국내선 Radio Button <span class="mk">PA_DOM</span></td></tr>
+<tr><td class="t"></td><td class="o">Task 5에서 <code>gt_flight</code> 선언</td><td class="n">Task 1에서 Internal Table <span class="mk">gt_flight</span>와 Work Area <span class="mk">gs_flight</span>를 문제지 그림대로 선언</td></tr>
+<tr><td class="t">Task 3</td><td class="o">처음에는 공항 조건이 닫힌 상태<br>버튼 앞에 빈 줄 하나</td><td class="n"><span class="mk">처음에는 공항 조건이 보이는 상태</span> (버튼 글자 '공항 조건 닫기')<br>도착 도시 <span class="mk">바로 아래에 Pushbutton</span> → 빈 줄 하나 → Block '공항 조건'</td></tr>
+<tr><td class="t"></td><td class="o">닫힌 상태면 출발 공항 · 도착 공항 입력값을 지움 (숨은 조건이 조회에 섞이지 않게)</td><td class="n"><span class="mk">공항 조건이 숨겨지는 순간 출발 공항 · 도착 공항 조건 값이 초기화되어야 함</span></td></tr>
+<tr><td class="t"></td><td class="o">상태 변수 · 버튼 글자 변수 · 기능 코드 · MODIF ID 이름 지정</td><td class="n">이름은 <span class="mk">자유롭게 정함</span></td></tr>
+<tr><td class="t">Task 4</td><td class="o">메시지 003(E 타입)</td><td class="n">메시지 클래스 <span class="mk">BC405</span>의 메시지 003(E 타입)</td></tr>
+<tr><td class="t">Task 5</td><td class="o">(3A에서 가져온 변수 안내 없음)</td><td class="n">3A에서 가져온 <span class="mk">gt_pfli · gs_pfli는 지움</span></td></tr>
+<tr><td class="t"></td><td class="o">GUI Title 제목 '항공편 조회 결과'</td><td class="n">GUI Title 제목 <span class="mk">'항공편 조회 결과 G##'</span></td></tr>
+</table>
+<div class="box"><b>데이터 안내 정정</b> · 이전 문제지에는 'DV_FLIGHTS에 만석 항공편이 없다'고 적었지만, <b>항공사 SQ에는 만석(예약 좌석 = 최대 좌석) 항공편이 있습니다.</b> '잔여석 있는 항공편만'을 체크하면 줄 수가 줄어드는 것을 확인할 수 있습니다.</div>
+<h3>제출 캡처</h3>
+<table class="cap">
+<tr><th>Task</th><th>이전</th><th>변경</th></tr>
+<tr><td>Task 1</td><td class="o">'출발·도착' 탭 화면 1장</td><td><span class="mk">탭마다</span> Subscreen이 출력된 화면</td></tr>
+<tr><td>Task 2</td><td class="o">첫 화면('출력 옵션' 탭) 1장</td><td>첫 화면 + <span class="mk">'항공편' 탭에서 초기값이 적용된 화면</span> + <span class="mk">항공사 여러 줄 입력 창(Multiple Selection)에서 JL 제외 조건이 보이는 화면</span></td></tr>
+<tr><td>Task 3</td><td class="o">공항 조건이 열린 화면 1장</td><td>공항 조건이 출력된 화면 + <span class="mk">공항 조건이 숨겨진 화면</span> + <span class="mk">출발 공항에 FRA를 입력하고 숨겼다가 다시 열었을 때 FRA가 지워진 화면</span></td></tr>
+</table>
+</section>
+
+<section id="c">
+<h2>3C 좌석 현황</h2>
+<div class="box"><b>Task 구성 변경</b> · 이전 <b>Task 4(제목에 건수 넣기)</b>와 <b>Task 5(OK_CODE를 지우는 이유 확인하기)</b>는 없어졌습니다. 이전 Task 6(직접 만든 Structure로 ALV 출력)이 <b>새 Task 4</b>입니다.</div>
+<table>
+<tr><th>Task</th><th>이전</th><th>변경</th></tr>
+<tr><td class="t">Task 1</td><td class="o">GUI Title은 Task 4에서 '좌석 현황 (&amp;1 건)'으로 바꿈</td><td class="n">GUI Title은 <span class="mk">3A 그대로</span> ('노선 조회 결과 G##')<br><span class="none">건수 변수(gv_count)도 쓰지 않습니다.</span></td></tr>
+<tr><td class="t">Task 2</td><td class="o">팝업 위치: 왼쪽 위 (열 10, 줄 5), 오른쪽 아래 (열 90, 줄 16)</td><td class="n">팝업 시작 위치 <span class="mk">왼쪽 열 6, 위 줄 2</span><br>종료 위치는 <span class="mk">지정하지 않음</span> (생략하면 팝업 화면 크기에 맞춰 출력)</td></tr>
+<tr><td class="t"></td><td class="o">Block 이름 <code>B_SEAT</code>, 버튼 아이콘 자유</td><td class="n">Block 이름은 <span class="mk">자유롭게 정함</span></td></tr>
+<tr><td class="t">Task 3</td><td class="o">N석이 0보다 작으면 메시지 006(E 타입)</td><td class="n">메시지 006(E 타입)으로 출력하거나, <span class="mk">MESSAGE 문에서 문구를 직접 출력</span>해도 됨</td></tr>
+<tr><td class="t">Task 4<br><span class="none" style="font-weight:400">(이전 6)</span></td><td class="o">Data Element: Domain · Field Label</td><td class="n">Data Element에 <span class="mk">Short Description</span>도 적음 (내용 자유, 예: 잔여석)</td></tr>
+<tr><td class="t"></td><td class="o">Internal Table과 Work Area를 ZHWG##_S_SEAT 타입(gt_seat · gs_seat)으로 바꿈</td><td class="n">Internal Table <span class="mk">gt_seat</span>와 Work Area <span class="mk">gs_seat</span>를 문제지 그림대로 선언<br>조회 결과는 gt_flight 대신 gt_seat에 보관하고, <span class="mk">더 쓰지 않는 gt_flight는 지움</span></td></tr>
+</table>
+<div class="box"><b>데이터 안내 정정</b> · 이전 Task 3의 '만석 항공편이 없어 결과가 전체와 같다'는 안내는 틀렸습니다. <b>항공사 SQ에는 만석 항공편이 있습니다.</b></div>
+<h3>제출 캡처</h3>
+<table class="cap">
+<tr><th>Task</th><th>이전</th><th>변경</th></tr>
+<tr><td>Task 3</td><td class="o">N석 -1 오류 화면 1장</td><td>N석 -1 오류 화면 + <span class="mk">N석 30으로 실행해 ALV가 갱신된 화면</span></td></tr>
+<tr><td>이전<br>Task 4 · 5</td><td class="o">제목 건수 ALV 화면, Enter 팝업 화면, 이유 한두 문장</td><td>없어짐</td></tr>
+<tr><td>Task 4<br><span class="none" style="font-weight:400">(이전 6)</span></td><td class="o">Structure Component 화면, Free Seats ALV 화면</td><td><span class="mk">Data Element Field Label 화면</span> + Structure Component 화면 + Free Seats ALV 화면</td></tr>
+</table>
+</section>
+
+<footer>8주차 실습과제 ABAP2 Selection Screen · 변경 안내</footer>
+</div>
+</body>
+</html>
