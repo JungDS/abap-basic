@@ -444,6 +444,19 @@ button.opt.pickcard::after{position:absolute;top:12px;right:14px;font-size:14px}
 
 /* 문장 안의 변수 이름 강조 */
 .vn{font-family:var(--mono);background:#fff8d6;border:1.5px solid #e3c65a;border-radius:6px;padding:1px 8px;white-space:nowrap}
+
+/* 2-1 · 2-3 · 2-5 · 2-7: 소스와 '다음'은 왼쪽, gs_carr와 gt_carr는 오른쪽에 위아래로. 좁으면 소스, 그림, 단추 순서 */
+.runside{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 20px;align-items:start}
+.runside>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.runside .stepview{gap:14px;align-content:flex-start}
+.past{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.past table.it{font-size:14.5px}
+.past table.it th,.past table.it td{padding:4px 9px;height:32px}
+.past table.it th{font-size:13.5px}
+@container scene (min-width:800px){
+  .runside{grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"s f" "c f"}
+  .rs-src{grid-area:s}.runside .stepview{grid-area:f}.rs-ctl{grid-area:c}
+}
 </style>
 </head>
 <body>
@@ -536,6 +549,15 @@ function stepper(n,render,o={}){return{fit:o.fit,mount(box,done){let k=0;const v
   box.append(view,bar);const nb=$('.nx',bar),rb=$('.rp',bar),cnt=$('.stepcnt',bar);
   const draw=()=>{view.innerHTML=render(k);cnt.textContent=k<n?(n>1?`${k} / ${n}`:''):(n>1?`${n} / ${n} · 끝까지 눌렀습니다`:'');nb.disabled=k>=n;rb.hidden=k<n||!!o.noReplay;if(o.after)o.after(view,k)};
   nb.addEventListener('click',()=>{if(k<n){k++;draw();if(k===n)done()}});
+  rb.addEventListener('click',()=>{k=0;draw()});draw()}}}
+// 소스를 한 줄씩 실행하며 보기. 왼쪽 = 소스와 '다음', 오른쪽 = 변수의 지금 모습. render(k) → [소스, 그림]. 좁으면 소스, 그림, 단추 순서로 위아래
+function sideStepper(n,render,o={}){return{fit:true,mount(box,done){let k=0;
+  const w=el(`<div class="runside"><div class="rs-src"></div><div class="stepview"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost rp" hidden>처음부터 다시 보기</button></div>${o.foot||''}</div></div>`);
+  box.append(w);const nb=$('.nx',w),rb=$('.rp',w),cnt=$('.stepcnt',w);
+  const draw=()=>{const [a,b]=render(k);$('.rs-src',w).innerHTML=a;$('.stepview',w).innerHTML=b;cnt.textContent=k<n?`${k} / ${n}`:`${n} / ${n} · 끝까지 눌렀습니다`;nb.disabled=k>=n;rb.hidden=k<n||!!o.noReplay};
+  // 줄이 늘어도 화면이 움직이지 않게 마지막 모습의 높이를 미리 잡아 둠
+  const v=$('.stepview',w);v.innerHTML=render(n)[1];v.style.minHeight=v.offsetHeight+'px';
+  nb.addEventListener('click',()=>{if(k<n){k++;draw();if(k===n)done();else fitView(w,w)}});
   rb.addEventListener('click',()=>{k=0;draw()});draw()}}}
 // 단추 하나를 누르면 내용이 나타남
 function action(label,html,o={}){return{mount(box,done){const b=el(`<div class="ctrl"><button type="button" class="btn">${label}</button></div>`);const out=el('<div class="blk"></div>');
@@ -685,7 +707,7 @@ const VAL=c=>[`gs_carr-carrid   = '${c[0]}'.`,`gs_carr-carrname = '${c[1]}'.`,`g
 add('2','2-1','Work Area에 값을 넣습니다',S=>[
   notice('1-5에서는 gs_carr에 값이 이미 들어 있었습니다. 2단계에서는 gs_carr에 값을 넣는 문장부터 차례로 실행합니다. gt_carr가 비어 있는 상태에서 다시 시작합니다. 프로그램을 처음 실행하면 Internal Table은 0줄입니다.'),
   todo("'다음'을 세 번 눌러 <span class='vn'>gs_carr</span>의 필드에 값을 넣어 보세요."),
-  stepper(3,k=>`<div class="srcside">${run(VAL(CARR[0]),k)}${wa(CARR[0].map((v,i)=>i+1<k?v:i+1===k?X(v,'set'):''))}</div>`+it('gt_carr',[],{later:!S.flag.cnt})+fnote('▶ 표시와 노란 바탕은 방금 실행한 문장입니다. 파란 바탕은 방금 값이 들어간 필드입니다.')),
+  sideStepper(3,k=>[run(VAL(CARR[0]),k),wa(CARR[0].map((v,i)=>i+1<k?v:i+1===k?X(v,'set'):''))+it('gt_carr',[],{later:!S.flag.cnt})],{foot:fnote('▶ 표시와 노란 바탕은 방금 실행한 문장입니다. 파란 바탕은 방금 값이 들어간 필드입니다.')}),
   quiz('지금 <span class="vn">gt_carr</span>에는 데이터가 몇 줄 들어있을까요?',['0줄','1줄'],0,{hints:{1:'다시 골라 보세요. 값을 넣은 곳이 gs_carr인지 gt_carr인지 소스를 보세요.'},onRight:()=>S.showCount()}),
   say('값은 아직 gs_carr에만 있습니다. gt_carr는 비어 있습니다.')
 ]);
@@ -713,8 +735,8 @@ function clickWrongCell(S){return{mount(box,done){box.innerHTML=q('위 gt_carr �
 add('2','2-3','CLEAR 없이 두 번째 줄을 추가하면',S=>[
   todo("이번에는 Alitalia를 추가합니다. 그런데 소스에 통화를 넣는 문장이 빠져 있습니다. '다음'을 눌러 어떻게 되는지 확인하세요."),
   `<div class="want"><span class="tag">넣으려던 값</span><b>AZ</b><b>Alitalia</b><b>EUR</b></div>`,
-  stepper(3,k=>{const w=[['AA','American Airlines','USD'],[X('AZ','set'),'American Airlines','USD'],['AZ',X('Alitalia','set'),'USD'],['AZ','Alitalia','USD']][k];
-    return `<div class="srcside">${run(["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'],k)}${wa(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')}</div>`+it('gt_carr',k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})},{noReplay:true}),
+  sideStepper(3,k=>{const w=[['AA','American Airlines','USD'],[X('AZ','set'),'American Airlines','USD'],['AZ',X('Alitalia','set'),'USD'],['AZ','Alitalia','USD']][k];
+    return [run(["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'],k),wa(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')+it('gt_carr',k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})]},{noReplay:true}),
   clickWrongCell(S),
   say('gs_carr에 1번째 줄(AA)을 추가할 때 넣은 USD가 남아 있었기 때문입니다. 통화를 넣는 문장이 없어서 USD가 그대로 2번째 줄에 들어갔습니다.')
 ]);
@@ -731,12 +753,11 @@ add('2','2-4','CLEAR로 Work Area를 비웁니다',S=>[
 
 add('2','2-5','CLEAR를 넣고 두 번째 줄을 다시 추가합니다',S=>[
   todo("2-4에서 이어집니다. CLEAR를 한 뒤에, 2-3과 같은 문장으로 Alitalia를 추가합니다. '다음'을 눌러 2번째 줄이 2-3과 어떻게 달라지는지 비교해 보세요."),
-  stepper(4,k=>{const w=[CARR[0],[X('','set'),X('','set'),X('','set')],[X('AZ','set'),'',''],['AZ',X('Alitalia','set'),''],['AZ','Alitalia','']][k];
+  sideStepper(4,k=>{const w=[CARR[0],[X('','set'),X('','set'),X('','set')],[X('AZ','set'),'',''],['AZ',X('Alitalia','set'),''],['AZ','Alitalia','']][k];
     const L=['APPEND gs_carr TO gt_carr.','CLEAR gs_carr.',"gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'];
-    return ba(src([{t:L[0],c:'dim',a:'1번째 줄(AA) 추가'},L[2],L[3],L[4]])+it('gt_carr',[CARR[0],['AZ','Alitalia',X('USD','left')]]),
-      src(L.map((t,i)=>({t,c:i===0?'dim':i===k?'cur':i<k?'dim':'',a:i===0?'1번째 줄(AA) 추가':i===1?'이 한 줄만 다릅니다':''})))+wa(w)+it('gt_carr',k<4?[CARR[0]]:[CARR[0],['AZ','Alitalia',X('','set')]],k<4?{}:{newRow:2}),
-      'CLEAR 없이 (2-3에서 본 결과)','CLEAR를 넣고 (지금)','stack')}),
-  quiz('CLEAR를 넣었을 때 2번째 줄의 통화는 어떻게 되었을까요?',['USD가 들어갔다','비어 있다','EUR가 들어갔다'],1,{hints:{0:"다시 골라 보세요. 아래쪽 'CLEAR를 넣고 (지금)' 그림의 2번째 줄을 보세요.",2:"다시 골라 보세요. 소스에 통화를 넣는 문장이 있는지 보세요."},onWrong:()=>S.pulse('.ba>div:last-child .fig:last-child')}),
+    return [src(L.map((t,i)=>({t,c:i===0?'dim':i===k?'cur':i<k?'dim':'',a:i===0?'1번째 줄(AA) 추가':i===1?'이 한 줄만 다릅니다':''}))),wa(w)+it('gt_carr',k<4?[CARR[0]]:[CARR[0],['AZ','Alitalia',X('','set')]],k<4?{}:{newRow:2})]},
+    {foot:`<div class="past"><span class="tag">비교: 2-3에서 CLEAR 없이 실행한 결과</span>${it('gt_carr',[CARR[0],['AZ','Alitalia',X('USD','left')]])}</div>`}),
+  quiz('CLEAR를 넣었을 때 2번째 줄의 통화는 어떻게 되었을까요?',['USD가 들어갔다','비어 있다','EUR가 들어갔다'],1,{hints:{0:"다시 골라 보세요. 지금 실행한 gt_carr 그림의 2번째 줄을 보세요.",2:"다시 골라 보세요. 소스에 통화를 넣는 문장이 있는지 보세요."},onWrong:()=>S.pulse('.runside .stepview>.fig:last-child')}),
   say("CLEAR가 앞 줄의 USD를 비웠기 때문에 틀린 값이 섞이지 않습니다. 통화가 비어 있는 것은 통화를 넣는 문장이 아직 없기 때문입니다. 틀린 값(USD)이 들어간 줄은 알아차리기 어렵지만, 비어 있으면 빠뜨린 것을 바로 알 수 있습니다. gs_carr-currcode = 'EUR'. 를 넣으면 2번째 줄이 완성됩니다.")
 ]);
 
@@ -753,10 +774,10 @@ add('2','2-6','한 줄을 추가하는 순서',S=>[
 add('2','2-7','같은 순서로 네 줄까지 추가합니다',S=>[
   notice('처음부터 다시 실행합니다. 이번에는 줄마다 세 필드를 모두 넣고 CLEAR도 합니다. 1번째 줄(AA)은 이미 추가하고 CLEAR까지 한 상태에서 시작합니다.'),
   todo("'다음'을 눌러 Alitalia, Japan Airlines, Lufthansa를 차례로 추가하세요. 한 번 누를 때마다 문장 하나가 실행됩니다. 줄마다 값 넣기, APPEND, CLEAR가 되풀이되는 것을 확인하세요."),
-  stepper(15,k=>{const c=k?Math.floor((k-1)/5):0,j=k?(k-1)%5+1:0,C=CARR[c+1];
+  sideStepper(15,k=>{const c=k?Math.floor((k-1)/5):0,j=k?(k-1)%5+1:0,C=CARR[c+1];
     const w=j===0||j===5?(j===5?[X('','set'),X('','set'),X('','set')]:['','','']):C.map((v,i)=>i+1<j||j===4?v:i+1===j?X(v,'set'):'');
     const rows=1+c+(j>=4?1:0);
-    return `<span class="tag">${c+2}번째 줄 (${C[1]}) 을 추가하는 문장</span><div class="srcside">${run([...VAL(C),'APPEND gs_carr TO gt_carr.','CLEAR gs_carr.'],j)}${wa(w,j===5?'CLEAR로 비워짐':'')}</div>`+it('gt_carr',CARR.slice(0,rows),j===4?{newRow:rows}:{})}),
+    return [`<span class="tag">${c+2}번째 줄 (${C[1]}) 을 추가하는 문장</span>`+run([...VAL(C),'APPEND gs_carr TO gt_carr.','CLEAR gs_carr.'],j),wa(w,j===5?'CLEAR로 비워짐':'')+it('gt_carr',CARR.slice(0,rows),j===4?{newRow:rows}:{})]}),
   quiz('다음 줄(Singapore Airlines)을 추가하려면 가장 먼저 무엇을 해야 할까요?',['gs_carr의 필드에 값 넣기','APPEND gs_carr TO gt_carr.','gt_carr-carrid에 값 넣기'],0,{shuffle:true,hints:{1:'다시 골라 보세요. 지금 gs_carr는 CLEAR로 비워져 있습니다. 이대로 APPEND를 하면 빈 줄이 추가됩니다.',2:'다시 골라 보세요. gt_carr-carrid라고는 쓸 수 없습니다(1-4).'}}),
   say('Work Area에 값을 넣고, APPEND로 추가하고, CLEAR로 비웁니다. 줄이 몇 개든 같은 순서입니다.')
 ]);
