@@ -665,7 +665,7 @@ function checkDecl(seq){if(seq.join('|')===DECL.join('|'))return true;const has=
   if(seq[seq.length-1]!=='.')return '문장의 끝에는 마침표(.)가 있어야 합니다.';
   return '순서를 다시 확인하세요. DATA, 만들 변수, LIKE, TABLE OF, 참조할 대상, 마침표 순서입니다.'}
 add('1','1-7','선언 문장을 직접 만듭니다',S=>[
-  todo('이미 만들어진 Structure 변수 gs_carr를 참조해서 Internal Table gt_carr를 선언합니다. 아래 표와 그림에서 무엇을 참조해서 무엇을 만드는지 먼저 확인하세요.'),
+  todo('Internal Table [ GT_CARR ]를 선언하세요. 한 줄의 모양은 Structure 변수 [ GS_CARR ]를 참조합니다.'),
   `<div class="given"><b>만들 변수</b><span><code>gt_carr</code></span><b>만들 모양</b><span>Standard Internal Table (여러 줄을 쌓을 수 있는 변수)</span><b>참조할 대상</b><span>이미 만들어진 Structure 변수 <code>gs_carr</code></span><b>참조하는 방법</b><span>변수를 참조하므로 <code>LIKE</code></span></div>`,
   ba(src(BEGIN_SRC)+st('gs_carr',['','',''],{note:'Structure 변수. 한 줄'}),it('gt_carr',[],{note:'gs_carr와 필드가 같고, 여러 줄을 쌓을 수 있음'}),'이미 만들어진 변수 (참조할 대상)','<b class="goal">목표.</b> 새로 만들 변수','fit'),
   todo('조각을 순서대로 눌러 gt_carr를 선언하는 문장을 만든 뒤 \'확인\'을 누르세요. 쓰지 않는 조각도 섞여 있습니다.'),
