@@ -445,18 +445,50 @@ button.opt.pickcard::after{position:absolute;top:12px;right:14px;font-size:14px}
 /* 문장 안의 변수 이름 강조 */
 .vn{font-family:var(--mono);background:#fff8d6;border:1.5px solid #e3c65a;border-radius:6px;padding:1px 8px;white-space:nowrap}
 
-/* 2-1 · 2-3 · 2-5 · 2-7: 소스와 '다음'은 왼쪽, gs_carr와 gt_carr는 오른쪽에 위아래로. 좁으면 소스, 그림, 단추 순서 */
-.runside{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 20px;align-items:start}
+/* ===== 2단계의 틀(2-1~2-5, 2-7) =====
+   왼쪽 = 소스와 '다음', 오른쪽 = gs_carr와 gt_carr, 아래 = 나란히 비교할 두 결과. 두 쪽의 폭이 같음.
+   글자 크기는 19(할 일·질문), 16(본문·소스·표), 14(보조) 세 가지 */
+.runside{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 28px;align-items:start}
 .runside>div{display:flex;flex-direction:column;gap:10px;min-width:0}
-.runside .stepview{gap:14px;align-content:flex-start}
-.past{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.past table.it{font-size:14.5px}
-.past table.it th,.past table.it td{padding:4px 9px;height:32px}
-.past table.it th{font-size:13.5px}
+.runside .stepview{gap:18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 28px;border-top:1px solid var(--line);padding-top:12px}
+.pair>div{display:flex;flex-direction:column;gap:12px;min-width:0}
 @container scene (min-width:800px){
-  .runside{grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"s f" "c f"}
-  .rs-src{grid-area:s}.runside .stepview{grid-area:f}.rs-ctl{grid-area:c}
+  .runside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"s f" "c f" "p p"}
+  .rs-src{grid-area:s}.runside .stepview{grid-area:f}.rs-ctl{grid-area:c}.rs-pair{grid-area:p}
+  .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+/* 변수 그림: 필드의 폭과 시작 위치가 언제나 같음 */
+.vt{min-width:0}
+.vt-t{font-size:16px;font-weight:700}
+.vt-h{display:flex;gap:2px 10px;align-items:baseline;flex-wrap:wrap;font-size:14px;line-height:1.5;color:var(--muted);margin-bottom:4px}
+.vt-h b{font-family:var(--mono);font-size:16px;color:var(--ink)}
+.vt-h em{font-style:normal;font-weight:600;color:var(--accent)}
+.vt-h .cnt{font-style:normal;font-weight:700;color:var(--accent);margin-left:auto}
+.vt-h .cnt.later{font-weight:500;color:var(--muted)}
+table.it.fx{table-layout:fixed;width:100%;font-size:16px}
+.fx .c0{width:44px}.fx .c1{width:24%}.fx .c3{width:25%}
+table.it.fx th{font-size:14px;line-height:1.45;padding:4px 10px}
+table.it.fx th small{font-size:14px;font-weight:400}
+table.it.fx td{height:36px;padding:4px 10px}
+table.it.fx .no{padding:4px 0;min-width:0;font-size:14px}
+table.it.fx .sp{border:0;background:none}
+table.it.fx .none td{font-family:var(--sans);font-size:14px;color:var(--muted);border-style:dashed}
+table.it.fx td.cmp{background:var(--hl);font-weight:700}
+@container scene (max-width:480px){
+  .fx .c0{width:34px}
+  table.it.fx td,table.it.fx th{padding-left:6px;padding-right:4px}
+  table.it.fx td{font-size:14px}
+  table.it.fx .no{padding-left:0;padding-right:0}
+  .std .anno{margin-left:6px}
+  .std .src>span{padding-left:6px;padding-right:6px}
+}
+#scene.std{font-size:16px}
+.std .todo,.std .q{font-size:19px;font-weight:600;line-height:1.5}
+.std .notice,.std .say,.std .plain-t,.std .opt,.std .btn,.std .fb,.std .pending,.std .later-ph{font-size:16px}
+.std .anno,.std .tag,.std .opt::after,.std .stepcnt,.std .fnote{font-size:14px}
+.std .notice,.std .say{line-height:1.6}
+.std .later-ph{flex:1}
 </style>
 </head>
 <body>
@@ -497,6 +529,12 @@ const wa=(vals,note)=>st('gs_carr',vals,{wa:true,note});
 function it(name,rows,o={}){const Fk=o.F||F3;const body=rows.map((r,i)=>{const n=i+1;return `<tr class="${[].concat(o.newRow||[]).includes(n)?'new':''} ${o.cur===n?'cur':''}"><td class="no">${o.cur===n?'▶ ':''}${n}</td>${r.map(cell).join('')}</tr>`}).join('');
   const cnt=o.later?`<span class="cnt later" data-n="${rows.length}">줄 수는 답한 뒤에 표시</span>`:`<span class="cnt">${rows.length}줄</span>`;
   return `<div class="fig"><div class="fig-nm">${name}${cnt}${o.note?`<small>${o.note}</small>`:''}</div><div class="figscroll"><div class="figwrap"><table class="it">${thead(true,Fk)}${body}</table>${rows.length?'':'<div class="empty-note">아직 데이터가 없습니다</div>'}</div></div></div>`}
+// 2단계 틀의 변수 그림. 필드 폭이 언제나 같고, gs_carr는 gt_carr의 '줄' 폭만큼 비워서 두 변수의 필드가 위아래로 맞음
+const vt=(k,name,kind,cnt,note,no,body)=>`<div class="vt ${k}"><div class="vt-h"><b>${name}</b><span>${kind}</span>${note?`<em>${note}</em>`:''}${cnt}</div><table class="it fx"><colgroup><col class="c0"><col class="c1"><col><col class="c3"></colgroup><tr>${no}${F3.map(f=>`<th>${f[0]}<small>${f[1]}</small></th>`).join('')}</tr>${body}</table></div>`;
+const gsT=(vals,note)=>vt('gs','gs_carr','Work Area','',note,'<th class="sp"></th>',`<tr><td class="sp"></td>${vals.map(cell).join('')}</tr>`);
+const gtT=(rows,o={})=>vt('gt','gt_carr','Internal Table',o.later?`<i class="cnt later" data-n="${rows.length}">줄 수는 답한 뒤에 표시</i>`:`<i class="cnt">${rows.length}줄</i>`,o.note,'<th class="no">줄</th>',
+  rows.length?rows.map((r,i)=>`<tr class="${o.newRow===i+1?'new':''}"><td class="no">${i+1}</td>${r.map(cell).join('')}</tr>`).join(''):'<tr class="none"><td colspan="4">아직 데이터가 없습니다</td></tr>');
+const pair=(ta,a,tb,b)=>`<div class="pair"><div><div class="vt-t">${ta}</div>${a}</div><div><div class="vt-t">${tb}</div>${b}</div></div>`;
 const SL=(p,t,sm)=>`<div class="sum-l"><b>${p}</b><span>${t}</span><small>${sm}</small></div>`;
 const vb=(n,v)=>`<div class="varbox"><div class="nm">${n}</div><div class="vv">${v}</div></div>`;
 const S1=t=>`<div class="src"><span>${t}</span></div>`;
@@ -550,13 +588,15 @@ function stepper(n,render,o={}){return{fit:o.fit,mount(box,done){let k=0;const v
   const draw=()=>{view.innerHTML=render(k);cnt.textContent=k<n?(n>1?`${k} / ${n}`:''):(n>1?`${n} / ${n} · 끝까지 눌렀습니다`:'');nb.disabled=k>=n;rb.hidden=k<n||!!o.noReplay;if(o.after)o.after(view,k)};
   nb.addEventListener('click',()=>{if(k<n){k++;draw();if(k===n)done()}});
   rb.addEventListener('click',()=>{k=0;draw()});draw()}}}
-// 소스를 한 줄씩 실행하며 보기. 왼쪽 = 소스와 '다음', 오른쪽 = 변수의 지금 모습. render(k) → [소스, 그림]. 좁으면 소스, 그림, 단추 순서로 위아래
+// 소스를 한 줄씩 실행하며 보기. 왼쪽 = 소스와 '다음', 오른쪽 = 변수의 지금 모습, 아래 = 나란히 비교할 두 결과(있을 때만).
+// render(k) → [소스, 오른쪽, 아래]. 좁으면 소스, 오른쪽, 아래, 단추 순서로 위아래
 function sideStepper(n,render,o={}){return{fit:true,mount(box,done){let k=0;
-  const w=el(`<div class="runside"><div class="rs-src"></div><div class="stepview"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost rp" hidden>처음부터 다시 보기</button></div>${o.foot||''}</div></div>`);
-  box.append(w);const nb=$('.nx',w),rb=$('.rp',w),cnt=$('.stepcnt',w);
-  const draw=()=>{const [a,b]=render(k);$('.rs-src',w).innerHTML=a;$('.stepview',w).innerHTML=b;cnt.textContent=k<n?`${k} / ${n}`:`${n} / ${n} · 끝까지 눌렀습니다`;nb.disabled=k>=n;rb.hidden=k<n||!!o.noReplay};
+  const w=el(`<div class="runside"><div class="rs-src"></div><div class="stepview"></div><div class="rs-pair"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost rp" hidden>처음부터 다시 보기</button></div>${o.foot||''}</div></div>`);
+  box.append(w);const nb=$('.nx',w),rb=$('.rp',w),cnt=$('.stepcnt',w),view=$('.stepview',w),low=$('.rs-pair',w);
+  const put=j=>{const [a,b,c]=render(j);$('.rs-src',w).innerHTML=a;view.innerHTML=b;low.innerHTML=c||'';low.hidden=!c};
+  const draw=()=>{put(k);cnt.textContent=k<n?(n>1?`${k} / ${n}`:''):(n>1?`${n} / ${n} · 끝까지 눌렀습니다`:'');nb.disabled=k>=n;rb.hidden=k<n||!!o.noReplay;if(o.after)o.after(w,k)};
   // 줄이 늘어도 화면이 움직이지 않게 마지막 모습의 높이를 미리 잡아 둠
-  const v=$('.stepview',w);v.innerHTML=render(n)[1];v.style.minHeight=v.offsetHeight+'px';
+  put(n);[view,low].forEach(e=>{e.style.minHeight=e.offsetHeight+'px'});
   nb.addEventListener('click',()=>{if(k<n){k++;draw();if(k===n)done();else fitView(w,w)}});
   rb.addEventListener('click',()=>{k=0;draw()});draw()}}}
 // 단추 하나를 누르면 내용이 나타남
@@ -704,10 +744,15 @@ add('1','1-7','선언 문장을 직접 만듭니다',S=>[
 
 /* ---------- 2단계 ---------- */
 const VAL=c=>[`gs_carr-carrid   = '${c[0]}'.`,`gs_carr-carrname = '${c[1]}'.`,`gs_carr-currcode = '${c[2]}'.`];
+// 1번째 줄(AA)을 추가하기까지의 네 문장. 2-3부터는 이미 실행한 문장이라 흐리게
+const APP='APPEND gs_carr TO gt_carr.';
+const AA4=[...dim(VAL(CARR[0])),{t:APP,c:'dim',a:'1번째 줄(AA) 추가'}];
+const step=(lines,k,annos={})=>lines.map((t,i)=>({t,c:i+1===k?'cur':i+1<k?'dim':'',a:annos[i]}));
+const EMPTY3=[X('','set'),X('','set'),X('','set')];
 add('2','2-1','Work Area에 값을 넣습니다',S=>[
   notice('1-5에서는 gs_carr에 값이 이미 들어 있었습니다. 2단계에서는 gs_carr에 값을 넣는 문장부터 차례로 실행합니다. gt_carr가 비어 있는 상태에서 다시 시작합니다. 프로그램을 처음 실행하면 Internal Table은 0줄입니다.'),
   todo("'다음'을 세 번 눌러 <span class='vn'>gs_carr</span>의 필드에 값을 넣어 보세요."),
-  sideStepper(3,k=>[run(VAL(CARR[0]),k),wa(CARR[0].map((v,i)=>i+1<k?v:i+1===k?X(v,'set'):''))+it('gt_carr',[],{later:!S.flag.cnt})],{foot:fnote('▶ 표시와 노란 바탕은 방금 실행한 문장입니다. 파란 바탕은 방금 값이 들어간 필드입니다.')}),
+  sideStepper(3,k=>[run(VAL(CARR[0]),k),gsT(CARR[0].map((v,i)=>i+1<k?v:i+1===k?X(v,'set'):''))+gtT([],{later:!S.flag.cnt})],{foot:fnote('▶ 표시와 노란 바탕은 방금 실행한 문장입니다. 파란 바탕은 방금 값이 들어간 필드입니다.')}),
   quiz('지금 <span class="vn">gt_carr</span>에는 데이터가 몇 줄 들어있을까요?',['0줄','1줄'],0,{hints:{1:'다시 골라 보세요. 값을 넣은 곳이 gs_carr인지 gt_carr인지 소스를 보세요.'},onRight:()=>S.showCount()}),
   say('값은 아직 gs_carr에만 있습니다. gt_carr는 비어 있습니다.')
 ]);
@@ -716,10 +761,10 @@ add('2','2-2','APPEND로 Internal Table에 한 줄을 추가합니다',S=>{
   const pq=quiz('<span class="mono">APPEND gs_carr TO gt_carr.</span> 가 실행되면 <span class="vn">gs_carr</span>는 어떻게 될까요? 먼저 골라 보세요.',['비워진다','값이 그대로 남는다'],1,{predict:true,after:"골랐습니다. 아래에서 '다음'을 눌러 확인하세요."});
   return[
   pq,
-  src([...dim(VAL(CARR[0])),{t:'APPEND gs_carr TO gt_carr.',c:'cur'}]),
-  plain('APPEND(어펜드)는 "뒤에 덧붙인다", TO는 "~에"라는 뜻입니다. gs_carr를 gt_carr에 덧붙인다고 읽습니다.'),
-  stepper(1,k=>ba(wa(CARR[0])+it('gt_carr',[]),k?wa(CARR[0],'값이 그대로 있음')+arrow('↓ 맨 아래에 새 줄로 추가됩니다')+it('gt_carr',[CARR[0]],{newRow:1}):laterPh("'다음'을 누르면 APPEND 실행 후의 모습이 나타납니다."),'APPEND 실행 전','APPEND 실행 후','fit'),
-    {noReplay:true,after:(v,k)=>{if(k===1&&!pq.reveal('예상이 맞았습니다. gs_carr의 값은 그대로 남습니다.','예상과 달랐습니다. gs_carr의 값은 그대로 남습니다. 표시한 gs_carr 그림을 보세요.'))S.pulse('.ba>div:last-child .wa')}}),
+  sideStepper(1,k=>[src([...dim(VAL(CARR[0])),{t:APP,c:k?'cur':''}]),
+      plain('APPEND(어펜드)는 "뒤에 덧붙인다", TO는 "~에"라는 뜻입니다. gs_carr를 gt_carr에 덧붙인다고 읽습니다.'),
+      pair('APPEND 실행 전',gsT(CARR[0])+gtT([]),'APPEND 실행 후',k?gsT(CARR[0],'값이 그대로 있음')+gtT([CARR[0]],{newRow:1,note:'맨 아래에 새 줄로 추가됨'}):laterPh("'다음'을 누르면 APPEND 실행 후의 모습이 나타납니다."))],
+    {noReplay:true,after:(v,k)=>{if(k===1&&!pq.reveal('예상이 맞았습니다. gs_carr의 값은 그대로 남습니다.','예상과 달랐습니다. gs_carr의 값은 그대로 남습니다. 표시한 gs_carr 그림을 보세요.'))S.pulse('.pair>div:last-child .vt.gs')}}),
   say('APPEND는 1-5에서 본 문장입니다. gs_carr의 값을 gt_carr의 맨 아래에 새 줄로 추가합니다. gs_carr의 값은 그대로 남습니다.')
 ]});
 
@@ -728,7 +773,7 @@ function clickWrongCell(S){return{mount(box,done){box.innerHTML=q('위 gt_carr �
   const tds=$$('.stepview table.it',S.host).pop().rows[2].querySelectorAll('td:not(.no)');let fin=false;
   tds.forEach((td,i)=>{td.classList.add('clk');td.tabIndex=0;td.setAttribute('role','button');td._ok=i===2;
     const hit=()=>{if(fin)return;if(i===2){fin=true;tds.forEach(t=>{t.classList.remove('clk','no-x');t.removeAttribute('tabindex');t.removeAttribute('role')});td.classList.add('left');
-        const w=$$('.stepview .wa table.it td',S.host)[2];if(w)w.classList.add('left');const nm=$('.stepview .wa .fig-nm',S.host);if(nm)nm.insertAdjacentHTML('beforeend','<small>USD는 1번째 줄(AA)을 추가할 때 넣은 값</small>');
+        const w=$$('.stepview .vt.gs td:not(.sp)',S.host)[2];if(w)w.classList.add('left');const nm=$('.stepview .vt.gs .vt-h',S.host);if(nm)nm.insertAdjacentHTML('beforeend','<em>USD는 1번째 줄(AA)을 추가할 때 넣은 값</em>');
         fb.className='fb good';fb.textContent='맞았습니다. 넣으려던 통화는 EUR인데 USD가 들어갔습니다.';done()}
       else{td.classList.add('no-x');fb.className='fb bad';fb.textContent="이 값은 넣으려던 값과 같습니다. 위의 '넣으려던 값'과 하나씩 비교해 보세요."}};
     td.addEventListener('click',hit);td.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})})}}}
@@ -736,8 +781,8 @@ add('2','2-3','CLEAR 없이 두 번째 줄을 추가하면',S=>[
   todo("이번에는 Alitalia를 추가합니다. 그런데 Alitalia의 통화를 넣는 문장이 빠져 있습니다. '다음'을 눌러 어떻게 되는지 확인하세요."),
   `<div class="want"><span class="tag">넣으려던 값</span><b>AZ</b><b>Alitalia</b><b>EUR</b></div>`,
   sideStepper(3,k=>{const w=[['AA','American Airlines','USD'],[X('AZ','set'),'American Airlines','USD'],['AZ',X('Alitalia','set'),'USD'],['AZ','Alitalia','USD']][k];
-    const L=["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'];
-    return [src([...dim(VAL(CARR[0])),{t:'APPEND gs_carr TO gt_carr.',c:'dim',a:'1번째 줄(AA) 추가'},'',...L.map((t,i)=>({t,c:i+1===k?'cur':i+1<k?'dim':''}))]),wa(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')+it('gt_carr',k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})]},{noReplay:true}),
+    return [src([...AA4,'',...step(["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",APP],k)]),
+      gsT(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')+gtT(k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})]},{noReplay:true}),
   clickWrongCell(S),
   say('gs_carr에 1번째 줄(AA)을 추가할 때 넣은 USD가 남아 있었기 때문입니다. 통화를 넣는 문장이 없어서 USD가 그대로 2번째 줄에 들어갔습니다.')
 ]);
@@ -745,20 +790,20 @@ add('2','2-3','CLEAR 없이 두 번째 줄을 추가하면',S=>[
 add('2','2-4','CLEAR로 Work Area를 비웁니다',S=>[
   notice('2-3을 되돌려서, 1번째 줄을 추가한 바로 뒤로 갑니다. gt_carr는 다시 1줄입니다.'),
   todo("'다음'을 눌러 CLEAR가 무엇을 비우는지 확인하세요."),
-  src([{t:'APPEND gs_carr TO gt_carr.',c:'dim'},{t:'CLEAR gs_carr.',c:'cur'}]),
-  plain('CLEAR(클리어)는 "비운다"는 뜻입니다.'),
-  stepper(1,k=>ba(wa(CARR[0])+it('gt_carr',[CARR[0]]),k?wa([X('','set'),X('','set'),X('','set')],'비워짐')+it('gt_carr',[CARR[0]],{note:'그대로'}):laterPh("'다음'을 누르면 CLEAR 실행 후의 모습이 나타납니다."),'CLEAR 실행 전','CLEAR 실행 후','fit'),{noReplay:true}),
-  quiz('<span class="mono">CLEAR gs_carr.</span> 가 실행되면 <span class="vn">gt_carr</span>의 1번째 줄은 어떻게 될까요?',['지워진다','그대로 있다'],1,{hints:{0:"다시 골라 보세요. 'CLEAR 실행 후' 그림의 gt_carr를 보세요."},onWrong:()=>S.pulse('.ba>div:last-child .fig:last-child')}),
+  sideStepper(1,k=>[src([...AA4,{t:'CLEAR gs_carr.',c:k?'cur':''}]),
+      plain('CLEAR(클리어)는 "비운다"는 뜻입니다.'),
+      pair('CLEAR 실행 전',gsT(CARR[0])+gtT([CARR[0]]),'CLEAR 실행 후',k?gsT(EMPTY3,'비워짐')+gtT([CARR[0]],{note:'그대로'}):laterPh("'다음'을 누르면 CLEAR 실행 후의 모습이 나타납니다."))],{noReplay:true}),
+  quiz('<span class="mono">CLEAR gs_carr.</span> 가 실행되면 <span class="vn">gt_carr</span>의 1번째 줄은 어떻게 될까요?',['지워진다','그대로 있다'],1,{hints:{0:"다시 골라 보세요. 'CLEAR 실행 후' 그림의 gt_carr를 보세요."},onWrong:()=>S.pulse('.pair>div:last-child .vt.gt')}),
   say('CLEAR gs_carr. 는 gs_carr만 비웁니다. gt_carr에 추가한 줄은 gs_carr와 따로 있으므로 그대로 남습니다.')
 ]);
 
 add('2','2-5','CLEAR를 넣고 두 번째 줄을 다시 추가합니다',S=>[
-  todo("2-4에서 이어집니다. CLEAR를 한 뒤에, 2-3과 같은 문장으로 Alitalia를 추가합니다. '다음'을 눌러 2번째 줄이 2-3과 어떻게 달라지는지 비교해 보세요."),
-  sideStepper(4,k=>{const w=[CARR[0],[X('','set'),X('','set'),X('','set')],[X('AZ','set'),'',''],['AZ',X('Alitalia','set'),''],['AZ','Alitalia','']][k];
-    const L=['APPEND gs_carr TO gt_carr.','CLEAR gs_carr.',"gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'];
-    return [src(L.map((t,i)=>({t,c:i===0?'dim':i===k?'cur':i<k?'dim':'',a:i===0?'1번째 줄(AA) 추가':i===1?'이 한 줄만 다릅니다':''}))),wa(w)+it('gt_carr',k<4?[CARR[0]]:[CARR[0],['AZ','Alitalia',X('','set')]],k<4?{}:{newRow:2})]},
-    {foot:`<div class="past"><span class="tag">비교: 2-3에서 CLEAR 없이 실행한 결과</span>${it('gt_carr',[CARR[0],['AZ','Alitalia',X('USD','left')]])}</div>`}),
-  quiz('CLEAR를 넣었을 때 2번째 줄의 통화는 어떻게 되었을까요?',['USD가 들어갔다','비어 있다','EUR가 들어갔다'],1,{hints:{0:"다시 골라 보세요. 지금 실행한 gt_carr 그림의 2번째 줄을 보세요.",2:"다시 골라 보세요. 소스에 통화를 넣는 문장이 있는지 보세요."},onWrong:()=>S.pulse('.runside .stepview>.fig:last-child')}),
+  todo("이번에는 CLEAR를 넣고 Alitalia를 다시 추가합니다. '다음'을 누르고, 2번째 줄의 통화가 2-3과 어떻게 다른지 비교해 보세요."),
+  sideStepper(4,k=>{const w=[CARR[0],EMPTY3,[X('AZ','set'),'',''],['AZ',X('Alitalia','set'),''],['AZ','Alitalia','']][k];
+    return [src([...AA4,...step(['CLEAR gs_carr.',"gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",APP],k,{0:'2-3에는 없던 문장'})]),
+      gsT(w),
+      pair('2-3: CLEAR 없이 실행한 결과',gtT([CARR[0],['AZ','Alitalia',X('USD','cmp')]]),'2-5: CLEAR를 넣고 실행한 결과',gtT(k<4?[CARR[0]]:[CARR[0],['AZ','Alitalia',X('','cmp')]]))]}),
+  quiz('CLEAR를 넣었을 때 2번째 줄의 통화는 어떻게 되었을까요?',['USD가 들어갔다','비어 있다','EUR가 들어갔다'],1,{hints:{0:"다시 골라 보세요. '2-5: CLEAR를 넣고 실행한 결과'의 2번째 줄을 보세요.",2:"다시 골라 보세요. 소스에 통화를 넣는 문장이 있는지 보세요."},onWrong:()=>S.pulse('.pair>div:last-child .vt.gt')}),
   say("CLEAR가 앞 줄의 USD를 비웠기 때문에 틀린 값이 섞이지 않습니다. 통화가 비어 있는 것은 통화를 넣는 문장이 아직 없기 때문입니다. 틀린 값(USD)이 들어간 줄은 알아차리기 어렵지만, 비어 있으면 빠뜨린 것을 바로 알 수 있습니다. gs_carr-currcode = 'EUR'. 를 넣으면 2번째 줄이 완성됩니다.")
 ]);
 
@@ -778,7 +823,7 @@ add('2','2-7','같은 순서로 네 줄까지 추가합니다',S=>[
   sideStepper(15,k=>{const c=k?Math.floor((k-1)/5):0,j=k?(k-1)%5+1:0,C=CARR[c+1];
     const w=j===0||j===5?(j===5?[X('','set'),X('','set'),X('','set')]:['','','']):C.map((v,i)=>i+1<j||j===4?v:i+1===j?X(v,'set'):'');
     const rows=1+c+(j>=4?1:0);
-    return [`<span class="tag">${c+2}번째 줄 (${C[1]}) 을 추가하는 문장</span>`+run([...VAL(C),'APPEND gs_carr TO gt_carr.','CLEAR gs_carr.'],j),wa(w,j===5?'CLEAR로 비워짐':'')+it('gt_carr',CARR.slice(0,rows),j===4?{newRow:rows}:{})]}),
+    return [`<span class="tag">${c+2}번째 줄 (${C[1]}) 을 추가하는 문장</span>`+run([...VAL(C),'APPEND gs_carr TO gt_carr.','CLEAR gs_carr.'],j),gsT(w,j===5?'CLEAR로 비워짐':'')+gtT(CARR.slice(0,rows),j===4?{newRow:rows}:{})]}),
   quiz('다음 줄(Singapore Airlines)을 추가하려면 가장 먼저 무엇을 해야 할까요?',['gs_carr의 필드에 값 넣기','APPEND gs_carr TO gt_carr.','gt_carr-carrid에 값 넣기'],0,{shuffle:true,hints:{1:'다시 골라 보세요. 지금 gs_carr는 CLEAR로 비워져 있습니다. 이대로 APPEND를 하면 빈 줄이 추가됩니다.',2:'다시 골라 보세요. gt_carr-carrid라고는 쓸 수 없습니다(1-4).'}}),
   say('Work Area에 값을 넣고, APPEND로 추가하고, CLEAR로 비웁니다. 줄이 몇 개든 같은 순서입니다.')
 ]);
@@ -1015,6 +1060,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...DONE]))}catch(_)
 const hashOf=id=>id.replace('덧','d');
 const unlocked=i=>OPEN_ALL||i===0||DONE.has(SCENES[i-1].id)||DONE.has(SCENES[i].id);
 let CUR=0;
+// 같은 틀을 쓰는 장면
+const STD=['2-1','2-2','2-3','2-4','2-5','2-7'];
 function drawRail(){const rail=$('#rail');let h='';
   for(const s of STAGES){h+=`<h2>${s.name}</h2><ol>`;SCENES.forEach((c,i)=>{if(c.stage!==s.no)return;const d=DONE.has(c.id),u=unlocked(i);
     h+=`<li><button type="button" class="go ${d?'done':''}" data-i="${i}" ${u?'':'disabled'} ${i===CUR?'aria-current="true"':''}><span class="n">${c.id}</span><span class="tt">${c.t}</span><span class="st">${d?'✓':u?'':'잠김'}</span></button></li>`});h+='</ol>'}
@@ -1026,7 +1073,7 @@ function drawRail(){const rail=$('#rail');let h='';
   const cur=$('button.go[aria-current]',rail);if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
 function show(i,keepScroll){CUR=i;const c=SCENES[i],stage=STAGES.find(s=>s.no===c.stage);const main=$('#main');
   main.innerHTML=`<article class="card"><header class="card-h"><div class="stg">${stage.name}</div><div class="ttl"><span class="no">${c.id}</span><h2>${c.t}</h2></div></header><div class="screen-in" id="scene"></div><footer class="card-f"><button type="button" class="btn ghost pv" ${i?'':'disabled'}>← 이전 장면</button><span class="msg" aria-live="polite"></span><button type="button" class="btn nx" disabled>다음 장면 →</button></footer></article>`;
-  const host=$('#scene'),msg=$('.card-f .msg'),nx=$('.card-f .nx'),last=i===SCENES.length-1;
+  const host=$('#scene');host.classList.toggle('std',STD.includes(c.id));const msg=$('.card-f .msg'),nx=$('.card-f .nx'),last=i===SCENES.length-1;
   if(last)nx.hidden=true;
   const ready=()=>{nx.disabled=false;msg.className='msg ok';msg.textContent=last?'':'이 장면을 끝냈습니다. 다음 장면으로 넘어가세요.'};
   if(DONE.has(c.id)||OPEN_ALL){nx.disabled=false;msg.textContent=DONE.has(c.id)?'이미 끝낸 장면입니다. 다시 해 볼 수 있습니다.':''}else msg.textContent='이 장면의 할 일을 끝내면 다음 장면이 열립니다.';
