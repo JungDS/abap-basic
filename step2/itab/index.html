@@ -647,7 +647,7 @@ add('1','1-5','Standard Internal Table에 한 줄 추가하는 방법',S=>[
 add('1','1-6','Work Area는 Internal Table과 필드가 같아야 합니다',S=>[
   todo('Internal Table gt_carr에서 사용할 수 있는 Work Area는 무엇인가요?'),
   it('gt_carr',[CARR[0]]),
-  quiz('',['gs_a','gs_b'],0,{cards:[st('gs_a',['','',''],{note:'보기 1'}),st('gs_b',['','',''],{note:'보기 2',F:[['CARRID','항공사 ID'],['CONNID','항공편 번호'],['FLDATE','비행 날짜']]})],hints:{1:'다시 골라 보세요. gt_carr의 필드 이름 세 개와, 보기의 필드 이름 세 개를 하나씩 견주어 보세요.'}}),
+  quiz('',['gs_a','gs_b'],0,{cards:[st('gs_a',['','',''],{note:'보기 1'}),st('gs_b',['','',''],{note:'보기 2',F:[['CARRID','항공사 ID'],['CONNID','항공편 번호'],['FLDATE','비행 날짜']]})],hints:{1:'gs_b는 gt_carr와 필드가 다릅니다. 필드가 모두 같은 것을 고르세요.'}}),
   say('필드가 같은 순서로 똑같아야 한 줄의 값이 필드마다 제자리에 들어갑니다. 그래서 1-1에서 gs_carr를 먼저 만들고, 1-2에서 LIKE TABLE OF gs_carr로 gt_carr를 만들었습니다. gs_carr와 gt_carr는 필드가 같은 짝입니다.')
 ]);
 
