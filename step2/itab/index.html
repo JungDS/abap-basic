@@ -716,7 +716,7 @@ add('2','2-2','APPEND로 Internal Table에 한 줄을 추가합니다',S=>{
   const pq=quiz('<span class="mono">APPEND gs_carr TO gt_carr.</span> 가 실행되면 <span class="vn">gs_carr</span>는 어떻게 될까요? 먼저 골라 보세요.',['비워진다','값이 그대로 남는다'],1,{predict:true,after:"골랐습니다. 아래에서 '다음'을 눌러 확인하세요."});
   return[
   pq,
-  src([{t:"gs_carr-currcode = 'USD'.",c:'dim'},{t:'APPEND gs_carr TO gt_carr.',c:'cur'}]),
+  src([...dim(VAL(CARR[0])),{t:'APPEND gs_carr TO gt_carr.',c:'cur'}]),
   plain('APPEND(어펜드)는 "뒤에 덧붙인다", TO는 "~에"라는 뜻입니다. gs_carr를 gt_carr에 덧붙인다고 읽습니다.'),
   stepper(1,k=>ba(wa(CARR[0])+it('gt_carr',[]),k?wa(CARR[0],'값이 그대로 있음')+arrow('↓ 맨 아래에 새 줄로 추가됩니다')+it('gt_carr',[CARR[0]],{newRow:1}):laterPh("'다음'을 누르면 APPEND 실행 후의 모습이 나타납니다."),'APPEND 실행 전','APPEND 실행 후','fit'),
     {noReplay:true,after:(v,k)=>{if(k===1&&!pq.reveal('예상이 맞았습니다. gs_carr의 값은 그대로 남습니다.','예상과 달랐습니다. gs_carr의 값은 그대로 남습니다. 표시한 gs_carr 그림을 보세요.'))S.pulse('.ba>div:last-child .wa')}}),
