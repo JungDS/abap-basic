@@ -733,10 +733,11 @@ function clickWrongCell(S){return{mount(box,done){box.innerHTML=q('위 gt_carr �
       else{td.classList.add('no-x');fb.className='fb bad';fb.textContent="이 값은 넣으려던 값과 같습니다. 위의 '넣으려던 값'과 하나씩 비교해 보세요."}};
     td.addEventListener('click',hit);td.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})})}}}
 add('2','2-3','CLEAR 없이 두 번째 줄을 추가하면',S=>[
-  todo("이번에는 Alitalia를 추가합니다. 그런데 소스에 통화를 넣는 문장이 빠져 있습니다. '다음'을 눌러 어떻게 되는지 확인하세요."),
+  todo("이번에는 Alitalia를 추가합니다. 그런데 Alitalia의 통화를 넣는 문장이 빠져 있습니다. '다음'을 눌러 어떻게 되는지 확인하세요."),
   `<div class="want"><span class="tag">넣으려던 값</span><b>AZ</b><b>Alitalia</b><b>EUR</b></div>`,
   sideStepper(3,k=>{const w=[['AA','American Airlines','USD'],[X('AZ','set'),'American Airlines','USD'],['AZ',X('Alitalia','set'),'USD'],['AZ','Alitalia','USD']][k];
-    return [run(["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'],k),wa(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')+it('gt_carr',k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})]},{noReplay:true}),
+    const L=["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'];
+    return [src([...dim(VAL(CARR[0])),{t:'APPEND gs_carr TO gt_carr.',c:'dim',a:'1번째 줄(AA) 추가'},'',...L.map((t,i)=>({t,c:i+1===k?'cur':i+1<k?'dim':''}))]),wa(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')+it('gt_carr',k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})]},{noReplay:true}),
   clickWrongCell(S),
   say('gs_carr에 1번째 줄(AA)을 추가할 때 넣은 USD가 남아 있었기 때문입니다. 통화를 넣는 문장이 없어서 USD가 그대로 2번째 줄에 들어갔습니다.')
 ]);
