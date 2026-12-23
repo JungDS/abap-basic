@@ -390,9 +390,13 @@ table.it.db th button small{display:block;font-family:var(--sans);font-weight:50
 table.it.db th.can{outline:2px dashed var(--accent);outline-offset:-3px}
 table.it.db th.can:hover{background:var(--accent-soft)}
 
-/* TABLE OF 스위치(1-3), 두 방법 단추(덧-2) */
-.src button.switch{vertical-align:middle;font-family:var(--mono);font-size:15.5px;min-height:34px;margin:2px 0}
-.src.tall>span{line-height:2.6}
+/* 소스 옆 TABLE OF ON/OFF 버튼(1-3), 두 방법 단추(덧-2) */
+.tofrow{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+.tofrow .src{flex:1 1 400px;min-width:0}
+.tofsw{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--accent)}
+.tofsw .switch{min-width:88px;justify-content:space-between}
+.tof{color:var(--accent)}
+.tof.off{color:#a2a69d;font-weight:400;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#6b7076}
 .seg2{display:inline-flex;border:2px solid var(--accent);border-radius:10px;overflow:hidden;align-self:flex-start;flex-wrap:wrap}
 .seg2 button{font-family:var(--sans);font-weight:700;font-size:16px;border:0;background:var(--surface);color:var(--accent);padding:8px 18px;cursor:pointer}
 .seg2 button+button{border-left:2px solid var(--accent)}
@@ -426,6 +430,17 @@ table.it tr.new td.no-x{background:var(--bad-soft)}
 .flow button small{font-weight:500;font-size:14px}
 .flow button.on{border-color:var(--accent);background:var(--accent);color:#fff;cursor:pointer}
 .flow button.done{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+
+/* 1-5: APPEND 세 줄 가운데 이름표는 마지막 줄에만 */
+.src.mkd>span:not(:last-child){padding-bottom:0}
+.src.mkd .anno{font-weight:600}
+@media (max-width:560px){.src.mkd{font-size:14.5px}.src.mkd>span{padding-left:10px;padding-right:8px}.src.mkd .anno{margin-left:8px;font-size:12.5px}}
+
+/* 1-6: 표가 들어 있는 보기 상자를 눌러서 고름 */
+button.opt.pickcard{position:relative;padding:12px 14px 14px;border-radius:10px;min-width:0;max-width:100%}
+button.opt.pickcard:hover:not(:disabled){background:var(--accent-soft)}
+button.opt.pickcard .fig{pointer-events:none}
+button.opt.pickcard::after{position:absolute;top:12px;right:14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -463,7 +478,7 @@ const thead=(num,Fk=F3)=>'<tr>'+(num?'<th class="no">줄</th>':'')+Fk.map(f=>`<t
 function st(name,vals,o={}){const Fk=o.F||F3;const f=`<div class="fig"><div class="fig-nm">${name}${o.note?`<small>${o.note}</small>`:''}</div><div class="figscroll"><table class="it ${o.shape?'shape':''}">${thead(false,Fk)}<tr>${(vals||Fk.map(()=>'')).map(cell).join('')}</tr></table></div></div>`;
   return o.wa?`<div class="wa"><div class="wa-t">Work Area<small>Internal Table의 한 줄과 똑같은 모양의 변수</small></div>${f}</div>`:f}
 const wa=(vals,note)=>st('gs_carr',vals,{wa:true,note});
-function it(name,rows,o={}){const Fk=o.F||F3;const body=rows.map((r,i)=>{const n=i+1;return `<tr class="${o.newRow===n?'new':''} ${o.cur===n?'cur':''}"><td class="no">${o.cur===n?'▶ ':''}${n}</td>${r.map(cell).join('')}</tr>`}).join('');
+function it(name,rows,o={}){const Fk=o.F||F3;const body=rows.map((r,i)=>{const n=i+1;return `<tr class="${[].concat(o.newRow||[]).includes(n)?'new':''} ${o.cur===n?'cur':''}"><td class="no">${o.cur===n?'▶ ':''}${n}</td>${r.map(cell).join('')}</tr>`}).join('');
   const cnt=o.later?`<span class="cnt later" data-n="${rows.length}">줄 수는 답한 뒤에 표시</span>`:`<span class="cnt">${rows.length}줄</span>`;
   return `<div class="fig"><div class="fig-nm">${name}${cnt}${o.note?`<small>${o.note}</small>`:''}</div><div class="figscroll"><div class="figwrap"><table class="it">${thead(true,Fk)}${body}</table>${rows.length?'':'<div class="empty-note">아직 데이터가 없습니다</div>'}</div></div></div>`}
 const SL=(p,t,sm)=>`<div class="sum-l"><b>${p}</b><span>${t}</span><small>${sm}</small></div>`;
@@ -502,7 +517,7 @@ function quiz(question,options,ok,o={}){
     mount(box,done){Q.box=box;box.classList.add('quiz');
       box.innerHTML=`${question?q(question):''}${o.pre||''}<div class="opts"></div><div class="fb" aria-live="polite"></div>`;
       const wrap=$('.opts',box),fb=$('.fb',box);let order=options.map((_,i)=>i);if(o.shuffle)order=shuffle(order);
-      order.forEach(i=>{const b=document.createElement('button');b.type='button';b.className='opt'+(o.mono?' mono':'');b.textContent=options[i];b._ok=i===ok;
+      order.forEach(i=>{const b=document.createElement('button');b.type='button';b.className='opt'+(o.mono?' mono':'');b.textContent=options[i];b._ok=i===ok;if(o.cards){b.classList.add('pickcard');b.innerHTML=o.cards[i];b.setAttribute('aria-label',options[i])}
         b.addEventListener('click',()=>{if(box.dataset.done)return;
           const lock=()=>{box.dataset.done='1';$$('.opt',box).forEach(x=>x.disabled=true)};
           if(o.predict){Q.choice=i;b.classList.add('sel');lock();fb.className='fb info';fb.textContent=o.after||'골랐습니다. 아래에서 실제로 어떻게 되는지 확인하세요.';done();return}
@@ -590,8 +605,8 @@ add('1','1-1','DATA: BEGIN OF로 한 줄을 만듭니다',S=>[
 ]);
 
 add('1','1-2','gs_carr를 따라 여러 줄을 만듭니다',S=>[
-  todo("'다음'을 눌러 두 번째 DATA 문장이 무엇을 만드는지 확인하세요."),
-  stepper(1,k=>src([...(k?dim(BEGIN_SRC):BEGIN_SRC),{t:'',c:''},{t:'DATA gt_carr LIKE TABLE OF gs_carr.',c:k?'cur':''}])+st('gs_carr',['','',''],{note:'3가지 값이 묶여 있는 한 줄. 값은 아직 비어 있음'})+(k?arrow('↓ 같은 필드로 여러 줄')+it('gt_carr',[],{note:'3가지 값을 한 줄로 취급하면서 여러 줄을 쌓을 수 있음. 선언 직후에는 비어 있음(줄이 하나도 없음)',later:!S.flag.cnt}):''),{noReplay:true}),
+  todo('노란 줄의 DATA 문장이 무엇을 만드는지 그림에서 확인하세요.'),
+  src([...dim(BEGIN_SRC),{t:'',c:''},{t:'DATA gt_carr LIKE TABLE OF gs_carr.',c:'cur'}])+st('gs_carr',['','',''],{note:'3가지 값이 묶여 있는 한 줄. 값은 아직 비어 있음'})+arrow('↓ 같은 필드로 여러 줄')+it('gt_carr',[],{note:'3가지 값을 한 줄로 취급하면서 여러 줄을 쌓을 수 있음. 선언 직후에는 비어 있음(줄이 하나도 없음)',later:!S.flag.cnt}),
   quiz('지금 gt_carr에는 데이터가 몇 줄 들어있을까요?',['0줄','1줄','3줄'],0,{hints:{1:'다시 골라 보세요. gt_carr 그림에 줄이 있는지 보세요.',2:'다시 골라 보세요. 3은 필드의 개수입니다. 줄이 있는지 보세요.'},onRight:()=>S.showCount()}),
   say('LIKE는 "~와 같게"라는 뜻입니다. LIKE TABLE OF gs_carr는 gs_carr와 같은 필드로, 여러 줄을 넣을 수 있는 Internal Table을 만듭니다. DATA 문장으로 만들기만 하면 0줄입니다. 줄은 2단계에서 추가합니다.'),
   plain('이번 세션에서는 한 줄이 gs_carr와 같은 Internal Table을 씁니다. 한 줄이 값 하나인 Internal Table은 덧붙임(덧-4)에서 봅니다.')
@@ -599,11 +614,11 @@ add('1','1-2','gs_carr를 따라 여러 줄을 만듭니다',S=>[
 
 // 1-3 TABLE OF 켜고 끄기
 function tableOfToggle(){return{mount(box,done){let on=true,seen=0;
-  const draw=()=>{box.innerHTML=`<div class="src tall"><span class="ind">DATA gt_carr LIKE <button type="button" class="switch ${on?'':'off'}" aria-pressed="${on}">${on?'<i></i>TABLE OF':'TABLE OF<i></i>'}</button> gs_carr.</span></div><span class="tag">${on?'TABLE OF를 켰을 때':'TABLE OF를 껐을 때'}</span>`+(on?it('gt_carr',[])+D_IT:st('gt_carr',['','',''],{note:'TABLE OF가 없으면 이름이 gt_여도 한 줄입니다'})+D_ST);
+  const draw=()=>{box.innerHTML=`<div class="tofrow"><div class="src"><span class="ind">DATA gt_carr LIKE <b class="tof${on?'':' off'}">TABLE OF</b> gs_carr.</span></div><div class="tofsw"><span class="mono">TABLE OF</span><button type="button" class="switch ${on?'':'off'}" aria-pressed="${on}" aria-label="TABLE OF ${on?'켜짐':'꺼짐'}">${on?'<i></i>ON':'OFF<i></i>'}</button></div></div><span class="tag">${on?'TABLE OF가 있을 때':'TABLE OF가 없을 때'}</span>`+(on?it('gt_carr',[])+D_IT:st('gt_carr',['','',''],{note:'TABLE OF가 없으면 이름이 gt_여도 한 줄입니다'})+D_ST);
     $('button.switch',box).addEventListener('click',()=>{on=!on;seen++;draw();$('button.switch',box).focus();if(seen===1)done()})};
   draw()}}}
 add('1','1-3','TABLE OF가 있으면 여러 줄입니다',S=>[
-  todo('소스 안의 TABLE OF 단추를 눌러서 켜고 꺼 보세요. 아래 그림이 어떻게 바뀌는지 확인하세요.'),
+  todo('소스 옆의 ON/OFF 버튼을 눌러 TABLE OF를 빼고 넣어 보세요. 아래 그림이 어떻게 바뀌는지 확인하세요.'),
   tableOfToggle(),
   plain('아래 두 문제의 gs_flight는 비행 일정 한 줄짜리 Structure입니다.'),
   quiz('<span class="mono">DATA gt_flight LIKE TABLE OF gs_flight.</span> 는 무엇을 만들까요?',['여러 값을 묶은 한 줄 (Structure)','여러 줄을 쌓을 수 있는 변수 (Internal Table)'],1,{hints:{0:'다시 골라 보세요. 문장에 TABLE OF가 있는지 보세요.'}}),
@@ -621,8 +636,8 @@ add('1','1-4','Internal Table에 값을 바로 넣어 봅니다',S=>{
 ]});
 
 add('1','1-5','Standard Internal Table에 한 줄 추가하는 방법',S=>[
-  todo('추가할 한 줄(AA, American Airlines, USD)을 gs_carr에 넣어 두었습니다. ①, ②, ③ 순서로 읽으세요. ①과 ③에서 gs_carr와 gt_carr가 각각 어떻게 달라졌는지 비교하세요.'),
-  `<ol class="tl"><li data-n="1"><div class="t">APPEND 문장 실행 전</div><div class="pair">${st('gs_carr',CARR[0])}${it('gt_carr',[])}</div></li><li data-n="2" class="run"><div class="t">문장 실행</div><div class="src mkd"><span class="cur">APPEND ${MK('gs_carr','Work Area')} TO ${MK('gt_carr','Internal Table')}.</span></div><div class="given terms"><b>APPEND</b><span>Internal Table의 맨 아래에 새 줄을 추가하는 문장</span><b>Work Area</b><span><code>gs_carr</code>. Internal Table의 한 줄과 똑같은 모양의 변수</span><b>Internal Table</b><span><code>gt_carr</code>. 여러 줄을 쌓을 수 있는 변수</span></div></li><li data-n="3"><div class="t">APPEND 문장 실행 후</div><div class="pair">${st('gs_carr',CARR[0])}${it('gt_carr',[CARR[0]],{newRow:1})}</div></li></ol>`,
+  todo('추가할 한 줄(AA, American Airlines, USD)을 gs_carr에 넣어 두었습니다. ①, ②, ③ 순서로 읽으세요. ②에서 APPEND를 실행한 횟수와 ③의 gt_carr 줄 수를 비교하세요.'),
+  `<ol class="tl"><li data-n="1"><div class="t">APPEND 문장 실행 전</div><div class="pair">${st('gs_carr',CARR[0])}${it('gt_carr',[])}</div></li><li data-n="2" class="run"><div class="t">APPEND 문장을 세 번 실행</div><div class="src mkd">${[1,2,3].map(n=>`<span class="cur">APPEND ${n<3?'gs_carr':MK('gs_carr','Work Area')} TO ${n<3?'gt_carr':MK('gt_carr','Internal Table')}.<em class="anno">← ${n}번째 줄 추가</em></span>`).join('')}</div><div class="given terms"><b>APPEND</b><span>Internal Table의 맨 아래에 새 줄을 추가하는 문장</span><b>Work Area</b><span><code>gs_carr</code>. Internal Table의 한 줄과 똑같은 모양의 변수</span><b>Internal Table</b><span><code>gt_carr</code>. 여러 줄을 쌓을 수 있는 변수</span></div></li><li data-n="3"><div class="t">APPEND 문장 실행 후</div><div class="pair">${st('gs_carr',CARR[0])}${it('gt_carr',[CARR[0],CARR[0],CARR[0]],{newRow:[1,2,3]})}</div>${plain('APPEND를 세 번 실행해서 gt_carr가 세 줄이 되었습니다. gs_carr의 값을 바꾸지 않았기 때문에 세 줄의 값이 모두 같습니다.')}</li></ol>`,
   fnote('Internal Table에는 여러 종류가 있습니다. TABLE OF로 선언한 gt_carr는 그중 Standard Internal Table입니다.'),
   quiz('<span class="mono">APPEND gs_carr TO gt_carr.</span> 는 무엇을 어디에 추가할까요?',['gt_carr의 한 줄을 gs_carr에 추가한다','gs_carr의 값을 gt_carr의 새 줄로 추가한다'],1,{shuffle:true,hints:{0:'다시 골라 보세요. ①과 ③에서 줄 수가 달라진 그림이 어느 쪽인지 보세요.'},onWrong:()=>S.pulse('.tl li[data-n="3"] .fig')}),
   quiz('gt_carr에 줄을 추가할 때 왜 gs_carr를 거칠까요?',['gs_carr를 거치면 프로그램이 더 빨리 실행되어서','gt_carr에는 값을 바로 넣을 수 없고, 한 줄을 통째로 추가해야 해서','gt_carr에는 줄을 한 번만 추가할 수 있어서'],1,{shuffle:true,hints:{0:'다시 골라 보세요. 1-4에서 gt_carr-carrid에 값을 바로 넣으려다 어떻게 되었는지 떠올려 보세요.',2:'다시 골라 보세요. 1-4에서 gt_carr-carrid에 값을 바로 넣으려다 어떻게 되었는지 떠올려 보세요.'}}),
@@ -630,10 +645,9 @@ add('1','1-5','Standard Internal Table에 한 줄 추가하는 방법',S=>[
 ]);
 
 add('1','1-6','Work Area는 Internal Table과 필드가 같아야 합니다',S=>[
-  todo('gt_carr에 추가할 한 줄을 그대로 만들어 둘 수 있는 Work Area를 아래 둘 중에서 고르세요.'),
+  todo('Internal Table gt_carr에서 사용할 수 있는 Work Area는 무엇인가요?'),
   it('gt_carr',[CARR[0]]),
-  `<div class="cand">${st('gs_a',['','',''],{note:'보기 1'})}${st('gs_b',['','',''],{note:'보기 2',F:[['CARRID','항공사 ID'],['CONNID','항공편 번호'],['FLDATE','비행 날짜']]})}</div>`,
-  quiz('',['gs_a','gs_b'],0,{mono:true,hints:{1:'다시 골라 보세요. gt_carr의 필드 이름 세 개와, 보기의 필드 이름 세 개를 하나씩 견주어 보세요.'}}),
+  quiz('',['gs_a','gs_b'],0,{cards:[st('gs_a',['','',''],{note:'보기 1'}),st('gs_b',['','',''],{note:'보기 2',F:[['CARRID','항공사 ID'],['CONNID','항공편 번호'],['FLDATE','비행 날짜']]})],hints:{1:'다시 골라 보세요. gt_carr의 필드 이름 세 개와, 보기의 필드 이름 세 개를 하나씩 견주어 보세요.'}}),
   say('필드가 같은 순서로 똑같아야 한 줄의 값이 필드마다 제자리에 들어갑니다. 그래서 1-1에서 gs_carr를 먼저 만들고, 1-2에서 LIKE TABLE OF gs_carr로 gt_carr를 만들었습니다. gs_carr와 gt_carr는 필드가 같은 짝입니다.')
 ]);
 
