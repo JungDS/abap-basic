@@ -558,7 +558,7 @@ function typing(model){return{mount(box,done){
   const inp=$('input',box),fb=$('.fb',box),bt=$('button',box);let fin=false;const want=norm(model);
   const good=()=>{fin=true;inp.classList.add('ok');inp.readOnly=true;bt.disabled=true;fb.className='fb good';fb.textContent='맞았습니다.';done()};
   const test=show=>{if(fin)return;const v=norm(inp.value);if(v===want||v.replace(/ \./g,'.')===want)return good();if(!show)return;
-    fb.className='fb bad';fb.textContent=!v?'본보기 문장을 보면서 입력하세요.':(v+'.'===want?'문장 끝의 마침표(.)가 빠졌습니다.':'본보기와 다른 곳이 있습니다. 앞에서부터 한 글자씩 견주어 보세요.')};
+    fb.className='fb bad';fb.textContent=!v?'본보기 문장을 보면서 입력하세요.':(v+'.'===want?'문장 끝의 마침표(.)가 빠졌습니다.':'본보기와 다른 곳이 있습니다. 앞에서부터 한 글자씩 확인해 보세요.')};
   inp.addEventListener('input',()=>{fb.textContent='';test(false)});inp.addEventListener('keydown',e=>{if(e.key==='Enter')test(true)});bt.addEventListener('click',()=>test(true));
   inp.addEventListener('paste',e=>{e.preventDefault();fb.className='fb info';fb.textContent='붙여 넣지 말고 직접 입력해 보세요.'})}}}
 
@@ -604,7 +604,7 @@ add('1','1-1','DATA: BEGIN OF로 한 줄을 만듭니다',S=>[
   todo('소스가 다 만들어졌습니다. 아래 스위치를 껐다 켰다 해 보세요. 콜론(:)을 쓴 소스와 쓰지 않은 소스에서 달라지는 곳이 파랑으로 표시되고, 줄 끝의 쉼표(,)와 마침표(.)는 커졌다가 바뀝니다. 바뀐 글자 옆에는 그 글자의 뜻이 잠깐 나타납니다.'),
   chainBlock(),
   plain('스위치를 켜도 꺼도 같은 gs_carr가 만들어집니다.'),
-  quiz('carrid TYPE scarr-carrid 는 무슨 뜻일까요?',['SCARR의 CARRID 필드와 같은 타입으로 만든다','SCARR의 CARRID에 들어있는 AA, AZ, JL을 가져온다'],0,{shuffle:true,hints:{1:'다시 골라 보세요. 위 SCARR 그림의 데이터 줄과, 새로 만든 gs_carr 그림을 견주어 보세요.'},onWrong:()=>S.pulse('.blk .fig:last-child')}),
+  quiz('carrid TYPE scarr-carrid 는 무슨 뜻일까요?',['SCARR의 CARRID 필드와 같은 타입으로 만든다','SCARR의 CARRID에 들어있는 AA, AZ, JL을 가져온다'],0,{shuffle:true,hints:{1:'다시 골라 보세요. 위 SCARR 그림의 데이터 줄과 새로 만든 gs_carr 그림을 비교해 보세요.'},onWrong:()=>S.pulse('.blk .fig:last-child')}),
   quiz('선언 직후의 gs_carr에는 값이 들어있을까요?',['비어 있다','AA, American Airlines, USD가 들어있다'],0,{shuffle:true,hints:{1:'다시 골라 보세요. 위에서 만든 gs_carr 그림을 보세요.'},onWrong:()=>S.pulse('.blk .fig:last-child')}),
   say('타입(Type)은 그 필드에 넣을 수 있는 값의 종류입니다. TYPE scarr-carrid는 SCARR의 CARRID 필드와 같은 타입(글자 3자리)으로 만든다는 뜻입니다. 타입만 같게 만들고, SCARR에 들어있는 데이터는 가져오지 않습니다. 그래서 gs_carr는 비어 있습니다.')
 ]);
@@ -708,7 +708,7 @@ function clickWrongCell(S){return{mount(box,done){box.innerHTML=q('위 gt_carr �
     const hit=()=>{if(fin)return;if(i===2){fin=true;tds.forEach(t=>{t.classList.remove('clk','no-x');t.removeAttribute('tabindex');t.removeAttribute('role')});td.classList.add('left');
         const w=$$('.stepview .wa table.it td',S.host)[2];if(w)w.classList.add('left');const nm=$('.stepview .wa .fig-nm',S.host);if(nm)nm.insertAdjacentHTML('beforeend','<small>USD는 1번째 줄(AA)을 추가할 때 넣은 값</small>');
         fb.className='fb good';fb.textContent='맞았습니다. 넣으려던 통화는 EUR인데 USD가 들어갔습니다.';done()}
-      else{td.classList.add('no-x');fb.className='fb bad';fb.textContent="이 값은 넣으려던 값과 같습니다. 위의 '넣으려던 값'과 하나씩 견주어 보세요."}};
+      else{td.classList.add('no-x');fb.className='fb bad';fb.textContent="이 값은 넣으려던 값과 같습니다. 위의 '넣으려던 값'과 하나씩 비교해 보세요."}};
     td.addEventListener('click',hit);td.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})})}}}
 add('2','2-3','CLEAR 없이 두 번째 줄을 추가하면',S=>[
   todo("이번에는 Alitalia를 추가합니다. 그런데 소스에 통화를 넣는 문장이 빠져 있습니다. '다음'을 눌러 어떻게 되는지 확인하세요."),
@@ -730,7 +730,7 @@ add('2','2-4','CLEAR로 Work Area를 비웁니다',S=>[
 ]);
 
 add('2','2-5','CLEAR를 넣고 두 번째 줄을 다시 추가합니다',S=>[
-  todo("2-4에서 이어집니다. CLEAR를 한 뒤에, 2-3과 같은 문장으로 Alitalia를 추가합니다. '다음'을 눌러 2번째 줄이 2-3과 어떻게 달라지는지 견주어 보세요."),
+  todo("2-4에서 이어집니다. CLEAR를 한 뒤에, 2-3과 같은 문장으로 Alitalia를 추가합니다. '다음'을 눌러 2번째 줄이 2-3과 어떻게 달라지는지 비교해 보세요."),
   stepper(4,k=>{const w=[CARR[0],[X('','set'),X('','set'),X('','set')],[X('AZ','set'),'',''],['AZ',X('Alitalia','set'),''],['AZ','Alitalia','']][k];
     const L=['APPEND gs_carr TO gt_carr.','CLEAR gs_carr.',"gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'];
     return ba(src([{t:L[0],c:'dim',a:'1번째 줄(AA) 추가'},L[2],L[3],L[4]])+it('gt_carr',[CARR[0],['AZ','Alitalia',X('USD','left')]]),
