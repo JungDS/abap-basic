@@ -407,6 +407,25 @@ table.it.db th.can:hover{background:var(--accent-soft)}
 table.it tr.new td.left,table.it tr.new td.no-x{background:var(--warn-soft)}
 table.it tr.new td.no-x{background:var(--bad-soft)}
 .wa>.varbox{align-self:flex-start}
+
+/* 누르는 곳과 결과를 나란히 (1-1, 2-13, 덧-2, 덧-4). 좁으면 위아래로 놓임 */
+#scene{container:scene/inline-size}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 18px;align-items:start}
+.two>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.d-w{display:none}
+@container scene (min-width:800px){
+  .two.fld{grid-template-columns:minmax(0,502px) minmax(0,1fr)}
+  .two.fld table.db{font-size:14px}
+  .two.fld table.db th,.two.fld table.db td{padding:5px 7px;height:34px}
+  .two.fld table.db th{font-size:13.5px}
+  .two.move{grid-template-columns:minmax(0,384px) minmax(0,1fr)}
+  .two.ways{grid-template-columns:minmax(0,384px) minmax(0,1fr)}
+  .d-w{display:inline}.d-n{display:none}
+}
+.flow button{border:2px solid var(--line);border-radius:8px;padding:6px 16px;font-family:var(--sans);font-weight:700;font-size:16px;line-height:1.5;background:var(--surface);color:#9a9f97;display:inline-flex;flex-direction:column;text-align:left}
+.flow button small{font-weight:500;font-size:14px}
+.flow button.on{border-color:var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.flow button.done{border-color:var(--good);color:var(--good);background:var(--good-soft)}
 </style>
 </head>
 <body>
@@ -456,6 +475,8 @@ const q=t=>`<div class="q">${t}</div>`;
 const todo=t=>`<div class="todo">${t}</div>`;
 const say=t=>`<div class="say">${t}</div>`;
 const arrow=t=>`<div class="arrow">${t}</div>`;
+// 나란히 놓였을 때는 가로 화살표(w), 좁은 화면에서 위아래로 놓였을 때는 세로 화살표(n)
+const arrowTo=(w,n,t)=>arrow(`<span class="d-w">${w}</span><span class="d-n">${n}</span> ${t}`);
 const notice=t=>`<div class="notice">${t}</div>`;
 const plain=t=>`<div class="plain-t">${t}</div>`;
 const fnote=t=>`<div class="fnote">${t}</div>`;
@@ -490,7 +511,7 @@ function quiz(question,options,ok,o={}){
         wrap.appendChild(b)})}};
   return Q}
 // '다음'을 눌러 한 단계씩 보기. render(k) k=0..n
-function stepper(n,render,o={}){return{mount(box,done){let k=0;const view=el('<div class="stepview"></div>');
+function stepper(n,render,o={}){return{fit:o.fit,mount(box,done){let k=0;const view=el('<div class="stepview"></div>');
   const bar=el(`<div class="ctrl"><button type="button" class="btn nx">${o.label||'다음'}</button><span class="stepcnt"></span><button type="button" class="btn ghost rp" hidden>처음부터 다시 보기</button></div>`);
   box.append(view,bar);const nb=$('.nx',bar),rb=$('.rp',bar),cnt=$('.stepcnt',bar);
   const draw=()=>{view.innerHTML=render(k);cnt.textContent=k<n?(n>1?`${k} / ${n}`:''):(n>1?`${n} / ${n} · 끝까지 눌렀습니다`:'');nb.disabled=k>=n;rb.hidden=k<n||!!o.noReplay;if(o.after)o.after(view,k)};
@@ -542,17 +563,17 @@ function chainSrc(){const body=['BEGIN OF gs_carr','  carrid   TYPE scarr-carrid
     return `<span class="ind">${head}${b}${tail}${CH_A[i]?`<em class="anno">← ${CH_A[i]}</em>`:''}</span>`}).join('')+'</div>'}
 const chainBox=()=>`<div class="chain"><div class="chain-sw"><button type="button" class="switch" aria-pressed="true"><i></i>콜론(:)으로 줄여 쓰기 <span class="chain-st">켬</span></button><span class="chain-now">지금 보는 것: 콜론(:)을 쓴 소스</span></div><div class="chain-scroll">${chainSrc()}</div>${plain('끄면 줄마다 DATA가 있습니다. 켜면 DATA를 한 번만 쓰고 쉼표(,)로 이어 씁니다. 두 소스는 같은 뜻입니다.')}</div>`;
 // SCARR의 필드 이름을 차례로 눌러 gs_carr 만들기
-function fieldPick(){const WANT=['CARRID','CARRNAME','CURRCODE'];return{mount(box,done){let n=0;
-  const draw=()=>{const lines=[];if(n){lines.push({t:BEGIN_SRC[0],a:CH_A[0]});for(let i=1;i<=n;i++)lines.push({t:BEGIN_SRC[i],c:i===n?'cur2':'',a:i===1?CH_A[1]:''});lines.push({t:BEGIN_SRC[4],a:CH_A[4]})}
-    const db=`<div class="fig"><div class="fig-nm">SCARR<small>DB Table. 항공사 데이터 18건이 들어있습니다. 필드 이름을 누릅니다</small></div><div class="figscroll"><table class="it db"><tr>${SC5.map(f=>{const idx=WANT.indexOf(f[0]);const on=idx>-1&&idx<n;return `<th class="${on?'on':idx===n?'can':''}"><button type="button" data-f="${f[0]}">${f[0]}<small>${f[1]}</small></button></th>`}).join('')}</tr>${[...SCARR_ROWS,['…','…','…','…','…']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+function fieldPick(){const WANT=['CARRID','CARRNAME','CURRCODE'];return{fit:true,mount(box,done){let n=0;
+  const draw=()=>{const lines=[];if(n){lines.push(BEGIN_SRC[0]);for(let i=1;i<=n;i++)lines.push(i===n?{t:BEGIN_SRC[i],c:'cur2'}:BEGIN_SRC[i]);lines.push(BEGIN_SRC[4])}
+    const db=`<div class="fig"><div class="fig-nm">SCARR<small>DB Table. 항공사 데이터 18건이 들어있습니다</small></div><div class="figscroll"><table class="it db"><tr>${SC5.map(f=>{const idx=WANT.indexOf(f[0]);const on=idx>-1&&idx<n;return `<th class="${on?'on':idx===n?'can':''}"><button type="button" data-f="${f[0]}">${f[0]}<small>${f[1]}</small></button></th>`}).join('')}</tr>${[...CARR5,['…','…','…','…','…']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
     const made=n?src(lines):`<div class="src"><span class="ph">필드 이름을 누르면 여기에 소스가 한 줄씩 만들어집니다.</span></div>`;
     const fig=n?st('gs_carr',F3.slice(0,n).map(()=>''),{F:F3.slice(0,n),note:n<3?`필드 ${n}개까지 만들어짐`:'새로 만든 한 줄. 값은 비어 있습니다'}):'';
-    box.innerHTML=db+`<div class="fb" aria-live="polite"></div>`+arrow(n<3?'↓ 누른 필드를 따라 만듭니다':'↓ 누른 필드 세 개를 따라 만들었습니다')+made+fig;
+    box.innerHTML=`<div class="two fld"><div>${db}<div class="fb" aria-live="polite"></div></div><div>${arrowTo('→','↓',n<3?'누른 필드를 따라 만듭니다':'누른 필드 세 개를 따라 만들었습니다')}${made}${fig}</div></div>`;
     $$('th button',box).forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f,fb=$('.fb',box),idx=WANT.indexOf(f);
       if(idx===-1){fb.className='fb info';fb.textContent=`${f}는 이번에 쓰지 않습니다.`;return}
       if(idx<n){fb.className='fb info';fb.textContent=`${f}는 이미 눌렀습니다.`;return}
       if(idx>n){fb.className='fb info';fb.textContent=`${WANT[n]}부터 차례로 눌러 보세요.`;return}
-      n++;draw();if(n===3)done()}))};
+      n++;draw();if(n===3)done();else fitView(box,box)}))};
   draw()}}}
 // 콜론 스위치. 한 번 눌러 끝까지 바뀌는 것을 보면 다음으로
 function chainBlock(){return{mount(box,done){box.innerHTML=chainBox();$('.chain',box)._onEnd=done}}}
@@ -596,7 +617,7 @@ add('1','1-4','Internal Table에 값을 바로 넣어 봅니다',S=>{
   it('gt_carr',[],{note:'선언 직후. 줄이 하나도 없음'}),
   pq,
   action('문법 검사해 보기',err(ERR_HL+'"CARRID".','뜻: GT_CARR는 여러 줄(table)이라서 CARRID라는 필드를 바로 쓸 수 없습니다. (header line은 이 수업에서 쓰지 않는 예전 방식의 말입니다.)'),{then:()=>{if(!pq.reveal('예상이 맞았습니다. 오류가 납니다.','예상과 달랐습니다. 오류가 납니다. 위의 gt_carr 그림을 다시 보세요. 값을 넣을 줄을 정할 수 없습니다.'))S.pulse('.fig')}}),
-  say('gt_carr는 여러 줄을 쌓는 변수입니다. gt_carr-carrid라고 쓰면 어느 줄의 CARRID인지 정할 수 없습니다. 줄이 들어 있어도 같은 오류가 납니다. Internal Table에 빈 줄을 먼저 추가해 놓고, 그 줄의 필드에 값을 직접 넣는 문장은 없습니다. Internal Table에는 값이 들어 있는 한 줄을 통째로 추가합니다. 그러려면 추가할 한 줄을 먼저 만들어 둘 변수가 필요합니다. 다음 장면에서 이어집니다.')
+  say('gt_carr는 여러 줄을 쌓는 변수입니다. gt_carr-carrid라고 쓰면 어느 줄의 CARRID인지 정할 수 없습니다. 줄이 들어 있어도 같은 오류가 납니다. Internal Table에는 값이 들어 있는 한 줄을 통째로 추가합니다. 그러려면 추가할 한 줄을 먼저 만들어 둘 변수가 필요합니다. 다음 장면에서 이어집니다.')
 ]});
 
 add('1','1-5','Standard Internal Table에 한 줄 추가하는 방법',S=>[
@@ -656,9 +677,9 @@ add('2','2-2','APPEND로 Internal Table에 한 줄을 추가합니다',S=>{
   pq,
   src([{t:"gs_carr-currcode = 'USD'.",c:'dim'},{t:'APPEND gs_carr TO gt_carr.',c:'cur'}]),
   plain('APPEND(어펜드)는 "뒤에 덧붙인다", TO는 "~에"라는 뜻입니다. gs_carr를 gt_carr에 덧붙인다고 읽습니다.'),
-  stepper(1,k=>ba(wa(CARR[0])+it('gt_carr',[]),k?wa(CARR[0],'값이 그대로 있음')+arrow('↓ 맨 아래에 새 줄로 복사해 넣습니다')+it('gt_carr',[CARR[0]],{newRow:1}):laterPh("'다음'을 누르면 APPEND 실행 후의 모습이 나타납니다."),'APPEND 실행 전','APPEND 실행 후','fit'),
+  stepper(1,k=>ba(wa(CARR[0])+it('gt_carr',[]),k?wa(CARR[0],'값이 그대로 있음')+arrow('↓ 맨 아래에 새 줄로 추가됩니다')+it('gt_carr',[CARR[0]],{newRow:1}):laterPh("'다음'을 누르면 APPEND 실행 후의 모습이 나타납니다."),'APPEND 실행 전','APPEND 실행 후','fit'),
     {noReplay:true,after:(v,k)=>{if(k===1&&!pq.reveal('예상이 맞았습니다. gs_carr의 값은 그대로 남습니다.','예상과 달랐습니다. gs_carr의 값은 그대로 남습니다. 표시한 gs_carr 그림을 보세요.'))S.pulse('.ba>div:last-child .wa')}}),
-  say('APPEND는 1-5에서 본 문장입니다. gs_carr의 값을 gt_carr의 맨 아래에 새 줄로 복사합니다. gs_carr의 값은 그대로 남습니다.')
+  say('APPEND는 1-5에서 본 문장입니다. gs_carr의 값을 gt_carr의 맨 아래에 새 줄로 추가합니다. gs_carr의 값은 그대로 남습니다.')
 ]});
 
 // 2-3 잘못 들어간 값을 그림에서 누르기 (앞 stepper가 그린 gt_carr의 2번째 줄)
@@ -676,7 +697,7 @@ add('2','2-3','CLEAR 없이 두 번째 줄을 추가하면',S=>[
   stepper(3,k=>{const w=[['AA','American Airlines','USD'],[X('AZ','set'),'American Airlines','USD'],['AZ',X('Alitalia','set'),'USD'],['AZ','Alitalia','USD']][k];
     return `<div class="srcside">${run(["gs_carr-carrid   = 'AZ'.","gs_carr-carrname = 'Alitalia'.",'APPEND gs_carr TO gt_carr.'],k)}${wa(w,k?'':'1번째 줄(AA)을 추가한 뒤의 모습')}</div>`+it('gt_carr',k<3?[CARR[0]]:[CARR[0],['AZ','Alitalia','USD']],k<3?{}:{newRow:2})},{noReplay:true}),
   clickWrongCell(S),
-  say('gs_carr에 1번째 줄(AA)을 추가할 때 넣은 USD가 남아 있었기 때문입니다. 통화를 넣는 문장이 없어서 USD가 그대로 2번째 줄에 복사되었습니다.')
+  say('gs_carr에 1번째 줄(AA)을 추가할 때 넣은 USD가 남아 있었기 때문입니다. 통화를 넣는 문장이 없어서 USD가 그대로 2번째 줄에 들어갔습니다.')
 ]);
 
 add('2','2-4','CLEAR로 Work Area를 비웁니다',S=>[
@@ -686,7 +707,7 @@ add('2','2-4','CLEAR로 Work Area를 비웁니다',S=>[
   plain('CLEAR(클리어)는 "비운다"는 뜻입니다.'),
   stepper(1,k=>ba(wa(CARR[0])+it('gt_carr',[CARR[0]]),k?wa([X('','set'),X('','set'),X('','set')],'비워짐')+it('gt_carr',[CARR[0]],{note:'그대로'}):laterPh("'다음'을 누르면 CLEAR 실행 후의 모습이 나타납니다."),'CLEAR 실행 전','CLEAR 실행 후','fit'),{noReplay:true}),
   quiz('<span class="mono">CLEAR gs_carr.</span> 가 실행되면 gt_carr의 1번째 줄은 어떻게 될까요?',['지워진다','그대로 있다'],1,{hints:{0:"다시 골라 보세요. 'CLEAR 실행 후' 그림의 gt_carr를 보세요."},onWrong:()=>S.pulse('.ba>div:last-child .fig:last-child')}),
-  say('CLEAR gs_carr. 는 gs_carr만 비웁니다. gt_carr에 추가한 줄은 그대로 있습니다. APPEND가 복사했기 때문입니다.')
+  say('CLEAR gs_carr. 는 gs_carr만 비웁니다. gt_carr에 추가한 줄은 gs_carr와 따로 있으므로 그대로 남습니다.')
 ]);
 
 add('2','2-5','CLEAR를 넣고 두 번째 줄을 다시 추가합니다',S=>[
@@ -850,13 +871,15 @@ add('2','2-12','SAP에서 해 봅니다',S=>[
 ]);
 
 // 2-13 꺼내기, 고치기, 되돌려 넣기
-const flow=n=>'<div class="flow">'+[['① 꺼내기','한 줄을 복사해 옵니다'],['② 고치기','Work Area에서 고칩니다'],['③ 되돌려 넣기','같은 줄에 복사해 넣습니다']].map((s,i)=>`<span class="${i+1===n?'on':i+1<n?'done':''}">${s[0]}<small>${s[1]}</small></span>`).join('<i>→</i>')+'</div>';
-function threeMoves(){return{mount(box,done){let k=0;const LB=['① 2번째 줄 꺼내기','② 이름 고치기','③ 2번째 줄에 되돌려 넣기'];
+const FLOW=[['① 꺼내기','2번째 줄을 복사해 옵니다'],['② 고치기','gs_carr에서 이름을 고칩니다'],['③ 되돌려 넣기','2번째 줄을 바꿉니다']];
+const flowBtns=k=>'<div class="flow">'+FLOW.map((s,i)=>`<button type="button" class="${i===k?'on':i<k?'done':''}" ${i===k?'':'disabled'}>${s[0]}<small>${s[1]}</small></button>`).join('<i>→</i>')+'</div>';
+function threeMoves(){return{fit:true,mount(box,done){let k=0;
   const draw=()=>{const w=[['','',''],[X('AZ','set'),X('Alitalia','set'),X('EUR','set')],['AZ',X('ITA Airways','set'),'EUR'],['AZ','ITA Airways','EUR']][k];
-    const note=['비어 있음','① 2번째 줄을 복사해 온 모습','② 이름을 고친 모습. gt_carr는 아직 그대로입니다','③ 고친 한 줄을 2번째 줄에 복사해 넣었습니다'][k];
+    const note=['비어 있음','2번째 줄을 복사해 온 모습','이름을 고친 모습','값은 그대로 있음'][k];
     const rows=CARR.map((r,i)=>i===1&&k===3?['AZ',X('ITA Airways','set'),'EUR']:r);
-    box.innerHTML=flow(k+1)+`<div class="ctrl">${LB.map((t,i)=>`<button type="button" class="btn ${i===k?'':'ghost'}" data-i="${i}" ${i===k?'':'disabled'}>${t}</button>`).join('')}</div>`+wa(w,note)+arrow(k===1?'↑ ① 2번째 줄을 복사해 왔습니다':k===3?'↓ ③ 2번째 줄에 복사해 넣었습니다':k===2?'gs_carr만 바뀌었습니다':'↑↓ 단추를 누르면 한 줄이 오갑니다')+it('gt_carr',rows,{cur:k?2:0});
-    $$('button.btn',box).forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.i!==k)return;k++;draw();if(k===3)done()}))};
+    const ar=k===1?arrowTo('←','↑','① 2번째 줄을 복사해 왔습니다'):k===2?arrow('② gs_carr만 바뀌었습니다. gt_carr는 아직 그대로입니다'):k===3?arrowTo('→','↓','③ 2번째 줄을 고친 한 줄로 바꾸었습니다'):'';
+    box.innerHTML=flowBtns(k)+`<div class="two move"><div>${wa(w,note)}${ar}</div><div>${it('gt_carr',rows,{cur:k?2:0})}</div></div>`;
+    const b=$('.flow .on',box);if(b)b.addEventListener('click',()=>{k++;draw();if(k===3)done();else fitView(box,box)})};
   draw()}}}
 add('2','2-13','이미 들어 있는 줄을 고칠 때도 Work Area를 거칩니다',S=>{
   const pq=quiz('gt_carr의 2번째 줄에 있는 항공사 이름 Alitalia를 ITA Airways로 고치려고 합니다. 아래 문장으로 고칠 수 있을까요? 먼저 골라 보세요.',['고칠 수 있다. 2번째 줄이 바뀐다','오류가 난다. 어느 줄인지 정할 수 없다'],1,{predict:true,pre:src([{t:"gt_carr-carrname = 'ITA Airways'.",c:'wrong'}]),after:"골랐습니다. 아래 '문법 검사해 보기'를 눌러 확인하세요."});
@@ -868,7 +891,7 @@ add('2','2-13','이미 들어 있는 줄을 고칠 때도 Work Area를 거칩니
   todo('들어 있는 줄을 고칠 때도 Work Area를 거칩니다. 단추 세 개를 차례로 눌러 보세요.'),
   threeMoves(),
   quiz('②까지만 하고 ③을 하지 않으면, gt_carr의 2번째 줄은 어떻게 될까요?',['ITA Airways로 바뀐다','Alitalia 그대로다'],1,{hints:{0:'다시 골라 보세요. ②에서 바뀐 것은 gs_carr입니다. gt_carr의 2번째 줄은 ③을 눌렀을 때 바뀌었습니다.'}}),
-  say('gt_carr-carrname이라고는 쓸 수 없습니다. 1-4와 같은 오류가 납니다. 그래서 들어 있는 줄을 고칠 때도 Work Area를 거칩니다. ① 2번째 줄을 gs_carr로 복사해 오고(꺼내기), ② gs_carr에서 이름을 고치고, ③ 고친 한 줄을 2번째 줄에 복사해 넣습니다(되돌려 넣기). gs_carr는 복사해 온 한 줄이라서, ③을 하기 전에는 gt_carr의 2번째 줄이 바뀌지 않습니다. 줄 번호(2번째)는 한 줄을 통째로 꺼내거나 되돌려 넣을 때만 정할 수 있습니다. 줄을 추가할 때도, 꺼낼 때도, 고칠 때도 한 줄은 Work Area에서 다룹니다. 꺼내는 문장은 4단계에, 되돌려 넣는 문장은 5단계에 있습니다.')
+  say('gt_carr-carrname이라고는 쓸 수 없습니다. 1-4와 같은 오류가 납니다. 그래서 들어 있는 줄을 고칠 때도 Work Area를 거칩니다. ① 2번째 줄을 gs_carr로 복사해 오고(꺼내기), ② gs_carr에서 이름을 고치고, ③ 고친 한 줄로 2번째 줄을 바꿉니다(되돌려 넣기). gs_carr는 복사해 온 한 줄이라서, ③을 하기 전에는 gt_carr의 2번째 줄이 바뀌지 않습니다. 줄을 추가할 때도, 꺼낼 때도, 고칠 때도 한 줄은 Work Area에서 다룹니다. 꺼내는 문장은 4단계에, 되돌려 넣는 문장은 5단계에 있습니다.')
 ]});
 
 /* ---------- 덧붙임 ---------- */
@@ -880,9 +903,9 @@ add('덧','덧-1','다른 선언 방법 ①: TYPES로 타입을 먼저 만듭니
   say('타입은 값을 넣는 곳이 아닙니다. 그래서 ty_carr-carrid에는 값을 넣을 수 없습니다. 값을 넣으려면 이 타입으로 gs_carr와 gt_carr를 만들어야 합니다. 다음 장면에서 만듭니다.')
 ]);
 
-function twoWays(){return{mount(box,done){let v=0,seen=false;
+function twoWays(){return{fit:true,mount(box,done){let v=0,seen=false;
   const A=src([...BEGIN_SRC,{t:'DATA gt_carr LIKE TABLE OF gs_carr.',c:'cur2'}]),B=src([...TYPES_SRC,{t:'DATA gs_carr TYPE ty_carr.',c:'cur2'},{t:'DATA gt_carr TYPE TABLE OF ty_carr.',c:'cur2'}]);
-  const draw=()=>{box.innerHTML=`<div class="seg2" role="group" aria-label="선언 방법"><button type="button" aria-pressed="${v===0}" data-v="0">지금까지 쓴 방법</button><button type="button" aria-pressed="${v===1}" data-v="1">TYPES를 쓰는 방법</button></div>`+(v?B:A)+arrow('↓ 이 선언이 만드는 것')+st('gs_carr',['','',''],{note:'어느 방법으로 만들어도 같습니다'})+it('gt_carr',[]);
+  const draw=()=>{box.innerHTML=`<div class="seg2" role="group" aria-label="선언 방법"><button type="button" aria-pressed="${v===0}" data-v="0">지금까지 쓴 방법</button><button type="button" aria-pressed="${v===1}" data-v="1">TYPES를 쓰는 방법</button></div>`+`<div class="two ways"><div>${v?B:A}</div><div>${arrowTo('→','↓','이 선언이 만드는 것')}${st('gs_carr',['','',''],{note:'어느 방법으로 만들어도 같습니다'})}${it('gt_carr',[])}</div></div>`;
     $$('.seg2 button',box).forEach(b=>b.addEventListener('click',()=>{v=+b.dataset.v;draw();$(`.seg2 button[data-v="${v}"]`,box).focus();if(v===1&&!seen){seen=true;done()}}))};
   draw()}}}
 add('덧','덧-2','타입으로 만들 때는 TYPE을 씁니다',S=>[
@@ -904,13 +927,12 @@ add('덧','덧-3','다른 선언 방법 ②: DB Table 이름으로 선언합니�
 
 const FID=[['(필드 이름 없음)','항공사 ID']];
 add('덧','덧-4','한 줄이 값 하나인 Internal Table도 있습니다',S=>[
-  todo("'다음'을 눌러 두 Internal Table의 한 줄이 어떻게 다른지 확인하세요."),
-  stepper(2,k=>ba(src(['DATA gt_carr LIKE TABLE OF gs_carr.'])+it('gt_carr',[CARR[0],CARR[1]],{note:'한 줄 = 값 세 개를 묶은 Structure'}),src(['DATA gt_carrid TYPE TABLE OF s_carr_id.'])+it('gt_carrid',[['AA'],['AZ']],{F:FID,note:'한 줄 = 값 하나'}),'지금까지 쓴 Internal Table (두 줄이 들어있을 때)','한 줄이 값 하나인 Internal Table (두 줄이 들어있을 때)','fit')
-    +plain('s_carr_id는 SCARR의 CARRID 필드에 쓰인 Data Element입니다. Data Element는 ABAP Dictionary에 만들어 둔 값 하나의 타입입니다(여기서는 글자 3자리).')
-    +plain('Internal Table의 한 줄이 어떤 타입인지를 Line Type이라고 합니다. gt_carr의 Line Type은 필드 세 개짜리 Structure이고, gt_carrid의 Line Type은 값 하나입니다.')
-    +(k?notice('이번에는 비어 있는 gt_carrid에 첫 줄을 추가합니다.')+src([{t:'DATA gt_carrid TYPE TABLE OF s_carr_id.',c:'dim'},{t:'DATA gv_carrid TYPE s_carr_id.',c:'dim'},{t:'',c:''},{t:"gv_carrid = 'AA'.",c:k===1?'cur':'dim'},{t:'APPEND gv_carrid TO gt_carrid.',c:k===2?'cur':''}])
-      +`<div class="wa"><div class="wa-t">Work Area<small>Internal Table의 한 줄과 똑같은 모양의 변수. 여기서는 값 하나짜리 변수입니다</small></div>${vb('gv_carrid','AA')}</div>`
-      +(k===2?arrow('↓ APPEND: 복사해서 맨 아래에 추가')+it('gt_carrid',[[X('AA','set')]],{F:FID,newRow:1,note:'비어 있던 gt_carrid에 첫 줄이 추가된 모습'}):it('gt_carrid',[],{F:FID})):'')),
+  todo('두 Internal Table의 한 줄이 어떻게 다른지 비교하세요.'),
+  ba(src(['DATA gt_carr LIKE TABLE OF gs_carr.'])+it('gt_carr',[CARR[0],CARR[1]],{note:'한 줄 = 값 세 개를 묶은 Structure'}),src(['DATA gt_carrid TYPE TABLE OF s_carr_id.'])+it('gt_carrid',[['AA'],['AZ']],{F:FID,note:'한 줄 = 값 하나'}),'지금까지 쓴 Internal Table (두 줄이 들어있을 때)','한 줄이 값 하나인 Internal Table (두 줄이 들어있을 때)','fit'),
+  plain('s_carr_id는 SCARR의 CARRID 필드에 쓰인 Data Element입니다. Data Element는 ABAP Dictionary에 만들어 둔 값 하나의 타입입니다(여기서는 글자 3자리).'),
+  plain('Internal Table의 한 줄이 어떤 타입인지를 Line Type이라고 합니다. gt_carr의 Line Type은 필드 세 개짜리 Structure이고, gt_carrid의 Line Type은 값 하나입니다.'),
+  todo("이번에는 비어 있는 gt_carrid에 첫 줄을 추가합니다. '다음'을 두 번 눌러 확인하세요."),
+  stepper(2,k=>`<div class="two ways"><div>${src([{t:'DATA gt_carrid TYPE TABLE OF s_carr_id.',c:'dim'},{t:'DATA gv_carrid TYPE s_carr_id.',c:'dim'},{t:'',c:''},{t:"gv_carrid = 'AA'.",c:k===1?'cur':k?'dim':''},{t:'APPEND gv_carrid TO gt_carrid.',c:k===2?'cur':''}])}</div><div><div class="wa"><div class="wa-t">Work Area<small>한 줄과 똑같은 모양의 변수. 여기서는 값 하나짜리 변수</small></div>${vb('gv_carrid',k?'AA':'')}</div>${k===2?arrow('↓ APPEND: 맨 아래에 새 줄로 추가'):''}${it('gt_carrid',k===2?[[X('AA','set')]]:[],{F:FID,newRow:k===2?1:0})}</div></div>`,{fit:true}),
   quiz('gt_carrid에 한 줄을 추가할 때 Work Area로 알맞은 것은 무엇일까요?',['gs_carr (필드 세 개짜리 Structure)','gv_carrid (값 하나짜리 변수)'],1,{shuffle:true,hints:{0:'다시 골라 보세요. gt_carrid의 한 줄은 값 하나입니다. Work Area는 한 줄과 똑같은 모양이어야 합니다.'}}),
   quiz('한 줄에서 값을 읽을 때 gs_carr-carrid처럼 하이픈(-)과 필드 이름을 쓰는 것은 어느 쪽일까요?',['gt_carr의 한 줄','gt_carrid의 한 줄'],0,{hints:{1:'다시 골라 보세요. 필드 이름이 있는 그림이 어느 쪽인지 보세요.'}}),
   say('Internal Table의 한 줄이 늘 Structure인 것은 아닙니다. Line Type이 값 하나이면 Work Area도 값 하나짜리 변수이고, 필드 이름이 없어서 하이픈을 쓰지 않습니다. Work Area는 언제나 Internal Table의 한 줄과 타입이 같아야 합니다(1-6). 이 세션의 나머지 단계에서는 한 줄이 Structure인 Internal Table을 씁니다.')
@@ -971,19 +993,26 @@ function show(i,keepScroll){CUR=i;const c=SCENES[i],stage=STAGES.find(s=>s.no===
   const S={host,flag:{},pulse(sel){$$(sel,host).forEach(e=>{e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')});const f=$(sel,host);if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:'smooth'})},
     showCount(){S.flag.cnt=true;$$('.cnt.later',host).forEach(e=>{e.className='cnt';e.textContent=e.dataset.n+'줄'})}};
   const blocks=c.blocks(S);let bi=0,mounting=false;const pending=el('<div class="pending">위의 할 일을 끝내면 다음 내용이 나타납니다.</div>');
-  const next=(scroll)=>{pending.remove();let first=null;
+  const next=(scroll,prev)=>{const go=(f,b,box)=>b&&b.fit?fitView(f,box):prev?peek(prev,f):reveal(f);pending.remove();let first=null;
     while(bi<blocks.length){const b=blocks[bi++];
       if(typeof b==='string'){host.insertAdjacentHTML('beforeend',b);first=first||host.lastElementChild;continue}
       const box=document.createElement('div');box.className='blk';host.appendChild(box);first=first||box;let fired=false;
-      const done=()=>{if(fired)return;fired=true;if(!mounting)next(true)};
+      const done=()=>{if(fired)return;fired=true;if(!mounting)next(true,b.fit?box:null)};
       mounting=true;b.mount(box,done);mounting=false;
-      if(b.gate!==false&&!fired){if(bi<blocks.length)host.appendChild(pending);if(scroll&&first)reveal(first);return}}
-    if(scroll&&first)reveal(first);
+      if(b.gate!==false&&!fired){if(bi<blocks.length)host.appendChild(pending);if(scroll&&first)go(first,b,box);return}}
+    if(scroll&&first)go(first);
     if(last)host.insertAdjacentHTML('beforeend','<div class="endbox"><b>0~2단계와 덧붙임을 모두 마쳤습니다.</b> Internal Table을 선언하고, Work Area에 값을 넣어 한 줄씩 추가하는 것까지 했습니다.</div>');
     DONE.add(c.id);save();drawRail();ready()};
   drawRail();next(false);
   if(location.hash.slice(1)!==hashOf(c.id))history.replaceState(null,'','#'+hashOf(c.id));
   if(!keepScroll)window.scrollTo(0,0)}
+// fit 블록: 누르는 곳과 그 결과가 한 화면에 들어오게 만든 블록
+const glide=dy=>{if(dy>0)window.scrollBy({top:dy,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const topGap=()=>$('.topbar').offsetHeight+14;
+// 새로 나타난 fit 블록이 아래에서 잘리지 않을 만큼만 내림
+function fitView(first,box){glide(Math.min(box.getBoundingClientRect().bottom-innerHeight+16,first.getBoundingClientRect().top-topGap()))}
+// fit 블록을 끝냈을 때: 방금 누른 결과는 남겨 두고, 다음 내용의 첫 부분이 보일 만큼만 내림
+function peek(prev,first){glide(Math.min(first.getBoundingClientRect().bottom-innerHeight+16,prev.getBoundingClientRect().top-topGap()))}
 function reveal(e){const r=e.getBoundingClientRect();if(r.top>innerHeight-120)e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 (function start(){let i=SCENES.findIndex(c=>hashOf(c.id)===decodeURIComponent(location.hash.slice(1)));
   if(i<0||!unlocked(i)){i=SCENES.findIndex(c=>!DONE.has(c.id));if(i<0)i=0}
