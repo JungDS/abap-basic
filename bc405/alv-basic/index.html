@@ -118,6 +118,11 @@ button{cursor:pointer}
 .pop table.mini{margin:8px 0;font-size:13px}
 .popflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:12.5px}
 .popflow span{padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
+.popcmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;font-size:13px}
+.popcmp b{display:block;margin-bottom:4px}
+.popcmp small{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.popcmp .t td{height:28px}
+@media (max-width:560px){.popcmp{grid-template-columns:minmax(0,1fr)}}
 .pop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--subtle);color:var(--muted);font-size:15px}
 .htabs{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .htabs .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
@@ -508,6 +513,17 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 .alv td.mg{vertical-align:top;background:#fbfcfe}
 .alv th .sorti sup{font-size:9px;margin-left:1px}
 .sortbuild,.colorbuild{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.itabx table.t{border-collapse:separate;border-spacing:0}
+.itabx .t th,.itabx .t td{padding:4px}
+.itabx .t th{font-size:10.5px}
+.itabx .t td{font-size:12px}
+/* 좁은 화면에서도 LIGHT · COLOR는 항상 보이도록 오른쪽에 고정 */
+.itabx .t tr>:nth-last-child(-n+2){position:sticky;right:0;z-index:1}
+.itabx .t td:nth-last-child(-n+2){background:#fff}
+.itabx .t tr.hit td:nth-last-child(-n+2){background:#fff0a8}
+.itabx .t tr td.setv:nth-last-child(-n+2){background:var(--good-soft)}
+.itabx .t tr>:last-child{min-width:44px;width:44px;box-sizing:border-box}
+.itabx .t tr>:nth-last-child(2){right:44px;border-left:1px solid var(--line)}
 .t td.setv{background:var(--good-soft);font-weight:700;animation:pop .4s}
 .ccode{padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:#fffbe3}
 .ccode code{font-size:15px;font-weight:700}
@@ -628,7 +644,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="slide">
           <div class="sapwin">
             <div class="bar">비행 현황 <small>Screen 0100</small></div>
-            <div class="fkeys"><span>◀ BACK (F3)</span><span>EXIT (Shift+F3)</span><span>CANCEL (F12)</span><span>↻ REFRESH</span></div>
+            <div class="fkeys"><span>◀ BACK (F3)</span><span>EXIT (Shift+F3)</span><span>CANC (F12)</span><span>↻ REFRESH</span></div>
             <div class="body" id="prevAlv"></div>
           </div>
           <p class="cap"><b>장면 2</b>Screen 0100이 나타나고, 그 안의 ALV Grid가 LH의 비행 데이터를 보여 줍니다. 이 화면이 이 랩의 목표입니다.</p>
@@ -963,7 +979,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
       <h3 class="ptitle"><i>2</i>GUI Status 만들기</h3>
       <p class="guide">MODULE status_0100의 <code>SET PF-STATUS 'S0100'</code>에서 S0100을 더블클릭하면 GUI Status를 만들 수 있습니다. Short Text를 입력하고 Function Keys를 펼치면 아래와 같은 Standard Toolbar가 나옵니다. <code>SET TITLEBAR 'T0100'</code>도 T0100을 더블클릭해서 제목(예: 비행 현황)을 입력합니다. 둘 다 활성화합니다.</p>
       <p class="ask" id="g-qlead"><b>먼저 문제를 그대로 따라 써 보세요.</b> 다 쓰면 입력 화면이 나타납니다.</p>
-      <div class="qbox" id="g-qt" data-raw="GUI Status S0100의 Standard Toolbar에서 Back, Exit, Cancel 버튼에 기능 코드 BACK, EXIT, CANCEL을 입력하세요.">GUI Status S0100의 Standard Toolbar에서 Back, Exit, Cancel 버튼에 기능 코드 BACK, EXIT, CANCEL을 입력하세요.</div>
+      <div class="qbox" id="g-qt" data-raw="GUI Status S0100의 Standard Toolbar에서 Back, Exit, Cancel 버튼에 기능 코드 BACK, EXIT, CANC를 입력하세요.">GUI Status S0100의 Standard Toolbar에서 Back, Exit, Cancel 버튼에 기능 코드 BACK, EXIT, CANC를 입력하세요.</div>
       <div class="typer" id="g-qrow"><input id="g-qi" autocomplete="off" spellcheck="false" placeholder="위 문제를 그대로 직접 입력하세요" aria-label="문제 따라 쓰기"><button class="btn pri" id="g-qb">확인</button></div>
       <p class="fb" id="g-qf" role="status"></p>
       <div id="g-work" hidden>
@@ -1002,7 +1018,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
                 <button type="button" data-c="">✓ Enter</button>
                 <button type="button" data-c="BACK">◀ Back (F3)</button>
                 <button type="button" data-c="EXIT">▲ Exit (Shift+F3)</button>
-                <button type="button" data-c="CANCEL">✕ Cancel (F12)</button>
+                <button type="button" data-c="CANC">✕ Cancel (F12)</button>
               </div></div>
               <div class="body"><div class="scrview" id="r-view">ALV Grid가 표시된 Screen 0100</div></div>
             </div>
@@ -1404,14 +1420,15 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 
     <div class="panel">
       <h3 class="ptitle"><i>1</i>소스 그림 · 필드 추가 → 값 넣기 → Layout에 지정</h3>
-      <p class="ask small">파란 막대가 있는 줄이 이번 단계에서 새로 넣거나 바꾼 줄입니다. 짧게 보려고 9 · 10단계에서 넣은 grid_title · sel_mode · 정렬 조건 줄은 생략했습니다. 실제 프로그램에서는 지우지 않고 함께 둡니다.</p>
+      <p class="ask small">파란 막대가 있는 줄이 이번 단계에서 새로 넣거나 바꾼 줄입니다. 짧게 보려고 9 · 10단계에서 넣은 grid_title · sel_mode · 정렬 조건 줄과 MODULE status_0100 · clear_ok_code는 생략했습니다. 실제 프로그램에서는 지우지 않고 함께 둡니다.</p>
       <pre class="code scrollcode" id="c-src"></pre>
-      <div class="anat three">
+      <div class="anat">
         <div style="--c:var(--accent)"><code>light · color</code><b>필드 추가</b><span>INCLUDE STRUCTURE sflight 뒤에 신호등 필드(C 1)와 줄 색 필드(C 4)를 추가</span></div>
         <div style="--c:#743a99"><code>LOOP ... MODIFY</code><b>줄마다 값 넣기</b><span>LIGHT: '1' 빨강 · '2' 노랑 · '3' 초록 / COLOR: 'C' + 색 번호 + 진하게 + 반전</span></div>
+        <div style="--c:var(--good)"><code>PERFORM make_display_data</code><b>SELECT 다음에는 항상 함께 실행</b><span>REFRESH에서 SELECT를 다시 실행하면 LIGHT · COLOR는 빈 값이 됩니다. 그래서 값 넣는 LOOP도 다시 실행</span></div>
         <div style="--c:#b5541f"><code>excp_fname · info_fname</code><b>Layout에 필드 이름 지정</b><span>값이 아니라 필드 이름을 대문자로 씀</span></div>
       </div>
-      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="corr">INTO CORRESPONDING FIELDS OF TABLE</button><button type="button" class="tipchip" data-tip="incl">INCLUDE STRUCTURE</button><button type="button" class="tipchip" data-tip="led">신호등 대신 LED로 표시하기</button><button type="button" class="tipchip" data-tip="cellcolor">셀 하나만 색칠하려면?</button></div>
+      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="refdisp">REFRESH에서 SELECT만 다시 실행하면?</button><button type="button" class="tipchip" data-tip="corr">INTO CORRESPONDING FIELDS OF TABLE</button><button type="button" class="tipchip" data-tip="incl">INCLUDE STRUCTURE</button><button type="button" class="tipchip" data-tip="led">신호등 대신 LED로 표시하기</button><button type="button" class="tipchip" data-tip="cellcolor">셀 하나만 색칠하려면?</button></div>
     </div>
 
     <div class="panel">
@@ -1439,10 +1456,10 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="opts" id="c-opts"></div>
         <p class="predres" id="c-pres"></p>
       </div>
-      <p class="guide">▶ LOOP 실행을 누르면 gt_flight를 한 줄씩 읽어 LIGHT와 COLOR에 값을 넣습니다. LOOP가 끝나면 아래 ALV Grid에 신호등과 줄 색이 표시됩니다.</p>
+      <p class="guide">▶ LOOP 실행을 누르면 FORM make_display_data의 LOOP가 gt_flight를 한 줄씩 읽어 LIGHT와 COLOR에 값을 넣습니다. LOOP가 끝나면 아래 ALV Grid에 신호등과 줄 색이 표시됩니다.</p>
       <div class="runbox">
         <div class="stage">
-          <div class="box"><h4>Internal Table <code>gt_flight</code> <small id="c-cnt">0 / 9줄 처리</small></h4><div class="gwrap" id="c-itab"></div></div>
+          <div class="box"><h4>Internal Table <code>gt_flight</code> <small id="c-cnt">0 / 9줄 처리</small></h4><div class="gwrap itabx" id="c-itab"></div></div>
           <div class="say" id="c-say" aria-live="polite">예측을 고른 뒤 ▶ LOOP 실행을 누르세요.</div>
           <div class="ctrl"><button class="btn pri" id="c-play">▶ LOOP 실행</button><button class="btn" id="c-reset">↺ 처음으로</button></div>
         </div>
@@ -1576,7 +1593,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="typer" id="e13-qrow"><input id="e13-qi" autocomplete="off" spellcheck="false" placeholder="위 문제를 그대로 직접 입력하세요" aria-label="문제 따라 쓰기"><button class="btn pri" id="e13-qb">확인</button></div>
         <p class="fb" id="e13-qf" role="status"></p>
         <div id="e13-work" hidden>
-          <p class="ask small">MODULE init_alv_0100 OUTPUT.과 ENDMODULE. 사이를 직접 입력하세요. 변수 이름은 go_container · go_alv_grid · gs_layout · gt_flight를 씁니다. 붙여넣기는 막혀 있습니다. 영문 대소문자와 띄어쓰기, 줄 바꿈은 상관없습니다.</p>
+          <p class="ask small">MODULE init_alv_0100 OUTPUT.과 ENDMODULE. 사이를 직접 입력하세요. 변수 이름은 go_container · go_alv_grid · gs_layout · gt_flight를 씁니다. 붙여넣기는 막혀 있습니다. 영문 대소문자와 띄어쓰기, 줄 바꿈은 상관없습니다. EXCEPTIONS와 sy-subrc 확인은 넣어도 되고 빼도 됩니다.</p>
           <pre class="code codehead">MODULE init_alv_0100 OUTPUT.</pre>
           <textarea class="codearea" id="e13-ta" spellcheck="false" autocomplete="off" aria-label="MODULE init_alv_0100 소스 입력" placeholder="  IF go_container IS INITIAL.&#10;    ..."></textarea>
           <pre class="code codehead">ENDMODULE.</pre>
@@ -1622,7 +1639,7 @@ try{const v=localStorage.getItem('abap-no');if(/^\d{2}$/.test(v||''))NO=v;}catch
 const nm=s=>s.replace(/##/g,NO);
 
 /* ---------- 코드 색칠 ---------- */
-const KW=new Set('DATA TYPE TABLE OF REF TO TABLES START-OF-SELECTION SELECT-OPTIONS FOR SELECT FROM INTO WHERE IN CALL SCREEN CREATE OBJECT EXPORTING CHANGING METHOD MODULE OUTPUT INPUT ENDMODULE IF IS INITIAL ENDIF REPORT SET PF-STATUS TITLEBAR CASE WHEN ENDCASE LEAVE PROGRAM CLEAR PROCESS BEFORE AFTER OR ELSE EXCEPTIONS MESSAGE'.split(' '));
+const KW=new Set('DATA TYPE TABLE OF REF TO TABLES START-OF-SELECTION SELECT-OPTIONS FOR SELECT FROM INTO WHERE IN CALL SCREEN CREATE OBJECT EXPORTING CHANGING METHOD MODULE OUTPUT INPUT ENDMODULE IF IS INITIAL ENDIF REPORT SET PF-STATUS TITLEBAR CASE WHEN ENDCASE LEAVE PROGRAM CLEAR PROCESS BEFORE AFTER OR ELSE EXCEPTIONS MESSAGE PERFORM FORM ENDFORM'.split(' '));
 function hl(src){
   return nm(src).split('\n').map(line=>{
     let out='',i=0;
@@ -1844,7 +1861,7 @@ ENDMODULE.
 *&---------------------------------------------------------------------*
 MODULE user_command_0100 INPUT.
   CASE ok_code.
-    WHEN 'BACK' OR 'CANCEL'.
+    WHEN 'BACK' OR 'CANC'.
       LEAVE TO SCREEN 0.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
@@ -2017,7 +2034,7 @@ ENDMODULE.
 
 MODULE user_command_0100 INPUT.
   CASE ok_code.
-    WHEN 'BACK' OR 'CANCEL'.
+    WHEN 'BACK' OR 'CANC'.
       LEAVE TO SCREEN 0.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
@@ -2026,7 +2043,7 @@ ENDMODULE.`;
 function fDraw(){$('f-flow').innerHTML=hl(F_FLOW);$('f-mod').innerHTML=hl(F_MOD);}
 /* GUI Status */
 typeGate($('g-qt'),$('g-qi'),$('g-qb'),$('g-qf'),()=>{$('g-qrow').hidden=true;$('g-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 아래 Standard Toolbar에 기능 코드를 입력하세요.';$('g-work').hidden=false;$('g-back').focus();});
-const G_ANS={'g-back':'BACK','g-exit':'EXIT','g-cancel':'CANCEL'};let gOk=false;
+const G_ANS={'g-back':'BACK','g-exit':'EXIT','g-cancel':'CANC'};let gOk=false;
 $('g-check').onclick=()=>{if(gOk)return;let bad=0;
   for(const id in G_ANS){const el=$(id);el.value=el.value.trim().toUpperCase();const ok=el.value===G_ANS[id];el.classList.toggle('okin',ok);el.classList.toggle('badin',!ok);if(!ok)bad++;}
   if(bad){$('g-fb').className='fb no';$('g-fb').textContent=`${bad}곳이 다릅니다. 빨간 입력란을 확인해 보세요. 이 기능 코드는 PAI의 CASE 문장에서 그대로 비교합니다.`;return;}
@@ -2056,7 +2073,7 @@ ENDMODULE.
 
 MODULE user_command_0100 INPUT.
   CASE ok_code.
-    WHEN 'BACK' OR 'CANCEL'.
+    WHEN 'BACK' OR 'CANC'.
       LEAVE TO SCREEN 0.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
@@ -2080,7 +2097,7 @@ async function rRun(code){
   rVars(code);rFlash('r-v1');rLog(code?`① 사용자가 ${name} 버튼을 누름 → ok_code = '${code}'`:"① 사용자가 Enter 키를 누름 → 기능 코드가 없어서 ok_code는 비어 있음 ''");await sleep(700);
   rLog('② PAI 실행');await hit(L.pai);await hit(L.ucm);await hit(L.mcmd,400);
   await hit(L.cas);
-  if(code==='BACK'||code==='CANCEL'){
+  if(code==='BACK'||code==='CANC'){
     await hit(L.w1);await hit(L.lv,800);
     rLog('③ LEAVE TO SCREEN 0 → Screen 0100을 닫고 CALL SCREEN 0100 다음 줄로 돌아감');
     $('r-view').className='scrview sel';$('r-view').textContent='Selection Screen (Airline 입력 화면)';
@@ -2362,7 +2379,7 @@ const AA=DATA.filter(r=>r.carrid==='AA');
 const LH2=LH.map(r=>{const c={...r};if(r.connid==='0400'&&r.fldate==='2026.12.22'){c.seatsocc=268;c._chg=1;}if(r.connid==='2402'){c.seatsocc=131;c._chg=1;}return c;});
 const K_PAI=`MODULE user_command_0100 INPUT.
   CASE ok_code.
-    WHEN 'BACK' OR 'CANCEL'.
+    WHEN 'BACK' OR 'CANC'.
       LEAVE TO SCREEN 0.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
@@ -2631,10 +2648,42 @@ const C_SRC=`+TYPES BEGIN OF ts_flight.
 SELECT-OPTIONS so_car FOR sflight-carrid.
 
 START-OF-SELECTION.
-  SELECT * FROM sflight
-+    INTO CORRESPONDING FIELDS OF TABLE gt_flight
-    WHERE carrid IN so_car.
++  PERFORM select_data.         " SELECT
++  PERFORM make_display_data.   " LIGHT · COLOR에 값 넣기
 
+  CALL SCREEN 0100.
+
+${MOD_HEAD}
+    gs_layout-zebra      = 'X'.
+    gs_layout-cwidth_opt = 'X'.
++    gs_layout-excp_fname = 'LIGHT'.
++    gs_layout-info_fname = 'COLOR'.
+
+    CALL METHOD go_alv_grid->set_table_for_first_display
+      EXPORTING i_structure_name = 'SFLIGHT'
+                is_layout        = gs_layout
+      CHANGING  it_outtab        = gt_flight.
+${MOD_TAIL}
+
+MODULE user_command_0100 INPUT.
+  CASE ok_code.
+    WHEN 'BACK' OR 'CANC'.
+      LEAVE TO SCREEN 0.
+    WHEN 'EXIT'.
+      LEAVE PROGRAM.
+    WHEN 'REFRESH'.
++      PERFORM select_data.
++      PERFORM make_display_data.
+  ENDCASE.
+ENDMODULE.
+
++FORM select_data.
++  SELECT * FROM sflight
++    INTO CORRESPONDING FIELDS OF TABLE gt_flight
++    WHERE carrid IN so_car.
++ENDFORM.
+
++FORM make_display_data.
 +  LOOP AT gt_flight INTO gs_flight.
 +    IF gs_flight-seatsocc >= gs_flight-seatsmax.
 +      gs_flight-light = '1'.
@@ -2650,20 +2699,7 @@ START-OF-SELECTION.
 +
 +    MODIFY gt_flight FROM gs_flight.
 +  ENDLOOP.
-
-  CALL SCREEN 0100.
-
-${MOD_HEAD}
-    gs_layout-zebra      = 'X'.
-    gs_layout-cwidth_opt = 'X'.
-+    gs_layout-excp_fname = 'LIGHT'.
-+    gs_layout-info_fname = 'COLOR'.
-
-    CALL METHOD go_alv_grid->set_table_for_first_display
-      EXPORTING i_structure_name = 'SFLIGHT'
-                is_layout        = gs_layout
-      CHANGING  it_outtab        = gt_flight.
-${MOD_TAIL}`;
++ENDFORM.`;
 const C_LOOP=`LOOP AT gt_flight INTO gs_flight.
   IF gs_flight-seatsocc >= gs_flight-seatsmax.
     gs_flight-light = '1'.
@@ -2795,13 +2831,13 @@ markSrc($('v-src'),V_SRC);vDraw();
    ===================================================== */
 const Z_SUM=[
  {n:1,w:'Screen Painter · Layout',d:'Custom Control 영역을 크게 그리고 이름을 CCON으로 지정',s:3,src:'Custom Control  Name: CCON\nElement List    OK_CODE (Type: OK)'},
- {n:2,w:'Screen 0100 · GUI Status',d:"GUI Status S0100(BACK · EXIT · CANCEL · REFRESH), Title T0100",s:'4 · 8',src:"MODULE status_0100 OUTPUT.\n  SET PF-STATUS 'S0100'.\n  SET TITLEBAR 'T0100'.\nENDMODULE."},
+ {n:2,w:'Screen 0100 · GUI Status',d:"GUI Status S0100(BACK · EXIT · CANC · REFRESH), Title T0100",s:'4 · 8',src:"MODULE status_0100 OUTPUT.\n  SET PF-STATUS 'S0100'.\n  SET TITLEBAR 'T0100'.\nENDMODULE."},
  {n:3,w:'ABAP Editor · DATA',d:'Internal Table, Container 변수, ALV Grid 변수, ok_code',s:5,src:"DATA: gt_flight    TYPE TABLE OF sflight,\n      go_container TYPE REF TO cl_gui_custom_container,\n      go_alv_grid  TYPE REF TO cl_gui_alv_grid,\n      ok_code      TYPE sy-ucomm."},
  {n:4,w:'START-OF-SELECTION',d:'SELECT로 데이터를 읽고 Screen 0100 호출',s:5,src:"START-OF-SELECTION.\n  SELECT * FROM sflight\n    INTO TABLE gt_flight\n    WHERE carrid IN so_car.\n\n  CALL SCREEN 0100."},
  {n:5,w:'PBO (Flow Logic)',d:'status_0100 → init_alv_0100 → clear_ok_code 순서',s:4,src:"PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE init_alv_0100.\n  MODULE clear_ok_code."},
  {n:6,w:'MODULE init_alv_0100',d:'처음에만 Container → ALV Grid → set_table_for_first_display, 다음부터 refresh_table_display',s:'6 ~ 8',src:"IF go_container IS INITIAL.\n  CREATE OBJECT go_container\n    EXPORTING container_name = 'CCON'.\n  CREATE OBJECT go_alv_grid\n    EXPORTING i_parent = go_container.\n  CALL METHOD go_alv_grid->set_table_for_first_display\n    EXPORTING i_structure_name = 'SFLIGHT'\n    CHANGING  it_outtab        = gt_flight.\nELSE.\n  CALL METHOD go_alv_grid->refresh_table_display.\nENDIF."},
  {n:7,w:'Design 옵션',d:'Layout(is_layout) · 처음 정렬(it_sort) · 신호등 · 줄 색 · Layout 저장(is_variant · i_save)',s:'9 ~ 12',src:"CALL METHOD go_alv_grid->set_table_for_first_display\n  EXPORTING i_structure_name = 'SFLIGHT'\n            is_variant       = gs_variant\n            i_save           = 'A'\n            i_default        = 'X'\n            is_layout        = gs_layout\n  CHANGING  it_outtab        = gt_flight\n            it_sort          = gt_sort."},
- {n:8,w:'PAI',d:'CASE ok_code: BACK · CANCEL → LEAVE TO SCREEN 0, EXIT → LEAVE PROGRAM, REFRESH → SELECT로 gt_flight 다시 읽기',s:'4 · 8',src:"MODULE user_command_0100 INPUT.\n  CASE ok_code.\n    WHEN 'BACK' OR 'CANCEL'.\n      LEAVE TO SCREEN 0.\n    WHEN 'EXIT'.\n      LEAVE PROGRAM.\n    WHEN 'REFRESH'.\n      SELECT * FROM sflight\n        INTO TABLE gt_flight\n        WHERE carrid IN so_car.\n  ENDCASE.\nENDMODULE."}];
+ {n:8,w:'PAI',d:'CASE ok_code: BACK · CANC → LEAVE TO SCREEN 0, EXIT → LEAVE PROGRAM, REFRESH → SELECT로 gt_flight 다시 읽기',s:'4 · 8',src:"MODULE user_command_0100 INPUT.\n  CASE ok_code.\n    WHEN 'BACK' OR 'CANC'.\n      LEAVE TO SCREEN 0.\n    WHEN 'EXIT'.\n      LEAVE PROGRAM.\n    WHEN 'REFRESH'.\n      SELECT * FROM sflight\n        INTO TABLE gt_flight\n        WHERE carrid IN so_car.\n  ENDCASE.\nENDMODULE."}];
 let zPickN=0;
 function zSum(){
   $('z-sum').innerHTML=`<thead><tr><th>순서</th><th>어디서</th><th>무엇을</th><th>단계</th></tr></thead><tbody>${Z_SUM.map((r,i)=>`<tr class="${i===zPickN?'on':''}" data-i="${i}" tabindex="0"><td>${r.n}</td><td><b>${esc(r.w)}</b></td><td>${esc(r.d)}</td><td>${r.s}</td></tr>`).join('')}</tbody>`;
@@ -2888,7 +2924,7 @@ ENDMODULE.
 *&---------------------------------------------------------------------*
 MODULE user_command_0100 INPUT.
   CASE ok_code.
-    WHEN 'BACK' OR 'CANCEL'.
+    WHEN 'BACK' OR 'CANC'.
       LEAVE TO SCREEN 0.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
@@ -2904,7 +2940,7 @@ const Z_ORDER=[2,0,4,1,3];
 const Z_CASES=[
  {sym:'실행(F8)하면 Screen 0100은 나타나지만 ALV Grid가 보이지 않고 빈 화면만 보입니다. 오류 메시지는 없습니다. (Screen Painter Layout에서 붙인 이름은 CCON입니다)',src:"CREATE OBJECT go_container\n  EXPORTING container_name = 'C_CON'.\n\nCREATE OBJECT go_alv_grid\n  EXPORTING i_parent = go_container.",a:0,fix:'container_name의 작은따옴표 안 글자가 Layout의 이름 CCON과 다릅니다. 문법은 맞아서 실행은 되지만 ALV Grid가 놓일 영역을 찾지 못합니다. \'CCON\'으로 똑같이 써야 합니다.'},
  {sym:'Selection Screen에서 실행(F8)을 누르면 Screen 0100이 나타나지 않고 Selection Screen이 다시 나타납니다.',src:"START-OF-SELECTION.\n  SELECT * FROM sflight\n    INTO TABLE gt_flight\n    WHERE carrid IN so_car.",a:1,fix:'SELECT 다음에 CALL SCREEN 0100.이 없습니다. Screen을 호출하지 않으면 START-OF-SELECTION이 그대로 끝나고 Selection Screen으로 돌아갑니다.'},
- {sym:'ALV Grid와 툴바 버튼은 잘 보이는데, BACK · EXIT · CANCEL을 눌러도 같은 화면이 다시 나타나서 화면을 나갈 수 없습니다.',src:"PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE init_alv_0100.\n  MODULE clear_ok_code.\n\nPROCESS AFTER INPUT.\n*  MODULE user_command_0100.",a:2,fix:'Flow Logic의 PROCESS AFTER INPUT 아래 MODULE user_command_0100. 줄이 주석 처리되었습니다. 버튼을 누르면 ok_code에 기능 코드가 들어가지만 그 값을 처리하는 MODULE이 실행되지 않습니다. 그러면 Next Screen으로 지정된 Screen 0100(자기 자신)이 다시 나타나서 화면을 벗어날 수 없습니다. 주석을 풀어야 CASE ok_code가 실행됩니다.'},
+ {sym:'ALV Grid와 툴바 버튼은 잘 보이는데, BACK · EXIT · CANC 버튼을 눌러도 같은 화면이 다시 나타나서 화면을 나갈 수 없습니다.',src:"PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE init_alv_0100.\n  MODULE clear_ok_code.\n\nPROCESS AFTER INPUT.\n*  MODULE user_command_0100.",a:2,fix:'Flow Logic의 PROCESS AFTER INPUT 아래 MODULE user_command_0100. 줄이 주석 처리되었습니다. 버튼을 누르면 ok_code에 기능 코드가 들어가지만 그 값을 처리하는 MODULE이 실행되지 않습니다. 그러면 Next Screen으로 지정된 Screen 0100(자기 자신)이 다시 나타나서 화면을 벗어날 수 없습니다. 주석을 풀어야 CASE ok_code가 실행됩니다.'},
  {sym:"gs_layout-zebra = 'X'.를 넣었는데 줄무늬가 나타나지 않습니다. 오류 메시지도 없습니다.",src:"gs_layout-zebra = 'X'.\n\nCALL METHOD go_alv_grid->set_table_for_first_display\n  EXPORTING i_structure_name = 'SFLIGHT'\n  CHANGING  it_outtab        = gt_flight.",a:3,fix:'is_layout = gs_layout이 빠졌습니다. 값을 넣은 Layout 변수를 set_table_for_first_display에 지정해야 ALV Grid에 적용됩니다.'},
  {sym:'처음 실행은 잘 됩니다. 그런데 새로 고침(REFRESH) 버튼을 눌러 PAI에서 gt_flight를 다시 읽어도, ALV Grid에는 예전 데이터가 그대로 보입니다.',src:"IF go_container IS INITIAL.\n  CREATE OBJECT go_container\n    EXPORTING container_name = 'CCON'.\n  CREATE OBJECT go_alv_grid\n    EXPORTING i_parent = go_container.\n  CALL METHOD go_alv_grid->set_table_for_first_display\n    EXPORTING i_structure_name = 'SFLIGHT'\n    CHANGING  it_outtab        = gt_flight.\nENDIF.",a:4,fix:'ELSE와 refresh_table_display가 없습니다. 화면이 다시 나타날 때는 IF 안을 건너뛰기 때문에, ELSE에서 refresh_table_display로 ALV Grid를 새로 고쳐야 gt_flight의 바뀐 데이터가 표시됩니다.'}];
 let zN=0,zOpen=false;const zSolved=new Set(),zWrong={};
@@ -2922,30 +2958,72 @@ $('z-opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)ret
   zWrong[zN].add(k);zDraw();$('z-fb').className='fb no';$('z-fb').textContent='이 원인으로는 이 증상이 나지 않습니다. 증상과 소스를 다시 읽고 골라 보세요.';};
 $('z-prev').onclick=()=>{if(zN>0){zN--;zDraw();}};
 $('z-next').onclick=()=>{if(zN<Z_CASES.length-1&&zSolved.has(zN)){zN++;zDraw();}};
-/* 직접 작성하기 채점 */
+/* 직접 작성하기 채점: 문장 단위로 나눈 뒤, 오류 처리(EXCEPTIONS · sy-subrc)는 빼고 비교 */
 const Z_CHECK=[
- {n:'IF로 객체가 아직 없는지 확인',t:'IF go_container IS INITIAL.',re:/IF GO_CONTAINER IS INITIAL\./,h:'객체가 아직 없을 때만 만들도록 IF로 시작합니다.'},
- {n:'Container 만들기',t:"CREATE OBJECT go_container EXPORTING container_name = 'CCON'.",re:/CREATE OBJECT GO_CONTAINER EXPORTING CONTAINER_NAME='CCON'\./,h:'Container를 먼저 만들고, container_name에 Custom Control 이름을 작은따옴표로 씁니다.'},
- {n:'ALV Grid 만들기',t:'CREATE OBJECT go_alv_grid EXPORTING i_parent = go_container.',re:/CREATE OBJECT GO_ALV_GRID EXPORTING I_PARENT=GO_CONTAINER\./,h:'ALV Grid는 Container 안에 만듭니다(i_parent).'},
- {n:'줄무늬 Layout 값 넣기',t:"gs_layout-zebra = 'X'.",re:/GS_LAYOUT-ZEBRA='X'\./,h:"줄무늬는 Layout 변수의 zebra 필드에 'X'를 넣습니다."},
- {n:'처음 표시하는 메서드 호출',t:'CALL METHOD go_alv_grid->set_table_for_first_display',re:/CALL METHOD GO_ALV_GRID->SET_TABLE_FOR_FIRST_DISPLAY /,h:'처음 표시하는 메서드를 CALL METHOD 형식으로 호출합니다.'},
- {n:'EXPORTING · 구조 이름',t:"EXPORTING i_structure_name = 'SFLIGHT'",sec:'EXP',re:/I_STRUCTURE_NAME='SFLIGHT'/,h:'컬럼 정보를 가져올 구조 이름을 EXPORTING에 씁니다.'},
- {n:'EXPORTING · Layout 변수',t:'EXPORTING is_layout = gs_layout',sec:'EXP',re:/IS_LAYOUT=GS_LAYOUT/,h:'값을 넣은 Layout 변수를 EXPORTING의 is_layout에 지정합니다.'},
- {n:'CHANGING · 보여 줄 Internal Table',t:'CHANGING it_outtab = gt_flight.',sec:'CHG',re:/IT_OUTTAB=GT_FLIGHT/,h:'보여 줄 Internal Table은 CHANGING의 it_outtab에 지정합니다.'},
- {n:'ELSE',t:'ELSE.',re:/ ELSE\./,h:'두 번째부터 실행할 부분은 ELSE 뒤에 씁니다.'},
- {n:'새로 고치는 메서드 호출',t:'CALL METHOD go_alv_grid->refresh_table_display.',re:/CALL METHOD GO_ALV_GRID->REFRESH_TABLE_DISPLAY\./,h:'ALV Grid를 새로 고치는 메서드입니다.'},
- {n:'IF 닫기',t:'ENDIF.',re:/ENDIF\./,h:'IF를 닫습니다.'}];
-function zNorm(t){return ' '+t.split('\n').filter(l=>!/^\s*\*/.test(l)).map(l=>l.replace(/"[^']*$/,'')).join(' ').toUpperCase()
-  .replace(/\s+/g,' ').replace(/\s*=\s*/g,'=').replace(/\s*->\s*/g,'->').replace(/\s*\.\s*/g,'. ').replace(/\s*,\s*/g,', ')+' ';}
+ {n:'IF로 객체가 아직 없는지 확인',re:/^IF (?:(?:GO_CONTAINER|GO_ALV_GRID) IS (?:INITIAL|NOT BOUND)|NOT (?:GO_CONTAINER|GO_ALV_GRID) IS BOUND)$/,h:'객체가 아직 없을 때만 만들도록 IF로 시작합니다.'},
+ {n:'Container 만들기',re:/(?:^| )CREATE OBJECT GO_CONTAINER EXPORTING(?: [\w-]+=\S+)*? CONTAINER_NAME='CCON'(?: [\w-]+=\S+)*$/,h:'Container를 먼저 만들고, container_name에 Custom Control 이름을 작은따옴표로 씁니다.'},
+ {n:'ALV Grid 만들기',re:/(?:^| )CREATE OBJECT GO_ALV_GRID EXPORTING(?: [\w-]+=\S+)*? I_PARENT=GO_CONTAINER(?: [\w-]+=\S+)*$/,h:'ALV Grid는 Container 안에 만듭니다(i_parent).'},
+ {n:'줄무늬 Layout 값 넣기',re:/(?:^| )GS_LAYOUT-ZEBRA=(?:'X'|ABAP_ON|ABAP_TRUE)$/,h:"줄무늬는 Layout 변수의 zebra 필드에 'X'를 넣습니다."},
+ {n:'처음 표시하는 메서드 호출',re:/(?:^| )CALL METHOD GO_ALV_GRID->SET_TABLE_FOR_FIRST_DISPLAY(?= |$)/,h:'처음 표시하는 메서드를 CALL METHOD 형식으로 호출합니다.'},
+ {n:'EXPORTING · 구조 이름',sec:'EXP',re:/(?:^| )I_STRUCTURE_NAME='SFLIGHT'(?= |$)/,h:'컬럼 정보를 가져올 구조 이름을 EXPORTING에 씁니다.'},
+ {n:'EXPORTING · Layout 변수',sec:'EXP',re:/(?:^| )IS_LAYOUT=GS_LAYOUT(?= |$)/,h:'값을 넣은 Layout 변수를 EXPORTING의 is_layout에 지정합니다.'},
+ {n:'CHANGING · 보여 줄 Internal Table',sec:'CHG',re:/(?:^| )IT_OUTTAB=GT_FLIGHT(?= |$)/,h:'보여 줄 Internal Table은 CHANGING의 it_outtab에 지정합니다.'},
+ {n:'ELSE',re:/^ELSE$/,h:'두 번째부터 실행할 부분은 ELSE 뒤에 씁니다.'},
+ {n:'새로 고치는 메서드 호출',re:/(?:^| )CALL METHOD GO_ALV_GRID->REFRESH_TABLE_DISPLAY(?: EXPORTING(?: [\w-]+=\S+)+)?$/,h:'ALV Grid를 새로 고치는 메서드입니다.'},
+ {n:'IF 닫기',re:/^ENDIF$/,h:'IF를 닫습니다.'}];
+/* 소스 → 문장 목록. 주석은 빼고, 작은따옴표 안의 마침표는 문장 끝으로 보지 않음 */
+function zStmts(t){
+  const out=[];let cur='';
+  for(const line of t.split('\n')){
+    if(/^\s*\*/.test(line))continue;
+    let q='';
+    for(const ch of line){
+      if(q){cur+=ch;if(ch===q)q='';}
+      else if(ch==='"')break;
+      else if(ch==="'"||ch==='`'||ch==='|'){q=ch;cur+=ch;}
+      else if(ch==='.'){out.push(cur);cur='';}
+      else cur+=ch;
+    }
+    cur+=' ';
+  }
+  return out.map(x=>x.toUpperCase().replace(/\s+/g,' ').replace(/ ?= ?/g,'=').replace(/ ?-> ?/g,'->').trim()).filter(Boolean);
+}
+/* 문장 목록 → IF 구조 */
+function zTree(list){
+  const root=[],st=[];let cur=root,ok=true;
+  for(const x of list){
+    if(/^IF /.test(x)){const n={c:x,then:[],els:null};cur.push(n);st.push([n,cur]);cur=n.then;}
+    else if(/^ELSEIF /.test(x)||x==='ELSE'){if(st.length){const n=st[st.length-1][0];n.els=n.els||[];cur=n.els;}else ok=false;}
+    else if(x==='ENDIF'){if(st.length)cur=st.pop()[1];else ok=false;}
+    else cur.push(x);
+  }
+  return {root,ok:ok&&!st.length};
+}
+const Z_FAIL=/^IF (?:SY-SUBRC ?(?:<>|NE|>|GT) ?0|SY-SUBRC IS NOT INITIAL|NOT SY-SUBRC(?:=| EQ )0)$/;
+/* 정상일 때 실행되는 문장만 순서대로 */
+const zFlat=l=>l.flatMap(x=>typeof x==='string'?[x]:Z_FAIL.test(x.c)?zFlat(x.els||[]):/SY-SUBRC/.test(x.c)?zFlat(x.then):[...zFlat(x.then),...zFlat(x.els||[])]);
 function zGrade(){
-  const N=zNorm($('e13-ta').value);
-  const call=/CALL METHOD GO_ALV_GRID->SET_TABLE_FOR_FIRST_DISPLAY ([^.]*)\./.exec(N);const body=call?call[1]:'';
-  const exp=(/EXPORTING (.*?)(CHANGING|$)/.exec(body)||[])[1]||'';const chg=(/CHANGING (.*)$/.exec(body)||[])[1]||'';
-  const res=Z_CHECK.map(c=>c.sec==='EXP'?c.re.test(exp):c.sec==='CHG'?c.re.test(chg):c.re.test(N));
-  const pos=[0,1,2,4,8,9,10].map(i=>{const m=Z_CHECK[i].re.exec(N);return m?m.index:-1;});
-  const orderOk=pos.every(p=>p>=0)&&pos.every((p,i)=>i===0||p>pos[i-1]);
-  const zebraPos=(Z_CHECK[3].re.exec(N)||{}).index;const zebraOk=res[3]&&zebraPos<pos[3]&&zebraPos>pos[0];
-  return {res,orderOk,zebraOk,newSyn:/SET_TABLE_FOR_FIRST_DISPLAY\(/.test(N)};
+  let excBad=false;
+  const list=zStmts($('e13-ta').value).map(x=>{
+    if(!/(?:^| )EXCEPTIONS(?= |$)/.test(x))return x;
+    if(/ EXCEPTIONS(?: \w+=\d+)+$/.test(x)&&/^(?:CREATE OBJECT|CALL METHOD) /.test(x))return x.replace(/ EXCEPTIONS(?: \w+=\d+)+$/,'');
+    excBad=true;return x.replace(/(?:^| )EXCEPTIONS.*?(?= EXPORTING | CHANGING |$)/,'');
+  }).filter(Boolean);
+  const has=re=>list.some(x=>re.test(x));
+  const call=list.find(x=>Z_CHECK[4].re.test(x))||'';
+  const exp=(/ EXPORTING (.*?)(?: CHANGING |$)/.exec(call)||[])[1]||'',chg=(/ CHANGING (.*)$/.exec(call)||[])[1]||'';
+  const res=Z_CHECK.map(c=>c.sec==='EXP'?c.re.test(exp):c.sec==='CHG'?c.re.test(chg):has(c.re));
+  const {root,ok:ifOk}=zTree(list);
+  const mi=root.findIndex(x=>x.c&&Z_CHECK[0].re.test(x.c)),main=root[mi];
+  if(ifOk&&main&&!main.els)res[8]=false;
+  let orderOk=false,zebraOk=false;
+  if(main&&main.els){
+    const T=zFlat(main.then),at=(l,i)=>l.findIndex(x=>Z_CHECK[i].re.test(x));
+    const c=at(T,1),g=at(T,2),d=at(T,4);
+    orderOk=c>=0&&g>c&&d>g&&at(zFlat(main.els),9)>=0;
+    const z=at(T,3);zebraOk=(z>=0&&z<d)||at(zFlat(root.slice(0,mi)),3)>=0;
+  }
+  return {res,ifOk,orderOk,zebraOk,excBad,newSyn:has(/SET_TABLE_FOR_FIRST_DISPLAY ?\(/)};
 }
 let zHint=false,zDone=false;
 function zShow(g){
@@ -2955,9 +3033,11 @@ $('e13-hint').onclick=()=>{zHint=!zHint;$('e13-hint').textContent=zHint?'힌트 
 let zLast=null;
 $('e13-check').onclick=()=>{if(zDone)return;const g=zGrade();zLast=g;zShow(g);const bad=g.res.filter(x=>!x).length;const fb=$('e13-fb');
   if(g.newSyn){fb.className='fb no';fb.textContent='이 랩에서는 메서드를 CALL METHOD 형식으로 호출합니다. CALL METHOD go_alv_grid->set_table_for_first_display EXPORTING … CHANGING … 형식으로 써 보세요.';return;}
+  if(g.excBad){fb.className='fb no';fb.textContent='EXCEPTIONS는 EXPORTING · CHANGING 뒤에 EXCEPTIONS OTHERS = 1 형식으로 쓰고, 마침표는 그 문장의 맨 끝에 한 번만 찍습니다.';return;}
   if(bad){fb.className='fb no';fb.textContent=`${Z_CHECK.length}개 중 ${bad}개가 아직 없거나 다릅니다. 빨간 표시가 있는 줄의 설명을 보고 고쳐 보세요.`;return;}
-  if(!g.orderOk){fb.className='fb no';fb.textContent='필요한 문장은 모두 있지만 순서가 다릅니다. IF → Container → ALV Grid → set_table_for_first_display → ELSE → refresh_table_display → ENDIF 순서인지 확인해 보세요.';return;}
-  if(!g.zebraOk){fb.className='fb no';fb.textContent="gs_layout-zebra = 'X'.는 IF 안에서, set_table_for_first_display보다 먼저 써야 처음 표시할 때 적용됩니다.";return;}
+  if(!g.ifOk){fb.className='fb no';fb.textContent='IF와 ENDIF의 수가 맞지 않습니다. IF마다 ENDIF.로 닫았는지 확인해 보세요.';return;}
+  if(!g.orderOk){fb.className='fb no';fb.textContent='필요한 문장은 모두 있지만 순서나 위치가 다릅니다. IF → Container → ALV Grid → set_table_for_first_display → ELSE → refresh_table_display → ENDIF 순서인지 확인해 보세요.';return;}
+  if(!g.zebraOk){fb.className='fb no';fb.textContent="gs_layout-zebra에 값을 넣는 문장은 set_table_for_first_display보다 먼저 실행되어야 처음 표시할 때 적용됩니다.";return;}
   zDone=true;$('e13-ta').readOnly=true;fb.className='fb ok';fb.textContent='정답입니다! 처음에는 Container와 ALV Grid를 만들고 Layout을 지정해서 표시하고, 다음부터는 refresh_table_display로 새로 고칩니다.';showKey(13);};
 $('e13-ta').addEventListener('paste',e=>{e.preventDefault();toast('붙여넣기는 막혀 있습니다. 직접 입력해 주세요.');});
 $('e13-ta').addEventListener('drop',e=>e.preventDefault());
@@ -3020,7 +3100,10 @@ const TIPS={
  clearsort:['CLEAR gs_sort는 왜 쓰나요?','<p>gs_sort를 다시 쓰기 전에 CLEAR하지 않으면 앞 조건의 값이 그대로 남습니다.</p><p>예: 1번 조건에서 넣은 up = \'X\'가 남은 채로 2번 조건에 down = \'X\'를 넣으면, up과 down이 모두 \'X\'인 조건이 APPEND됩니다.</p>'],
  merge:['같은 값이 한 번만 보이는 이유','<p>ALV Grid는 정렬한 컬럼에서 위아래로 같은 값이 이어지면 셀 하나로 합쳐서 보여 줍니다(merge).</p><p>합치지 않고 줄마다 값을 보이게 하려면 <code>gs_layout-no_merging = \'X\'.</code>를 넣습니다.</p>'],
  sortuser:['사용자가 다시 정렬할 수 있나요?','<p>네. it_sort는 ALV Grid가 처음 나타날 때의 순서만 정합니다. 사용자는 툴바의 정렬 버튼으로 언제든 다시 정렬할 수 있습니다.</p>'],
- corr:['INTO CORRESPONDING FIELDS OF TABLE','<p>gt_flight의 구조에 light · color가 추가되어 SFLIGHT와 달라졌습니다. 그래서 이름이 같은 필드끼리 값이 들어가도록 INTO CORRESPONDING FIELDS OF TABLE을 씁니다.</p><p>light · color는 비어 있는 상태로 남고, 바로 다음 LOOP에서 값을 넣습니다.</p>'],
+ refdisp:['REFRESH에서 SELECT만 다시 실행하면?',()=>{const rows=DATA.filter(r=>['0401','0002','0941'].includes(r.connid));
+  const tb=on=>`<table class="t"><thead><tr><th>CARRID</th><th>CONNID</th><th>LIGHT</th><th>COLOR</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.carrid}</td><td>${r.connid}</td><td>${on?lightOf(r):''}</td><td>${on&&r.price>=800?'C710':''}</td></tr>`).join('')}</tbody></table>`;
+  return `<p>SELECT를 다시 실행하면 gt_flight의 모든 줄이 새로 읽은 데이터로 바뀝니다. DB Table SFLIGHT에는 LIGHT · COLOR 필드가 없어서, 두 필드는 다시 빈 값이 됩니다.</p><div class="popcmp"><div><b>select_data만 실행</b>${tb(0)}<small>빨강 · 노랑 · 초록 신호등과 줄 색이 나오지 않습니다.</small></div><div><b>select_data → make_display_data</b>${tb(1)}<small>새로 읽은 데이터에 맞게 신호등과 줄 색이 다시 나옵니다.</small></div></div>`;},'wide'],
+ corr:['INTO CORRESPONDING FIELDS OF TABLE','<p>gt_flight의 구조에 light · color가 추가되어 SFLIGHT와 달라졌습니다. 그래서 이름이 같은 필드끼리 값이 들어가도록 INTO CORRESPONDING FIELDS OF TABLE을 씁니다.</p><p>light · color는 비어 있는 상태로 남고, 바로 다음에 실행하는 make_display_data의 LOOP에서 값을 넣습니다.</p>'],
  incl:['INCLUDE STRUCTURE','<p><code>INCLUDE STRUCTURE sflight.</code>는 SFLIGHT의 모든 필드를 이 TYPES 안에 그대로 포함시킵니다. 그 뒤에 필요한 필드를 더 추가합니다.</p><p>INCLUDE STRUCTURE는 따로 끝나는 문장이라서, 앞의 <code>TYPES BEGIN OF ts_flight.</code>와 뒤의 <code>TYPES: light ...</code>가 각각 마침표로 나뉩니다.</p>'],
  led:['신호등 대신 LED로 표시하기','<p><code>gs_layout-excp_led = \'X\'.</code>를 넣으면 신호등 모양 대신 LED 하나로 표시됩니다. LIGHT 값의 뜻(\'1\' · \'2\' · \'3\')은 같습니다.</p>'],
  cellcolor:['셀 하나만 색칠하려면?','<p>셀 하나하나에 색을 넣으려면 Layout의 ctab_fname과 색 정보 Table(LVC_T_SCOL) 타입의 필드를 씁니다. 이 랩에서는 다루지 않습니다.</p>'],
