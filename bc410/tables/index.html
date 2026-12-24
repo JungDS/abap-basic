@@ -253,6 +253,18 @@ svg.map{display:block;width:100%;min-width:640px;height:auto}
 .dt tbody tr.can td{color:#a9aeb5;text-decoration:line-through}
 .simnote{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fffbe3;border:1px solid #e2c86a;font-size:13.5px}
 
+.srcchip[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.srcchip{color:var(--c);border-color:var(--c)}
+.sdgrid{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sdf{display:inline-flex;flex-direction:column;align-items:center;min-width:96px;padding:5px 10px;border-radius:8px;border:1px solid var(--c);border-top:4px solid var(--c);background:var(--bg);font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--ink);transition:opacity .2s}
+.sdf small{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:600;font-size:11px;color:var(--c)}
+.sdf.dim{opacity:.22}
+.srctag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12.5px;font-weight:700;color:var(--c);background:var(--bg);border:1px solid var(--c)}
+.sdhow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.sdhow div{background:var(--bg);border:1px solid var(--c);border-left:5px solid var(--c);border-radius:10px;padding:8px 12px;font-size:13px}
+.sdhow b{display:block;font-family:var(--mono);color:var(--c);margin-bottom:4px}
+.sdhow .eqv{display:block;font-family:var(--mono);margin-top:4px;color:var(--muted)}
+
 /* 그 밖의 테이블 */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .mcard{background:var(--surface);border:1px dashed #9aa1ab;border-radius:12px;padding:12px 14px;font-size:14px}
@@ -293,7 +305,7 @@ svg.map{display:block;width:100%;min-width:640px;height:auto}
   .rail ol{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
   .rail .sep{grid-column:1/-1}
   .step{padding:22px 16px 26px}
-  .two,.idcard,.finder,.pair,.bksum{grid-template-columns:1fr}
+  .two,.idcard,.finder,.pair,.bksum,.sdhow{grid-template-columns:1fr!important}
   .split{grid-template-columns:1fr}
   .split .arrow{transform:rotate(90deg)}
   .stair .row{grid-template-columns:90px minmax(0,1fr)}
@@ -320,7 +332,7 @@ svg.map{display:block;width:100%;min-width:640px;height:auto}
       <p>Flight Data Model · 항공 예제 테이블 한눈에 보기</p>
     </div>
   </div>
-  <span class="badge">핵심 5개 · 그 밖의 7개</span>
+  <span class="badge">핵심 5개 · 화면용 1개 · 그 밖의 7개</span>
 </header>
 
 <div class="shell">
@@ -356,6 +368,8 @@ const TIPS = {
   fltime: ["FLTIME이 6:01처럼 보이는 이유", "<p><code>FLTIME</code>은 Data Type이 INT4(정수)이고 <b>분 단위</b>로 저장됩니다. 예: 6시간 1분 = <code>361</code>.</p><p>SE16 같은 화면에서는 Domain에 붙어 있는 Conversion Routine이 361을 <code>6:01</code>로 바꿔서 보여 줍니다. 프로그램에서 읽으면 361이 들어 있습니다.</p>"],
   period: ["PERIOD", "<p>도착이 출발한 날보다 며칠 뒤인지를 나타냅니다. <code>0</code> = 같은 날 도착, <code>1</code> = 다음 날 도착.</p><p>예: QF 0005는 SINGAPORE에서 22:50에 출발해 다음 날 05:35에 도착하므로 PERIOD가 1입니다.</p>"],
   curr: ["CURR 필드와 통화 필드", "<p>CURR 필드는 혼자서는 어느 나라 돈인지 모릅니다. 그래서 테이블을 만들 때 CURR 필드마다 <b>짝이 되는 CUKY 필드</b>(Reference Field)를 지정합니다.</p><p>SFLIGHT는 <code>PRICE</code> ↔ <code>CURRENCY</code>, <code>PAYMENTSUM</code> ↔ <code>CURRENCY</code>가 짝입니다.</p><p>금액을 보여 줄 때는 반드시 짝인 통화를 같이 보여 줘야 뜻이 맞습니다.</p>"],
+  struct: ["Structure와 DB Table", "<p><b>DB Table</b>(SPFLI 등)은 데이터가 실제로 저장되는 곳입니다. <b>Structure</b>는 필드의 모양(이름 · Data Type)만 정해 둔 틀이고 데이터는 저장되지 않습니다.</p><p>그래서 Structure는 SELECT로 읽을 수 없고, 변수나 화면 필드의 모양을 정할 때 씁니다.</p>"],
+  dictref: ["Dictionary에서 가져온 화면 필드", "<p>Screen Painter에서 화면 필드를 만들 때 Dictionary의 Structure를 지정해 필드를 가져올 수 있습니다. 이렇게 만든 화면 필드는 Data Element에 정해진 Data Type · 길이 · 라벨을 그대로 씁니다.</p><p>그래서 화면에서 필드 라벨을 따로 적지 않아도 <code>CARRID</code>는 Data Element <code>S_CARR_ID</code>의 라벨로 보입니다.</p>"],
   jpy: ["JPY 금액이 큰 이유", "<p>CURR 필드는 DB에 소수 2자리로 저장되고, 화면에는 <b>통화의 소수 자리 수</b>에 맞춰 보여 줍니다.</p><p>JPY는 소수 자리가 없는 통화라서, DB의 <code>1061.36</code>이 화면에는 <code>106136</code>으로 보입니다. 아래 표의 JL 항공편 PRICE가 다른 항공사보다 훨씬 커 보이는 이유입니다.</p><p>KRW도 소수 자리가 없는 통화라서 같은 일이 생깁니다. 금액을 다룰 때는 통화를 꼭 같이 확인합니다.</p>"],
   seats: ["좌석 필드 세 쌍", "<table><tr><td>SEATSMAX · SEATSOCC</td><td>Economy 최대 · 예약된 좌석</td></tr><tr><td>SEATSMAX_B · SEATSOCC_B</td><td>Business 최대 · 예약된 좌석</td></tr><tr><td>SEATSMAX_F · SEATSOCC_F</td><td>First 최대 · 예약된 좌석</td></tr></table><p>뒤에 아무것도 없으면 Economy, <code>_B</code>는 Business, <code>_F</code>는 First입니다. 남은 좌석 = MAX − OCC.</p>"],
   quan: ["QUAN 필드와 단위 필드", "<p>QUAN 필드도 CURR처럼 혼자서는 단위를 모릅니다. 짝이 되는 UNIT 필드(Reference Field)가 있습니다.</p><p>SBOOK: <code>LUGGWEIGHT</code> ↔ <code>WUNIT</code> (짐 무게와 KG 같은 단위)<br>SPFLI: <code>DISTANCE</code> ↔ <code>DISTID</code> (거리와 KM·MI)</p>"],
@@ -500,8 +514,9 @@ const STEPS = [
   {id: "t3", rail: "SFLIGHT", sub: "날짜별 항공편"},
   {id: "t4", rail: "SBOOK", sub: "항공편 예약"},
   {id: "t5", rail: "SAPLANE", sub: "비행기 기종"},
+  {id: "ts", rail: "SDYN_CONN", sub: "화면용 Structure", sep: "화면용 Structure"},
   {id: "t6", rail: "그 밖의 테이블", sub: "고객·여행사·공항 등", sep: "그 밖의 테이블"},
-  {id: "t7", rail: "확인 문제 · 정리", sub: "8문제", sep: "마무리"}
+  {id: "t7", rail: "확인 문제 · 정리", sub: "9문제", sep: "마무리"}
 ];
 
 const R = {};
@@ -801,6 +816,81 @@ R.t5 = () => {
   </ul></div>`;
 };
 
+// [필드, 출처]
+const SDYN = [["MANDT", "M"], ["CARRID", "SPFLI"], ["CONNID", "SPFLI"], ["COUNTRYFR", "SPFLI"], ["CITYFROM", "SPFLI"], ["AIRPFROM", "SPFLI"],
+  ["COUNTRYTO", "SPFLI"], ["CITYTO", "SPFLI"], ["AIRPTO", "SPFLI"], ["FLTIME", "SPFLI"], ["DEPTIME", "SPFLI"], ["ARRTIME", "SPFLI"],
+  ["DISTANCE", "SPFLI"], ["DISTID", "SPFLI"], ["FLTYPE", "SPFLI"], ["FLDATE", "SFLIGHT"], ["PRICE", "SFLIGHT"], ["CURRENCY", "SFLIGHT"],
+  ["PLANETYPE", "SFLIGHT"], ["SEATSMAX", "SFLIGHT"], ["SEATSOCC", "SFLIGHT"], ["PAYMENTSUM", "SFLIGHT"], ["CARRNAME", "SCARR"], ["MARK", "X"]];
+const SRC = {SPFLI: ["SPFLI", "#1b4f8a", "#e6eef7"], SFLIGHT: ["SFLIGHT", "#156e43", "#e2f3ea"], SCARR: ["SCARR", "#743a99", "#f1e8f6"], X: ["화면용", "#8a5c00", "#fdf2d4"], M: ["Client", "#555e6b", "#f0eee8"]};
+function sdynInfo(f, src) {
+  if (src === "M") return ["Client", "CLNT 3"];
+  if (src === "X") return ["줄 선택 표시 (Selection field)", "CHAR 1"];
+  const d = DEF[src].fields.find(x => x[0] === f); return [d[3], d[2]];
+}
+R.ts = () => `
+  <span class="tag">6 · 화면용 Structure</span>
+  <h2><span class="mono">SDYN_CONN</span> · 화면용 Structure</h2>
+  <p class="lead">BC410 실습 화면에서 쓰는 Structure입니다. 이름이 테이블처럼 보이지만 <b>DB Table이 아니라 Structure</b>라서 데이터가 저장되어 있지 않습니다. 앞에서 본 SPFLI · SFLIGHT · SCARR의 필드를 모아 <b>화면 한 줄에 필요한 필드</b>를 한 모양으로 만들어 둔 것입니다.</p>
+  <div class="idcard">
+    <div><b>종류</b><span class="big">Structure</span><div style="font-size:12.5px;color:var(--muted);margin-top:2px">DB Table 아님 · 데이터 없음 ${tip("struct")}</div></div>
+    <div><b>Key 필드</b><span class="big" style="font-size:15px">없음</span><div style="font-size:12.5px;color:var(--muted);margin-top:2px">Structure에는 Key가 없습니다</div></div>
+    <div><b>필드</b><span class="big" style="font-size:15px">24개 (MANDT 포함)</span></div>
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>필드가 어디서 왔나</h3>
+    <p class="guide">색이 필드의 출처입니다. 위의 단추를 누르면 그 출처의 필드만 진하게 보입니다. 각 필드는 원래 테이블과 <b>같은 Data Element</b>를 씁니다.</p>
+    <div class="dtools" id="sdF"><button class="fchip" data-s="" aria-pressed="true">전체</button>${["SPFLI", "SFLIGHT", "SCARR", "X"].map(k => `<button class="fchip srcchip" data-s="${k}" aria-pressed="false" style="--c:${SRC[k][1]}">${SRC[k][0]} ${SDYN.filter(x => x[1] === k).length}개</button>`).join("")}</div>
+    <div class="sdgrid" id="sdGrid">${SDYN.map(([f, k]) => `<span class="sdf" data-s="${k}" style="--c:${SRC[k][1]};--bg:${SRC[k][2]}">${f}<small>${SRC[k][0]}</small></span>`).join("")}</div>
+    <div class="watch" style="margin-top:14px"><h3>원래 테이블과 다른 점</h3><ul>
+      <li>SPFLI의 필드 중 <code>PERIOD</code>는 들어 있지 않습니다.</li>
+      <li>SFLIGHT의 좌석 필드는 Economy(<code>SEATSMAX</code> · <code>SEATSOCC</code>)만 있고, Business(<code>_B</code>) · First(<code>_F</code>)는 없습니다.</li>
+      <li><code>CARRNAME</code>(항공사 이름)은 SPFLI · SFLIGHT에는 없어서 SCARR에서 가져온 필드입니다.</li>
+      <li><code>MARK</code>는 어느 테이블에도 없는 화면용 필드입니다. 화면에서 줄을 선택했는지 표시합니다.</li>
+    </ul></div>
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>실제 데이터로 한 줄 채워 보기 ${tip("src")}</h3>
+    <p class="guide">항공편을 고르면 SDYN_CONN 모양의 한 줄에 들어갈 값을 세 테이블에서 찾아 채웁니다. 값 옆의 색이 그 값을 읽어 온 테이블입니다. 어떤 Key 필드로 찾았는지는 표 아래에 나옵니다.</p>
+    <div class="finder" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <label>노선 (CARRID · CONNID)<select id="sdC"></select></label>
+      <label>FLDATE<select id="sdD"></select></label>
+    </div>
+    <div class="ftwrap" style="margin-top:12px"><table class="ft" id="sdTbl"><thead><tr><th>필드</th><th>뜻</th><th>Data Type</th><th>값</th><th>읽어 온 곳</th></tr></thead><tbody></tbody></table></div>
+    <div class="sdhow" id="sdHow"></div>
+  </div>
+  <div class="watch"><h3>알아 둘 점</h3><ul>
+    <li>SDYN_CONN은 Structure라서 <code>SELECT … FROM sdyn_conn</code>처럼 데이터를 읽을 수 없습니다. 데이터는 SPFLI · SFLIGHT · SCARR에서 읽습니다.</li>
+    <li>화면 필드를 Dictionary의 Structure에서 가져오면, 필드의 Data Type과 라벨(Field Label)을 Data Element에서 그대로 가져옵니다 ${tip("dictref")}</li>
+    <li>SE11에서 열어 보면 Structure라고 표시되고, 각 필드의 Data Element가 SPFLI · SFLIGHT · SCARR와 같습니다(예: <code>CARRID</code> → <code>S_CARR_ID</code>).</li>
+  </ul></div>
+`;
+const INIT_TS = () => {
+  $("#sdF").addEventListener("click", e => {
+    const b = e.target.closest(".fchip"); if (!b) return;
+    $$(".fchip", $("#sdF")).forEach(x => x.setAttribute("aria-pressed", x === b));
+    $$("#sdGrid .sdf").forEach(x => x.classList.toggle("dim", !!b.dataset.s && x.dataset.s !== b.dataset.s));
+  });
+  const conns = [...new Set(DB.SFLIGHT.map(r => r[0] + " " + r[1]))];
+  const sC = $("#sdC"), sD = $("#sdD");
+  sC.innerHTML = conns.map(c => `<option${c === "LH 0400" ? " selected" : ""}>${c}</option>`).join("");
+  const fillD = () => { const [c, n] = sC.value.split(" "); sD.innerHTML = DB.SFLIGHT.filter(r => r[0] === c && r[1] === n).map(r => `<option value="${r[2]}">${fmtDate(r[2])}</option>`).join(""); };
+  const draw = () => {
+    const [c, n] = sC.value.split(" ");
+    const sp = DB.SPFLI.find(r => r[0] === c && r[1] === n), fl = DB.SFLIGHT.find(r => r[0] === c && r[1] === n && r[2] === sD.value), ca = DB.SCARR.find(r => r[0] === c);
+    const V = {MANDT: "100", CARRID: sp[0], CONNID: sp[1], COUNTRYFR: sp[2], CITYFROM: sp[3], AIRPFROM: sp[4], COUNTRYTO: sp[5], CITYTO: sp[6], AIRPTO: sp[7],
+      FLTIME: sp[8], DEPTIME: sp[9], ARRTIME: sp[10], DISTANCE: sp[11], DISTID: sp[12], FLTYPE: sp[13] || "(빈칸)",
+      FLDATE: fl[2], PRICE: fl[3], CURRENCY: fl[4], PLANETYPE: fl[5], SEATSMAX: fl[6], SEATSOCC: fl[7], PAYMENTSUM: fl[8], CARRNAME: ca[1], MARK: "(빈칸)"};
+    $("#sdTbl tbody").innerHTML = SDYN.map(([f, k]) => { const [d, t] = sdynInfo(f, k);
+      return `<tr><td class="f">${f}</td><td>${esc(d)}</td><td class="t">${t}</td><td class="ex">${esc(V[f])}</td><td><span class="srctag" style="--c:${SRC[k][1]};--bg:${SRC[k][2]}">${k === "M" ? "로그인한 Client" : k === "X" ? "화면에서 줄을 고르면 값이 들어감" : SRC[k][0]}</span></td></tr>`; }).join("");
+    $("#sdHow").innerHTML = `<div style="--c:${SRC.SPFLI[1]};--bg:${SRC.SPFLI[2]}"><b>SPFLI</b>${keyChips(["CARRID", "CONNID"])}<span class="eqv">= ${c} · ${n}</span></div>
+      <div style="--c:${SRC.SFLIGHT[1]};--bg:${SRC.SFLIGHT[2]}"><b>SFLIGHT</b>${keyChips(["CARRID", "CONNID", "FLDATE"])}<span class="eqv">= ${c} · ${n} · ${sD.value}</span></div>
+      <div style="--c:${SRC.SCARR[1]};--bg:${SRC.SCARR[2]}"><b>SCARR</b>${keyChips(["CARRID"])}<span class="eqv">= ${c}</span></div>`;
+  };
+  sC.onchange = () => { fillD(); draw(); };
+  sD.onchange = draw;
+  fillD(); draw();
+};
+
 const MDEF = [
   {g: "예약한 사람 · 회사", items: [
     ["SCUSTOM", "고객", "고객 한 명", "ID", "SBOOK의 CUSTOMID", "SBOOK에서 고객 이름·주소가 필요할 때",
@@ -824,7 +914,7 @@ const MDEF = [
   ]}
 ];
 R.t6 = () => `
-  <span class="tag minor">6 · 그 밖의 테이블</span>
+  <span class="tag minor">7 · 그 밖의 테이블</span>
   <h2>그 밖의 테이블</h2>
   <p class="lead">핵심 테이블의 필드가 가리키는 테이블들입니다. 실습에서 자주 나오지는 않지만 <b>이름·주소처럼 핵심 테이블에 없는 정보</b>가 필요할 때 읽습니다. 지금은 "이런 테이블이 있고, 어느 필드로 연결된다" 정도만 알아 두면 충분합니다.</p>
   <div class="ftwrap" style="margin-top:6px"><table class="ft"><thead><tr><th>핵심 테이블의 필드</th><th>가리키는 테이블</th><th>얻을 수 있는 정보</th></tr></thead><tbody>
@@ -851,10 +941,11 @@ const QUIZ = [
   ["SFLIGHT의 PRICE를 화면에 보여 줄 때 함께 보여 줘야 뜻이 정확해지는 필드는 무엇일까요?", ["SEATSMAX", "CURRENCY", "PLANETYPE", "PAYMENTSUM"], 1, "PRICE는 CURR 필드라서 통화 필드 CURRENCY와 짝입니다. 같은 666.00이라도 EUR인지 JPY인지에 따라 뜻이 완전히 달라집니다."],
   ["A380-800 기종의 최대 연료 탱크 용량(TANKCAP)은 어느 테이블에 있을까요?", ["SFLIGHT", "SPFLI", "SAPLANE", "SCARR"], 2, "기종 정보(좌석 수 · 연료 · 크기 · 속도)는 SAPLANE에 있습니다. SFLIGHT의 PLANETYPE으로 연결됩니다."],
   ["SBOOK에서 LH 0400 · 2026.05.31의 CLASS = 'Y' 예약을 세었더니 325줄인데, SFLIGHT의 SEATSOCC는 315입니다. 10줄이 차이 나는 이유는 무엇일까요?", ["데이터가 잘못 들어갔다", "취소된 예약(CANCELLED = 'X') 10건도 세었다", "Business 좌석이 섞였다", "SEATSOCC는 어제 값이다"], 1, "취소된 예약도 SBOOK에 남아 있습니다. CANCELLED가 비어 있는 줄만 세면 315로 SEATSOCC와 같습니다."],
+  ["SDYN_CONN에 들어 있는 데이터를 SELECT로 읽을 수 있을까요?", ["읽을 수 있다", "읽을 수 없다. Structure라서 저장된 데이터가 없다", "MANDT를 WHERE에 쓰면 읽을 수 있다", "SE16에서만 볼 수 있다"], 1, "SDYN_CONN은 DB Table이 아니라 Structure라서 데이터가 저장되어 있지 않습니다. 데이터는 SPFLI · SFLIGHT · SCARR에서 읽습니다."],
   ["SPFLI를 읽었더니 AA 0017의 FLTIME 값이 361이었습니다. 이 값은 무엇일까요?", ["3시간 61분", "361분 (6시간 1분)", "361초", "오후 3시 61분 출발"], 1, "FLTIME은 분 단위 정수입니다. SE16에서는 6:01로 보이지만 실제 값은 361입니다."]
 ];
 R.t7 = () => `
-  <span class="tag">7 · 마무리</span>
+  <span class="tag">8 · 마무리</span>
   <h2>확인 문제 · 정리</h2>
   <p class="lead">답을 하나 고르면 바로 맞았는지와 이유가 나옵니다. 틀리면 다시 고를 수 있습니다.</p>
   <div class="quiz" id="quiz">
@@ -876,6 +967,7 @@ R.t7 = () => `
 
 /* ---------- 단계별 동작 ---------- */
 const INIT = {};
+INIT.ts = INIT_TS;
 INIT.t0 = () => {
   $$(".map .tb").forEach(g => {
     g.addEventListener("click", () => mapPick(g.dataset.t));
@@ -1038,7 +1130,7 @@ INIT.t7 = () => {
 /* ---------- 화면 전환 ---------- */
 let curStep = 0;
 function railHtml() {
-  return STEPS.map((s, i) => `${s.sep ? `<li class="sep">${s.sep}</li>` : ""}<li><button data-s="${i}" aria-current="${i === curStep}"><span class="n">${i}</span><span><span class="${/^[A-Z]+$/.test(s.rail) ? "tn" : ""}">${s.rail}</span><small>${s.sub}</small></span></button></li>`).join("");
+  return STEPS.map((s, i) => `${s.sep ? `<li class="sep">${s.sep}</li>` : ""}<li><button data-s="${i}" aria-current="${i === curStep}"><span class="n">${i}</span><span><span class="${/^[A-Z_]+$/.test(s.rail) ? "tn" : ""}">${s.rail}</span><small>${s.sub}</small></span></button></li>`).join("");
 }
 function show(i, focusMinor) {
   curStep = Math.max(0, Math.min(STEPS.length - 1, i));
@@ -1052,7 +1144,7 @@ function show(i, focusMinor) {
   if (focusMinor) { const m = $("#m-" + focusMinor); if (m) { m.scrollIntoView({block: "center"}); m.style.boxShadow = "0 0 0 4px #ffe27a"; setTimeout(() => m.style.boxShadow = "", 1600); return; } }
   window.scrollTo(0, 0);
 }
-function goTable(n) { if (STEPOF[n]) show(+STEPOF[n].slice(1)); else show(6, n); }
+function goTable(n) { if (STEPOF[n]) show(+STEPOF[n].slice(1)); else show(STEPS.findIndex(s => s.id === "t6"), n); }
 $("#rail").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) show(+b.dataset.s); });
 window.addEventListener("hashchange", () => { const i = STEPS.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== curStep) show(i); });
 
