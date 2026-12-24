@@ -113,6 +113,11 @@ button{cursor:pointer}
 .pop{position:absolute;z-index:60;width:min(420px,calc(100vw - 24px));padding:14px 16px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(22,26,32,.18);font-size:14px;line-height:1.7}
 .pop h5{margin:0 0 6px;font-size:14.5px;color:var(--accent);padding-right:30px}
 .pop p{margin:4px 0}.pop ol,.pop ul{margin:4px 0;padding-left:20px}
+.pop.wide{width:min(600px,calc(100vw - 24px))}
+.pop pre.code{margin:8px 0;padding:10px 12px;font-size:12.5px;line-height:1.6;overflow-x:auto}
+.pop table.mini{margin:8px 0;font-size:13px}
+.popflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:12.5px}
+.popflow span{padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
 .pop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--subtle);color:var(--muted);font-size:15px}
 .htabs{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .htabs .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
@@ -498,6 +503,8 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 .alv td.selb button:hover{background:#d5e2f1}
 .alv td.selb button[aria-pressed=true]{background:var(--accent)}
 .alv tr.picked td{background:var(--sapsel)!important}
+.alv td[data-cell]{cursor:cell;user-select:none;-webkit-user-select:none}
+.alv td.csel{background:var(--sapsel)!important}
 .alv td.mg{vertical-align:top;background:#fbfcfe}
 .alv th .sorti sup{font-size:9px;margin-left:1px}
 .sortbuild,.colorbuild{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -625,7 +632,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
             <div class="body" id="prevAlv"></div>
           </div>
           <p class="cap"><b>장면 2</b>Screen 0100이 나타나고, 그 안의 ALV Grid가 LH의 비행 데이터를 보여 줍니다. 이 화면이 이 랩의 목표입니다.</p>
-          <div class="anno"><span>새로 고침(REFRESH) 버튼은 8단계, 제목 · 줄무늬 · 줄 선택 · 처음 정렬은 9~12단계(Design)에서 배웁니다</span></div>
+          <div class="anno"><span>새로 고침(REFRESH) 버튼은 8단계, 제목 · 줄무늬 · 셀 선택 · 처음 정렬은 9~12단계(Design)에서 배웁니다</span></div>
         </div>
         <div class="slide">
           <div class="sapwin">
@@ -1093,7 +1100,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div style="--c:#743a99"><code>container_name = 'CCON'</code><b>어느 Custom Control 영역에</b><span>3단계 Layout에서 붙인 이름과 같은 글자</span></div>
         <div style="--c:var(--accent)"><code>i_parent = go_container</code><b>어느 Container 안에</b><span>바로 위에서 만든 Container 객체</span></div>
       </div>
-      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="refto">TYPE REF TO는 무엇인가요?</button><button type="button" class="tipchip" data-tip="pattern">Pattern 버튼으로 넣기</button><button type="button" class="tipchip" data-tip="exporting">EXPORTING은 무슨 뜻인가요?</button></div>
+      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="refto">TYPE REF TO는 무엇인가요?</button><button type="button" class="tipchip" data-tip="pattern">Pattern 버튼으로 넣기</button><button type="button" class="tipchip" data-tip="exporting">EXPORTING은 무슨 뜻인가요?</button><button type="button" class="tipchip" data-tip="errobj">객체를 만들지 못하면 어떻게 하나요?</button></div>
     </div>
 
     <div class="panel">
@@ -1152,7 +1159,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div style="--c:#743a99"><code>i_structure_name = 'SFLIGHT'</code><b>컬럼 정보는 어디서</b><span>컬럼 제목 · 길이 · 형식을 Dictionary의 SFLIGHT에서</span></div>
         <div style="--c:#b5541f"><code>it_outtab = gt_flight</code><b>어떤 데이터를</b><span>gt_flight에 들어있는 모든 줄</span></div>
       </div>
-      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="arrow">-> 기호는 무엇인가요?</button><button type="button" class="tipchip" data-tip="changing">it_outtab은 왜 CHANGING인가요?</button><button type="button" class="tipchip" data-tip="heading">컬럼 제목은 어디서 오나요?</button></div>
+      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="arrow">-> 기호는 무엇인가요?</button><button type="button" class="tipchip" data-tip="changing">it_outtab은 왜 CHANGING인가요?</button><button type="button" class="tipchip" data-tip="heading">컬럼 제목은 어디서 오나요?</button><button type="button" class="tipchip" data-tip="errdisp">출력에 실패하면 어떻게 하나요?</button></div>
     </div>
 
     <div class="panel">
@@ -1273,7 +1280,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div style="--c:var(--accent)"><code>zebra = 'X'</code><b>줄무늬</b><span>줄마다 배경색을 번갈아 표시</span></div>
         <div style="--c:#743a99"><code>cwidth_opt = 'X'</code><b>컬럼 폭 자동 맞춤</b><span>컬럼 제목과 데이터 길이에 맞게 폭을 맞춤</span></div>
         <div style="--c:#b5541f"><code>grid_title</code><b>제목</b><span>툴바 아래, 컬럼 제목 위에 표시되는 제목 (최대 70글자)</span></div>
-        <div style="--c:var(--good)"><code>sel_mode = 'A'</code><b>선택 방식</b><span>줄 왼쪽의 Row Mark(선택 버튼)로 여러 줄을 선택</span></div>
+        <div style="--c:var(--good)"><code>sel_mode = 'D'</code><b>선택 방식</b><span>셀 단위로 자유롭게 선택. 줄 왼쪽의 Row Mark(선택 버튼)로 줄 전체도 선택</span></div>
       </div>
       <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="flagx">'X'는 무슨 뜻인가요?</button><button type="button" class="tipchip" data-tip="selmode">sel_mode 값 네 가지</button><button type="button" class="tipchip" data-tip="layomore">LVC_S_LAYO에는 또 무엇이 있나요?</button></div>
     </div>
@@ -1291,6 +1298,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <pre class="code" id="l-code"></pre>
       </div>
       <div class="sapwin" style="margin-top:12px"><div class="bar">비행 현황 · Screen 0100</div><div class="body" id="l-alv"></div></div>
+      <p class="guide" id="l-selnote" style="margin-top:10px"><b>셀을 선택해 보세요.</b> 셀을 누르거나, 마우스로 끌어서 여러 셀을 선택할 수 있습니다. 줄 왼쪽의 Row Mark를 누르면 그 줄 전체가 선택됩니다. <b id="l-selcnt"></b></p>
       <p class="next-note" id="l-note"></p>
       <p class="next-note" id="l-tried"></p>
     </div>
@@ -1614,7 +1622,7 @@ try{const v=localStorage.getItem('abap-no');if(/^\d{2}$/.test(v||''))NO=v;}catch
 const nm=s=>s.replace(/##/g,NO);
 
 /* ---------- 코드 색칠 ---------- */
-const KW=new Set('DATA TYPE TABLE OF REF TO TABLES START-OF-SELECTION SELECT-OPTIONS FOR SELECT FROM INTO WHERE IN CALL SCREEN CREATE OBJECT EXPORTING CHANGING METHOD MODULE OUTPUT INPUT ENDMODULE IF IS INITIAL ENDIF REPORT SET PF-STATUS TITLEBAR CASE WHEN ENDCASE LEAVE PROGRAM CLEAR PROCESS BEFORE AFTER OR ELSE'.split(' '));
+const KW=new Set('DATA TYPE TABLE OF REF TO TABLES START-OF-SELECTION SELECT-OPTIONS FOR SELECT FROM INTO WHERE IN CALL SCREEN CREATE OBJECT EXPORTING CHANGING METHOD MODULE OUTPUT INPUT ENDMODULE IF IS INITIAL ENDIF REPORT SET PF-STATUS TITLEBAR CASE WHEN ENDCASE LEAVE PROGRAM CLEAR PROCESS BEFORE AFTER OR ELSE EXCEPTIONS MESSAGE'.split(' '));
 function hl(src){
   return nm(src).split('\n').map(line=>{
     let out='',i=0;
@@ -2455,7 +2463,7 @@ function alvX(rows,o={}){
     return `<tr class="${on?'picked':''}">`+(o.selA?`<td class="selb"><button type="button" data-row="${i}" aria-pressed="${on}" aria-label="${i+1}번째 줄 선택"></button></td>`:'')+
       (o.light?`<td class="lt"><span class="lamp ${{1:'r',2:'y',3:'g'}[o.light(r)]||''}"></span></td>`:'')+
       cols.map(c=>{const sp=span[i+'|'+c.k];if(sp===0)return '';
-        const cl=[c.num?'r':'',sp>1?'mg':''].filter(Boolean).join(' ');return `<td${cl?` class="${cl}"`:''}${sp>1?` rowspan="${sp}"`:''}${cc&&!on?` style="${cc}"`:''}>${esc(fmt(c,r[c.k]))}</td>`;}).join('')+'</tr>';}).join('');
+        const id=i+'|'+c.k;const cl=[c.num?'r':'',sp>1?'mg':'',o.cells&&o.cells.has(id)?'csel':''].filter(Boolean).join(' ');return `<td${o.cells?` data-cell="${id}"`:''}${cl?` class="${cl}"`:''}${sp>1?` rowspan="${sp}"`:''}${cc&&!on?` style="${cc}"`:''}>${esc(fmt(c,r[c.k]))}</td>`;}).join('')+'</tr>';}).join('');
   return `<div class="alv${o.zebra?' zebra':''} ${o.cwidth?'opt':'fixw'}"><div class="tbar" aria-hidden="true">${o.tbar||TB_ICONS}</div>${o.title?`<div class="gtitle">${esc(o.title)}</div>`:''}<div class="gwrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 const MOD_HEAD=`MODULE init_alv_0100 OUTPUT.
@@ -2484,7 +2492,7 @@ ${MOD_HEAD}
 +    gs_layout-zebra      = 'X'.
 +    gs_layout-cwidth_opt = 'X'.
 +    gs_layout-grid_title = '비행 현황'.
-+    gs_layout-sel_mode   = 'A'.
++    gs_layout-sel_mode   = 'D'.
 
     CALL METHOD go_alv_grid->set_table_for_first_display
       EXPORTING i_structure_name = 'SFLIGHT'
@@ -2495,9 +2503,9 @@ const L9_OPTS=[
  {k:'zebra',t:"gs_layout-zebra      = 'X'.",n:'줄무늬'},
  {k:'cwidth',t:"gs_layout-cwidth_opt = 'X'.",n:'컬럼 폭 자동 맞춤'},
  {k:'title',t:"gs_layout-grid_title = '비행 현황'.",n:'제목'},
- {k:'sel',t:"gs_layout-sel_mode   = 'A'.",n:'선택 방식 A'},
+ {k:'sel',t:"gs_layout-sel_mode   = 'D'.",n:'셀 단위 선택'},
  {k:'isl',t:'is_layout = gs_layout',n:'Layout 지정'}];
-const L9={zebra:1,cwidth:1,title:1,sel:1,isl:1};const l9Off=new Set(),l9Pick=new Set();let l9Last=null,l9Open=false;
+const L9={zebra:1,cwidth:1,title:1,sel:1,isl:1};const l9Off=new Set(),l9Pick=new Set(),l9Cells=new Set();let l9Last=null,l9Open=false;
 const lPred=predictBox($('l-opts'),$('l-pres'),['줄무늬 · 제목 등이 모두 적용됨','기본 모양 그대로 (아무것도 적용되지 않음)','문법 오류'],1,'gs_layout에 값을 넣었더라도 set_table_for_first_display에 is_layout으로 지정하지 않으면 ALV Grid는 그 값을 사용하지 않습니다. 문법 오류도 나지 않기 때문에 빠뜨리기 쉬운 줄입니다.');
 function l9Draw(){
   $('l-sw').innerHTML=L9_OPTS.map(o=>`<button type="button" role="switch" data-k="${o.k}" aria-checked="${!!L9[o.k]}" class="${l9Off.has(o.k)?'tried':''}"><span class="knob"></span><span><code>${esc(o.t)}</code><small>${o.n}</small></span></button>`).join('');
@@ -2505,15 +2513,31 @@ function l9Draw(){
   liveSrc($('l-code'),[{t:'DATA gs_layout TYPE lvc_s_layo.'},{t:''},ln('zebra',L9_OPTS[0].t),ln('cwidth',L9_OPTS[1].t),ln('title',L9_OPTS[2].t),ln('sel',L9_OPTS[3].t),{t:''},
     {t:'CALL METHOD go_alv_grid->set_table_for_first_display'},{t:"  EXPORTING i_structure_name = 'SFLIGHT'"},ln('isl','            is_layout        = gs_layout'),{t:'  CHANGING  it_outtab        = gt_flight.'}]);
   const e=L9.isl?L9:{};
-  $('l-alv').innerHTML=alvX(DATA,{zebra:e.zebra,cwidth:e.cwidth,title:e.title?'비행 현황':'',selA:e.sel,picked:e.sel?l9Pick:null});
+  $('l-alv').innerHTML=alvX(DATA,{zebra:e.zebra,cwidth:e.cwidth,title:e.title?'비행 현황':'',selA:e.sel,picked:e.sel?l9Pick:null,cells:e.sel?l9Cells:null});
   const on=L9_OPTS.slice(0,4).filter(o=>e[o.k]).map(o=>o.n);
-  $('l-note').textContent=!L9.isl?'is_layout 줄이 빠져서 gs_layout의 값이 ALV Grid에 지정되지 않았습니다. 기본 모양으로 표시됩니다.':on.length?`적용된 옵션: ${on.join(', ')}${e.sel?' · 줄 왼쪽의 Row Mark를 눌러 여러 줄을 선택해 보세요.':''}`:'gs_layout에 값이 없어서 기본 모양으로 표시됩니다.';
+  $('l-note').textContent=!L9.isl?'is_layout 줄이 빠져서 gs_layout의 값이 ALV Grid에 지정되지 않았습니다. 기본 모양으로 표시됩니다.':on.length?`적용된 옵션: ${on.join(', ')}`:'gs_layout에 값이 없어서 기본 모양으로 표시됩니다.';
+  l9SelNote();
   $('l-tried').textContent=`꺼 본 스위치: ${l9Off.size} / 5`;
 }
 $('l-sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;L9[k]=L9[k]?0:1;if(!L9[k])l9Off.add(k);l9Last=k;
   if(k==='isl'&&!L9.isl)lPred();l9Draw();
   if(l9Off.size===5&&!l9Open){l9Open=true;openRest('s9rest','s9gate','3번 빈칸 채우기가 나타났습니다.');}};
-$('l-alv').onclick=e=>{const b=e.target.closest('[data-row]');if(!b)return;const i=+b.dataset.row;l9Pick.has(i)?l9Pick.delete(i):l9Pick.add(i);l9Draw();};
+/* sel_mode 'D' 체험: 마우스는 누르거나 끌어서(Ctrl은 추가), 손가락은 눌러서 셀을 선택 */
+function l9SelNote(){const on=L9.isl&&L9.sel;$('l-selnote').hidden=!on;if(!on)return;
+  $('l-selcnt').textContent=l9Pick.size||l9Cells.size?[l9Pick.size?`줄 ${l9Pick.size}개`:'',l9Cells.size?`셀 ${l9Cells.size}개`:''].filter(Boolean).join(' · ')+' 선택':'아직 선택 없음';}
+function l9Paint(){$('l-alv').querySelectorAll('td[data-cell]').forEach(td=>td.classList.toggle('csel',l9Cells.has(td.dataset.cell)));
+  $('l-alv').querySelectorAll('[data-row]').forEach(b=>{const on=l9Pick.has(+b.dataset.row);b.setAttribute('aria-pressed',on);b.closest('tr').classList.toggle('picked',on);});l9SelNote();}
+let l9Drag=null,l9Mouse=false;
+const l9Pos=td=>{const [i,k]=td.dataset.cell.split('|');return [+i,COLS.findIndex(c=>c.k===k)];};
+function l9Rect(a,b){const [r1,r2]=[a[0],b[0]].sort((x,y)=>x-y),[c1,c2]=[a[1],b[1]].sort((x,y)=>x-y);l9Cells.clear();l9Drag.base.forEach(x=>l9Cells.add(x));
+  for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)l9Cells.add(r+'|'+COLS[c].k);l9Paint();}
+$('l-alv').addEventListener('pointerdown',e=>{l9Mouse=e.pointerType==='mouse';const td=e.target.closest('td[data-cell]');if(!td||!l9Mouse||e.button)return;
+  const add=e.ctrlKey||e.metaKey;if(!add)l9Pick.clear();l9Drag={from:l9Pos(td),base:add?[...l9Cells]:[]};l9Rect(l9Drag.from,l9Drag.from);});
+$('l-alv').addEventListener('pointerover',e=>{const td=l9Drag&&e.target.closest('td[data-cell]');if(td)l9Rect(l9Drag.from,l9Pos(td));});
+addEventListener('pointerup',()=>{l9Drag=null;});
+$('l-alv').onclick=e=>{const b=e.target.closest('[data-row]');
+  if(b){const i=+b.dataset.row;l9Pick.has(i)?l9Pick.delete(i):l9Pick.add(i);l9Paint();return;}
+  const td=e.target.closest('td[data-cell]');if(!td||l9Mouse)return;const id=td.dataset.cell;l9Cells.has(id)?l9Cells.delete(id):l9Cells.add(id);l9Paint();};
 typeGate($('e9-qt'),$('e9-qi'),$('e9-qb'),$('e9-qf'),()=>{$('e9-qrow').hidden=true;$('e9-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 이제 빈칸을 채워 보세요.';$('e9-work').hidden=false;});
 const E9=makeFill($('e9-fill'),"DATA gs_layout TYPE [[lvc_s_layo]].\n\ngs_layout-[[zebra]]      = 'X'.\ngs_layout-[[cwidth_opt]] = 'X'.\n\nCALL METHOD go_alv_grid->set_table_for_first_display\n  EXPORTING i_structure_name = 'SFLIGHT'\n            [[is_layout]]        = gs_layout\n  CHANGING  it_outtab        = gt_flight.",$('e9-check'),$('e9-fb'),'정답입니다! LVC_S_LAYO 변수에 값을 넣고, is_layout에 그 변수를 지정합니다.',()=>showKey(9));
 ($('s9skip')||{}).onclick=()=>{$('e9-qt').forceOpen();E9.solve();};
@@ -2826,7 +2850,7 @@ MODULE init_alv_0100 OUTPUT.
 +    gs_layout-zebra      = 'X'.
 +    gs_layout-cwidth_opt = 'X'.
 +    gs_layout-grid_title = '비행 현황'.
-+    gs_layout-sel_mode   = 'A'.
++    gs_layout-sel_mode   = 'D'.
 +
 +    CLEAR gs_sort.
 +    gs_sort-spos      = 1.
@@ -2964,11 +2988,34 @@ zAll();zShow(null);
 /* =====================================================
    팝업 설명
    ===================================================== */
+const ERR_OBJ=`CREATE OBJECT go_container
+  EXPORTING  container_name = 'CCON'
+  EXCEPTIONS OTHERS         = 1.
+IF sy-subrc <> 0.
+  MESSAGE a011(zhwg##_msg).
+ENDIF.
+
+CREATE OBJECT go_alv_grid
+  EXPORTING  i_parent = go_container
+  EXCEPTIONS OTHERS   = 1.
+IF sy-subrc <> 0.
+  MESSAGE a012(zhwg##_msg).
+ENDIF.`;
+const ERR_DISP=`CALL METHOD go_alv_grid->set_table_for_first_display
+  EXPORTING  i_structure_name = 'SFLIGHT'
+  CHANGING   it_outtab        = gt_flight
+  EXCEPTIONS OTHERS           = 1.
+IF sy-subrc <> 0.
+  MESSAGE a013(zhwg##_msg).
+ENDIF.`;
+const ERR_FLOW='<div class="popflow"><span>실패</span>→<span>sy-subrc에 1</span>→<span>A 타입 메시지 창</span>→<span>확인을 누르면 프로그램 종료</span></div>';
 const TIPS={
+ errobj:['객체를 만들지 못하면 어떻게 하나요?',()=>'<p>CREATE OBJECT에 <b>EXCEPTIONS</b>를 쓰고, 바로 다음 줄에서 sy-subrc를 확인합니다. 0이 아니면 <b>A 타입</b> 메시지를 출력합니다.</p><pre class="code">'+hl(ERR_OBJ)+'</pre>'+ERR_FLOW+'<p><b>왜 A 타입인가요?</b> 사용자가 해결할 수 없고, 개발자가 프로그램을 고쳐야 하는 오류이기 때문입니다.</p><table class="mini"><thead><tr><th>타입</th><th>누가 고치나요?</th><th>예</th></tr></thead><tbody><tr><td><b>E</b></td><td>사용자가 입력을 고침</td><td>없는 항공사 코드를 입력함</td></tr><tr><td><b>A</b></td><td>개발자가 프로그램을 고침</td><td>Container 객체를 만들지 못함</td></tr></tbody></table><p>메시지는 SE91의 Message Class ZHWG##_MSG에 등록해 둡니다.<br><b>011</b> Container 객체를 생성하지 못했습니다.<br><b>012</b> ALV Grid 객체를 생성하지 못했습니다.</p><p><b>container_name의 이름이 틀리면</b> 이 메시지가 나오지 않습니다. Container 객체는 틀린 이름의 영역을 찾도록 만들어지고, ALV Grid만 화면에 나타나지 않습니다.</p>','wide'],
+ errdisp:['출력에 실패하면 어떻게 하나요?',()=>'<p>set_table_for_first_display도 <b>EXCEPTIONS</b>를 쓰고 sy-subrc를 확인합니다. 0이 아니면 <b>A 타입</b> 메시지를 출력합니다. EXCEPTIONS는 CHANGING 뒤에 쓰고, 마침표는 EXCEPTIONS 줄 끝에 한 번만 찍습니다.</p><pre class="code">'+hl(ERR_DISP)+'</pre>'+ERR_FLOW+'<p>사용자가 해결할 수 없고, 개발자가 프로그램을 고쳐야 하는 오류이기 때문에 A 타입을 씁니다.</p><p>메시지는 SE91의 Message Class ZHWG##_MSG에 등록해 둡니다.<br><b>013</b> ALV 출력 중 오류가 발생했습니다.</p>','wide'],
  refreshbtn:['새로 고침 버튼 만들기 · GUI Status S0100','<ol><li>4단계에서 만든 GUI Status를 엽니다. MODULE status_0100의 SET PF-STATUS \'S0100\'에서 S0100을 더블클릭합니다.</li><li><b>Application Toolbar</b>를 펼치고 첫 번째 자리에 기능 코드 <code>REFRESH</code>를 입력한 뒤 Enter를 누릅니다.</li><li>나타나는 창에서 Function Text(예: 새로 고침)와 Icon Name <code>ICON_REFRESH</code>를 입력합니다.</li><li>Function Key를 지정하라는 창이 나오면 비어 있는 키를 고릅니다. Application Toolbar의 버튼은 Function Key에도 지정되어야 합니다.</li><li>저장하고 활성화합니다.</li></ol><p>버튼을 누르면 기능 코드 REFRESH가 ok_code에 들어가서, PAI의 WHEN \'REFRESH\'가 실행됩니다.</p>'],
  backobj:['BACK을 누르면 객체는 어떻게 되나요?','<p>BACK(LEAVE TO SCREEN 0)을 누르면 Screen 0100이 닫히고 CALL SCREEN 0100 다음 줄로 돌아갑니다. 이때까지는 객체가 남아 있습니다.</p><p>START-OF-SELECTION에 더 실행할 문장이 없고 END-OF-SELECTION도 없으면 프로그램이 끝나고 Selection Screen이 다시 나타납니다. 이때 변수와 객체는 모두 지워집니다.</p><p>그래서 다른 조건으로 다시 실행하면 go_container가 다시 비어 있어서, 처음처럼 IF 안으로 들어가 객체를 새로 만듭니다.</p>'],
  flagx:['\'X\'는 무슨 뜻인가요?','<p>zebra, cwidth_opt 같은 필드는 길이 1의 C 타입 필드입니다. \'X\'를 넣으면 기능이 켜지고, 비어 있으면(\' \') 꺼집니다.</p><p>ABAP에서는 이런 켜기 · 끄기 표시에 \'X\'와 \' \'를 많이 씁니다.</p>'],
- selmode:['sel_mode 값 네 가지','<p>SAP 도움말의 설명입니다.</p><ul><li><b>\' \'</b> \'B\'와 같습니다(기본값).</li><li><b>\'A\'</b> 줄과 컬럼 선택. 줄 왼쪽에 Row Mark(선택 버튼)가 나타나서 여러 줄을 선택할 수 있습니다.</li><li><b>\'B\'</b> 단순 선택(List Box 방식).</li><li><b>\'C\'</b> 여러 줄 선택(List Box 방식).</li><li><b>\'D\'</b> 셀 선택. 셀 하나하나와 여러 줄 · 컬럼을 선택하고, 줄 왼쪽에 Row Mark가 있습니다.</li></ul><p>그림의 선택 모양은 실제 SAP 화면과 조금 다를 수 있습니다. 수업 시스템에서 값을 바꿔 가며 확인해 보세요.</p>'],
+ selmode:['sel_mode 값 네 가지','<p>셀 단위로 자유롭게 선택할 수 있어서 실무에서는 <b>\'D\'</b>를 많이 씁니다.</p><ul><li><b>\'D\'</b> 셀 선택. 셀 하나하나와 여러 줄 · 컬럼을 선택할 수 있고, 줄 왼쪽에 Row Mark(선택 버튼)가 있습니다.</li><li><b>\'A\'</b> 줄과 컬럼 선택. 줄 왼쪽에 Row Mark가 있어서 여러 줄을 선택할 수 있습니다.</li><li><b>\'B\'</b> 단순 선택(List Box 방식).</li><li><b>\'C\'</b> 여러 줄 선택(List Box 방식).</li><li><b>\' \'</b> 값을 넣지 않으면 \'B\'와 같습니다.</li></ul><p>그림의 선택 모양은 실제 SAP 화면과 조금 다를 수 있습니다. 수업 시스템에서 값을 바꿔 가며 확인해 보세요.</p>'],
  layomore:['LVC_S_LAYO에는 또 무엇이 있나요?','<ul><li><b>no_toolbar</b> 툴바 숨기기</li><li><b>smalltitle</b> 제목을 작은 글자로</li><li><b>no_merging</b> 정렬한 컬럼의 같은 값을 합치지 않기 (10단계)</li><li><b>excp_fname · info_fname</b> 신호등 필드 · 줄 색 필드 이름 (11단계)</li><li><b>ctab_fname</b> 셀 색 정보 필드 이름 (이 랩에서는 다루지 않습니다)</li></ul><p>SE11에서 구조 LVC_S_LAYO를 열어 보면 모든 필드와 설명을 볼 수 있습니다.</p>'],
  clearsort:['CLEAR gs_sort는 왜 쓰나요?','<p>gs_sort를 다시 쓰기 전에 CLEAR하지 않으면 앞 조건의 값이 그대로 남습니다.</p><p>예: 1번 조건에서 넣은 up = \'X\'가 남은 채로 2번 조건에 down = \'X\'를 넣으면, up과 down이 모두 \'X\'인 조건이 APPEND됩니다.</p>'],
  merge:['같은 값이 한 번만 보이는 이유','<p>ALV Grid는 정렬한 컬럼에서 위아래로 같은 값이 이어지면 셀 하나로 합쳐서 보여 줍니다(merge).</p><p>합치지 않고 줄마다 값을 보이게 하려면 <code>gs_layout-no_merging = \'X\'.</code>를 넣습니다.</p>'],
@@ -3012,8 +3059,8 @@ function openPop(btn){
   const t=TIPS[btn.dataset.tip];if(!t)return;
   if(popBtn===btn){closePop();return;}
   closePop();
-  const d=document.createElement('div');d.className='pop';d.setAttribute('role','dialog');d.setAttribute('aria-label',t[0]);
-  d.innerHTML=`<button type="button" class="x" aria-label="닫기">✕</button><h5>${t[0]}</h5>${nm(t[1])}`;
+  const d=document.createElement('div');d.className='pop'+(t[2]?' '+t[2]:'');d.setAttribute('role','dialog');d.setAttribute('aria-label',t[0]);
+  d.innerHTML=`<button type="button" class="x" aria-label="닫기">✕</button><h5>${t[0]}</h5>${nm(typeof t[1]==='function'?t[1]():t[1])}`;
   document.body.appendChild(d);
   const r=btn.getBoundingClientRect(),w=d.offsetWidth,vw=document.documentElement.clientWidth;
   let left=r.left+window.scrollX;if(left+w>window.scrollX+vw-12)left=window.scrollX+vw-12-w;if(left<window.scrollX+12)left=window.scrollX+12;
