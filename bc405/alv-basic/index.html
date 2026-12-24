@@ -433,6 +433,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 .mgr.on{opacity:1}
 .mgr.data{background:#fff repeating-linear-gradient(#dfe7f0 0 14px,#fff 14px 15px,#fff 15px 28px,#f3f6fa 28px 29px)}
 .fillcode input.blank{font:700 14px var(--mono);color:var(--kw);border:0;border-bottom:2px solid var(--accent);background:#fff8d6;padding:1px 4px;margin:0 1px;border-radius:3px 3px 0 0;text-transform:uppercase}
+.fillcode input.blank.raw{text-transform:none}
 .fillcode input.blank.bad{border-bottom-color:var(--bad);background:#fdebe6}
 .fillcode .okfill{background:var(--good-soft);border-radius:3px;padding:0 3px}
 .tiles,.answer{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:10px}
@@ -1144,7 +1145,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="typer" id="e6-qrow"><input id="e6-qi" autocomplete="off" spellcheck="false" placeholder="위 문제를 그대로 직접 입력하세요" aria-label="문제 따라 쓰기"><button class="btn pri" id="e6-qb">확인</button></div>
         <p class="fb" id="e6-qf" role="status"></p>
         <div id="e6-work" hidden>
-          <p class="ask small">빈칸 네 곳에 알맞은 말을 직접 입력하세요. 영문 대소문자는 상관없습니다.</p>
+          <p class="ask small">빈칸 네 곳에 알맞은 말을 직접 입력하세요. 작은따옴표 안의 이름은 대문자로 씁니다. 나머지는 영문 대소문자를 구분하지 않습니다.</p>
           <pre class="code fillcode" id="e6-fill"></pre>
           <div class="btns"><button class="btn pri" id="e6-check">확인</button></div>
           <p class="fb" id="e6-fb" role="status"></p>
@@ -1593,7 +1594,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="typer" id="e13-qrow"><input id="e13-qi" autocomplete="off" spellcheck="false" placeholder="위 문제를 그대로 직접 입력하세요" aria-label="문제 따라 쓰기"><button class="btn pri" id="e13-qb">확인</button></div>
         <p class="fb" id="e13-qf" role="status"></p>
         <div id="e13-work" hidden>
-          <p class="ask small">MODULE init_alv_0100 OUTPUT.과 ENDMODULE. 사이를 직접 입력하세요. 변수 이름은 go_container · go_alv_grid · gs_layout · gt_flight를 씁니다. 붙여넣기는 막혀 있습니다. 영문 대소문자와 띄어쓰기, 줄 바꿈은 상관없습니다. EXCEPTIONS와 sy-subrc 확인은 넣어도 되고 빼도 됩니다.</p>
+          <p class="ask small">MODULE init_alv_0100 OUTPUT.과 ENDMODULE. 사이를 직접 입력하세요. 변수 이름은 go_container · go_alv_grid · gs_layout · gt_flight를 씁니다. 붙여넣기는 막혀 있습니다. 작은따옴표 안은 대문자로 씁니다. 나머지는 영문 대소문자를 구분하지 않고, 띄어쓰기와 줄 바꿈도 상관없습니다. EXCEPTIONS와 sy-subrc 확인은 넣어도 되고 빼도 됩니다.</p>
           <pre class="code codehead">MODULE init_alv_0100 OUTPUT.</pre>
           <textarea class="codearea" id="e13-ta" spellcheck="false" autocomplete="off" aria-label="MODULE init_alv_0100 소스 입력" placeholder="  IF go_container IS INITIAL.&#10;    ..."></textarea>
           <pre class="code codehead">ENDMODULE.</pre>
@@ -2143,12 +2144,13 @@ function makeOrder(slots,pool,fb,items,mix,okMsg,onSolve){
       else{const k=ans.findIndex((v,i)=>v!==i);fb.className='fb no';fb.textContent=`${k+1}번째 줄부터 순서가 다릅니다. 잘못 넣은 카드를 눌러 빼고 다시 넣어 보세요.`;}}};
   draw();return {draw,solve:()=>{if(!ok)solve();}};
 }
-function makeFill(pre,tpl,btn,fb,okMsg,onSolve){
-  const ans=[];let ok=false;
-  const draw=()=>{let k=0;pre.innerHTML=hl(tpl.replace(/\[\[(.+?)\]\]/g,(m,a)=>{ans[k]=a;return `¤zq${String.fromCharCode(97+k++)}¤`;})).replace(/¤zq([a-z])¤/g,(m,c)=>{const i=c.charCodeAt(0)-97;return ok?`<span class="okfill">${esc(ans[i])}</span>`:`<input class="blank" data-i="${i}" size="${Math.max(6,ans[i].length+1)}" autocomplete="off" spellcheck="false" aria-label="빈칸 ${i+1}">`;});};
+/* upMsg를 주면 작은따옴표 안의 빈칸은 대문자만 정답 */
+function makeFill(pre,tpl,btn,fb,okMsg,onSolve,upMsg){
+  const ans=[],up=[];let ok=false;
+  const draw=()=>{let k=0;pre.innerHTML=hl(tpl.replace(/\[\[(.+?)\]\]/g,(m,a,at)=>{ans[k]=a;up[k]=!!upMsg&&tpl[at-1]==="'";return `¤zq${String.fromCharCode(97+k++)}¤`;})).replace(/¤zq([a-z])¤/g,(m,c)=>{const i=c.charCodeAt(0)-97;return ok?`<span class="okfill">${esc(ans[i])}</span>`:`<input class="blank${up[i]?' raw':''}" data-i="${i}" size="${Math.max(6,ans[i].length+1)}" autocomplete="off" spellcheck="false" aria-label="빈칸 ${i+1}">`;});};
   const solve=()=>{ok=true;draw();btn.disabled=true;fb.className='fb ok';fb.textContent=okMsg;onSolve();};
-  btn.onclick=()=>{if(ok)return;let bad=0;pre.querySelectorAll('input.blank').forEach(el=>{const g=el.value.trim().toUpperCase()===ans[+el.dataset.i].toUpperCase();el.classList.toggle('bad',!g);if(!g)bad++;});
-    if(bad){fb.className='fb no';fb.textContent=`${bad}곳이 다릅니다. 빨간 빈칸을 다시 확인해 보세요.`;return;}solve();};
+  btn.onclick=()=>{if(ok)return;let bad=0,low=0;pre.querySelectorAll('input.blank').forEach(el=>{const i=+el.dataset.i,v=el.value.trim(),same=v.toUpperCase()===ans[i].toUpperCase(),g=up[i]?v===ans[i]:same;el.classList.toggle('bad',!g);if(!g){bad++;if(same)low++;}});
+    if(bad){fb.className='fb no';fb.textContent=`${bad}곳이 다릅니다. 빨간 빈칸을 다시 확인해 보세요.${low?' '+upMsg:''}`;return;}solve();};
   draw();return {solve:()=>{if(!ok)solve();}};
 }
 function makeTiles(ansEl,poolEl,chk,clr,fb,all,answer,okMsg,onSolve){
@@ -2263,7 +2265,7 @@ function oApply(n){oN=n;$('o-cnt').textContent=`${n} / 3`;
 }
 $('o-next').onclick=()=>oApply(Math.min(3,oN+1));$('o-reset').onclick=()=>oApply(0);
 typeGate($('e6-qt'),$('e6-qi'),$('e6-qb'),$('e6-qf'),()=>{$('e6-qrow').hidden=true;$('e6-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 이제 빈칸을 채워 보세요.';$('e6-work').hidden=false;});
-const E6=makeFill($('e6-fill'),"CREATE OBJECT go_container\n  EXPORTING [[container_name]] = '[[CCON]]'.\n\nCREATE OBJECT go_alv_grid\n  EXPORTING [[i_parent]] = [[go_container]].",$('e6-check'),$('e6-fb'),'정답입니다! Container를 먼저 만들고, 그 Container를 i_parent에 지정해서 ALV Grid를 만듭니다.',()=>showKey(6));
+const E6=makeFill($('e6-fill'),"CREATE OBJECT go_container\n  EXPORTING [[container_name]] = '[[CCON]]'.\n\nCREATE OBJECT go_alv_grid\n  EXPORTING [[i_parent]] = [[go_container]].",$('e6-check'),$('e6-fb'),'정답입니다! Container를 먼저 만들고, 그 Container를 i_parent에 지정해서 ALV Grid를 만듭니다.',()=>showKey(6),'Custom Control 이름은 대문자로만 만들어지므로, 작은따옴표 안도 대문자로 씁니다.');
 ($('s6skip')||{}).onclick=()=>{$('e6-qt').forceOpen();E6.solve();};
 $('o-src').innerHTML=hl(O_SRC);oApply(0);
 
@@ -2974,17 +2976,17 @@ $('z-next').onclick=()=>{if(zN<Z_CASES.length-1&&zSolved.has(zN)){zN++;zDraw();}
 /* 직접 작성하기 채점: 문장 단위로 나눈 뒤, 오류 처리(EXCEPTIONS · sy-subrc)는 빼고 비교 */
 const Z_CHECK=[
  {n:'IF로 객체가 아직 없는지 확인',re:/^IF (?:(?:GO_CONTAINER|GO_ALV_GRID) IS (?:INITIAL|NOT BOUND)|NOT (?:GO_CONTAINER|GO_ALV_GRID) IS BOUND)$/,h:'객체가 아직 없을 때만 만들도록 IF로 시작합니다.'},
- {n:'Container 만들기',re:/(?:^| )CREATE OBJECT GO_CONTAINER EXPORTING(?: [\w-]+=\S+)*? CONTAINER_NAME='CCON'(?: [\w-]+=\S+)*$/,h:'Container를 먼저 만들고, container_name에 Custom Control 이름을 작은따옴표로 씁니다.'},
+ {n:'Container 만들기',re:/(?:^| )CREATE OBJECT GO_CONTAINER EXPORTING(?: [\w-]+=\S+)*? CONTAINER_NAME='CCON'(?: [\w-]+=\S+)*$/,h:'Container를 먼저 만들고, container_name에 Custom Control 이름을 작은따옴표로 씁니다.',u:'Custom Control 이름은 대문자로만 만들어지므로, 작은따옴표 안도 대문자로 씁니다.'},
  {n:'ALV Grid 만들기',re:/(?:^| )CREATE OBJECT GO_ALV_GRID EXPORTING(?: [\w-]+=\S+)*? I_PARENT=GO_CONTAINER(?: [\w-]+=\S+)*$/,h:'ALV Grid는 Container 안에 만듭니다(i_parent).'},
- {n:'줄무늬 Layout 값 넣기',re:/(?:^| )GS_LAYOUT-ZEBRA=(?:'X'|ABAP_ON|ABAP_TRUE)$/,h:"줄무늬는 Layout 변수의 zebra 필드에 'X'를 넣습니다."},
+ {n:'줄무늬 Layout 값 넣기',re:/(?:^| )GS_LAYOUT-ZEBRA=(?:'X'|ABAP_ON|ABAP_TRUE)$/,h:"줄무늬는 Layout 변수의 zebra 필드에 'X'를 넣습니다.",u:'작은따옴표 안의 X는 대문자로 씁니다.'},
  {n:'처음 표시하는 메서드 호출',re:/(?:^| )CALL METHOD GO_ALV_GRID->SET_TABLE_FOR_FIRST_DISPLAY(?= |$)/,h:'처음 표시하는 메서드를 CALL METHOD 형식으로 호출합니다.'},
- {n:'EXPORTING · 구조 이름',sec:'EXP',re:/(?:^| )I_STRUCTURE_NAME='SFLIGHT'(?= |$)/,h:'컬럼 정보를 가져올 구조 이름을 EXPORTING에 씁니다.'},
+ {n:'EXPORTING · 구조 이름',sec:'EXP',re:/(?:^| )I_STRUCTURE_NAME='SFLIGHT'(?= |$)/,h:'컬럼 정보를 가져올 구조 이름을 EXPORTING에 씁니다.',u:'작은따옴표 안의 구조 이름은 대문자로 씁니다.'},
  {n:'EXPORTING · Layout 변수',sec:'EXP',re:/(?:^| )IS_LAYOUT=GS_LAYOUT(?= |$)/,h:'값을 넣은 Layout 변수를 EXPORTING의 is_layout에 지정합니다.'},
  {n:'CHANGING · 보여 줄 Internal Table',sec:'CHG',re:/(?:^| )IT_OUTTAB=GT_FLIGHT(?= |$)/,h:'보여 줄 Internal Table은 CHANGING의 it_outtab에 지정합니다.'},
  {n:'ELSE',re:/^ELSE$/,h:'두 번째부터 실행할 부분은 ELSE 뒤에 씁니다.'},
  {n:'새로 고치는 메서드 호출',re:/(?:^| )CALL METHOD GO_ALV_GRID->REFRESH_TABLE_DISPLAY(?: EXPORTING(?: [\w-]+=\S+)+)?$/,h:'ALV Grid를 새로 고치는 메서드입니다.'},
  {n:'IF 닫기',re:/^ENDIF$/,h:'IF를 닫습니다.'}];
-/* 소스 → 문장 목록. 주석은 빼고, 작은따옴표 안의 마침표는 문장 끝으로 보지 않음 */
+/* 소스 → 문장 목록. 주석은 빼고, 작은따옴표 안의 마침표는 문장 끝으로 보지 않음. 작은따옴표 밖만 대문자로 바꿔서 비교 */
 function zStmts(t){
   const out=[];let cur='';
   for(const line of t.split('\n')){
@@ -2995,11 +2997,11 @@ function zStmts(t){
       else if(ch==='"')break;
       else if(ch==="'"||ch==='`'||ch==='|'){q=ch;cur+=ch;}
       else if(ch==='.'){out.push(cur);cur='';}
-      else cur+=ch;
+      else cur+=ch.toUpperCase();
     }
     cur+=' ';
   }
-  return out.map(x=>x.toUpperCase().replace(/\s+/g,' ').replace(/ ?= ?/g,'=').replace(/ ?-> ?/g,'->').trim()).filter(Boolean);
+  return out.map(x=>x.replace(/\s+/g,' ').replace(/ ?= ?/g,'=').replace(/ ?-> ?/g,'->').trim()).filter(Boolean);
 }
 /* 문장 목록 → IF 구조 */
 function zTree(list){
@@ -3026,6 +3028,8 @@ function zGrade(){
   const call=list.find(x=>Z_CHECK[4].re.test(x))||'';
   const exp=(/ EXPORTING (.*?)(?: CHANGING |$)/.exec(call)||[])[1]||'',chg=(/ CHANGING (.*)$/.exec(call)||[])[1]||'';
   const res=Z_CHECK.map(c=>c.sec==='EXP'?c.re.test(exp):c.sec==='CHG'?c.re.test(chg):has(c.re));
+  /* 대소문자만 다른 항목 */
+  const low=Z_CHECK.map((c,i)=>!!c.u&&!res[i]&&(c.sec==='EXP'?c.re.test(exp.toUpperCase()):list.some(x=>c.re.test(x.toUpperCase()))));
   const {root,ok:ifOk}=zTree(list);
   const mi=root.findIndex(x=>x.c&&Z_CHECK[0].re.test(x.c)),main=root[mi];
   if(ifOk&&main&&!main.els)res[8]=false;
@@ -3036,11 +3040,11 @@ function zGrade(){
     orderOk=c>=0&&g>c&&d>g&&at(zFlat(main.els),9)>=0;
     const z=at(T,3);zebraOk=(z>=0&&z<d)||at(zFlat(root.slice(0,mi)),3)>=0;
   }
-  return {res,ifOk,orderOk,zebraOk,excBad,newSyn:has(/SET_TABLE_FOR_FIRST_DISPLAY ?\(/)};
+  return {res,low,ifOk,orderOk,zebraOk,excBad,newSyn:has(/SET_TABLE_FOR_FIRST_DISPLAY ?\(/)};
 }
 let zHint=false,zDone=false;
 function zShow(g){
-  $('e13-res').innerHTML=(g||zHint)?Z_CHECK.map((c,i)=>`<li class="${g?(g.res[i]?'ok':'no'):''}">${esc(c.n)}${zHint||(g&&!g.res[i])?`<small>${esc(c.h)}</small>`:''}</li>`).join(''):'';
+  $('e13-res').innerHTML=(g||zHint)?Z_CHECK.map((c,i)=>`<li class="${g?(g.res[i]?'ok':'no'):''}">${esc(c.n)}${zHint||(g&&!g.res[i])?`<small>${esc(g&&g.low[i]?c.u:c.h)}</small>`:''}</li>`).join(''):'';
 }
 $('e13-hint').onclick=()=>{zHint=!zHint;$('e13-hint').textContent=zHint?'힌트 숨기기':'힌트 보기';zShow(zLast);};
 let zLast=null;
