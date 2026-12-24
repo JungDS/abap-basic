@@ -483,6 +483,26 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 }
 /* ---------- 9 ~ 12단계 ---------- */
 .code.live .ln{padding-left:8px}
+/* INCLUDE별 소스: 한 덩어리 소스의 이름 줄 · 탭 */
+.code .ln.band{margin:8px 0 2px;padding:1px 8px;border-radius:6px;background:#e9eef4;color:var(--sap);font-size:.88em;white-space:normal}
+.code .ln.band:first-child{margin-top:0}
+.code .ln.band i{margin-left:8px;font-style:normal;color:var(--muted);font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.inc .incgo{display:flex;flex-wrap:wrap;gap:5px 4px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.inc .incgo b{margin-right:4px;color:var(--accent)}
+.inc .incgo button{padding:3px 10px;border:1px solid #c5d3e3;border-radius:999px;background:#f4f8fc;color:var(--accent);font-size:12.5px;font-weight:600}
+.inc .incgo button:hover{background:var(--accent-soft)}
+.inc .incgo button[aria-pressed=true]{background:#ffd84d;border-color:#e0b400;color:var(--ink)}
+.inc .crow{display:flex;gap:4px;margin-bottom:-1px;flex-wrap:wrap}
+.inc .crow button{padding:7px 13px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--subtle);font-size:13px;font-weight:700;color:var(--muted);font-family:var(--mono)}
+.inc .crow button[aria-selected=true]{background:#fff;color:var(--ink)}
+.inc .crow button.has::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--accent);vertical-align:1px}
+.inc .cbody{padding:8px 12px 12px;border:1px solid var(--line);border-radius:0 10px 10px 10px;background:#fff}
+.inc .incname{display:flex;flex-wrap:wrap;gap:2px 10px;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.inc .incname code{font-weight:700;color:var(--sap)}
+.inc pre.code{border:0;border-radius:0;padding:2px 0;max-height:520px;overflow:auto;font-size:13.5px;line-height:1.7}
+.inc.play pre.code{min-height:430px}
+@media (max-width:560px){.inc .crow{gap:3px}.inc .crow button{padding:6px 7px;font-size:12px}.inc .crow button.has::after{width:5px;height:5px;margin-left:3px}.inc pre.code{font-size:12.5px}.inc.play pre.code{min-height:0}}
+.ocard .oinc{display:inline-block;margin:0 0 3px;padding:0 8px;border-radius:999px;background:#e9eef4;color:var(--sap);font-size:11.5px;font-weight:700}
 .code .ln.add{background:#eaf1fb;box-shadow:inset 3px 0 0 var(--accent)}
 .code .ln.off{color:#9aa1a8;text-decoration:line-through;background:#f4f3ef}
 .code .ln.cur{background:#ffd84d}
@@ -796,7 +816,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         </div>
         <div>
           <pre class="code" id="aCode"></pre>
-          <details class="why"><summary>전체 소스 보기 (5 ~ 8단계에서 한 줄씩 배웁니다)</summary><div><pre class="code" id="aFull"></pre></div></details>
+          <details class="why"><summary>전체 소스 보기 (5 ~ 8단계에서 한 줄씩 배웁니다)</summary><div><p class="ask small">소스는 Main 프로그램과 INCLUDE 다섯 개로 나눠 적습니다. <button type="button" class="tipchip" data-tip="incmake">INCLUDE 만들기</button></p><div id="aFull"></div></div></details>
         </div>
       </div>
     </div>
@@ -850,7 +870,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
   <section class="step" id="step3" aria-labelledby="t3" hidden>
     <span class="tag">STEP 03</span>
     <h2 id="t3">Screen 0100 만들기 · Custom Control 영역 그리기</h2>
-    <p class="lead">ALV Grid가 나타날 Screen 0100을 만듭니다. 소스의 CALL SCREEN 0100을 더블클릭해서 Screen을 만들고, Screen Painter의 Layout에서 Custom Control 영역을 그린 뒤 이름을 붙입니다. 마지막으로 Element List에서 OK_CODE를 지정합니다.</p>
+    <p class="lead">ALV Grid가 나타날 Screen 0100을 만듭니다. Main 프로그램의 CALL SCREEN 0100을 더블클릭해서 Screen을 만들고, Screen Painter의 Layout에서 Custom Control 영역을 그린 뒤 이름을 붙입니다. 마지막으로 Element List에서 OK_CODE를 지정합니다.</p>
 
     <div class="panel">
       <h3 class="ptitle"><i>1</i>Screen을 만드는 다섯 순서</h3>
@@ -859,8 +879,8 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
       <div class="slides" id="s3sl" tabindex="0" aria-label="Screen 만드는 순서">
         <div class="slide">
           <div class="sapwin"><div class="bar">ABAP Editor: Change Report <small class="nm">YG##_ALV01</small></div>
-            <div class="body"><div class="edline">START-OF-SELECTION.<br>&nbsp;&nbsp;…<br>&nbsp;&nbsp;<b style="color:var(--kw)">CALL SCREEN</b> <span class="dbl">0100</span>.</div></div></div>
-          <p class="cap"><b>순서 1</b>소스에 CALL SCREEN 0100.을 쓰고, 0100을 더블클릭합니다.</p>
+            <div class="body"><div class="edline">START-OF-SELECTION.<br>&nbsp;&nbsp;PERFORM select_data.<br>&nbsp;&nbsp;<b style="color:var(--kw)">CALL SCREEN</b> <span class="dbl">0100</span>.</div></div></div>
+          <p class="cap"><b>순서 1</b>Main 프로그램에 CALL SCREEN 0100.을 쓰고, 0100을 더블클릭합니다.</p>
         </div>
         <div class="slide">
           <div class="sapwin"><div class="bar">ABAP Editor: Change Report <small class="nm">YG##_ALV01</small></div>
@@ -895,7 +915,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <span class="next-note" id="s3Count">1 / 5</span>
       </div>
       <div class="htabs">
-        <div class="hp" data-t="OK_CODE는 왜 지정하나요?">사용자가 버튼을 누르면 그 버튼의 기능 코드(예: BACK)가 OK 줄의 Name과 같은 이름의 변수에 들어갑니다. 소스에 <code>DATA ok_code TYPE sy-ucomm.</code>을 선언해 두면 PAI에서 ok_code로 어떤 버튼을 눌렀는지 확인할 수 있습니다. 4단계에서 씁니다.</div>
+        <div class="hp" data-t="OK_CODE는 왜 지정하나요?">사용자가 버튼을 누르면 그 버튼의 기능 코드(예: BACK)가 OK 줄의 Name과 같은 이름의 변수에 들어갑니다. TOP에 <code>DATA ok_code TYPE sy-ucomm.</code>을 선언해 두면 PAI에서 ok_code로 어떤 버튼을 눌렀는지 확인할 수 있습니다. 4단계에서 씁니다.</div>
         <div class="hp" data-t="Resizing은 무엇인가요?">Custom Control 영역을 더블클릭하면 속성 창이 열립니다. Resizing의 Vertical · Horizontal을 체크하면 SAP 창 크기에 맞춰 영역이 늘어나고, ALV Grid도 함께 커집니다.</div>
         <div class="hp" data-t="해설 · Screen도 활성화해야 하나요?">네. 프로그램과 Screen은 따로 활성화됩니다. Screen Painter에서 저장한 뒤 활성화하지 않으면 실행할 때 예전 Screen이 나오거나 오류가 납니다.</div>
       </div>
@@ -962,7 +982,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
       <div class="ctabs">
         <div class="cp" data-t="Screen 0100 · Flow Logic">
           <pre class="code" id="f-flow"></pre>
-          <p>Flow Logic은 Screen Painter의 Flow Logic 탭에 있습니다. MODULE 이름을 더블클릭하면 프로그램에 그 MODULE이 만들어집니다.</p>
+          <p>Flow Logic은 Screen Painter의 Flow Logic 탭에 있습니다. MODULE 이름을 더블클릭하면 그 MODULE을 만들 INCLUDE를 고를 수 있습니다. PBO의 MODULE은 PBO, PAI의 MODULE은 PAI INCLUDE에 만듭니다.</p>
         </div>
         <div class="cp" data-t="프로그램 · MODULE">
           <pre class="code" id="f-mod"></pre>
@@ -1048,17 +1068,19 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
   <section class="step" id="step5" aria-labelledby="t5" hidden>
     <span class="tag">STEP 05</span>
     <h2 id="t5">데이터 준비 · SELECT로 읽고 CALL SCREEN</h2>
-    <p class="lead">ALV Grid가 보여 줄 데이터를 Internal Table gt_flight에 준비합니다. Selection Screen에서 Airline을 입력받고, SELECT로 SFLIGHT의 데이터를 gt_flight에 읽은 뒤 CALL SCREEN 0100을 실행합니다. SELECT 문법은 BC400에서 배운 그대로입니다.</p>
+    <p class="lead">ALV Grid가 보여 줄 데이터를 Internal Table gt_flight에 준비합니다. Selection Screen에서 Airline을 입력받고, START-OF-SELECTION에서 PERFORM select_data로 SFLIGHT의 데이터를 gt_flight에 읽은 뒤 CALL SCREEN 0100을 실행합니다. SELECT 문법은 BC400에서 배운 그대로입니다.</p>
 
     <div class="panel">
-      <h3 class="ptitle"><i>1</i>소스 그림 · 프로그램 앞부분</h3>
-      <pre class="code" id="e-src"></pre>
-      <div class="anat three">
+      <h3 class="ptitle"><i>1</i>소스 그림 · 선언부터 CALL SCREEN까지</h3>
+      <p class="ask small">실행 순서 버튼을 차례로 누르면 그 문장이 있는 INCLUDE가 열립니다. PBO · PAI INCLUDE에는 4단계의 MODULE이 들어있습니다.</p>
+      <div id="e-src"></div>
+      <div class="anat four">
         <div style="--c:var(--accent)"><code>gt_flight</code><b>ALV Grid가 보여 줄 데이터</b><span>SFLIGHT와 같은 구조의 Internal Table</span></div>
+        <div style="--c:var(--good)"><code>PERFORM select_data</code><b>FORM select_data 실행</b><span>끝나면 다음 줄로 돌아옴. 새로 고침에서도 다시 씀(8단계)</span></div>
         <div style="--c:#743a99"><code>SELECT … INTO TABLE</code><b>여러 줄을 한 번에 읽기</b><span>so_car에 입력한 Airline만</span></div>
         <div style="--c:#b5541f"><code>CALL SCREEN 0100</code><b>데이터를 읽은 다음 화면 호출</b><span>3 · 4단계에서 만든 Screen</span></div>
       </div>
-      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="tables">TABLES sflight는 왜 있나요?</button><button type="button" class="tipchip" data-tip="selin">WHERE carrid IN so_car</button></div>
+      <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="incmake">INCLUDE 만들기</button><button type="button" class="tipchip" data-tip="tables">TABLES sflight는 왜 있나요?</button><button type="button" class="tipchip" data-tip="selin">WHERE carrid IN so_car</button></div>
     </div>
 
     <div class="panel">
@@ -1087,7 +1109,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="typer" id="e5-qrow"><input id="e5-qi" autocomplete="off" spellcheck="false" placeholder="위 문제를 그대로 직접 입력하세요" aria-label="문제 따라 쓰기"><button class="btn pri" id="e5-qb">확인</button></div>
         <p class="fb" id="e5-qf" role="status"></p>
         <div id="e5-work" hidden>
-          <p class="ask small">아래 카드를 위에서부터 실행되는 순서대로 누르세요. 잘못 넣은 카드는 다시 누르면 빠집니다.</p>
+          <p class="ask small">아래 카드를 위에서부터 실행되는 순서대로 누르세요. 카드 위의 작은 이름은 그 문장이 있는 INCLUDE입니다. 잘못 넣은 카드는 다시 누르면 빠집니다.</p>
           <div class="order-slots" id="e5-slots"></div>
           <div class="order-pool" id="e5-pool"></div>
           <p class="fb" id="e5-fb" role="status"></p>
@@ -1186,14 +1208,14 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div class="opts" id="m-opts"></div>
         <p class="predres" id="m-pres"></p>
       </div>
-      <p class="guide">▶ 재생을 누르면 전체 소스가 실행 순서대로 한 줄씩 표시되고, 왼쪽 화면이 함께 바뀝니다. 끝까지 재생하면 3번이 나타납니다.</p>
+      <p class="guide">▶ 재생을 누르면 전체 소스가 실행 순서대로 한 줄씩 표시되고, 왼쪽 화면이 함께 바뀝니다. 실행 중인 줄이 있는 INCLUDE 탭이 자동으로 열립니다. 끝까지 재생하면 3번이 나타납니다.</p>
       <div class="runbox">
         <div class="stage">
           <div class="sapwin"><div class="bar" id="m-title">Selection Screen</div><div class="body" id="m-scr"></div></div>
           <div class="say" id="m-say" aria-live="polite">예측을 고른 뒤 ▶ 재생을 눌러 보세요.</div>
           <div class="ctrl"><button class="btn pri" id="m-play">▶ 재생</button><button class="btn" id="m-next">한 단계씩</button><button class="btn" id="m-reset">↺ 처음으로</button><span class="cnt" id="m-cnt"></span></div>
         </div>
-        <pre class="code scrollcode" id="m-code"></pre>
+        <div id="m-code"></div>
       </div>
     </div>
 
@@ -1237,7 +1259,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
         <div style="--c:var(--accent)"><code>IF go_container IS INITIAL</code><b>처음 한 번만</b><span>아직 객체를 만들지 않았으면 만들고 처음 표시</span></div>
         <div style="--c:var(--good)"><code>ELSE · refresh_table_display</code><b>두 번째부터</b><span>이미 있는 ALV Grid에 gt_flight의 현재 데이터를 다시 표시</span></div>
       </div>
-      <p class="ask small" style="margin-top:14px"><b>이 단계에서 추가하는 새로 고침 버튼</b> GUI Status S0100의 Application Toolbar에 기능 코드 REFRESH 버튼(아이콘 ICON_REFRESH)을 추가하고, PAI에서 SELECT로 gt_flight를 다시 읽습니다. 파란 막대가 있는 줄이 새로 넣는 줄입니다.</p>
+      <p class="ask small" style="margin-top:14px"><b>이 단계에서 추가하는 새로 고침 버튼</b> GUI Status S0100의 Application Toolbar에 기능 코드 REFRESH 버튼(아이콘 ICON_REFRESH)을 추가하고, PAI에서 PERFORM select_data로 gt_flight를 다시 읽습니다. SELECT 문장은 5단계의 FORM에 이미 있어서 다시 쓰지 않습니다. 파란 막대가 있는 줄이 새로 넣는 줄입니다.</p>
       <pre class="code" id="k-pai"></pre>
       <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="refreshbtn">새로 고침 버튼은 어떻게 만드나요?</button><button type="button" class="tipchip" data-tip="backobj">BACK을 누르면 객체는 어떻게 되나요?</button></div>
     </div>
@@ -1421,8 +1443,8 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 
     <div class="panel">
       <h3 class="ptitle"><i>1</i>소스 그림 · 필드 추가 → 값 넣기 → Layout에 지정</h3>
-      <p class="ask small">파란 막대가 있는 줄이 이번 단계에서 새로 넣거나 바꾼 줄입니다. 짧게 보려고 9 · 10단계에서 넣은 grid_title · sel_mode · 정렬 조건 줄은 생략했습니다. 실제 프로그램에서는 지우지 않고 함께 둡니다.</p>
-      <pre class="code scrollcode" id="c-src"></pre>
+      <p class="ask small">파란 막대가 있는 줄이 이번 단계에서 새로 넣거나 바꾼 줄이고, 그런 줄이 있는 탭에는 파란 점이 있습니다. 짧게 보려고 9 · 10단계에서 넣은 grid_title · sel_mode · 정렬 조건 줄은 생략했습니다. 실제 프로그램에서는 지우지 않고 함께 둡니다.</p>
+      <div id="c-src"></div>
       <div class="anat">
         <div style="--c:var(--accent)"><code>light · color</code><b>필드 추가</b><span>INCLUDE STRUCTURE sflight 뒤에 신호등 필드(C 1)와 줄 색 필드(C 4)를 추가</span></div>
         <div style="--c:#743a99"><code>LOOP ... MODIFY</code><b>줄마다 값 넣기</b><span>LIGHT: '1' 빨강 · '2' 노랑 · '3' 초록 / COLOR: 'C' + 색 번호 + 진하게 + 반전</span></div>
@@ -1567,7 +1589,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
       <p class="ask small">행을 누르면 그 단계의 핵심 소스가 아래에 나타납니다.</p>
       <div class="gwrap"><table class="mini sumt" id="z-sum"></table></div>
       <pre class="code" id="z-pick"></pre>
-      <details class="why" style="margin-top:12px"><summary>완성 프로그램 전체 보기 (Layout · 정렬 · Layout 저장 포함, 신호등과 줄 색은 11단계 소스 참고)</summary><pre class="code scrollcode" id="z-full"></pre></details>
+      <details class="why" style="margin-top:12px"><summary>완성 프로그램 전체 보기 (Layout · 정렬 · Layout 저장 포함, 신호등과 줄 색은 11단계 소스 참고)</summary><p class="ask small">9 ~ 12단계에서 넣은 줄과 8단계의 REFRESH는 파란 막대로 표시했습니다.</p><div id="z-full"></div></details>
       <p class="next-note">이 랩에서 다루지 않은 것: Field Catalog(컬럼 제목 · 순서 · 숨기기를 소스로 정하기), Event(더블클릭 · 툴바 버튼에 반응하기). 다음 교육자료에서 다룹니다.</p>
     </div>
 
@@ -1640,7 +1662,7 @@ try{const v=localStorage.getItem('abap-no');if(/^\d{2}$/.test(v||''))NO=v;}catch
 const nm=s=>s.replace(/##/g,NO);
 
 /* ---------- 코드 색칠 ---------- */
-const KW=new Set('DATA TYPE TABLE OF REF TO TABLES START-OF-SELECTION SELECT-OPTIONS FOR SELECT FROM INTO WHERE IN CALL SCREEN CREATE OBJECT EXPORTING CHANGING METHOD MODULE OUTPUT INPUT ENDMODULE IF IS INITIAL ENDIF REPORT SET PF-STATUS TITLEBAR CASE WHEN ENDCASE LEAVE PROGRAM CLEAR PROCESS BEFORE AFTER OR ELSE EXCEPTIONS MESSAGE PERFORM FORM ENDFORM'.split(' '));
+const KW=new Set('DATA TYPE TABLE OF REF TO TABLES START-OF-SELECTION SELECT-OPTIONS FOR SELECT FROM INTO WHERE IN CALL SCREEN CREATE OBJECT EXPORTING CHANGING METHOD MODULE OUTPUT INPUT ENDMODULE IF IS INITIAL ENDIF REPORT SET PF-STATUS TITLEBAR CASE WHEN ENDCASE LEAVE PROGRAM CLEAR PROCESS BEFORE AFTER OR ELSE EXCEPTIONS MESSAGE PERFORM FORM ENDFORM INCLUDE'.split(' '));
 function hl(src){
   return nm(src).split('\n').map(line=>{
     let out='',i=0;
@@ -1811,27 +1833,28 @@ const A_SAY=[
 function aCodeDraw(n){
   $('aCode').innerHTML=A_CODE.map((s,i)=>`<span class="ln${i===n-1?' cur':i<n-1?' past':''}">${hl(s)}</span>`).join('\n');
 }
-const A_FULL=`REPORT yg##_alv01.
+const A_FULL=`@@ YG##_ALV01 | Main 프로그램
+REPORT yg##_alv01.
 
+INCLUDE yg##_alv01_top.    " 전역 변수 선언
+INCLUDE yg##_alv01_scr.    " Selection Screen
+INCLUDE yg##_alv01_pbo.    " PBO
+INCLUDE yg##_alv01_pai.    " PAI
+INCLUDE yg##_alv01_f01.    " Subroutines
+
+START-OF-SELECTION.
+  PERFORM select_data.
+  CALL SCREEN 0100.
+@@ YG##_ALV01_TOP | 전역 변수 선언
 TABLES sflight.
 
 DATA: gt_flight    TYPE TABLE OF sflight,
       go_container TYPE REF TO cl_gui_custom_container,
       go_alv_grid  TYPE REF TO cl_gui_alv_grid,
       ok_code      TYPE sy-ucomm.
-
+@@ YG##_ALV01_SCR | Selection Screen
 SELECT-OPTIONS so_car FOR sflight-carrid.
-
-START-OF-SELECTION.
-  SELECT * FROM sflight
-    INTO TABLE gt_flight
-    WHERE carrid IN so_car.
-
-  CALL SCREEN 0100.
-
-*&---------------------------------------------------------------------*
-*& Screen 0100 · PBO
-*&---------------------------------------------------------------------*
+@@ YG##_ALV01_PBO | PBO · 화면이 나타나기 전
 MODULE status_0100 OUTPUT.
   SET PF-STATUS 'S0100'.
   SET TITLEBAR 'T0100'.
@@ -1856,10 +1879,7 @@ ENDMODULE.
 MODULE clear_ok_code OUTPUT.
   CLEAR ok_code.
 ENDMODULE.
-
-*&---------------------------------------------------------------------*
-*& Screen 0100 · PAI
-*&---------------------------------------------------------------------*
+@@ YG##_ALV01_PAI | PAI · 사용자가 버튼을 누른 뒤
 MODULE user_command_0100 INPUT.
   CASE ok_code.
     WHEN 'BACK' OR 'CANC'.
@@ -1867,12 +1887,39 @@ MODULE user_command_0100 INPUT.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
     WHEN 'REFRESH'.
-      SELECT * FROM sflight
-        INTO TABLE gt_flight
-        WHERE carrid IN so_car.
+      PERFORM select_data.
   ENDCASE.
-ENDMODULE.`;
-function aFullDraw(){$('aFull').innerHTML=hl(A_FULL);}
+ENDMODULE.
+@@ YG##_ALV01_F01 | Subroutines · FORM
+FORM select_data.
+  SELECT * FROM sflight
+    INTO TABLE gt_flight
+    WHERE carrid IN so_car.
+ENDFORM.`;
+/* INCLUDE별 소스: '@@ 이름 | 설명' 줄에서 나뉨. 한 덩어리로 보일 때는 이름 줄, 전체 소스는 탭 */
+const incKey=f=>(/_(TOP|SCR|PBO|PAI|F01)$/.exec(f)||[0,'Main'])[1];
+const incParts=src=>src.split(/^@@ /m).slice(1).map(p=>{const i=p.indexOf('\n');const [f,d]=p.slice(0,i).split(' | ');return {f,d,k:incKey(f),src:p.slice(i+1).replace(/\n+$/,'')};});
+const bandHtml=l=>{const [f,d]=l.slice(3).split(' | ');return `<span class="ln band"><b>${esc(nm(f))}</b>${d?`<i>${esc(d)}</i>`:''}</span>`;};
+const lineHtml=(l,cls)=>l.startsWith('@@ ')?bandHtml(l):`<span class="ln${cls}">${/^\s*\*/.test(l)?`<span class="c">${esc(nm(l))}</span>`:hl(l)}</span>`;
+const INC_GO=[['선언','TOP'],['START-OF-SELECTION','Main','START-OF-SELECTION.'],['select_data','F01','FORM select_data.'],['CALL SCREEN 0100','Main','CALL SCREEN 0100.'],['PBO','PBO'],['PAI','PAI']];
+function incTabs(el,src,o={}){
+  const P=incParts(src),plus=P.map(p=>/^\+/m.test(p.src));let t=Math.max(0,plus.indexOf(true)),hot=-1,go=-1,past=[];
+  const G=o.play?[]:(o.go||INC_GO).filter(g=>P.some(p=>p.k===g[1]));
+  el.classList.add('inc');if(o.play)el.classList.add('play');
+  const find=(k,text)=>P.find(p=>p.k===k).src.split('\n').findIndex(l=>l.replace(/^\+/,'').trim().startsWith(text));
+  const draw=()=>{const p=P[t];
+    el.innerHTML=(G.length?`<div class="incgo"><b>실행 순서</b>${G.map((g,i)=>`${i?'<span>→</span>':''}<button type="button" data-g="${i}" aria-pressed="${i===go}">${g[0]}</button>`).join('')}</div>`:'')+
+      `<div class="crow" role="tablist" aria-label="INCLUDE">${P.map((x,i)=>`<button type="button" role="tab" data-t="${i}" aria-selected="${i===t}"${plus[i]?' class="has"':''}>${x.k}</button>`).join('')}</div>`+
+      `<div class="cbody"><p class="incname"><code>${esc(nm(p.f))}</code><span>${esc(p.d)}</span></p><pre class="code live">${p.src.split('\n').map((l,i)=>{const add=l.startsWith('+');return lineHtml(add?l.slice(1):l,(add?' add':'')+(i===hot?' cur':past.includes(p.k+'|'+i)?' past':''));}).join('\n')}</pre></div>`;
+    const c=el.querySelector('.ln.cur');if(c){const b=c.closest('pre');b.scrollTop=Math.max(0,c.offsetTop-b.clientHeight/2);}};
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.t){t=+b.dataset.t;if(!o.play){hot=-1;go=-1;}else hot=-1;draw();}
+    if(b.dataset.g){go=+b.dataset.g;const g=G[go];t=P.findIndex(p=>p.k===g[1]);hot=g[2]?find(g[1],g[2]):-1;draw();}};
+  draw();
+  return {draw,find,show:(k,i,ps)=>{past=ps||[];if(k)t=P.findIndex(p=>p.k===k);hot=i;draw();}};
+}
+const aFullTabs=incTabs($('aFull'),A_FULL);
+function aFullDraw(){aFullTabs.draw();}
 let aN=0,aBusy=false,aDone=false;
 function aItabDraw(sent){$('aItab').innerHTML=LH.map((r,i)=>`<div class="r${i<sent?' fly':''}">${r.carrid} ${r.connid} ${r.fldate.slice(5)}</div>`).join('');}
 async function aApply(n){
@@ -2024,7 +2071,8 @@ const F_FLOW=`PROCESS BEFORE OUTPUT.
 
 PROCESS AFTER INPUT.
   MODULE user_command_0100.`;
-const F_MOD=`MODULE status_0100 OUTPUT.
+const F_MOD=`@@ YG##_ALV01_PBO | PBO
+MODULE status_0100 OUTPUT.
   SET PF-STATUS 'S0100'.
   SET TITLEBAR 'T0100'.
 ENDMODULE.
@@ -2032,7 +2080,7 @@ ENDMODULE.
 MODULE clear_ok_code OUTPUT.
   CLEAR ok_code.
 ENDMODULE.
-
+@@ YG##_ALV01_PAI | PAI
 MODULE user_command_0100 INPUT.
   CASE ok_code.
     WHEN 'BACK' OR 'CANC'.
@@ -2041,7 +2089,7 @@ MODULE user_command_0100 INPUT.
       LEAVE PROGRAM.
   ENDCASE.
 ENDMODULE.`;
-function fDraw(){$('f-flow').innerHTML=hl(F_FLOW);$('f-mod').innerHTML=hl(F_MOD);}
+function fDraw(){$('f-flow').innerHTML=hl(F_FLOW);codeLines($('f-mod'),F_MOD);}
 /* GUI Status */
 typeGate($('g-qt'),$('g-qi'),$('g-qb'),$('g-qf'),()=>{$('g-qrow').hidden=true;$('g-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 아래 Standard Toolbar에 기능 코드를 입력하세요.';$('g-work').hidden=false;$('g-back').focus();});
 const G_ANS={'g-back':'BACK','g-exit':'EXIT','g-cancel':'CANC'};let gOk=false;
@@ -2054,15 +2102,14 @@ function gSolved(){gOk=true;for(const id in G_ANS){$(id).value=G_ANS[id];$(id).c
   $('s4rest').hidden=false;$('s4gate').hidden=true;toast('3번 실행 순서 체험이 나타났습니다.');}
 ($('g-skip')||{}).onclick=()=>{$('g-qt').forceOpen();if(!gOk)gSolved();};
 /* 실행 순서 체험 */
-const R_SRC=`* Screen 0100 · Flow Logic
+const R_SRC=`@@ Screen 0100 | Flow Logic
 PROCESS BEFORE OUTPUT.
   MODULE status_0100.
   MODULE init_alv_0100.
   MODULE clear_ok_code.
 PROCESS AFTER INPUT.
   MODULE user_command_0100.
-
-* 프로그램
+@@ YG##_ALV01_PBO | PBO
 MODULE status_0100 OUTPUT.
   SET PF-STATUS 'S0100'.
   SET TITLEBAR 'T0100'.
@@ -2071,7 +2118,7 @@ ENDMODULE.
 MODULE clear_ok_code OUTPUT.
   CLEAR ok_code.
 ENDMODULE.
-
+@@ YG##_ALV01_PAI | PAI
 MODULE user_command_0100 INPUT.
   CASE ok_code.
     WHEN 'BACK' OR 'CANC'.
@@ -2080,11 +2127,8 @@ MODULE user_command_0100 INPUT.
       LEAVE PROGRAM.
   ENDCASE.
 ENDMODULE.`;
-const R_LINES=R_SRC.split('\n');
-function rCode(cur=-1,past=[]){
-  $('r-code').innerHTML=R_LINES.map((l,i)=>`<span class="ln${i===cur?' cur':past.includes(i)?' past':''}">${l.startsWith('*')?`<span class="c">${esc(l)}</span>`:hl(l)}</span>`).join('\n');
-}
-const L={pbo:1,st:2,ia:3,cok:4,pai:5,ucm:6,mst:9,pf:10,tt:11,mclr:14,clr:15,mcmd:18,cas:19,w1:20,lv:21,w2:22,lp:23,end:24};
+function rCode(cur=-1,past=[]){codeLines($('r-code'),R_SRC,cur,past);}
+const L={pbo:1,st:2,ia:3,cok:4,pai:5,ucm:6,mst:8,pf:9,tt:10,mclr:13,clr:14,mcmd:17,cas:18,w1:19,lv:20,w2:21,lp:22,end:23};
 let rBusy=false;const rTried=new Set();
 function rVars(ok){$('r-v1').innerHTML=`ok_code = <b>'${esc(ok)}'</b>`;}
 function rFlash(id){const el=$(id);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
@@ -2130,9 +2174,9 @@ function rShowPred(){if(rShown)return;rShown=true;[...$('r-opts').children].forE
 rCode();fDraw();
 
 /* ---------- 연습 부품: 줄 순서 · 빈칸 · 낱말 조각 ---------- */
-function makeOrder(slots,pool,fb,items,mix,okMsg,onSolve){
+function makeOrder(slots,pool,fb,items,mix,okMsg,onSolve,inc){
   let ans=[],ok=false;
-  const card=(i,attr)=>`<button type="button" class="ocard" ${attr}><code>${hl(items[i])}</code></button>`;
+  const card=(i,attr)=>`<button type="button" class="ocard" ${attr}>${inc?`<span class="oinc">${inc[i]}</span>`:''}<code>${hl(items[i])}</code></button>`;
   const draw=()=>{
     slots.innerHTML=items.map((x,i)=>`<div class="oslot">${ans[i]!==undefined?card(ans[i],`data-out="${i}"`):'<span class="empty-s">아래에서 카드를 누르세요</span>'}</div>`).join('');
     pool.innerHTML=mix.filter(i=>!ans.includes(i)).map(i=>card(i,`data-in="${i}"`)).join('');
@@ -2170,7 +2214,7 @@ function makeTiles(ansEl,poolEl,chk,clr,fb,all,answer,okMsg,onSolve){
   draw();return {solve:()=>{if(!ok)solve();}};
 }
 const lineOf=(lines,text,from=0)=>{for(let i=from;i<lines.length;i++)if(lines[i].trim().startsWith(text))return i;return -1;};
-function codeLines(el,src,cur=-1,past=[]){el.innerHTML=nm(src).split('\n').map((l,i)=>`<span class="ln${i===cur?' cur':past.includes(i)?' past':''}">${/^\s*\*/.test(l)?`<span class="c">${esc(l)}</span>`:hl(l)}</span>`).join('\n');
+function codeLines(el,src,cur=-1,past=[]){el.innerHTML=src.split('\n').map((l,i)=>lineHtml(l,i===cur?' cur':past.includes(i)?' past':'')).join('\n');
   const c=el.querySelector('.ln.cur');if(c&&el.classList.contains('scrollcode'))el.scrollTop=Math.max(0,c.offsetTop-el.clientHeight/2);}
 const FCOLS=[['carrid','CARRID'],['connid','CONNID'],['fldate','FLDATE'],['price','PRICE',1],['currency','CURRENCY'],['seatsmax','SEATSMAX',1],['seatsocc','SEATSOCC',1]];
 function tFlight(rows,cls=()=>''){
@@ -2191,23 +2235,33 @@ function predictBox(optsEl,resEl,opts,right,expl){
 /* =====================================================
    STEP 5 · 데이터 준비
    ===================================================== */
-const E_SRC=`REPORT yg##_alv01.
+const E_SRC=`@@ YG##_ALV01 | Main 프로그램
+REPORT yg##_alv01.
 
+INCLUDE yg##_alv01_top.    " 전역 변수 선언
+INCLUDE yg##_alv01_scr.    " Selection Screen
+INCLUDE yg##_alv01_pbo.    " PBO
+INCLUDE yg##_alv01_pai.    " PAI
+INCLUDE yg##_alv01_f01.    " Subroutines
+
+START-OF-SELECTION.
+  PERFORM select_data.
+  CALL SCREEN 0100.
+@@ YG##_ALV01_TOP | 전역 변수 선언
 TABLES sflight.
 
 DATA: gt_flight    TYPE TABLE OF sflight,
       go_container TYPE REF TO cl_gui_custom_container,
       go_alv_grid  TYPE REF TO cl_gui_alv_grid,
       ok_code      TYPE sy-ucomm.
-
+@@ YG##_ALV01_SCR | Selection Screen
 SELECT-OPTIONS so_car FOR sflight-carrid.
-
-START-OF-SELECTION.
+@@ YG##_ALV01_F01 | Subroutines · FORM
+FORM select_data.
   SELECT * FROM sflight
     INTO TABLE gt_flight
     WHERE carrid IN so_car.
-
-  CALL SCREEN 0100.`;
+ENDFORM.`;
 const E_SC=[{t:'장면 1 · Airline = LH',v:'LH'},{t:'장면 2 · Airline 비워 두기',v:''}];
 let eIdx=0,eBusy=false;const eSeen=new Set();
 const ePred=predictBox($('e-opts'),$('e-pres'),['0줄','9줄 (전체)','런타임 오류(DUMP)'],1,'SELECT-OPTIONS를 비워 두면 조건이 없는 것과 같아서 SFLIGHT의 모든 줄을 읽습니다. 실제 SFLIGHT에는 데이터가 훨씬 많기 때문에, 수업에서는 조건을 입력하고 실행하는 것이 좋습니다.');
@@ -2220,23 +2274,25 @@ $('e-play').onclick=async()=>{if(eBusy)return;eBusy=true;eLoad(eIdx);const v=E_S
   await sleep(500);$('e-db').innerHTML=tFlight(DATA,(r,i)=>hit[i]?'hit':'');await sleep(900);
   const rows=DATA.filter((r,i)=>hit[i]);
   for(let k=1;k<=rows.length;k++){$('e-itab').innerHTML=tFlight(rows.slice(0,k),(r,i)=>i===k-1?'new':'');$('e-cnt').textContent=`${k}줄`;await sleep(RM?20:220);}
-  $('e-say').className='say green';$('e-say').textContent=`gt_flight에 ${rows.length}줄이 들어있습니다. 다음 줄 CALL SCREEN 0100이 실행되어 Screen 0100이 호출됩니다.`;
+  $('e-say').className='say green';$('e-say').textContent=`gt_flight에 ${rows.length}줄이 들어있습니다. FORM이 끝나고 다음 줄 CALL SCREEN 0100이 실행되어 Screen 0100이 호출됩니다.`;
   eSeen.add(eIdx);eScen();if(!v)ePred();eBusy=false;
   if(eSeen.size===2)openRest('s5rest','s5gate','3번 연습이 나타났습니다.');};
 typeGate($('e5-qt'),$('e5-qi'),$('e5-qb'),$('e5-qf'),()=>{$('e5-qrow').hidden=true;$('e5-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 이제 줄 카드를 순서대로 놓아 보세요.';$('e5-work').hidden=false;});
 const E5=makeOrder($('e5-slots'),$('e5-pool'),$('e5-fb'),
- ["TABLES sflight.\nDATA gt_flight TYPE TABLE OF sflight.\nSELECT-OPTIONS so_car FOR sflight-carrid.",'START-OF-SELECTION.','SELECT * FROM sflight\n  INTO TABLE gt_flight\n  WHERE carrid IN so_car.','CALL SCREEN 0100.'],
- [2,3,0,1],'정답입니다! 선언 → START-OF-SELECTION → SELECT로 데이터 읽기 → CALL SCREEN 순서입니다.',()=>showKey(5));
+ ["TABLES sflight.\nDATA gt_flight TYPE TABLE OF sflight.",'SELECT-OPTIONS so_car FOR sflight-carrid.','START-OF-SELECTION.','PERFORM select_data.','SELECT * FROM sflight\n  INTO TABLE gt_flight\n  WHERE carrid IN so_car.','CALL SCREEN 0100.'],
+ [4,5,1,3,0,2],'정답입니다! 선언(TOP) → Selection Screen(SCR) → START-OF-SELECTION → PERFORM으로 SELECT 실행(F01) → CALL SCREEN 순서입니다.',()=>showKey(5),['TOP','SCR','Main','Main','F01','Main']);
 ($('s5skip')||{}).onclick=()=>{$('e5-qt').forceOpen();E5.solve();};
-function eDraw(){$('e-src').innerHTML=hl(E_SRC);}
+const eTabs=incTabs($('e-src'),E_SRC);
+function eDraw(){eTabs.draw();}
 eDraw();eLoad(0);
 
 /* =====================================================
    STEP 6 · 객체 만들기
    ===================================================== */
-const O_SRC=`DATA: go_container TYPE REF TO cl_gui_custom_container,
+const O_SRC=`@@ YG##_ALV01_TOP | 전역 변수 선언 중 두 줄
+DATA: go_container TYPE REF TO cl_gui_custom_container,
       go_alv_grid  TYPE REF TO cl_gui_alv_grid.
-
+@@ YG##_ALV01_PBO | PBO
 MODULE init_alv_0100 OUTPUT.
   CREATE OBJECT go_container
     EXPORTING container_name = 'CCON'.
@@ -2248,14 +2304,14 @@ MODULE init_alv_0100 OUTPUT.
   " 8단계: IF go_container IS INITIAL
 ENDMODULE.`;
 const O_STEPS=[
- {l:[0,1],say:'프로그램이 시작되면 변수 go_container와 go_alv_grid가 만들어집니다. 아직 가리키는 객체가 없어서 비어 있습니다(IS INITIAL).'},
- {l:[4,5],say:'CREATE OBJECT go_container: 메모리에 CL_GUI_CUSTOM_CONTAINER 객체가 만들어지고, container_name으로 지정한 Custom Control 영역 CCON과 연결됩니다. 변수 go_container는 이제 이 객체를 가리킵니다.'},
- {l:[7,8],say:'CREATE OBJECT go_alv_grid: 메모리에 CL_GUI_ALV_GRID 객체가 만들어지고, i_parent로 지정한 go_container 안에 놓입니다. 아직 표시할 데이터는 지정하지 않았습니다(7단계).'}];
+ {l:[1,2],say:'프로그램이 시작되면 변수 go_container와 go_alv_grid가 만들어집니다. 아직 가리키는 객체가 없어서 비어 있습니다(IS INITIAL).'},
+ {l:[5,6],say:'CREATE OBJECT go_container: 메모리에 CL_GUI_CUSTOM_CONTAINER 객체가 만들어지고, container_name으로 지정한 Custom Control 영역 CCON과 연결됩니다. 변수 go_container는 이제 이 객체를 가리킵니다.'},
+ {l:[8,9],say:'CREATE OBJECT go_alv_grid: 메모리에 CL_GUI_ALV_GRID 객체가 만들어지고, i_parent로 지정한 go_container 안에 놓입니다. 아직 표시할 데이터는 지정하지 않았습니다(7단계).'}];
 let oN=0,oDone=false;
 function oVar(name,cls,set,txt){return `<div class="var${set?' set':''}"><code>${name}</code><small>TYPE REF TO ${cls}</small><b>${txt}</b></div>`;}
 function oApply(n){oN=n;$('o-cnt').textContent=`${n} / 3`;
   const past=[];O_STEPS.slice(0,Math.max(0,n-1)).forEach(s=>past.push(...s.l));
-  $('o-code').innerHTML=nm(O_SRC).split('\n').map((l,i)=>`<span class="ln${n&&O_STEPS[n-1].l.includes(i)?' cur':past.includes(i)?' past':''}">${hl(l)}</span>`).join('\n');
+  $('o-code').innerHTML=O_SRC.split('\n').map((l,i)=>lineHtml(l,n&&O_STEPS[n-1].l.includes(i)?' cur':past.includes(i)?' past':'')).join('\n');
   $('o-vars').innerHTML=n<1?'<p class="next-note">아직 프로그램이 시작되지 않았습니다.</p>':oVar('go_container','cl_gui_custom_container',n>=2,n>=2?'→ Container 객체':'비어 있음 (IS INITIAL)')+oVar('go_alv_grid','cl_gui_alv_grid',n>=3,n>=3?'→ ALV Grid 객체':'비어 있음 (IS INITIAL)');
   $('o-mem').innerHTML=(n>=2?'<div class="obj" style="--c:#743a99"><b>CL_GUI_CUSTOM_CONTAINER</b><small>연결된 영역: CCON</small></div>':'')+(n>=3?'<div class="obj" style="--c:var(--accent)"><b>CL_GUI_ALV_GRID</b><small>놓인 곳: go_container</small></div>':'');
   $('o-scr').querySelector('.mct').classList.toggle('on',n>=2);$('o-scr').querySelector('.mgr').classList.toggle('on',n>=3);
@@ -2267,26 +2323,26 @@ $('o-next').onclick=()=>oApply(Math.min(3,oN+1));$('o-reset').onclick=()=>oApply
 typeGate($('e6-qt'),$('e6-qi'),$('e6-qb'),$('e6-qf'),()=>{$('e6-qrow').hidden=true;$('e6-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 이제 빈칸을 채워 보세요.';$('e6-work').hidden=false;});
 const E6=makeFill($('e6-fill'),"CREATE OBJECT go_container\n  EXPORTING [[container_name]] = '[[CCON]]'.\n\nCREATE OBJECT go_alv_grid\n  EXPORTING [[i_parent]] = [[go_container]].",$('e6-check'),$('e6-fb'),'정답입니다! Container를 먼저 만들고, 그 Container를 i_parent에 지정해서 ALV Grid를 만듭니다.',()=>showKey(6),'Custom Control 이름은 대문자로만 만들어지므로, 작은따옴표 안도 대문자로 씁니다.');
 ($('s6skip')||{}).onclick=()=>{$('e6-qt').forceOpen();E6.solve();};
-$('o-src').innerHTML=hl(O_SRC);oApply(0);
+codeLines($('o-src'),O_SRC);oApply(0);
 
 /* =====================================================
    STEP 7 · 간단히 출력
    ===================================================== */
 function mAnat(){$('m-anat').innerHTML=`${hl('CALL METHOD')} <span class="u1">${hl('go_alv_grid->set_table_for_first_display')}</span>\n  ${hl('EXPORTING')} <span class="u2">${hl("i_structure_name = 'SFLIGHT'")}</span>\n  ${hl('CHANGING')}  <span class="u3">${hl('it_outtab        = gt_flight')}</span>.`;}
-const M_LINES=()=>nm(A_FULL).split('\n');
 const M_STEPS=[
- {f:'START-OF-SELECTION.',scr:'sel',say:'Selection Screen에서 Airline에 LH를 입력하고 실행(F8)하면 START-OF-SELECTION부터 실행됩니다.'},
- {f:'SELECT * FROM sflight',scr:'sel',say:'SFLIGHT에서 LH 데이터 5줄을 gt_flight에 읽습니다.'},
- {f:'CALL SCREEN 0100.',scr:'wait',say:'Screen 0100을 호출합니다. 화면을 보여 주기 전에 PBO부터 실행됩니다.'},
- {f:"SET PF-STATUS 'S0100'.",scr:'wait',say:'PBO 첫 번째 MODULE status_0100: GUI Status와 제목을 지정합니다.'},
- {f:'IF go_container IS INITIAL.',scr:'wait',say:'PBO 두 번째 MODULE init_alv_0100: 처음 실행이라 go_container가 비어 있어서 IF 안으로 들어갑니다. IF와 ELSE는 8단계에서 자세히 봅니다.'},
- {f:'CREATE OBJECT go_container',scr:'wait',say:'Container 객체를 만듭니다 (6단계).'},
- {f:'CREATE OBJECT go_alv_grid',scr:'wait',say:'ALV Grid 객체를 만듭니다 (6단계).'},
- {f:'CALL METHOD go_alv_grid->set_table_for_first_display',scr:'wait',say:'ALV Grid에 구조 SFLIGHT와 데이터 gt_flight를 지정합니다. 아직 화면은 나타나지 않았습니다.'},
- {f:'CLEAR ok_code.',scr:'wait',say:'PBO 세 번째 MODULE clear_ok_code: ok_code를 비웁니다. 이제 PBO가 모두 끝났습니다.'},
+ {p:'Main',f:'START-OF-SELECTION.',scr:'sel',say:'Selection Screen에서 Airline에 LH를 입력하고 실행(F8)하면 START-OF-SELECTION부터 실행됩니다.'},
+ {p:'Main',f:'PERFORM select_data.',scr:'sel',say:'PERFORM select_data: F01의 FORM select_data를 실행합니다.'},
+ {p:'F01',f:'SELECT * FROM sflight',scr:'sel',say:'SFLIGHT에서 LH 데이터 5줄을 gt_flight에 읽습니다. FORM이 끝나면 PERFORM 다음 줄로 돌아갑니다.'},
+ {p:'Main',f:'CALL SCREEN 0100.',scr:'wait',say:'Screen 0100을 호출합니다. 화면을 보여 주기 전에 PBO부터 실행됩니다.'},
+ {p:'PBO',f:"SET PF-STATUS 'S0100'.",scr:'wait',say:'PBO 첫 번째 MODULE status_0100: GUI Status와 제목을 지정합니다.'},
+ {p:'PBO',f:'IF go_container IS INITIAL.',scr:'wait',say:'PBO 두 번째 MODULE init_alv_0100: 처음 실행이라 go_container가 비어 있어서 IF 안으로 들어갑니다. IF와 ELSE는 8단계에서 자세히 봅니다.'},
+ {p:'PBO',f:'CREATE OBJECT go_container',scr:'wait',say:'Container 객체를 만듭니다 (6단계).'},
+ {p:'PBO',f:'CREATE OBJECT go_alv_grid',scr:'wait',say:'ALV Grid 객체를 만듭니다 (6단계).'},
+ {p:'PBO',f:'CALL METHOD go_alv_grid->set_table_for_first_display',scr:'wait',say:'ALV Grid에 구조 SFLIGHT와 데이터 gt_flight를 지정합니다. 아직 화면은 나타나지 않았습니다.'},
+ {p:'PBO',f:'CLEAR ok_code.',scr:'wait',say:'PBO 세 번째 MODULE clear_ok_code: ok_code를 비웁니다. 이제 PBO가 모두 끝났습니다.'},
  {f:null,scr:'alv',say:'PBO가 모두 끝나면 Screen 0100이 나타나고, ALV Grid에 gt_flight의 LH 데이터 5줄이 표시됩니다.',pred:1},
- {f:'CASE ok_code.',scr:'alv',say:'사용자가 BACK을 누르면 ok_code에 BACK이 들어가고 PAI의 user_command_0100이 실행됩니다.'},
- {f:'LEAVE TO SCREEN 0.',scr:'alv',say:'LEAVE TO SCREEN 0: Screen 0100을 닫고 CALL SCREEN 0100 다음 줄로 돌아갑니다.'},
+ {p:'PAI',f:'CASE ok_code.',scr:'alv',say:'사용자가 BACK을 누르면 ok_code에 BACK이 들어가고 PAI의 user_command_0100이 실행됩니다.'},
+ {p:'PAI',f:'LEAVE TO SCREEN 0.',scr:'alv',say:'LEAVE TO SCREEN 0: Screen 0100을 닫고 CALL SCREEN 0100 다음 줄로 돌아갑니다.'},
  {f:null,scr:'sel2',say:'START-OF-SELECTION이 끝나서 Selection Screen이 다시 나타납니다. 프로그램 전체 흐름이 끝났습니다.'}];
 let mN=0,mBusy=false,m7Done=false;
 const mPred=predictBox($('m-opts'),$('m-pres'),['set_table_for_first_display를 실행하는 즉시','PBO의 MODULE이 모두 끝난 뒤','사용자가 버튼을 누른 뒤'],1,'화면은 PBO가 모두 끝난 뒤에 한 번에 나타납니다. 그래서 PBO의 MODULE 순서는 화면에 보이는 순서가 아니라 화면을 준비하는 순서입니다.');
@@ -2295,10 +2351,11 @@ function mScr(k){
   $('m-title').textContent=k==='alv'||k==='wait'?'비행 현황 · Screen 0100':'비행 현황 조회 · Selection Screen';
   $('m-scr').innerHTML=k==='alv'?staticAlv(LH,{hide:['planetype','seatsmax']}):k==='wait'?'<div class="scrview">Screen 0100 준비 중<br>PBO 실행 중 · 아직 화면에 나타나지 않음</div>':sel(k==='sel2'?'BACK으로 돌아왔습니다. 다른 Airline으로 다시 실행할 수 있습니다.':'');
 }
-function mApply(n){mN=n;const L=M_LINES();$('m-cnt').textContent=`${n} / ${M_STEPS.length}`;
-  const past=[];M_STEPS.slice(0,Math.max(0,n-1)).forEach(s=>{if(s.f){const i=lineOf(L,s.f);if(i>=0)past.push(i);}});
-  const st=n?M_STEPS[n-1]:null;const cur=st&&st.f?lineOf(L,st.f):-1;
-  codeLines($('m-code'),A_FULL,cur,past);mScr(st?st.scr:'sel');
+const mTabs=incTabs($('m-code'),A_FULL,{play:1});
+function mApply(n){mN=n;$('m-cnt').textContent=`${n} / ${M_STEPS.length}`;
+  const past=[];M_STEPS.slice(0,Math.max(0,n-1)).forEach(s=>{if(s.f)past.push(s.p+'|'+mTabs.find(s.p,s.f));});
+  const st=n?M_STEPS[n-1]:null;
+  mTabs.show(st&&st.f?st.p:n?'':'Main',st&&st.f?mTabs.find(st.p,st.f):-1,past);mScr(st?st.scr:'sel');
   $('m-say').textContent=st?st.say:'예측을 고른 뒤 ▶ 재생을 눌러 보세요.';$('m-say').classList.toggle('green',n===M_STEPS.length);
   if(st&&st.pred)mPred();
   if(n===M_STEPS.length&&!m7Done){m7Done=true;openRest('s7rest','s7gate','3번 연습이 나타났습니다.');}
@@ -2337,7 +2394,8 @@ function narr(text,o={}){return new Promise(res=>{
 /* =====================================================
    STEP 8 · 화면이 다시 나타날 때
    ===================================================== */
-const K_FULL=`MODULE init_alv_0100 OUTPUT.
+const K_FULL=`@@ YG##_ALV01_PBO | PBO
+MODULE init_alv_0100 OUTPUT.
   IF go_container IS INITIAL.
     CREATE OBJECT go_container
       EXPORTING container_name = 'CCON'.
@@ -2352,7 +2410,8 @@ const K_FULL=`MODULE init_alv_0100 OUTPUT.
     CALL METHOD go_alv_grid->refresh_table_display.
   ENDIF.
 ENDMODULE.`;
-const K_NOIF=`MODULE init_alv_0100 OUTPUT.
+const K_NOIF=`@@ YG##_ALV01_PBO | PBO
+MODULE init_alv_0100 OUTPUT.
   CREATE OBJECT go_container
     EXPORTING container_name = 'CCON'.
 
@@ -2363,7 +2422,8 @@ const K_NOIF=`MODULE init_alv_0100 OUTPUT.
     EXPORTING i_structure_name = 'SFLIGHT'
     CHANGING  it_outtab        = gt_flight.
 ENDMODULE.`;
-const K_NOELSE=`MODULE init_alv_0100 OUTPUT.
+const K_NOELSE=`@@ YG##_ALV01_PBO | PBO
+MODULE init_alv_0100 OUTPUT.
   IF go_container IS INITIAL.
     CREATE OBJECT go_container
       EXPORTING container_name = 'CCON'.
@@ -2379,16 +2439,15 @@ ENDMODULE.`;
 const AA=DATA.filter(r=>r.carrid==='AA');
 /* 새로 고침 사이에 다른 사용자가 예약해서 Occupied가 바뀐 LH 데이터 */
 const LH2=LH.map(r=>{const c={...r};if(r.connid==='0400'&&r.fldate==='2026.12.22'){c.seatsocc=268;c._chg=1;}if(r.connid==='2402'){c.seatsocc=131;c._chg=1;}return c;});
-const K_PAI=`MODULE user_command_0100 INPUT.
+const K_PAI=`@@ YG##_ALV01_PAI | PAI
+MODULE user_command_0100 INPUT.
   CASE ok_code.
     WHEN 'BACK' OR 'CANC'.
       LEAVE TO SCREEN 0.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
 +    WHEN 'REFRESH'.
-+      SELECT * FROM sflight
-+        INTO TABLE gt_flight
-+        WHERE carrid IN so_car.
++      PERFORM select_data.
   ENDCASE.
 ENDMODULE.`;
 const K_SC=[{t:'장면 1 · IF 없음',src:K_NOIF,mode:'noif',trap:1},{t:'장면 2 · ELSE 없음',src:K_NOELSE,mode:'noelse',trap:1},{t:'장면 3 · 완성',src:K_FULL,mode:'full'}];
@@ -2433,7 +2492,7 @@ $('k-play').onclick=async()=>{if(kBusy)return;kBusy=true;kLoad(kIdx);document.qu
     await N('이번에는 go_container에 이미 객체가 있어서 IF 조건이 맞지 않습니다. ELSE로 가서 refresh_table_display만 실행합니다. 객체는 그대로 1개입니다.');}
 
   /* ③ 새로 고침 */
-  await N('③ 그사이 다른 사용자가 LH 비행 2건을 예약해서 DB Table SFLIGHT의 Occupied 값이 바뀌었습니다. 사용자가 새로 고침(REFRESH) 버튼을 누르면 PAI의 user_command_0100에서 SELECT로 gt_flight를 다시 읽습니다.');
+  await N('③ 그사이 다른 사용자가 LH 비행 2건을 예약해서 DB Table SFLIGHT의 Occupied 값이 바뀌었습니다. 사용자가 새로 고침(REFRESH) 버튼을 누르면 PAI의 user_command_0100에서 PERFORM select_data로 gt_flight를 다시 읽습니다.');
   st.rows=LH2;st.gt='LH 5줄 (바뀐 값)';await vars();kLog('③ REFRESH → PAI에서 gt_flight를 다시 읽음 · Occupied 2건이 바뀜');
   await N('PAI가 끝나면 같은 Screen 0100이 다시 나타나기 때문에, PBO의 init_alv_0100이 다시 실행됩니다.');
   if(sc.mode==='noif'){await run(createLines);st.n=3;}
@@ -2453,13 +2512,13 @@ const E8=makeOrder($('e8-slots'),$('e8-pool'),$('e8-fb'),
  [4,2,6,0,5,3,1],'정답입니다! 처음에는 IF 안에서 객체를 만들고 처음 표시하고, 다음부터는 ELSE에서 새로 고칩니다.',()=>showKey(8));
 [5,6,7,8].forEach(n=>{($('s'+n+'open')||{}).onclick=()=>openRest('s'+n+'rest','s'+n+'gate','3번 연습이 나타났습니다.');});
 ($('s8skip')||{}).onclick=()=>{$('e8-qt').forceOpen();E8.solve();};
-$('k-src').innerHTML=hl(K_FULL);markSrc($('k-pai'),K_PAI);kLoad(0);
+codeLines($('k-src'),K_FULL);markSrc($('k-pai'),K_PAI);kLoad(0);
 
 /* =====================================================
    STEP 9 ~ 12 공통 · Design 옵션용 ALV 그림
    ===================================================== */
 /* 소스 그림: 줄 맨 앞의 + 는 '이번 단계에서 새로 넣는 줄' 표시 */
-function markSrc(el,src){el.classList.add('live');el.innerHTML=nm(src).split('\n').map(l=>{const add=l.startsWith('+');const t=add?l.slice(1):l;return `<span class="ln${add?' add':''}">${/^\s*\*/.test(t)?`<span class="c">${esc(t)}</span>`:hl(t)}</span>`;}).join('\n');}
+function markSrc(el,src){el.classList.add('live');el.innerHTML=src.split('\n').map(l=>{const add=l.startsWith('+');return lineHtml(add?l.slice(1):l,add?' add':'');}).join('\n');}
 /* 바뀌는 소스: [{t,cls}] → cls: add(새 줄) · off(빠진 줄) · cur(방금 바뀐 줄) */
 function liveSrc(el,lines){el.classList.add('live');el.innerHTML=lines.map(x=>`<span class="ln${x.cls?' '+x.cls:''}">${x.cls&&x.cls.includes('off')?esc(nm(x.t)):hl(nm(x.t))}</span>`).join('\n');}
 /* 줄 색 코드 'Cxyz' → 배경 · 글자색 (SAP GUI 색을 비슷하게 그린 것) */
@@ -2485,7 +2544,8 @@ function alvX(rows,o={}){
         const id=i+'|'+c.k;const cl=[c.num?'r':'',sp>1?'mg':'',o.cells&&o.cells.has(id)?'csel':''].filter(Boolean).join(' ');return `<td${o.cells?` data-cell="${id}"`:''}${cl?` class="${cl}"`:''}${sp>1?` rowspan="${sp}"`:''}${cc&&!on?` style="${cc}"`:''}>${esc(fmt(c,r[c.k]))}</td>`;}).join('')+'</tr>';}).join('');
   return `<div class="alv${o.zebra?' zebra':''} ${o.cwidth?'opt':'fixw'}"><div class="tbar" aria-hidden="true">${o.tbar||TB_ICONS}</div>${o.title?`<div class="gtitle">${esc(o.title)}</div>`:''}<div class="gwrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
-const MOD_HEAD=`MODULE init_alv_0100 OUTPUT.
+const MOD_HEAD=`@@ YG##_ALV01_PBO | PBO 중 MODULE init_alv_0100
+MODULE init_alv_0100 OUTPUT.
   IF go_container IS INITIAL.
     CREATE OBJECT go_container
       EXPORTING container_name = 'CCON'.
@@ -2501,12 +2561,14 @@ ENDMODULE.`;
 /* =====================================================
    STEP 9 · Layout
    ===================================================== */
-const L_SRC=`DATA: gt_flight    TYPE TABLE OF sflight,
+const L_SRC=`@@ YG##_ALV01_TOP | 전역 변수 선언
+TABLES sflight.
+
+DATA: gt_flight    TYPE TABLE OF sflight,
       go_container TYPE REF TO cl_gui_custom_container,
       go_alv_grid  TYPE REF TO cl_gui_alv_grid,
 +      gs_layout    TYPE lvc_s_layo,
       ok_code      TYPE sy-ucomm.
-
 ${MOD_HEAD}
 +    gs_layout-zebra      = 'X'.
 +    gs_layout-cwidth_opt = 'X'.
@@ -2565,10 +2627,10 @@ markSrc($('l-src'),L_SRC);l9Draw();
 /* =====================================================
    STEP 10 · 처음 정렬 순서
    ===================================================== */
-const T_SRC=`DATA: gs_layout TYPE lvc_s_layo,
+const T_SRC=`@@ YG##_ALV01_TOP | 전역 변수 선언 중 일부
+DATA: gs_layout TYPE lvc_s_layo,
 +      gt_sort   TYPE lvc_t_sort,
 +      gs_sort   TYPE lvc_s_sort.
-
 ${MOD_HEAD}
     gs_layout-zebra      = 'X'.
     gs_layout-cwidth_opt = 'X'.
@@ -2634,8 +2696,20 @@ markSrc($('t-src'),T_SRC);tDraw();tAlv();
 /* =====================================================
    STEP 11 · 줄 색 · 신호등
    ===================================================== */
-const C_SRC=`REPORT yg##_alv01.
+const C_SRC=`@@ YG##_ALV01 | Main 프로그램
+REPORT yg##_alv01.
 
+INCLUDE yg##_alv01_top.    " 전역 변수 선언
+INCLUDE yg##_alv01_scr.    " Selection Screen
+INCLUDE yg##_alv01_pbo.    " PBO
+INCLUDE yg##_alv01_pai.    " PAI
+INCLUDE yg##_alv01_f01.    " Subroutines
+
+START-OF-SELECTION.
+  PERFORM select_data.
++  PERFORM make_display_data.   " LIGHT · COLOR에 값 넣기
+  CALL SCREEN 0100.
+@@ YG##_ALV01_TOP | 전역 변수 선언
 TABLES sflight.
 
 +TYPES BEGIN OF ts_flight.
@@ -2650,21 +2724,22 @@ TABLES sflight.
       go_alv_grid  TYPE REF TO cl_gui_alv_grid,
       gs_layout    TYPE lvc_s_layo,
       ok_code      TYPE sy-ucomm.
-
+@@ YG##_ALV01_SCR | Selection Screen
 SELECT-OPTIONS so_car FOR sflight-carrid.
-
-START-OF-SELECTION.
-+  PERFORM select_data.         " SELECT
-+  PERFORM make_display_data.   " LIGHT · COLOR에 값 넣기
-
-  CALL SCREEN 0100.
-
+@@ YG##_ALV01_PBO | PBO
 MODULE status_0100 OUTPUT.
   SET PF-STATUS 'S0100'.
   SET TITLEBAR 'T0100'.
 ENDMODULE.
 
-${MOD_HEAD}
+MODULE init_alv_0100 OUTPUT.
+  IF go_container IS INITIAL.
+    CREATE OBJECT go_container
+      EXPORTING container_name = 'CCON'.
+
+    CREATE OBJECT go_alv_grid
+      EXPORTING i_parent = go_container.
+
     gs_layout-zebra      = 'X'.
     gs_layout-cwidth_opt = 'X'.
 +    gs_layout-excp_fname = 'LIGHT'.
@@ -2674,12 +2749,15 @@ ${MOD_HEAD}
       EXPORTING i_structure_name = 'SFLIGHT'
                 is_layout        = gs_layout
       CHANGING  it_outtab        = gt_flight.
-${MOD_TAIL}
+  ELSE.
+    CALL METHOD go_alv_grid->refresh_table_display.
+  ENDIF.
+ENDMODULE.
 
 MODULE clear_ok_code OUTPUT.
   CLEAR ok_code.
 ENDMODULE.
-
+@@ YG##_ALV01_PAI | PAI
 MODULE user_command_0100 INPUT.
   CASE ok_code.
     WHEN 'BACK' OR 'CANC'.
@@ -2687,16 +2765,16 @@ MODULE user_command_0100 INPUT.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
     WHEN 'REFRESH'.
-+      PERFORM select_data.
+      PERFORM select_data.
 +      PERFORM make_display_data.
   ENDCASE.
 ENDMODULE.
-
-+FORM select_data.
-+  SELECT * FROM sflight
+@@ YG##_ALV01_F01 | Subroutines · FORM
+FORM select_data.
+  SELECT * FROM sflight
 +    INTO CORRESPONDING FIELDS OF TABLE gt_flight
-+    WHERE carrid IN so_car.
-+ENDFORM.
+    WHERE carrid IN so_car.
+ENDFORM.
 
 +FORM make_display_data.
 +  LOOP AT gt_flight INTO gs_flight.
@@ -2715,6 +2793,7 @@ ENDMODULE.
 +    MODIFY gt_flight FROM gs_flight.
 +  ENDLOOP.
 +ENDFORM.`;
+const cTabs=incTabs($('c-src'),C_SRC,{go:[['선언','TOP'],['START-OF-SELECTION','Main','START-OF-SELECTION.'],['select_data','F01','FORM select_data.'],['make_display_data','F01','FORM make_display_data.'],['CALL SCREEN 0100','Main','CALL SCREEN 0100.'],['PBO','PBO'],['PAI','PAI']]});
 const C_LOOP=`LOOP AT gt_flight INTO gs_flight.
   IF gs_flight-seatsocc >= gs_flight-seatsmax.
     gs_flight-light = '1'.
@@ -2779,16 +2858,16 @@ $('c-play').onclick=async()=>{if(cBusy)return;cBusy=true;cReset();const L=nm(C_L
 typeGate($('e11-qt'),$('e11-qi'),$('e11-qb'),$('e11-qf'),()=>{$('e11-qrow').hidden=true;$('e11-qlead').innerHTML='<b>문제를 다 읽었습니다.</b> 이제 빈칸을 채워 보세요.';$('e11-work').hidden=false;});
 const E11=makeFill($('e11-fill'),"TYPES BEGIN OF ts_flight.\n        INCLUDE STRUCTURE sflight.\nTYPES:  light TYPE c LENGTH 1,\n        color TYPE c LENGTH [[4]],\n      END OF ts_flight.\n\n\" 초록 · 진하게 · 반전 없음\ngs_flight-color = '[[C510]]'.\n\ngs_layout-[[excp_fname]] = '[[LIGHT]]'.\ngs_layout-[[info_fname]] = 'COLOR'.",$('e11-check'),$('e11-fb'),'정답입니다! 줄 색 필드는 C 4, 초록 · 진하게 · 반전 없음은 C510입니다. Layout에는 값이 아니라 필드 이름을 지정합니다.',()=>showKey(11));
 ($('s11skip')||{}).onclick=()=>{$('e11-qt').forceOpen();E11.solve();};
-markSrc($('c-src'),C_SRC);ccDraw();cReset();
+ccDraw();cReset();
 
 /* =====================================================
    STEP 12 · Layout 저장
    ===================================================== */
-const V_SRC=`DATA: gs_layout  TYPE lvc_s_layo,
+const V_SRC=`@@ YG##_ALV01_TOP | 전역 변수 선언 중 일부
+DATA: gs_layout  TYPE lvc_s_layo,
       gt_sort    TYPE lvc_t_sort,
       gs_sort    TYPE lvc_s_sort,
 +      gs_variant TYPE disvariant.
-
 ${MOD_HEAD}
     gs_layout-zebra      = 'X'.
     gs_layout-cwidth_opt = 'X'.
@@ -2847,21 +2926,32 @@ markSrc($('v-src'),V_SRC);vDraw();
 const Z_SUM=[
  {n:1,w:'Screen Painter · Layout',d:'Custom Control 영역을 크게 그리고 이름을 CCON으로 지정',s:3,src:'Custom Control  Name: CCON\nElement List    OK_CODE (Type: OK)'},
  {n:2,w:'Screen 0100 · GUI Status',d:"GUI Status S0100(BACK · EXIT · CANC · REFRESH), Title T0100",s:'4 · 8',src:"MODULE status_0100 OUTPUT.\n  SET PF-STATUS 'S0100'.\n  SET TITLEBAR 'T0100'.\nENDMODULE."},
- {n:3,w:'ABAP Editor · DATA',d:'Internal Table, Container 변수, ALV Grid 변수, ok_code',s:5,src:"DATA: gt_flight    TYPE TABLE OF sflight,\n      go_container TYPE REF TO cl_gui_custom_container,\n      go_alv_grid  TYPE REF TO cl_gui_alv_grid,\n      ok_code      TYPE sy-ucomm."},
- {n:4,w:'START-OF-SELECTION',d:'SELECT로 데이터를 읽고 Screen 0100 호출',s:5,src:"START-OF-SELECTION.\n  SELECT * FROM sflight\n    INTO TABLE gt_flight\n    WHERE carrid IN so_car.\n\n  CALL SCREEN 0100."},
- {n:5,w:'PBO (Flow Logic)',d:'status_0100 → init_alv_0100 → clear_ok_code 순서',s:4,src:"PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE init_alv_0100.\n  MODULE clear_ok_code."},
- {n:6,w:'MODULE init_alv_0100',d:'처음에만 Container → ALV Grid → set_table_for_first_display, 다음부터 refresh_table_display',s:'6 ~ 8',src:"IF go_container IS INITIAL.\n  CREATE OBJECT go_container\n    EXPORTING container_name = 'CCON'.\n  CREATE OBJECT go_alv_grid\n    EXPORTING i_parent = go_container.\n  CALL METHOD go_alv_grid->set_table_for_first_display\n    EXPORTING i_structure_name = 'SFLIGHT'\n    CHANGING  it_outtab        = gt_flight.\nELSE.\n  CALL METHOD go_alv_grid->refresh_table_display.\nENDIF."},
- {n:7,w:'Design 옵션',d:'Layout(is_layout) · 처음 정렬(it_sort) · 신호등 · 줄 색 · Layout 저장(is_variant · i_save)',s:'9 ~ 12',src:"CALL METHOD go_alv_grid->set_table_for_first_display\n  EXPORTING i_structure_name = 'SFLIGHT'\n            is_variant       = gs_variant\n            i_save           = 'A'\n            i_default        = 'X'\n            is_layout        = gs_layout\n  CHANGING  it_outtab        = gt_flight\n            it_sort          = gt_sort."},
- {n:8,w:'PAI',d:'CASE ok_code: BACK · CANC → LEAVE TO SCREEN 0, EXIT → LEAVE PROGRAM, REFRESH → SELECT로 gt_flight 다시 읽기',s:'4 · 8',src:"MODULE user_command_0100 INPUT.\n  CASE ok_code.\n    WHEN 'BACK' OR 'CANC'.\n      LEAVE TO SCREEN 0.\n    WHEN 'EXIT'.\n      LEAVE PROGRAM.\n    WHEN 'REFRESH'.\n      SELECT * FROM sflight\n        INTO TABLE gt_flight\n        WHERE carrid IN so_car.\n  ENDCASE.\nENDMODULE."}];
+ {n:3,w:'TOP · SCR',d:'Internal Table, Container 변수, ALV Grid 변수, ok_code 선언 / Airline 입력',s:5,src:"@@ YG##_ALV01_TOP | 전역 변수 선언\nTABLES sflight.\n\nDATA: gt_flight    TYPE TABLE OF sflight,\n      go_container TYPE REF TO cl_gui_custom_container,\n      go_alv_grid  TYPE REF TO cl_gui_alv_grid,\n      ok_code      TYPE sy-ucomm.\n@@ YG##_ALV01_SCR | Selection Screen\nSELECT-OPTIONS so_car FOR sflight-carrid."},
+ {n:4,w:'Main · F01',d:'PERFORM select_data로 데이터를 읽고 Screen 0100 호출',s:5,src:"@@ YG##_ALV01 | Main 프로그램\nSTART-OF-SELECTION.\n  PERFORM select_data.\n  CALL SCREEN 0100.\n@@ YG##_ALV01_F01 | Subroutines · FORM\nFORM select_data.\n  SELECT * FROM sflight\n    INTO TABLE gt_flight\n    WHERE carrid IN so_car.\nENDFORM."},
+ {n:5,w:'Screen 0100 · Flow Logic',d:'PBO는 status_0100 → init_alv_0100 → clear_ok_code 순서, PAI는 user_command_0100',s:4,src:"PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE init_alv_0100.\n  MODULE clear_ok_code.\n\nPROCESS AFTER INPUT.\n  MODULE user_command_0100."},
+ {n:6,w:'PBO · init_alv_0100',d:'처음에만 Container → ALV Grid → set_table_for_first_display, 다음부터 refresh_table_display',s:'6 ~ 8',src:"IF go_container IS INITIAL.\n  CREATE OBJECT go_container\n    EXPORTING container_name = 'CCON'.\n  CREATE OBJECT go_alv_grid\n    EXPORTING i_parent = go_container.\n  CALL METHOD go_alv_grid->set_table_for_first_display\n    EXPORTING i_structure_name = 'SFLIGHT'\n    CHANGING  it_outtab        = gt_flight.\nELSE.\n  CALL METHOD go_alv_grid->refresh_table_display.\nENDIF."},
+ {n:7,w:'PBO · Design 옵션',d:'Layout(is_layout) · 처음 정렬(it_sort) · 신호등 · 줄 색 · Layout 저장(is_variant · i_save)',s:'9 ~ 12',src:"CALL METHOD go_alv_grid->set_table_for_first_display\n  EXPORTING i_structure_name = 'SFLIGHT'\n            is_variant       = gs_variant\n            i_save           = 'A'\n            i_default        = 'X'\n            is_layout        = gs_layout\n  CHANGING  it_outtab        = gt_flight\n            it_sort          = gt_sort."},
+ {n:8,w:'PAI · user_command_0100',d:'CASE ok_code: BACK · CANC → LEAVE TO SCREEN 0, EXIT → LEAVE PROGRAM, REFRESH → PERFORM select_data로 gt_flight 다시 읽기',s:'4 · 8',src:"MODULE user_command_0100 INPUT.\n  CASE ok_code.\n    WHEN 'BACK' OR 'CANC'.\n      LEAVE TO SCREEN 0.\n    WHEN 'EXIT'.\n      LEAVE PROGRAM.\n    WHEN 'REFRESH'.\n      PERFORM select_data.\n  ENDCASE.\nENDMODULE."}];
 let zPickN=0;
 function zSum(){
   $('z-sum').innerHTML=`<thead><tr><th>순서</th><th>어디서</th><th>무엇을</th><th>단계</th></tr></thead><tbody>${Z_SUM.map((r,i)=>`<tr class="${i===zPickN?'on':''}" data-i="${i}" tabindex="0"><td>${r.n}</td><td><b>${esc(r.w)}</b></td><td>${esc(r.d)}</td><td>${r.s}</td></tr>`).join('')}</tbody>`;
-  $('z-pick').innerHTML=hl(nm(Z_SUM[zPickN].src));
+  codeLines($('z-pick'),Z_SUM[zPickN].src);
 }
 $('z-sum').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;zPickN=+tr.dataset.i;zSum();};
 $('z-sum').onkeydown=e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-i]');if(tr){zPickN=+tr.dataset.i;zSum();}}};
-const Z_FULL=`REPORT yg##_alv01.
+const Z_FULL=`@@ YG##_ALV01 | Main 프로그램
+REPORT yg##_alv01.
 
+INCLUDE yg##_alv01_top.    " 전역 변수 선언
+INCLUDE yg##_alv01_scr.    " Selection Screen
+INCLUDE yg##_alv01_pbo.    " PBO
+INCLUDE yg##_alv01_pai.    " PAI
+INCLUDE yg##_alv01_f01.    " Subroutines
+
+START-OF-SELECTION.
+  PERFORM select_data.
+  CALL SCREEN 0100.
+@@ YG##_ALV01_TOP | 전역 변수 선언
 TABLES sflight.
 
 DATA: gt_flight    TYPE TABLE OF sflight,
@@ -2872,19 +2962,9 @@ DATA: gt_flight    TYPE TABLE OF sflight,
 +      gs_sort      TYPE lvc_s_sort,
 +      gs_variant   TYPE disvariant,
       ok_code      TYPE sy-ucomm.
-
+@@ YG##_ALV01_SCR | Selection Screen
 SELECT-OPTIONS so_car FOR sflight-carrid.
-
-START-OF-SELECTION.
-  SELECT * FROM sflight
-    INTO TABLE gt_flight
-    WHERE carrid IN so_car.
-
-  CALL SCREEN 0100.
-
-*&---------------------------------------------------------------------*
-*& Screen 0100 · PBO
-*&---------------------------------------------------------------------*
+@@ YG##_ALV01_PBO | PBO
 MODULE status_0100 OUTPUT.
   SET PF-STATUS 'S0100'.
   SET TITLEBAR 'T0100'.
@@ -2933,10 +3013,7 @@ ENDMODULE.
 MODULE clear_ok_code OUTPUT.
   CLEAR ok_code.
 ENDMODULE.
-
-*&---------------------------------------------------------------------*
-*& Screen 0100 · PAI
-*&---------------------------------------------------------------------*
+@@ YG##_ALV01_PAI | PAI
 MODULE user_command_0100 INPUT.
   CASE ok_code.
     WHEN 'BACK' OR 'CANC'.
@@ -2944,17 +3021,22 @@ MODULE user_command_0100 INPUT.
     WHEN 'EXIT'.
       LEAVE PROGRAM.
 +    WHEN 'REFRESH'.
-+      SELECT * FROM sflight
-+        INTO TABLE gt_flight
-+        WHERE carrid IN so_car.
++      PERFORM select_data.
   ENDCASE.
-ENDMODULE.`;
+ENDMODULE.
+@@ YG##_ALV01_F01 | Subroutines · FORM
+FORM select_data.
+  SELECT * FROM sflight
+    INTO TABLE gt_flight
+    WHERE carrid IN so_car.
+ENDFORM.`;
+const zTabs=incTabs($('z-full'),Z_FULL);
 /* 오류 찾기 */
 const Z_CAUSE=['container_name과 Custom Control 이름이 다름','CALL SCREEN 0100이 없음','PAI에서 user_command_0100을 호출하지 않음','is_layout = gs_layout이 없음','ELSE의 refresh_table_display가 없음'];
 const Z_ORDER=[2,0,4,1,3];
 const Z_CASES=[
  {sym:'실행(F8)하면 Screen 0100은 나타나지만 ALV Grid가 보이지 않고 빈 화면만 보입니다. 오류 메시지는 없습니다. (Screen Painter Layout에서 붙인 이름은 CCON입니다)',src:"CREATE OBJECT go_container\n  EXPORTING container_name = 'C_CON'.\n\nCREATE OBJECT go_alv_grid\n  EXPORTING i_parent = go_container.",a:0,fix:'container_name의 작은따옴표 안 글자가 Layout의 이름 CCON과 다릅니다. 문법은 맞아서 실행은 되지만 ALV Grid가 놓일 영역을 찾지 못합니다. \'CCON\'으로 똑같이 써야 합니다.'},
- {sym:'Selection Screen에서 실행(F8)을 누르면 Screen 0100이 나타나지 않고 Selection Screen이 다시 나타납니다.',src:"START-OF-SELECTION.\n  SELECT * FROM sflight\n    INTO TABLE gt_flight\n    WHERE carrid IN so_car.",a:1,fix:'SELECT 다음에 CALL SCREEN 0100.이 없습니다. Screen을 호출하지 않으면 START-OF-SELECTION이 그대로 끝나고 Selection Screen으로 돌아갑니다.'},
+ {sym:'Selection Screen에서 실행(F8)을 누르면 Screen 0100이 나타나지 않고 Selection Screen이 다시 나타납니다.',src:"START-OF-SELECTION.\n  PERFORM select_data.",a:1,fix:'PERFORM select_data 다음에 CALL SCREEN 0100.이 없습니다. Screen을 호출하지 않으면 START-OF-SELECTION이 그대로 끝나고 Selection Screen으로 돌아갑니다.'},
  {sym:'ALV Grid와 툴바 버튼은 잘 보이는데, BACK · EXIT · CANC 버튼을 눌러도 같은 화면이 다시 나타나서 화면을 나갈 수 없습니다.',src:"PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE init_alv_0100.\n  MODULE clear_ok_code.\n\nPROCESS AFTER INPUT.\n*  MODULE user_command_0100.",a:2,fix:'Flow Logic의 PROCESS AFTER INPUT 아래 MODULE user_command_0100. 줄이 주석 처리되었습니다. 버튼을 누르면 ok_code에 기능 코드가 들어가지만 그 값을 처리하는 MODULE이 실행되지 않습니다. 그러면 Next Screen으로 지정된 Screen 0100(자기 자신)이 다시 나타나서 화면을 벗어날 수 없습니다. 주석을 풀어야 CASE ok_code가 실행됩니다.'},
  {sym:"gs_layout-zebra = 'X'.를 넣었는데 줄무늬가 나타나지 않습니다. 오류 메시지도 없습니다.",src:"gs_layout-zebra = 'X'.\n\nCALL METHOD go_alv_grid->set_table_for_first_display\n  EXPORTING i_structure_name = 'SFLIGHT'\n  CHANGING  it_outtab        = gt_flight.",a:3,fix:'is_layout = gs_layout이 빠졌습니다. 값을 넣은 Layout 변수를 set_table_for_first_display에 지정해야 ALV Grid에 적용됩니다.'},
  {sym:'처음 실행은 잘 됩니다. 그런데 새로 고침(REFRESH) 버튼을 눌러 PAI에서 gt_flight를 다시 읽어도, ALV Grid에는 예전 데이터가 그대로 보입니다.',src:"IF go_container IS INITIAL.\n  CREATE OBJECT go_container\n    EXPORTING container_name = 'CCON'.\n  CREATE OBJECT go_alv_grid\n    EXPORTING i_parent = go_container.\n  CALL METHOD go_alv_grid->set_table_for_first_display\n    EXPORTING i_structure_name = 'SFLIGHT'\n    CHANGING  it_outtab        = gt_flight.\nENDIF.",a:4,fix:'ELSE와 refresh_table_display가 없습니다. 화면이 다시 나타날 때는 IF 안을 건너뛰기 때문에, ELSE에서 refresh_table_display로 ALV Grid를 새로 고쳐야 gt_flight의 바뀐 데이터가 표시됩니다.'}];
@@ -3077,7 +3159,7 @@ const Z_ANSWER=`  IF go_container IS INITIAL.
     CALL METHOD go_alv_grid->refresh_table_display.
   ENDIF.`;
 ($('s13skip')||{}).onclick=()=>{$('e13-qt').forceOpen();$('e13-ta').value=Z_ANSWER;$('e13-check').click();};
-function zAll(){zSum();markSrc($('z-full'),Z_FULL);zDraw();}
+function zAll(){zSum();zTabs.draw();zDraw();}
 zAll();zShow(null);
 ($('s13open')||{}).onclick=()=>openRest('s13rest','s13gate','3번 종합 연습이 나타났습니다.');
 [9,10,11,12].forEach(n=>{($('s'+n+'open')||{}).onclick=()=>openRest('s'+n+'rest','s'+n+'gate','다음 연습이 나타났습니다.');});
@@ -3106,7 +3188,9 @@ IF sy-subrc <> 0.
   MESSAGE a013(zhwg##_msg).
 ENDIF.`;
 const ERR_FLOW='<div class="popflow"><span>실패</span>→<span>sy-subrc에 1</span>→<span>A 타입 메시지 창</span>→<span>확인을 누르면 프로그램 종료</span></div>';
+const TPL='https://jungds.github.io/abap-basic/bc405/program-template/';
 const TIPS={
+ incmake:['INCLUDE 만들기',`<ul><li><b>TOP · SCR</b> Main 프로그램의 INCLUDE 줄에서 이름을 더블클릭해서 만들고, 소스를 직접 적습니다.</li><li><b>PBO · PAI · F01</b> MODULE이나 FORM을 부르는 문장을 먼저 쓰고 그 이름을 더블클릭합니다. 만들 INCLUDE를 고르면 그 안에 틀이 들어갑니다.</li></ul><table class="mini"><thead><tr><th>부르는 문장</th><th>만들 곳</th></tr></thead><tbody><tr><td>Flow Logic의 PBO <code>MODULE …</code></td><td>YG##_ALV01_PBO</td></tr><tr><td>Flow Logic의 PAI <code>MODULE …</code></td><td>YG##_ALV01_PAI</td></tr><tr><td><code>PERFORM …</code></td><td>YG##_ALV01_F01</td></tr></tbody></table><p>INCLUDE마다 무엇을 쓰는지는 <a href="${TPL}" target="_blank" rel="noopener">프로그램 템플릿 구조 페이지</a>에 있습니다(새 탭).</p>`],
  errobj:['객체를 만들지 못하면 어떻게 하나요?',()=>'<p>CREATE OBJECT에 <b>EXCEPTIONS</b>를 쓰고, 바로 다음 줄에서 sy-subrc를 확인합니다. 0이 아니면 <b>A 타입</b> 메시지를 출력합니다.</p><pre class="code">'+hl(ERR_OBJ)+'</pre>'+ERR_FLOW+'<p><b>왜 A 타입인가요?</b> 사용자가 해결할 수 없고, 개발자가 프로그램을 고쳐야 하는 오류이기 때문입니다.</p><table class="mini"><thead><tr><th>타입</th><th>누가 고치나요?</th><th>예</th></tr></thead><tbody><tr><td><b>E</b></td><td>사용자가 입력을 고침</td><td>없는 항공사 코드를 입력함</td></tr><tr><td><b>A</b></td><td>개발자가 프로그램을 고침</td><td>Container 객체를 만들지 못함</td></tr></tbody></table><p>메시지는 SE91의 Message Class ZHWG##_MSG에 등록해 둡니다.<br><b>011</b> Container 객체를 생성하지 못했습니다.<br><b>012</b> ALV Grid 객체를 생성하지 못했습니다.</p><p><b>container_name의 이름이 틀리면</b> 이 메시지가 나오지 않습니다. Container 객체는 틀린 이름의 영역을 찾도록 만들어지고, ALV Grid만 화면에 나타나지 않습니다.</p>','wide'],
  errdisp:['출력에 실패하면 어떻게 하나요?',()=>'<p>set_table_for_first_display도 <b>EXCEPTIONS</b>를 쓰고 sy-subrc를 확인합니다. 0이 아니면 <b>A 타입</b> 메시지를 출력합니다. EXCEPTIONS는 CHANGING 뒤에 쓰고, 마침표는 EXCEPTIONS 줄 끝에 한 번만 찍습니다.</p><pre class="code">'+hl(ERR_DISP)+'</pre>'+ERR_FLOW+'<p>사용자가 해결할 수 없고, 개발자가 프로그램을 고쳐야 하는 오류이기 때문에 A 타입을 씁니다.</p><p>메시지는 SE91의 Message Class ZHWG##_MSG에 등록해 둡니다.<br><b>013</b> ALV 출력 중 오류가 발생했습니다.</p>','wide'],
  refreshbtn:['새로 고침 버튼 만들기 · GUI Status S0100','<ol><li>4단계에서 만든 GUI Status를 엽니다. MODULE status_0100의 SET PF-STATUS \'S0100\'에서 S0100을 더블클릭합니다.</li><li><b>Application Toolbar</b>를 펼치고 첫 번째 자리에 기능 코드 <code>REFRESH</code>를 입력한 뒤 Enter를 누릅니다.</li><li>나타나는 창에서 Function Text(예: 새로 고침)와 Icon Name <code>ICON_REFRESH</code>를 입력합니다.</li><li>Function Key를 지정하라는 창이 나오면 비어 있는 키를 고릅니다. Application Toolbar의 버튼은 Function Key에도 지정되어야 합니다.</li><li>저장하고 활성화합니다.</li></ol><p>버튼을 누르면 기능 코드 REFRESH가 ok_code에 들어가서, PAI의 WHEN \'REFRESH\'가 실행됩니다.</p>'],
@@ -3147,11 +3231,11 @@ const TIPS={
  stage2:['화면 보는 법','<p><b>왼쪽 작은 상자</b> 프로그램의 Internal Table gt_flight입니다.</p><p><b>큰 창</b> Screen 0100입니다. 부품이 하나씩 나타납니다.</p><p><b>주황 빗금</b> Custom Control 영역입니다. <b>보라 테두리</b> Container 객체, <b>표</b> ALV Grid 객체입니다.</p><p><b>오른쪽 소스</b> 노란 줄이 지금 실행 중인 줄, 연두 줄은 이미 실행된 줄입니다.</p><p><b>버튼</b> ▶ 재생은 끝까지 자동으로, 한 단계씩은 누를 때마다 한 줄씩 보여 줍니다.</p>'],
  object:['Class와 객체(Object)','<p><b>Class</b>는 설계도입니다. CL_GUI_ALV_GRID는 \'표를 보여 주는 기능\'의 설계도이고, SAP가 미리 만들어 두었습니다.</p><p><b>객체(Object)</b>는 설계도로 실제로 만든 것입니다. <code>CREATE OBJECT go_alv_grid</code>를 실행하면 메모리에 ALV Grid 객체가 하나 만들어집니다.</p>'],
  refto:['TYPE REF TO','<p><code>DATA go_alv_grid TYPE REF TO cl_gui_alv_grid.</code>는 CL_GUI_ALV_GRID 객체를 가리킬 변수를 선언합니다.</p><p>선언만 하면 아직 객체가 없어서 비어 있습니다(IS INITIAL). CREATE OBJECT를 실행해야 객체가 만들어집니다.</p>'],
- pScreen:['Screen 0100',`<p><b>① 무엇</b> 프로그램 안의 화면(Dynpro)입니다. 번호는 0100입니다.</p><p><b>② 어디서</b> 소스의 <code>CALL SCREEN 0100</code>을 더블클릭하면 만들 수 있고, Screen Painter에서 편집합니다.</p><p><b>③ 소스</b> <code>CALL SCREEN 0100.</code> 3 · 4단계에서 자세히 배웁니다.</p>`],
+ pScreen:['Screen 0100',`<p><b>① 무엇</b> 프로그램 안의 화면(Dynpro)입니다. 번호는 0100입니다.</p><p><b>② 어디서</b> Main 프로그램의 <code>CALL SCREEN 0100</code>을 더블클릭하면 만들 수 있고, Screen Painter에서 편집합니다.</p><p><b>③ 소스</b> <code>CALL SCREEN 0100.</code> 3 · 4단계에서 자세히 배웁니다.</p>`],
  pCc:['Custom Control 영역',`<p><b>① 무엇</b> Screen 위에 ALV Grid가 나타날 자리입니다. 영역의 크기가 ALV Grid의 크기가 됩니다.</p><p><b>② 어디서</b> Screen Painter의 Layout 화면에서 Custom Control을 그리고 이름(CCON)을 붙입니다.</p><p><b>③ 소스</b> 소스에는 이 이름이 글자로만 나옵니다: <code>container_name = 'CCON'</code>. 영역 이름과 글자가 다르면 연결되지 않습니다.</p>`],
- pCt:['go_container · CL_GUI_CUSTOM_CONTAINER',`<p><b>① 무엇</b> Custom Control 영역과 ABAP 프로그램을 연결하는 객체입니다. ALV Grid는 이 Container 안에만 놓일 수 있습니다.</p><p><b>② 어디서</b> ABAP 소스에서 만듭니다.</p><p><b>③ 소스</b> <code>CREATE OBJECT go_container EXPORTING container_name = 'CCON'.</code></p>`],
- pGr:['go_alv_grid · CL_GUI_ALV_GRID',`<p><b>① 무엇</b> 데이터를 표로 보여 주는 객체입니다. 1단계에서 써 본 정렬 · 필터 · 합계 기능이 이 Class에 들어있습니다.</p><p><b>② 어디서</b> ABAP 소스에서 만듭니다. 반드시 Container를 먼저 만든 뒤에 만듭니다.</p><p><b>③ 소스</b> <code>CREATE OBJECT go_alv_grid EXPORTING i_parent = go_container.</code> i_parent는 \'이 ALV Grid가 놓일 Container\'입니다.</p>`],
- pItab:['gt_flight · Internal Table',`<p><b>① 무엇</b> ALV Grid가 보여 줄 데이터입니다. SFLIGHT에서 읽은 데이터가 여러 줄 들어있습니다.</p><p><b>② 어디서</b> ABAP 소스에서 SELECT로 데이터를 읽습니다(5단계).</p><p><b>③ 소스</b> <code>CALL METHOD go_alv_grid->set_table_for_first_display … CHANGING it_outtab = gt_flight.</code> 7단계에서 배웁니다.</p>`]
+ pCt:['go_container · CL_GUI_CUSTOM_CONTAINER',`<p><b>① 무엇</b> Custom Control 영역과 ABAP 프로그램을 연결하는 객체입니다. ALV Grid는 이 Container 안에만 놓일 수 있습니다.</p><p><b>② 어디서</b> PBO의 MODULE init_alv_0100에서 만듭니다(6단계).</p><p><b>③ 소스</b> <code>CREATE OBJECT go_container EXPORTING container_name = 'CCON'.</code></p>`],
+ pGr:['go_alv_grid · CL_GUI_ALV_GRID',`<p><b>① 무엇</b> 데이터를 표로 보여 주는 객체입니다. 1단계에서 써 본 정렬 · 필터 · 합계 기능이 이 Class에 들어있습니다.</p><p><b>② 어디서</b> PBO의 MODULE init_alv_0100에서 만듭니다(6단계). 반드시 Container를 먼저 만든 뒤에 만듭니다.</p><p><b>③ 소스</b> <code>CREATE OBJECT go_alv_grid EXPORTING i_parent = go_container.</code> i_parent는 \'이 ALV Grid가 놓일 Container\'입니다.</p>`],
+ pItab:['gt_flight · Internal Table',`<p><b>① 무엇</b> ALV Grid가 보여 줄 데이터입니다. SFLIGHT에서 읽은 데이터가 여러 줄 들어있습니다.</p><p><b>② 어디서</b> TOP에서 선언하고, F01의 FORM select_data에서 SELECT로 데이터를 읽습니다(5단계).</p><p><b>③ 소스</b> <code>CALL METHOD go_alv_grid->set_table_for_first_display … CHANGING it_outtab = gt_flight.</code> 7단계에서 배웁니다.</p>`]
 };
 let popEl=null,popBtn=null;
 function closePop(){if(popEl){popEl.remove();popEl=null;}if(popBtn){popBtn.setAttribute('aria-expanded','false');popBtn=null;}}
@@ -3241,8 +3325,8 @@ function applyNo(){
   document.querySelectorAll('.nm').forEach(el=>{el.dataset.raw=el.dataset.raw||el.textContent;el.textContent=nm(el.dataset.raw);});
   aCodeDraw(aN);aFullDraw();
   ['d-qt','g-qt','e5-qt','e6-qt','e7-qt','e8-qt','e9-qt','e10-qt','e11-qt','e12-qt','e13-qt'].forEach(id=>$(id)&&$(id).refresh&&$(id).refresh());
-  eDraw();$('o-src').innerHTML=hl(O_SRC);oApply(oN);mAnat();mApply(mN);$('k-src').innerHTML=hl(K_FULL);markSrc($('k-pai'),K_PAI);
-  markSrc($('l-src'),L_SRC);markSrc($('t-src'),T_SRC);markSrc($('c-src'),C_SRC);markSrc($('v-src'),V_SRC);l9Draw();tDraw();zAll();
+  eDraw();codeLines($('o-src'),O_SRC);oApply(oN);mAnat();mApply(mN);codeLines($('k-src'),K_FULL);markSrc($('k-pai'),K_PAI);
+  markSrc($('l-src'),L_SRC);markSrc($('t-src'),T_SRC);cTabs.draw();markSrc($('v-src'),V_SRC);l9Draw();tDraw();zAll();
 }
 const noIn=$('myNo');if(NO!=='##')noIn.value=NO;
 noIn.addEventListener('change',()=>{const v=noIn.value.trim();
