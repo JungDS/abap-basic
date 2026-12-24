@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BC410 실습 테이블 구조 · Flight Data Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 다른 BC405 자습 페이지와 같은 합니다체. 용어는 영어 그대로.
+IDEA: 테이블마다 "1줄 = 무엇"과 Key 필드를 먼저 보여 주고, Key가 SCARR → SPFLI → SFLIGHT → SBOOK으로 하나씩 늘어나는 모습을 그림으로.
+COLOUR: 남색 #1b4f8a. 핵심 테이블 = 남색, 그 밖의 테이블 = 회색 점선. 빨강은 오답 표시만.
+LAYOUT: 왼쪽 단계 목록, 오른쪽 단계 카드. 980px 아래는 목록이 위로. 다크 모드 없음.
+*/
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2Coding.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2CodingBold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  color-scheme:light;
+  --mono:"D2Coding","Nanum Gothic Coding",Consolas,ui-monospace,monospace;
+  --bg:#f5f4ef;--rail:#eeece5;--surface:#fff;--subtle:#f0eee8;
+  --ink:#161a20;--muted:#555e6b;--line:#dcd8ce;
+  --accent:#1b4f8a;--accent-soft:#e6eef7;
+  --bad:#b5381f;--bad-soft:#fbeae5;--good:#156e43;--good-soft:#e2f3ea;
+  --warn:#8a5c00;--warn-soft:#fdf2d4;
+  --sap:#244266;--sapline:#9fb2c9;
+  --key:#9a6a00;--key-soft:#fff3cf;
+  --minor:#7b8491;
+  --shadow:0 2px 10px rgba(22,26,32,.05);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
+p code,li code,td code,dd code{font-size:.95em;background:var(--subtle);border-radius:4px;padding:0 4px}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:38px;padding:0 9px;border-radius:10px;background:var(--sap);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+.brand h1{margin:0;font-size:17px;line-height:1.25}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.badge{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+
+.shell{max-width:1500px;margin:0 auto;padding:24px 16px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.rail{position:sticky;top:82px;background:var(--rail);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.rail h2{margin:0 0 10px 8px;font-size:12.5px;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.rail button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:7px 9px;font-size:14px;color:var(--ink)}
+.rail button .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--subtle);border-radius:6px;padding:1px 6px;flex:none}
+.rail button .tn{font-family:var(--mono);font-weight:700}
+.rail button small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.rail button[aria-current=true]{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.rail button[aria-current=true] .tn{color:var(--accent)}
+.rail .sep{margin:8px 8px 4px;font-size:11.5px;color:var(--muted);font-weight:700}
+.rail p{margin:12px 6px 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+.step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 24px 30px;box-shadow:var(--shadow)}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.tag.minor{background:#eceef1;color:#4b5461}
+.step h2{margin:10px 0 6px;font-size:clamp(22px,2.6vw,28px);line-height:1.25}
+.step h2 .mono{color:var(--accent)}
+.lead{margin:0 0 18px;color:var(--muted)}
+.panel{background:var(--subtle);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:22px}
+.ptitle{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15.5px;flex-wrap:wrap}
+.ptitle i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--sap);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.guide{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--accent);border-radius:8px;background:#eef3f9;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+
+/* 1줄 = · Key 요약 */
+.idcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.idcard > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.idcard > div > b{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.idcard .big{font-size:17px;font-weight:700}
+.kchips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.kc{display:inline-block;font-family:var(--mono);font-weight:700;font-size:13.5px;padding:2px 9px;border-radius:7px;background:var(--key-soft);color:var(--key);border:1px solid #ecd38a}
+.kc.new{box-shadow:0 0 0 3px #ffe27a}
+.kplus{color:var(--muted);font-weight:700}
+
+/* 필드 표 */
+table.ft{border-collapse:collapse;width:100%;background:var(--surface);font-size:14px}
+.ft th,.ft td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.ft th{background:var(--subtle);font-size:13px;white-space:nowrap}
+.ft td.f{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.ft td.t{font-family:var(--mono);font-size:13px;white-space:nowrap;color:#38414c}
+.ft td.ex{font-family:var(--mono);font-size:13px}
+.ft tr.key td.f{color:var(--key)}
+.ft tr.key td.f::after{content:"Key";margin-left:6px;font-size:10.5px;padding:0 5px;border-radius:5px;background:var(--key-soft);border:1px solid #ecd38a;vertical-align:2px}
+.ft tr.grp td{background:#f7f6f1;font-weight:700;font-size:13px;color:var(--muted);padding:5px 10px}
+.ft .to{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;padding:0 7px;border-radius:6px;border:1px solid var(--sapline);background:#eef3f9;color:var(--sap);white-space:nowrap;cursor:pointer}
+.ft .to.minor{border-style:dashed;background:#f3f4f6;color:#4b5461;border-color:#b8bec7}
+.ftwrap{overflow-x:auto;border-radius:10px}
+details.more{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.more summary{cursor:pointer;padding:9px 14px;font-weight:600;font-size:14px;color:var(--accent)}
+details.more[open] summary{border-bottom:1px solid var(--line)}
+details.more .in{padding:10px}
+
+/* 데이터 표 */
+.dtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.dtools .lab{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+.fchip{min-height:32px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink)}
+.fchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dwrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:13px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid #ebe8e0;white-space:nowrap;text-align:left}
+.dt th{position:sticky;top:0;background:#e6ecf4;color:var(--sap);font-size:12.5px;z-index:1}
+.dt th.k{background:#f6e7b6;color:#6b4a00}
+.dt td.n{text-align:right}
+.dt tbody tr:hover td{background:#f6f9fc}
+.dt tbody tr.pick td{background:#fff6d6}
+.dt tbody tr.dim td{color:#a9aeb5}
+.dt.click tbody tr{cursor:pointer}
+.dcount{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+
+/* 주의 상자 */
+.watch{margin-top:22px;border:1px solid #e2c86a;background:#fffdf3;border-radius:14px;padding:14px 18px}
+.watch h3{margin:0 0 8px;font-size:15px;color:var(--warn)}
+.watch ul{margin:0;padding-left:20px;font-size:14.5px}
+.watch li{margin:4px 0}
+
+/* 팝업 */
+.tip{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:12px;font-weight:700;vertical-align:2px;margin-left:3px;padding:0;line-height:1}
+.tip:hover{filter:brightness(1.15)}
+.pop{position:absolute;z-index:60;width:min(440px,calc(100vw - 24px));padding:14px 16px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(22,26,32,.18);font-size:14px;line-height:1.7}
+.pop h5{margin:0 0 6px;font-size:14.5px;color:var(--accent);padding-right:30px}
+.pop p{margin:4px 0}.pop ul{margin:4px 0;padding-left:20px}
+.pop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--subtle);color:var(--muted);font-size:15px}
+.pop table{border-collapse:collapse;font-size:13px;margin-top:4px}
+.pop td,.pop th{border:1px solid var(--line);padding:3px 8px;text-align:left}
+.pop td:first-child{font-family:var(--mono);font-weight:700}
+
+/* 0단계 지도 */
+.mapwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto}
+svg.map{display:block;width:100%;min-width:640px;height:auto}
+.map .tb rect{fill:#fff;stroke:var(--accent);stroke-width:2.2;transition:all .2s}
+.map .tb .hd{fill:var(--accent);stroke:none}
+.map .tb text{font-family:var(--mono);font-weight:700;font-size:17px;fill:#fff;pointer-events:none}
+.map .tb text.ko{font-family:"IBM Plex Sans KR",sans-serif;font-weight:600;font-size:13.5px;fill:var(--ink)}
+.map .tb.mi rect{stroke:#9aa1ab;stroke-dasharray:6 4;stroke-width:1.6}
+.map .tb.mi .hd{fill:#7b8491}
+.map .tb{cursor:pointer}
+.map .tb:hover rect{filter:drop-shadow(0 2px 6px rgba(27,79,138,.25))}
+.map .tb.on rect{stroke:#e2a400;stroke-width:4}
+.map .tb.on .hd{fill:#b07c00}
+.map .tb.dim{opacity:.35}
+.map .ln{fill:none;stroke:#8f98a3;stroke-width:2}
+.map .ln.core{stroke:var(--accent);stroke-width:2.6}
+.map .ln.on{stroke:#e2a400;stroke-width:4}
+.map .ln.dim,.map .lbg.dim{opacity:.25}
+.map .lb{font-family:var(--mono);font-size:12.5px;font-weight:700;fill:#555e6b}
+.map .lb.on{fill:#8a5c00}
+.map .lbbg{fill:#fff}
+.mapinfo{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;font-size:14.5px;min-height:92px}
+.mapinfo h4{margin:0 0 6px;font-size:16px}
+.mapinfo h4 .mono{color:var(--accent)}
+.mapinfo dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 12px;margin:0}
+.mapinfo dt{font-weight:700;color:var(--muted);font-size:13.5px}
+.mapinfo dd{margin:0}
+.mapinfo .go{margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 4px 0;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:24px;height:14px;border:2px solid var(--accent);border-radius:3px}
+.legend i.mi{border:2px dashed #9aa1ab}
+
+/* Key 계단 */
+.stair{display:grid;gap:8px}
+.stair .row{display:grid;grid-template-columns:110px minmax(0,1fr) 170px;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;transition:all .3s}
+.stair .row b.tn{font-family:var(--mono);font-size:15px;color:var(--accent)}
+.stair .row small{color:var(--muted);font-size:13px}
+.stair .row.hide{opacity:0;transform:translateY(-6px);pointer-events:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{min-height:40px;padding:7px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover:not(:disabled){color:#fff;filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* SPFLI 노선 카드 */
+.route{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.route .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px}
+.route .rh b{font-family:var(--mono);font-size:15px;color:var(--accent)}
+.route .leg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.route .end{text-align:center}
+.route .end .city{font-weight:700;font-size:15px}
+.route .end .ap{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.route .end .time{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--sap)}
+.route .mid{text-align:center;font-size:12.5px;color:var(--muted);min-width:120px}
+.route .mid .plane{display:block;height:2px;background:repeating-linear-gradient(90deg,#9fb2c9 0 8px,transparent 8px 14px);margin:6px 0;position:relative}
+.route .mid .plane::after{content:"✈";position:absolute;right:-4px;top:-12px;font-size:16px;color:var(--sap)}
+.route dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:12px 0 0;font-size:13.5px;border-top:1px dashed var(--line);padding-top:10px}
+.route dt{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.route dd{margin:0}
+.route .plus{display:inline-block;margin-left:4px;font-size:11px;font-weight:700;padding:0 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+
+/* SFLIGHT */
+.split{display:grid;grid-template-columns:minmax(0,.8fr) auto minmax(0,1.2fr);gap:12px;align-items:center}
+.split .arrow{font-size:22px;color:var(--muted);text-align:center}
+.mini-row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:13px}
+.mini-row b{color:var(--accent)}
+.finder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.finder label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.finder select{width:100%;height:40px;border:1px solid var(--sapline);border-radius:8px;background:#fffef0;font-family:var(--mono);font-size:15px;padding:0 8px;margin-top:4px}
+.finder select:disabled{background:var(--subtle);color:#a2a69d}
+.hits{display:flex;align-items:center;gap:12px;margin:12px 0 10px;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:14.5px}
+.hits .num{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--sap);min-width:56px;text-align:right}
+.hits.one{border-color:#9fd1b4;background:var(--good-soft)}
+.hits.one .num{color:var(--good)}
+.seats{display:grid;gap:8px;margin-top:10px}
+.seat{display:grid;grid-template-columns:120px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:13.5px}
+.seat .bar{height:16px;border-radius:8px;background:#e6ecf4;overflow:hidden}
+.seat .bar i{display:block;height:100%;background:var(--sap);border-radius:8px;transition:width .4s}
+.seat .bar.full i{background:#b07c00}
+.seat span.v{font-family:var(--mono);font-size:13px;text-align:right}
+.seat b{font-weight:600}
+.seat code{font-size:11.5px;color:var(--muted);background:none;padding:0}
+
+/* SBOOK 허브 */
+.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:12px;align-items:center}
+.hub .node{background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:10px 12px;text-align:center;cursor:pointer;transition:all .2s}
+.hub .node.mi{border:2px dashed #9aa1ab}
+.hub .node b{display:block;font-family:var(--mono);font-size:15px;color:var(--accent)}
+.hub .node.mi b{color:#4b5461}
+.hub .node small{color:var(--muted);font-size:12.5px}
+.hub .node.on{border-color:#e2a400;box-shadow:0 0 0 3px #ffe27a}
+.hub .center{grid-column:2;grid-row:1 / span 2;background:#eef3f9;border:3px solid var(--sap);border-radius:14px;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.9}
+.hub .center h4{margin:0 0 4px;font-size:16px;color:var(--sap);text-align:center}
+.hub .center span{display:block;border-radius:5px;padding:0 6px;transition:background .2s}
+.hub .center span.on{background:#ffe27a;font-weight:700}
+.hubsay{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--sap);color:#fff;font-weight:600;font-size:14.5px;min-height:48px}
+.hubsay code{background:rgba(255,255,255,.18);color:#fff}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pair div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.pair div b{display:block;font-family:var(--mono);font-size:13.5px}
+.pair div .arr{color:var(--muted);font-family:var(--mono)}
+
+/* 그 밖의 테이블 */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mcard{background:var(--surface);border:1px dashed #9aa1ab;border-radius:12px;padding:12px 14px;font-size:14px}
+.mcard h4{margin:0 0 2px;font-family:var(--mono);font-size:16px;color:#3b4350}
+.mcard h4 small{font-family:"IBM Plex Sans KR",sans-serif;font-weight:600;font-size:13px;color:var(--muted);margin-left:6px}
+.mcard dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:3px 10px;margin:8px 0 0}
+.mcard dt{font-size:12.5px;color:var(--muted);font-weight:700}
+.mcard dd{margin:0}
+.mcard details{margin-top:8px}
+.mcard summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent)}
+.mcard table{margin-top:6px}
+.ghead{margin:22px 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.ghead span{font-size:13px;color:var(--muted);font-weight:500}
+
+/* 확인 문제 */
+.quiz{display:grid;gap:10px}
+.quiz .it{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.quiz .it > p{margin:0 0 8px;font-size:14.5px;font-weight:600}
+.quiz .it > p .no{display:inline-block;min-width:24px;font-family:var(--mono);color:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--subtle);font-size:13.5px;color:var(--ink);text-align:left}
+.opts button.mono{font-family:var(--mono);font-weight:700}
+.opts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opts button:disabled{cursor:default}
+.why{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.why:empty{display:none}
+.score{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.sumtbl td:nth-child(1){font-family:var(--mono);font-weight:700;color:var(--accent)}
+
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);gap:10px;flex-wrap:wrap}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a.off{color:#a2a69d;pointer-events:none}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr;padding:16px 14px 60px;gap:16px}
+  .rail{position:static}
+  .rail ol{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .rail .sep{grid-column:1/-1}
+  .step{padding:22px 16px 26px}
+  .two,.idcard,.finder,.pair{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split .arrow{transform:rotate(90deg)}
+  .stair .row{grid-template-columns:90px minmax(0,1fr)}
+  .stair .row small{grid-column:1/-1}
+  .hub{grid-template-columns:1fr 1fr}
+  .hub .center{grid-column:1/-1;grid-row:auto}
+  .seat{grid-template-columns:90px minmax(0,1fr) 100px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  .topbar,.rail,.foot,.btns{display:none!important}
+  .shell{display:block;padding:0}
+  .step{box-shadow:none;border:0}
+  .dwrap{max-height:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">BC410</div>
+    <div>
+      <h1>BC410 실습 테이블 구조</h1>
+      <p>Flight Data Model · 항공 예제 테이블 한눈에 보기</p>
+    </div>
+  </div>
+  <span class="badge">핵심 5개 · 그 밖의 7개</span>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="단계 목록">
+    <h2>순서</h2>
+    <ol id="rail"></ol>
+    <p>왼쪽 목록을 누르면 어느 단계든 바로 볼 수 있습니다. 처음이라면 0번부터 차례로 보는 것을 권합니다.</p>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+const DB={"SCARR":[["AA","American Airlines","USD","http://www.aa.com"],["AB","Air Berlin","EUR","http://www.airberlin.de"],["AC","Air Canada","CAD","http://www.aircanada.ca"],["AF","Air France","EUR","http://www.airfrance.fr"],["AZ","Alitalia","EUR","http://www.alitalia.it"],["BA","British Airways","GBP","http://www.british-airways.com"],["CO","Continental Airlines","USD","http://www.continental.com"],["DL","Delta Airlines","USD","http://www.delta-air.com"],["FJ","Air Pacific","USD","http://www.airpacific.com"],["JL","Japan Airlines","JPY","http://www.jal.co.jp"],["LH","Lufthansa","EUR","http://www.lufthansa.com"],["NG","Lauda Air","EUR","http://www.laudaair.com"],["NW","Northwest Airlines","USD","http://www.nwa.com"],["QF","Qantas Airways","AUD","http://www.qantas.com.au"],["SA","South African Air.","ZAR","http://www.saa.co.za"],["SQ","Singapore Airlines","SGD","http://www.singaporeair.com"],["SR","Swiss","CHF","http://www.swiss.com"],["UA","United Airlines","USD","http://www.ual.com"]],"SPFLI":[["AA","0017","US","NEW YORK","JFK","US","SAN FRANCISCO","SFO",361,"110000","140100","2572","MI","",0],["AA","0064","US","SAN FRANCISCO","SFO","US","NEW YORK","JFK",321,"090000","172100","2572","MI","",0],["AZ","0555","IT","ROME","FCO","DE","FRANKFURT","FRA",125,"190000","210500","845","MI","",0],["AZ","0788","IT","ROME","FCO","JP","TOKYO","TYO",775,"120000","085500","6130","MI","",1],["AZ","0789","JP","TOKYO","TYO","IT","ROME","FCO",940,"114500","192500","6130","MI","",0],["AZ","0790","IT","ROME","FCO","JP","OSAKA","KIX",815,"103500","081000","6030","MI","X",1],["DL","0106","US","NEW YORK","JFK","DE","FRANKFURT","FRA",475,"193500","093000","3851","MI","",1],["DL","1699","US","NEW YORK","JFK","US","SAN FRANCISCO","SFO",382,"171500","203700","2572","MI","",0],["DL","1984","US","SAN FRANCISCO","SFO","US","NEW YORK","JFK",325,"100000","182500","2572","MI","",0],["JL","0407","JP","TOKYO","NRT","DE","FRANKFURT","FRA",725,"133000","173500","9100","KM","",0],["JL","0408","DE","FRANKFURT","FRA","JP","TOKYO","NRT",675,"202500","154000","9100","KM","X",1],["LH","0400","DE","FRANKFURT","FRA","US","NEW YORK","JFK",444,"101000","113400","6162","KM","",0],["LH","0401","US","NEW YORK","JFK","DE","FRANKFURT","FRA",435,"183000","074500","6162","KM","",1],["LH","0402","DE","FRANKFURT","FRA","US","NEW YORK","JFK",455,"133000","150500","6162","KM","X",0],["LH","2402","DE","FRANKFURT","FRA","DE","BERLIN","SXF",65,"103000","113500","555","KM","",0],["LH","2407","DE","BERLIN","TXL","DE","FRANKFURT","FRA",65,"071000","081500","555","KM","",0],["QF","0005","SG","SINGAPORE","SIN","DE","FRANKFURT","FRA",825,"225000","053500","10000","KM","",1],["QF","0006","DE","FRANKFURT","FRA","SG","SINGAPORE","SIN",670,"205500","150500","10000","KM","",1],["SQ","0002","SG","SINGAPORE","SIN","US","SAN FRANCISCO","SFO",1105,"170000","192500","8452","MI","",0],["SQ","0015","US","SAN FRANCISCO","SFO","SG","SINGAPORE","SIN",1125,"160000","024500","8452","MI","",2],["SQ","0158","SG","SINGAPORE","SIN","ID","JAKARTA","JKT",95,"152500","160000","560","MI","",0],["SQ","0988","SG","SINGAPORE","SIN","JP","TOKYO","TYO",400,"163500","001500","3125","MI","",1],["UA","0941","DE","FRANKFURT","FRA","US","SAN FRANCISCO","SFO",696,"143000","170600","5685","MI","",0],["UA","3504","US","SAN FRANCISCO","SFO","DE","FRANKFURT","FRA",630,"150000","103000","5685","MI","",1],["UA","3516","US","NEW YORK","JFK","DE","FRANKFURT","FRA",445,"162000","054500","6162","KM","",1],["UA","3517","DE","FRANKFURT","FRA","US","NEW YORK","JFK",495,"104000","125500","6162","KM","",0]],"SFLIGHT":[["AA","0017","20260528","422.94","USD","747-400",385,375,"193829.36",31,31,21,19],["AA","0017","20260629","422.94","USD","747-400",385,368,"191050.62",31,30,21,20],["AA","0017","20260731","422.94","USD","747-400",385,369,"191689.26",31,29,21,21],["AA","0017","20260901","422.94","USD","747-400",385,371,"192146.17",31,30,21,20],["AA","0017","20261003","422.94","USD","747-400",385,365,"190437.46",31,30,21,21],["AA","0017","20261104","422.94","USD","747-400",385,372,"192695.88",31,30,21,20],["AA","0017","20261206","422.94","USD","747-400",385,372,"194214.36",31,31,21,21],["AA","0017","20270107","422.94","USD","747-400",385,367,"188741.46",31,28,21,20],["AA","0017","20270208","422.94","USD","747-400",385,73,"37730.54",31,6,21,4],["AA","0017","20270312","422.94","USD","747-400",385,116,"60472.10",31,9,21,7],["AA","0017","20270413","422.94","USD","747-400",385,144,"74632.08",31,12,21,8],["AA","0017","20270515","422.94","USD","747-400",385,12,"6614.78",31,1,21,1],["AA","0017","20270616","422.94","USD","747-400",385,26,"11626.63",31,2,21,0],["AA","0064","20260530","422.94","USD","A340-600",330,319,"169979.90",30,28,20,20],["AA","0064","20260701","422.94","USD","A340-600",330,319,"171701.17",30,30,20,20],["AA","0064","20260802","422.94","USD","A340-600",330,309,"165615.08",30,28,20,19],["AA","0064","20260903","422.94","USD","A340-600",330,317,"169848.66",30,28,20,20],["AA","0064","20261005","422.94","USD","A340-600",330,319,"172318.56",30,30,20,20],["AA","0064","20261106","422.94","USD","A340-600",330,316,"170072.89",30,29,20,20],["AA","0064","20261208","422.94","USD","A340-600",330,320,"170186.96",30,29,20,19],["AA","0064","20270109","422.94","USD","A340-600",330,319,"171629.28",30,30,20,20],["AA","0064","20270210","422.94","USD","A340-600",330,20,"10543.91",30,2,20,1],["AA","0064","20270314","422.94","USD","A340-600",330,85,"45580.26",30,8,20,5],["AA","0064","20270415","422.94","USD","A340-600",330,0,"0",30,0,20,0],["AA","0064","20270517","422.94","USD","A340-600",330,18,"9769.94",30,2,20,1],["AA","0064","20270618","422.94","USD","A340-600",330,26,"13779.41",30,2,20,2],["AZ","0555","20260528","185.00","EUR","A319-100",120,111,"25896.30",8,8,8,8],["AZ","0555","20260629","185.00","EUR","A319-100",120,105,"23537.55",8,7,8,6],["AZ","0555","20260731","185.00","EUR","A319-100",120,115,"26643.70",8,8,8,8],["AZ","0555","20260901","185.00","EUR","A319-100",120,106,"24179.50",8,7,8,7],["AZ","0555","20261003","185.00","EUR","A319-100",120,118,"26556.75",8,6,8,8],["AZ","0555","20261104","185.00","EUR","A319-100",120,109,"25611.40",8,8,8,8],["AZ","0555","20261206","185.00","EUR","A319-100",120,111,"25380.15",8,8,8,7],["AZ","0555","20270107","185.00","EUR","A319-100",120,111,"26133.10",8,8,8,8],["AZ","0555","20270208","185.00","EUR","A319-100",120,26,"6123.50",8,2,8,2],["AZ","0555","20270312","185.00","EUR","A319-100",120,65,"14024.85",8,4,8,3],["AZ","0555","20270413","185.00","EUR","A319-100",120,29,"6619.30",8,2,8,2],["AZ","0555","20270515","185.00","EUR","A319-100",120,0,"0",8,0,8,0],["AZ","0555","20270616","185.00","EUR","A319-100",120,16,"3566.80",8,1,8,1],["AZ","0788","20260527","1030.00","EUR","A380-800",475,453,"538401.60",30,29,20,19],["AZ","0788","20260628","1030.00","EUR","A380-800",475,458,"549772.80",30,29,20,20],["AZ","0788","20260730","1030.00","EUR","A380-800",475,458,"550174.50",30,30,20,20],["AZ","0788","20260831","1030.00","EUR","A380-800",475,452,"539905.40",30,28,20,20],["AZ","0788","20261002","1030.00","EUR","A380-800",475,462,"548578.00",30,29,20,18],["AZ","0788","20261103","1030.00","EUR","A380-800",475,461,"546394.40",30,28,20,19],["AZ","0788","20261205","1030.00","EUR","A380-800",475,460,"551884.30",30,29,20,20],["AZ","0788","20270106","1030.00","EUR","A380-800",475,456,"545632.20",30,28,20,20],["AZ","0788","20270207","1030.00","EUR","A380-800",475,0,"0",30,0,20,0],["AZ","0788","20270311","1030.00","EUR","A380-800",475,198,"236477.70",30,13,20,8],["AZ","0788","20270412","1030.00","EUR","A380-800",475,171,"203455.90",30,11,20,7],["AZ","0788","20270514","1030.00","EUR","A380-800",475,102,"118975.30",30,7,20,3],["AZ","0788","20270615","1030.00","EUR","A380-800",475,14,"18437.00",30,1,20,1],["AZ","0789","20260528","1030.00","EUR","A380-800",475,458,"549031.20",30,29,20,20],["AZ","0789","20260629","1030.00","EUR","A380-800",475,453,"549154.80",30,30,20,20],["AZ","0789","20260731","1030.00","EUR","A380-800",475,457,"549144.50",30,28,20,20],["AZ","0789","20260901","1030.00","EUR","A380-800",475,462,"547908.50",30,30,20,18],["AZ","0789","20261003","1030.00","EUR","A380-800",475,451,"534765.70",30,27,20,19],["AZ","0789","20261104","1030.00","EUR","A380-800",475,457,"548928.20",30,30,20,19],["AZ","0789","20261206","1030.00","EUR","A380-800",475,460,"550380.50",30,29,20,19],["AZ","0789","20270107","1030.00","EUR","A380-800",475,457,"549144.50",30,29,20,20],["AZ","0789","20270208","1030.00","EUR","A380-800",475,101,"119912.60",30,7,20,4],["AZ","0789","20270312","1030.00","EUR","A380-800",475,157,"184915.90",30,9,20,7],["AZ","0789","20270413","1030.00","EUR","A380-800",475,167,"199624.30",30,11,20,7],["AZ","0789","20270515","1030.00","EUR","A380-800",475,49,"57947.80",30,3,20,2],["AZ","0789","20270616","1030.00","EUR","A380-800",475,36,"44084.00",30,2,20,2],["AZ","0790","20260528","1014.00","EUR","747-400",385,364,"454312.56",31,30,21,20],["AZ","0790","20260629","1014.00","EUR","747-400",385,370,"456563.64",31,29,21,20],["AZ","0790","20260731","1014.00","EUR","747-400",385,369,"461664.06",31,30,21,21],["AZ","0790","20260901","1014.00","EUR","747-400",385,372,"459433.26",31,30,21,20],["AZ","0790","20261003","1014.00","EUR","747-400",385,364,"450783.84",31,29,21,20],["AZ","0790","20261104","1014.00","EUR","747-400",385,375,"463692.06",31,30,21,20],["AZ","0790","20261206","1014.00","EUR","747-400",385,363,"452000.64",31,28,21,21],["AZ","0790","20270107","1014.00","EUR","747-400",385,374,"463093.80",31,29,21,21],["AZ","0790","20270208","1014.00","EUR","747-400",385,88,"106429.44",31,7,21,4],["AZ","0790","20270312","1014.00","EUR","747-400",385,0,"0",31,0,21,0],["AZ","0790","20270413","1014.00","EUR","747-400",385,0,"0",31,0,21,0],["AZ","0790","20270515","1014.00","EUR","747-400",385,61,"74407.32",31,5,21,3],["AZ","0790","20270616","1014.00","EUR","747-400",385,36,"44991.18",31,3,21,2],["DL","0106","20260526","611.01","USD","A340-600",330,319,"245033.67",30,29,20,19],["DL","0106","20260627","611.01","USD","A340-600",330,320,"244361.55",30,29,20,18],["DL","0106","20260729","611.01","USD","A340-600",330,320,"247276.06",30,28,20,20],["DL","0106","20260830","611.01","USD","A340-600",330,318,"245644.66",30,29,20,19],["DL","0106","20261001","611.01","USD","A340-600",330,311,"235703.55",30,27,20,18],["DL","0106","20261102","611.01","USD","A340-600",330,312,"240817.68",30,28,20,19],["DL","0106","20261204","611.01","USD","A340-600",330,312,"241685.30",30,28,20,19],["DL","0106","20270105","611.01","USD","A340-600",330,320,"244752.59",30,29,20,18],["DL","0106","20270206","611.01","USD","A340-600",330,107,"82101.51",30,8,20,7],["DL","0106","20270310","611.01","USD","A340-600",330,98,"74922.14",30,8,20,6],["DL","0106","20270411","611.01","USD","A340-600",330,114,"89091.48",30,11,20,7],["DL","0106","20270513","611.01","USD","A340-600",330,71,"53219.04",30,7,20,3],["DL","0106","20270614","611.01","USD","A340-600",330,29,"23126.76",30,3,20,2],["DL","1699","20260526","422.94","USD","767-200",260,249,"124145.76",21,19,11,10],["DL","1699","20260627","422.94","USD","767-200",260,252,"125359.59",21,19,11,11],["DL","1699","20260729","422.94","USD","767-200",260,250,"126340.80",21,20,11,11],["DL","1699","20260830","422.94","USD","767-200",260,250,"127288.15",21,21,11,11],["DL","1699","20261001","422.94","USD","767-200",260,252,"127080.91",21,21,11,10],["DL","1699","20261102","422.94","USD","767-200",260,252,"126010.89",21,20,11,10],["DL","1699","20261204","422.94","USD","767-200",260,245,"123253.29",21,18,11,11],["DL","1699","20270105","422.94","USD","767-200",260,244,"122360.93",21,18,11,11],["DL","1699","20270206","422.94","USD","767-200",260,11,"6263.75",21,1,11,1],["DL","1699","20270310","422.94","USD","767-200",260,76,"38085.78",21,6,11,3],["DL","1699","20270411","422.94","USD","767-200",260,96,"47238.25",21,8,11,3],["DL","1699","20270513","422.94","USD","767-200",260,11,"6386.39",21,1,11,1],["DL","1699","20270614","422.94","USD","767-200",260,0,"0",21,0,11,0],["DL","1984","20260526","422.94","USD","A380-800",475,452,"221455.87",30,27,20,20],["DL","1984","20260627","422.94","USD","A380-800",475,460,"225211.50",30,29,20,19],["DL","1984","20260729","422.94","USD","A380-800",475,450,"222124.09",30,28,20,20],["DL","1984","20260830","422.94","USD","A380-800",475,450,"220102.55",30,28,20,19],["DL","1984","20261001","422.94","USD","A380-800",475,458,"226518.43",30,30,20,20],["DL","1984","20261102","422.94","USD","A380-800",475,459,"226433.86",30,29,20,20],["DL","1984","20261204","422.94","USD","A380-800",475,462,"225270.73",30,30,20,18],["DL","1984","20270105","422.94","USD","A380-800",475,458,"223879.25",30,27,20,20],["DL","1984","20270206","422.94","USD","A380-800",475,24,"11931.17",30,2,20,1],["DL","1984","20270310","422.94","USD","A380-800",475,220,"107464.92",30,14,20,9],["DL","1984","20270411","422.94","USD","A380-800",475,105,"52309.25",30,7,20,5],["DL","1984","20270513","422.94","USD","A380-800",475,78,"38043.49",30,5,20,3],["DL","1984","20270614","422.94","USD","A380-800",475,18,"9050.93",30,1,20,1],["JL","0407","20260530","106136","JPY","A380-800",475,453,"55838124",30,29,20,19],["JL","0407","20260701","106136","JPY","A380-800",475,458,"56457959",30,30,20,19],["JL","0407","20260802","106136","JPY","A380-800",475,457,"56414433",30,30,20,20],["JL","0407","20260903","106136","JPY","A380-800",475,458,"56399580",30,28,20,20],["JL","0407","20261005","106136","JPY","A380-800",475,458,"55977164",30,30,20,18],["JL","0407","20261106","106136","JPY","A380-800",475,454,"55427370",30,27,20,19],["JL","0407","20261208","106136","JPY","A380-800",475,458,"56370911",30,29,20,19],["JL","0407","20270109","106136","JPY","A380-800",475,460,"56324234",30,29,20,19],["JL","0407","20270210","106136","JPY","A380-800",475,257,"31465066",30,17,20,10],["JL","0407","20270314","106136","JPY","A380-800",475,157,"19125697",30,10,20,6],["JL","0407","20270415","106136","JPY","A380-800",475,162,"19751901",30,10,20,6],["JL","0407","20270517","106136","JPY","A380-800",475,89,"11011603",30,6,20,4],["JL","0407","20270618","106136","JPY","A380-800",475,38,"4925772",30,3,20,2],["JL","0408","20260531","106136","JPY","747-400",385,372,"49026318",31,31,21,21],["JL","0408","20260702","106136","JPY","747-400",385,374,"48402243",31,29,21,20],["JL","0408","20260803","106136","JPY","747-400",385,363,"47245353",31,30,21,19],["JL","0408","20260904","106136","JPY","747-400",385,374,"48352356",31,28,21,21],["JL","0408","20261006","106136","JPY","747-400",385,367,"48230294",31,30,21,20],["JL","0408","20261107","106136","JPY","747-400",385,366,"47489475",31,30,21,19],["JL","0408","20261209","106136","JPY","747-400",385,372,"48295044",31,30,21,20],["JL","0408","20270110","106136","JPY","747-400",385,371,"48296101",31,29,21,21],["JL","0408","20270211","106136","JPY","747-400",385,42,"5290873",31,3,21,2],["JL","0408","20270315","106136","JPY","747-400",385,6,"567828",31,0,21,0],["JL","0408","20270416","106136","JPY","747-400",385,56,"7151436",31,4,21,3],["JL","0408","20270518","106136","JPY","747-400",385,0,"0",31,0,21,0],["JL","0408","20270619","106136","JPY","747-400",385,30,"4111710",31,3,21,2],["LH","0400","20260531","666.00","EUR","A340-600",330,315,"268018.38",30,30,20,20],["LH","0400","20260702","666.00","EUR","A340-600",330,311,"263156.58",30,28,20,20],["LH","0400","20260803","666.00","EUR","A340-600",330,316,"264988.08",30,28,20,19],["LH","0400","20260904","666.00","EUR","A340-600",330,315,"267658.74",30,29,20,20],["LH","0400","20261006","666.00","EUR","A340-600",330,315,"265933.80",30,29,20,19],["LH","0400","20261028","666.00","EUR","A340-600",330,311,"258088.32",30,27,20,18],["LH","0400","20261107","666.00","EUR","A340-600",330,321,"270462.60",30,29,20,20],["LH","0400","20261128","666.00","EUR","A340-600",330,314,"264142.26",30,28,20,20],["LH","0400","20261209","666.00","EUR","A340-600",330,318,"265700.70",30,28,20,19],["LH","0400","20270110","666.00","EUR","A340-600",330,318,"270649.08",30,30,20,20],["LH","0400","20270211","666.00","EUR","A340-600",330,146,"122544.00",30,14,20,8],["LH","0400","20270315","666.00","EUR","A340-600",330,46,"37995.30",30,3,20,3],["LH","0400","20270416","666.00","EUR","A340-600",330,15,"12620.70",30,1,20,1],["LH","0400","20270518","666.00","EUR","A340-600",330,16,"13006.98",30,1,20,1],["LH","0400","20270619","666.00","EUR","A340-600",330,16,"13986.00",30,2,20,1],["LH","0401","20260530","666.00","EUR","767-200",260,249,"197588.88",21,20,11,11],["LH","0401","20260701","666.00","EUR","767-200",260,252,"201438.36",21,20,11,11],["LH","0401","20260802","666.00","EUR","767-200",260,252,"197175.96",21,20,11,10],["LH","0401","20260903","666.00","EUR","767-200",260,244,"195357.78",21,19,11,11],["LH","0401","20261005","666.00","EUR","767-200",260,251,"198541.26",21,20,11,11],["LH","0401","20261028","666.00","EUR","767-200",260,251,"200139.66",21,20,11,11],["LH","0401","20261106","666.00","EUR","767-200",260,251,"199593.54",21,21,11,10],["LH","0401","20261128","666.00","EUR","767-200",260,252,"200759.04",21,20,11,11],["LH","0401","20261208","666.00","EUR","767-200",260,252,"198028.44",21,20,11,10],["LH","0401","20270109","666.00","EUR","767-200",260,252,"198634.50",21,20,11,10],["LH","0401","20270210","666.00","EUR","767-200",260,158,"123536.34",21,12,11,6],["LH","0401","20270314","666.00","EUR","767-200",260,4,"2331.00",21,0,11,0],["LH","0401","20270415","666.00","EUR","767-200",260,15,"12460.86",21,1,11,1],["LH","0401","20270517","666.00","EUR","767-200",260,36,"27738.90",21,2,11,2],["LH","0401","20270618","666.00","EUR","767-200",260,2,"1198.80",21,0,11,0],["LH","0402","20260526","666.00","EUR","A380-800",475,455,"351101.88",30,29,20,19],["LH","0402","20260627","666.00","EUR","A380-800",475,453,"349843.14",30,28,20,20],["LH","0402","20260729","666.00","EUR","A380-800",475,459,"354978.00",30,29,20,19],["LH","0402","20260830","666.00","EUR","A380-800",475,454,"353619.36",30,30,20,20],["LH","0402","20261001","666.00","EUR","A380-800",475,459,"356696.28",30,30,20,20],["LH","0402","20261028","666.00","EUR","A380-800",475,455,"349283.70",30,29,20,19],["LH","0402","20261102","666.00","EUR","A380-800",475,461,"353546.10",30,28,20,19],["LH","0402","20261128","666.00","EUR","A380-800",475,460,"355011.30",30,29,20,19],["LH","0402","20261204","666.00","EUR","A380-800",475,460,"357115.86",30,29,20,20],["LH","0402","20270105","666.00","EUR","A380-800",475,451,"346586.40",30,28,20,19],["LH","0402","20270206","666.00","EUR","A380-800",475,23,"17249.40",30,1,20,1],["LH","0402","20270310","666.00","EUR","A380-800",475,3,"1764.90",30,0,20,0],["LH","0402","20270411","666.00","EUR","A380-800",475,51,"39353.94",30,3,20,2],["LH","0402","20270513","666.00","EUR","A380-800",475,11,"8125.20",30,1,20,0],["LH","0402","20270614","666.00","EUR","A380-800",475,44,"34618.68",30,3,20,2],["LH","2402","20260531","242.00","EUR","A380-800",475,455,"127524.32",30,28,20,19],["LH","2402","20260702","242.00","EUR","A380-800",475,460,"128804.50",30,30,20,19],["LH","2402","20260803","242.00","EUR","A380-800",475,460,"128768.20",30,29,20,19],["LH","2402","20260904","242.00","EUR","A380-800",475,459,"129002.94",30,29,20,19],["LH","2402","20261006","242.00","EUR","A380-800",475,457,"129494.20",30,30,20,20],["LH","2402","20261028","242.00","EUR","A380-800",475,459,"129416.76",30,30,20,20],["LH","2402","20261107","242.00","EUR","A380-800",475,453,"127112.92",30,28,20,19],["LH","2402","20261128","242.00","EUR","A380-800",475,461,"129165.08",30,28,20,19],["LH","2402","20261209","242.00","EUR","A380-800",475,460,"129162.66",30,29,20,19],["LH","2402","20270110","242.00","EUR","A380-800",475,460,"129189.28",30,29,20,20],["LH","2402","20270211","242.00","EUR","A380-800",475,172,"48279.00",30,10,20,8],["LH","2402","20270315","242.00","EUR","A380-800",475,104,"29015.80",30,7,20,4],["LH","2402","20270416","242.00","EUR","A380-800",475,116,"32597.40",30,7,20,5],["LH","2402","20270518","242.00","EUR","A380-800",475,98,"27212.90",30,6,20,4],["LH","2402","20270619","242.00","EUR","A380-800",475,0,"0",30,0,20,0],["LH","2407","20260531","242.00","EUR","A320-200",130,124,"37248.64",10,10,8,7],["LH","2407","20260702","242.00","EUR","A320-200",130,120,"36278.22",10,9,8,8],["LH","2407","20260803","242.00","EUR","A320-200",130,118,"35307.80",10,8,8,8],["LH","2407","20260904","242.00","EUR","A320-200",130,127,"38192.44",10,9,8,8],["LH","2407","20261006","242.00","EUR","A320-200",130,115,"34516.46",10,9,8,7],["LH","2407","20261028","242.00","EUR","A320-200",130,121,"36493.60",10,9,8,8],["LH","2407","20261107","242.00","EUR","A320-200",130,124,"37071.98",10,9,8,8],["LH","2407","20261128","242.00","EUR","A320-200",130,124,"37408.36",10,10,8,8],["LH","2407","20261209","242.00","EUR","A320-200",130,125,"37367.22",10,10,8,7],["LH","2407","20270110","242.00","EUR","A320-200",130,127,"38507.04",10,10,8,8],["LH","2407","20270211","242.00","EUR","A320-200",130,38,"10732.70",10,2,8,2],["LH","2407","20270315","242.00","EUR","A320-200",130,11,"3642.10",10,1,8,1],["LH","2407","20270416","242.00","EUR","A320-200",130,26,"7913.40",10,2,8,2],["LH","2407","20270518","242.00","EUR","A320-200",130,0,"0",10,0,8,0],["LH","2407","20270619","242.00","EUR","A320-200",130,13,"4002.68",10,1,8,1],["QF","0005","20260530","788.64","AUD","A340-600",330,320,"319864.67",30,29,20,19],["QF","0005","20260701","788.64","AUD","A340-600",330,313,"315188.10",30,29,20,20],["QF","0005","20260802","788.64","AUD","A340-600",330,318,"314714.80",30,29,20,19],["QF","0005","20260903","788.64","AUD","A340-600",330,319,"315345.82",30,30,20,18],["QF","0005","20261005","788.64","AUD","A340-600",330,319,"318555.65",30,30,20,19],["QF","0005","20261106","788.64","AUD","A340-600",330,315,"315937.28",30,30,20,19],["QF","0005","20261208","788.64","AUD","A340-600",330,311,"307490.82",30,28,20,18],["QF","0005","20270109","788.64","AUD","A340-600",330,315,"315203.72",30,30,20,19],["QF","0005","20270210","788.64","AUD","A340-600",330,98,"96009.05",30,8,20,6],["QF","0005","20270314","788.64","AUD","A340-600",330,0,"0",30,0,20,0],["QF","0005","20270415","788.64","AUD","A340-600",330,46,"46332.60",30,4,20,3],["QF","0005","20270517","788.64","AUD","A340-600",330,79,"79013.94",30,7,20,5],["QF","0005","20270618","788.64","AUD","A340-600",330,0,"0",30,0,20,0],["QF","0006","20260528","788.64","AUD","767-200",260,252,"235874.40",21,20,11,11],["QF","0006","20260629","788.64","AUD","767-200",260,243,"229549.65",21,19,11,11],["QF","0006","20260731","788.64","AUD","767-200",260,251,"236994.42",21,20,11,11],["QF","0006","20260901","788.64","AUD","767-200",260,247,"233224.54",21,21,11,10],["QF","0006","20261003","788.64","AUD","767-200",260,249,"235251.55",21,21,11,10],["QF","0006","20261104","788.64","AUD","767-200",260,245,"231308.31",21,19,11,11],["QF","0006","20261206","788.64","AUD","767-200",260,252,"236316.16",21,20,11,11],["QF","0006","20270107","788.64","AUD","767-200",260,252,"234652.12",21,20,11,10],["QF","0006","20270208","788.64","AUD","767-200",260,0,"0",21,0,11,0],["QF","0006","20270312","788.64","AUD","767-200",260,81,"77830.95",21,7,11,4],["QF","0006","20270413","788.64","AUD","767-200",260,26,"23785.37",21,2,11,1],["QF","0006","20270515","788.64","AUD","767-200",260,29,"26411.59",21,2,11,1],["QF","0006","20270616","788.64","AUD","767-200",260,32,"29692.30",21,3,11,1],["SQ","0002","20260529","2320.04","SGD","A380-800",475,475,"1281961.55",30,30,20,20],["SQ","0002","20260630","2320.04","SGD","A380-800",475,472,"1267623.84",30,30,20,20],["SQ","0002","20260801","2320.04","SGD","A380-800",475,475,"1273771.77",30,30,20,20],["SQ","0002","20260902","2320.04","SGD","A380-800",475,473,"1275349.59",30,30,20,20],["SQ","0002","20261004","2320.04","SGD","A380-800",475,467,"1256487.43",30,29,20,20],["SQ","0002","20261105","2320.04","SGD","A380-800",475,475,"1274444.78",30,30,20,20],["SQ","0002","20261207","2320.04","SGD","A380-800",475,475,"1278504.85",30,30,20,20],["SQ","0002","20270108","2320.04","SGD","A380-800",475,475,"1279479.08",30,30,20,20],["SQ","0002","20270209","2320.04","SGD","A380-800",475,277,"749582.02",30,17,20,12],["SQ","0002","20270313","2320.04","SGD","A380-800",475,58,"154213.08",30,4,20,2],["SQ","0002","20270414","2320.04","SGD","A380-800",475,85,"228941.66",30,5,20,4],["SQ","0002","20270516","2320.04","SGD","A380-800",475,118,"316337.53",30,7,20,5],["SQ","0002","20270617","2320.04","SGD","A380-800",475,0,"0",30,0,20,0],["SQ","0015","20260528","2320.04","SGD","A380-800",475,468,"1261174.10",30,30,20,20],["SQ","0015","20260629","2320.04","SGD","A380-800",475,468,"1263610.00",30,30,20,20],["SQ","0015","20260731","2320.04","SGD","A380-800",475,475,"1281080.15",30,30,20,20],["SQ","0015","20260901","2320.04","SGD","A380-800",475,473,"1273215.04",30,30,20,20],["SQ","0015","20261003","2320.04","SGD","A380-800",475,475,"1279479.16",30,30,20,20],["SQ","0015","20261104","2320.04","SGD","A380-800",475,473,"1275117.51",30,30,20,20],["SQ","0015","20261206","2320.04","SGD","A380-800",475,475,"1279595.25",30,30,20,20],["SQ","0015","20270107","2320.04","SGD","A380-800",475,474,"1275488.75",30,30,20,20],["SQ","0015","20270208","2320.04","SGD","A380-800",475,80,"215276.57",30,5,20,3],["SQ","0015","20270312","2320.04","SGD","A380-800",475,99,"265180.67",30,6,20,4],["SQ","0015","20270413","2320.04","SGD","A380-800",475,16,"46052.80",30,1,20,1],["SQ","0015","20270515","2320.04","SGD","A380-800",475,81,"216274.14",30,5,20,3],["SQ","0015","20270616","2320.04","SGD","A380-800",475,38,"103357.83",30,2,20,2],["SQ","0158","20260527","494.79","SGD","A320-200",130,129,"79275.13",10,10,8,8],["SQ","0158","20260628","494.79","SGD","A320-200",130,130,"79052.46",10,10,8,8],["SQ","0158","20260730","494.79","SGD","A320-200",130,125,"77271.24",10,10,8,8],["SQ","0158","20260831","494.79","SGD","A320-200",130,129,"79101.95",10,10,8,8],["SQ","0158","20261002","494.79","SGD","A320-200",130,122,"75094.18",10,9,8,8],["SQ","0158","20261103","494.79","SGD","A320-200",130,130,"79933.20",10,10,8,8],["SQ","0158","20261205","494.79","SGD","A320-200",130,130,"79725.39",10,10,8,8],["SQ","0158","20270106","494.79","SGD","A320-200",130,126,"77800.66",10,10,8,8],["SQ","0158","20270207","494.79","SGD","A320-200",130,0,"0",10,0,8,0],["SQ","0158","20270311","494.79","SGD","A320-200",130,20,"12246.03",10,2,8,1],["SQ","0158","20270412","494.79","SGD","A320-200",130,28,"17273.09",10,2,8,2],["SQ","0158","20270514","494.79","SGD","A320-200",130,16,"9762.19",10,1,8,1],["SQ","0158","20270615","494.79","SGD","A320-200",130,15,"9331.73",10,1,8,1],["SQ","0988","20260529","910.15","SGD","A340-600",330,330,"379842.56",30,30,20,20],["SQ","0988","20260630","910.15","SGD","A340-600",330,330,"380743.60",30,30,20,20],["SQ","0988","20260801","910.15","SGD","A340-600",330,330,"378413.64",30,30,20,20],["SQ","0988","20260902","910.15","SGD","A340-600",330,330,"377212.27",30,30,20,20],["SQ","0988","20261004","910.15","SGD","A340-600",330,330,"378450.11",30,30,20,20],["SQ","0988","20261105","910.15","SGD","A340-600",330,323,"371514.69",30,29,20,20],["SQ","0988","20261207","910.15","SGD","A340-600",330,330,"378486.34",30,30,20,20],["SQ","0988","20270108","910.15","SGD","A340-600",330,330,"377376.16",30,30,20,20],["SQ","0988","20270209","910.15","SGD","A340-600",330,68,"77253.68",30,6,20,4],["SQ","0988","20270313","910.15","SGD","A340-600",330,77,"89522.38",30,7,20,5],["SQ","0988","20270414","910.15","SGD","A340-600",330,119,"134538.61",30,11,20,7],["SQ","0988","20270516","910.15","SGD","A340-600",330,28,"34449.20",30,3,20,2],["SQ","0988","20270617","910.15","SGD","A340-600",330,6,"6598.60",30,1,20,0],["UA","0941","20260529","879.82","USD","767-200",260,250,"264395.11",21,20,11,11],["UA","0941","20260630","879.82","USD","767-200",260,251,"262186.87",21,20,11,11],["UA","0941","20260801","879.82","USD","767-200",260,247,"259696.98",21,21,11,11],["UA","0941","20260902","879.82","USD","767-200",260,252,"263075.44",21,21,11,10],["UA","0941","20261004","879.82","USD","767-200",260,252,"266392.33",21,20,11,11],["UA","0941","20261028","879.82","USD","767-200",260,250,"259908.09",21,20,11,10],["UA","0941","20261105","879.82","USD","767-200",260,251,"259600.16",21,21,11,9],["UA","0941","20261128","879.82","USD","767-200",260,252,"263400.97",21,19,11,11],["UA","0941","20261207","879.82","USD","767-200",260,244,"252631.91",21,18,11,10],["UA","0941","20270108","879.82","USD","767-200",260,245,"253036.68",21,18,11,10],["UA","0941","20270209","879.82","USD","767-200",260,7,"7126.56",21,1,11,0],["UA","0941","20270313","879.82","USD","767-200",260,119,"123694.10",21,9,11,5],["UA","0941","20270414","879.82","USD","767-200",260,85,"89345.91",21,7,11,4],["UA","0941","20270516","879.82","USD","767-200",260,32,"32641.40",21,3,11,1],["UA","0941","20270617","879.82","USD","767-200",260,29,"29122.10",21,2,11,1],["UA","3504","20260530","879.82","USD","A380-800",475,462,"466499.02",30,30,20,18],["UA","3504","20260701","879.82","USD","A380-800",475,459,"467493.18",30,27,20,20],["UA","3504","20260802","879.82","USD","A380-800",475,461,"464924.16",30,29,20,18],["UA","3504","20260903","879.82","USD","A380-800",475,451,"461985.47",30,28,20,20],["UA","3504","20261005","879.82","USD","A380-800",475,459,"466164.69",30,29,20,19],["UA","3504","20261028","879.82","USD","A380-800",475,457,"470730.89",30,30,20,20],["UA","3504","20261106","879.82","USD","A380-800",475,455,"465654.44",30,30,20,20],["UA","3504","20261128","879.82","USD","A380-800",475,458,"466410.99",30,29,20,19],["UA","3504","20261208","879.82","USD","A380-800",475,461,"467352.41",30,27,20,20],["UA","3504","20270109","879.82","USD","A380-800",475,461,"467475.57",30,29,20,18],["UA","3504","20270210","879.82","USD","A380-800",475,229,"234877.12",30,14,20,10],["UA","3504","20270314","879.82","USD","A380-800",475,174,"178287.01",30,10,20,8],["UA","3504","20270415","879.82","USD","A380-800",475,35,"33626.80",30,2,20,1],["UA","3504","20270517","879.82","USD","A380-800",475,99,"102534.39",30,7,20,4],["UA","3504","20270618","879.82","USD","A380-800",475,9,"8798.22",30,1,20,0],["UA","3516","20260527","611.01","USD","A380-800",475,461,"324923.32",30,28,20,19],["UA","3516","20260628","611.01","USD","A380-800",475,451,"322222.63",30,28,20,20],["UA","3516","20260730","611.01","USD","A380-800",475,460,"326273.64",30,29,20,19],["UA","3516","20260831","611.01","USD","A380-800",475,455,"324190.11",30,29,20,20],["UA","3516","20261002","611.01","USD","A380-800",475,458,"327636.20",30,30,20,20],["UA","3516","20261028","611.01","USD","A380-800",475,459,"326456.96",30,29,20,20],["UA","3516","20261103","611.01","USD","A380-800",475,453,"320640.12",30,29,20,18],["UA","3516","20261128","611.01","USD","A380-800",475,461,"324990.53",30,28,20,19],["UA","3516","20261205","611.01","USD","A380-800",475,460,"327049.64",30,29,20,20],["UA","3516","20270106","611.01","USD","A380-800",475,456,"323346.92",30,28,20,20],["UA","3516","20270207","611.01","USD","A380-800",475,60,"44206.62",30,4,20,3],["UA","3516","20270311","611.01","USD","A380-800",475,188,"132699.34",30,12,20,8],["UA","3516","20270412","611.01","USD","A380-800",475,100,"71036.12",30,7,20,4],["UA","3516","20270514","611.01","USD","A380-800",475,14,"10784.34",30,1,20,1],["UA","3516","20270615","611.01","USD","A380-800",475,52,"35200.33",30,2,20,2],["UA","3517","20260526","611.01","USD","747-400",385,366,"273402.91",31,28,21,21],["UA","3517","20260627","611.01","USD","747-400",385,371,"279598.51",31,30,21,20],["UA","3517","20260729","611.01","USD","747-400",385,371,"279409.15",31,31,21,21],["UA","3517","20260830","611.01","USD","747-400",385,373,"275853.07",31,30,21,19],["UA","3517","20261001","611.01","USD","747-400",385,372,"281242.16",31,31,21,21],["UA","3517","20261028","611.01","USD","747-400",385,374,"277148.41",31,29,21,20],["UA","3517","20261102","611.01","USD","747-400",385,372,"279757.38",31,30,21,20],["UA","3517","20261128","611.01","USD","747-400",385,374,"279531.33",31,30,21,20],["UA","3517","20261204","611.01","USD","747-400",385,369,"275981.37",31,30,21,20],["UA","3517","20270105","611.01","USD","747-400",385,366,"274826.54",31,28,21,21],["UA","3517","20270206","611.01","USD","747-400",385,60,"43766.70",31,4,21,3],["UA","3517","20270310","611.01","USD","747-400",385,152,"114601.18",31,13,21,8],["UA","3517","20270411","611.01","USD","747-400",385,50,"37564.95",31,4,21,3],["UA","3517","20270513","611.01","USD","747-400",385,22,"16582.83",31,2,21,1],["UA","3517","20270614","611.01","USD","747-400",385,48,"36691.20",31,4,21,3]]};
+</script>
+<script>
+"use strict";
+/* ---------- 공통 ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => d.slice(0,4) + "." + d.slice(4,6) + "." + d.slice(6);
+const fmtTime = t => t.slice(0,2) + ":" + t.slice(2,4) + ":" + t.slice(4);
+const fmtMin = m => Math.floor(m/60) + "시간 " + (m%60) + "분";
+const num = s => Number(s).toLocaleString("en-US", {maximumFractionDigits: 2, minimumFractionDigits: String(s).includes(".") ? 2 : 0});
+
+/* 팝업 내용 */
+const TIPS = {
+  key: ["Key 필드", "<p>테이블에서 <b>한 줄을 딱 하나로 정해 주는 필드</b>입니다. Key 필드 값이 모두 같은 줄은 테이블에 두 개 있을 수 없습니다.</p><p>Key 필드가 여러 개면 <b>모든 Key 필드의 값을 함께</b> 정해야 한 줄이 정해집니다.</p>"],
+  mandt: ["MANDT (Client)", "<p>이 페이지의 모든 테이블은 첫 필드가 <code>MANDT</code>(Client 번호, 우리 수업은 100)이고 Key 필드에 들어 있습니다.</p><p>Open SQL은 로그인한 Client의 데이터만 자동으로 읽기 때문에 WHERE에 MANDT를 쓰지 않습니다. 그래서 이 페이지에서는 Key 필드를 설명할 때 MANDT를 빼고 적었습니다.</p>"],
+  check: ["Check Table", "<p>필드에 들어갈 수 있는 값을 다른 테이블에 있는 값으로 제한할 때, 그 다른 테이블을 Check Table이라고 합니다.</p><p>예: SPFLI의 <code>CARRID</code>는 Check Table이 SCARR입니다. SCARR에 없는 항공사 코드로는 SPFLI에 노선을 만들 수 없습니다.</p><p>이 페이지의 표에서 <b>연결</b> 열이 바로 이 관계입니다.</p>"],
+  types: ["Data Type 읽는 법", "<table><tr><td>CHAR n</td><td>글자 n자리</td></tr><tr><td>NUMC n</td><td>숫자만 들어가는 글자 n자리 (앞에 0이 채워짐)</td></tr><tr><td>DATS</td><td>날짜 YYYYMMDD 8자리</td></tr><tr><td>TIMS</td><td>시간 HHMMSS 6자리</td></tr><tr><td>INT1 · INT4</td><td>정수</td></tr><tr><td>FLTP</td><td>소수점이 있는 실수 (Floating Point)</td></tr><tr><td>CURR</td><td>금액. 통화 필드(CUKY)와 짝</td></tr><tr><td>CUKY</td><td>통화 코드 (USD, EUR …)</td></tr><tr><td>QUAN</td><td>수량. 단위 필드(UNIT)와 짝</td></tr><tr><td>UNIT</td><td>단위 코드 (KG, KM, MI …)</td></tr></table>"],
+  numc: ["CONNID 앞의 0", "<p><code>CONNID</code>는 Data Type이 NUMC 4자리입니다. 그래서 17번 노선은 DB에 <code>0017</code>로 들어 있습니다.</p><p>WHERE 조건에 쓸 때도 <code>'0017'</code>처럼 4자리로 맞춰야 정확합니다.</p>"],
+  fltime: ["FLTIME이 6:01처럼 보이는 이유", "<p><code>FLTIME</code>은 Data Type이 INT4(정수)이고 <b>분 단위</b>로 저장됩니다. 예: 6시간 1분 = <code>361</code>.</p><p>SE16 같은 화면에서는 Domain에 붙어 있는 Conversion Routine이 361을 <code>6:01</code>로 바꿔서 보여 줍니다. 프로그램에서 읽으면 361이 들어 있습니다.</p>"],
+  period: ["PERIOD", "<p>도착이 출발한 날보다 며칠 뒤인지를 나타냅니다. <code>0</code> = 같은 날 도착, <code>1</code> = 다음 날 도착.</p><p>예: QF 0005는 SINGAPORE에서 22:50에 출발해 다음 날 05:35에 도착하므로 PERIOD가 1입니다.</p>"],
+  curr: ["CURR 필드와 통화 필드", "<p>CURR 필드는 혼자서는 어느 나라 돈인지 모릅니다. 그래서 테이블을 만들 때 CURR 필드마다 <b>짝이 되는 CUKY 필드</b>(Reference Field)를 지정합니다.</p><p>SFLIGHT는 <code>PRICE</code> ↔ <code>CURRENCY</code>, <code>PAYMENTSUM</code> ↔ <code>CURRENCY</code>가 짝입니다.</p><p>금액을 보여 줄 때는 반드시 짝인 통화를 같이 보여 줘야 뜻이 맞습니다.</p>"],
+  jpy: ["JPY 금액이 큰 이유", "<p>CURR 필드는 DB에 소수 2자리로 저장되고, 화면에는 <b>통화의 소수 자리 수</b>에 맞춰 보여 줍니다.</p><p>JPY는 소수 자리가 없는 통화라서, DB의 <code>1061.36</code>이 화면에는 <code>106136</code>으로 보입니다. 아래 표의 JL 항공편 PRICE가 다른 항공사보다 훨씬 커 보이는 이유입니다.</p><p>KRW도 소수 자리가 없는 통화라서 같은 일이 생깁니다. 금액을 다룰 때는 통화를 꼭 같이 확인합니다.</p>"],
+  seats: ["좌석 필드 세 쌍", "<table><tr><td>SEATSMAX · SEATSOCC</td><td>Economy 최대 · 예약된 좌석</td></tr><tr><td>SEATSMAX_B · SEATSOCC_B</td><td>Business 최대 · 예약된 좌석</td></tr><tr><td>SEATSMAX_F · SEATSOCC_F</td><td>First 최대 · 예약된 좌석</td></tr></table><p>뒤에 아무것도 없으면 Economy, <code>_B</code>는 Business, <code>_F</code>는 First입니다. 남은 좌석 = MAX − OCC.</p>"],
+  quan: ["QUAN 필드와 단위 필드", "<p>QUAN 필드도 CURR처럼 혼자서는 단위를 모릅니다. 짝이 되는 UNIT 필드(Reference Field)가 있습니다.</p><p>SBOOK: <code>LUGGWEIGHT</code> ↔ <code>WUNIT</code> (짐 무게와 KG 같은 단위)<br>SPFLI: <code>DISTANCE</code> ↔ <code>DISTID</code> (거리와 KM·MI)</p>"],
+  cancel: ["취소된 예약", "<p>예약을 취소해도 SBOOK의 줄이 지워지지 않고 <code>CANCELLED</code> 필드에 <code>X</code>가 들어갑니다.</p><p>그래서 실제로 살아 있는 예약만 세려면 <code>CANCELLED</code>가 비어 있는 줄만 골라야 합니다.</p>"],
+  class: ["CLASS 값", "<p>Domain S_CLASS에 고정 값(Fixed Value) 3개가 정해져 있습니다.</p><table><tr><td>Y</td><td>Economy</td></tr><tr><td>C</td><td>Business</td></tr><tr><td>F</td><td>First</td></tr></table><p>이 세 값 말고는 화면에서 입력할 수 없습니다.</p>"],
+  custtype: ["CUSTTYPE 값", "<table><tr><td>B</td><td>Business 고객 (회사)</td></tr><tr><td>P</td><td>Private 고객 (개인)</td></tr></table>"],
+  twocur: ["금액이 두 개인 이유", "<p>고객은 자기 나라 돈으로 결제할 수 있습니다. 그래서 SBOOK에는 금액이 두 개 있습니다.</p><table><tr><td>FORCURAM · FORCURKEY</td><td>고객이 결제한 금액과 통화</td></tr><tr><td>LOCCURAM · LOCCURKEY</td><td>같은 금액을 항공사 통화로 바꾼 값</td></tr></table><p>LOCCURKEY는 SCARR의 CURRCODE와 같은 Data Element(S_CURRCODE)를 씁니다.</p>"],
+  diffname: ["필드 이름이 달라도 연결됩니다", "<p>SBOOK의 <code>CUSTOMID</code>와 SCUSTOM의 <code>ID</code>는 이름이 다르지만 같은 Data Element(<code>S_CUSTOMER</code>)를 쓰는 같은 고객 번호입니다.</p><p>연결 여부는 필드 이름이 아니라 <b>Check Table과 Data Element</b>로 판단합니다. JOIN을 쓸 때도 <code>sbook~customid = scustom~id</code>처럼 서로 다른 이름을 맞춰 씁니다.</p>"],
+  planeseat: ["SFLIGHT에도 SEATSMAX가 있는 이유", "<p>SAPLANE의 좌석 수는 <b>기종</b>의 좌석 수이고, SFLIGHT의 좌석 수는 <b>그 날짜 항공편</b>의 좌석 수입니다. 항공편마다 따로 저장해 두기 때문에 SFLIGHT만 읽어도 남은 좌석을 계산할 수 있습니다.</p><p>우리 수업 SAP의 SFLIGHT에서는 PLANETYPE이 같으면 SEATSMAX도 같습니다. 예: A380-800 = 475, 747-400 = 385.</p>"],
+  src: ["이 데이터는 어디서 왔나요?", "<p>우리 수업 SAP(Client 100)에서 내려받은 실제 데이터입니다. 날짜·시간은 읽기 쉽게 <code>2026.05.31</code>, <code>10:10:00</code>처럼 바꿔 적었습니다. DB에는 <code>20260531</code>, <code>101000</code>처럼 들어 있습니다.</p>"]
+};
+function tip(id) { return `<button type="button" class="tip" data-tip="${id}" aria-label="${esc(TIPS[id][0])} 설명 보기">?</button>`; }
+
+/* ---------- 테이블 정의 ---------- */
+// [필드, Key, Data Type, 뜻, 예(값 모양), 연결, 그룹, 주요]
+const DEF = {
+  SCARR: {ko: "항공사", line: "항공사 하나", rows: "18줄", keys: ["CARRID"],
+    fields: [
+      ["CARRID", 1, "CHAR 3", "항공사 코드", "LH", "", "", 1],
+      ["CARRNAME", 0, "CHAR 20", "항공사 이름", "Lufthansa", "", "", 1],
+      ["CURRCODE", 0, "CUKY 5", "항공사가 쓰는 통화", "EUR", "SCURX", "", 1],
+      ["URL", 0, "CHAR 255", "항공사 홈페이지 주소", "http://www.lufthansa.com", "", "", 1]
+    ]},
+  SPFLI: {ko: "운항 노선", line: "노선 하나 (날짜 없음)", rows: "26줄", keys: ["CARRID", "CONNID"],
+    fields: [
+      ["CARRID", 1, "CHAR 3", "항공사 코드", "LH", "SCARR", "Key", 1],
+      ["CONNID", 1, "NUMC 4", "노선 번호", "0400", "", "Key", 1],
+      ["COUNTRYFR", 0, "CHAR 3", "출발 나라", "DE", "SGEOCITY", "출발", 0],
+      ["CITYFROM", 0, "CHAR 20", "출발 도시", "FRANKFURT", "SGEOCITY", "출발", 1],
+      ["AIRPFROM", 0, "CHAR 3", "출발 공항", "FRA", "SAIRPORT", "출발", 1],
+      ["COUNTRYTO", 0, "CHAR 3", "도착 나라", "US", "SGEOCITY", "도착", 0],
+      ["CITYTO", 0, "CHAR 20", "도착 도시", "NEW YORK", "SGEOCITY", "도착", 1],
+      ["AIRPTO", 0, "CHAR 3", "도착 공항", "JFK", "SAIRPORT", "도착", 1],
+      ["FLTIME", 0, "INT4", "비행 시간 (분)", "444", "", "시간", 1],
+      ["DEPTIME", 0, "TIMS", "출발 시각", "101000", "", "시간", 1],
+      ["ARRTIME", 0, "TIMS", "도착 시각", "113400", "", "시간", 1],
+      ["PERIOD", 0, "INT1", "도착이 며칠 뒤인지", "0", "", "시간", 0],
+      ["DISTANCE", 0, "QUAN 9,4", "거리", "6162", "", "거리", 1],
+      ["DISTID", 0, "UNIT 3", "거리 단위", "KM", "", "거리", 1],
+      ["FLTYPE", 0, "CHAR 1", "Charter 항공편 표시 (X = Charter)", "(빈칸)", "", "기타", 0]
+    ]},
+  SFLIGHT: {ko: "날짜별 항공편", line: "어느 날짜의 항공편 하나", rows: "356줄", keys: ["CARRID", "CONNID", "FLDATE"],
+    fields: [
+      ["CARRID", 1, "CHAR 3", "항공사 코드", "LH", "SCARR", "Key", 1],
+      ["CONNID", 1, "NUMC 4", "노선 번호", "0400", "SPFLI", "Key", 1],
+      ["FLDATE", 1, "DATS", "비행 날짜", "20260531", "", "Key", 1],
+      ["PRICE", 0, "CURR 15,2", "항공권 가격", "666.00", "", "가격", 1],
+      ["CURRENCY", 0, "CUKY 5", "가격의 통화", "EUR", "SCURX", "가격", 1],
+      ["PLANETYPE", 0, "CHAR 10", "비행기 기종", "A340-600", "SAPLANE", "기종", 1],
+      ["SEATSMAX", 0, "INT4", "Economy 최대 좌석", "330", "", "좌석", 1],
+      ["SEATSOCC", 0, "INT4", "Economy 예약된 좌석", "315", "", "좌석", 1],
+      ["PAYMENTSUM", 0, "CURR 17,2", "지금까지 예약 금액 합계", "268018.38", "", "가격", 0],
+      ["SEATSMAX_B", 0, "INT4", "Business 최대 좌석", "30", "", "좌석", 0],
+      ["SEATSOCC_B", 0, "INT4", "Business 예약된 좌석", "30", "", "좌석", 0],
+      ["SEATSMAX_F", 0, "INT4", "First 최대 좌석", "20", "", "좌석", 0],
+      ["SEATSOCC_F", 0, "INT4", "First 예약된 좌석", "20", "", "좌석", 0]
+    ]},
+  SBOOK: {ko: "항공편 예약", line: "예약 한 건", rows: "", keys: ["CARRID", "CONNID", "FLDATE", "BOOKID"],
+    fields: [
+      ["CARRID", 1, "CHAR 3", "항공사 코드", "3자리 영문", "SCARR", "Key · 어느 항공편을 예약했나", 1],
+      ["CONNID", 1, "NUMC 4", "노선 번호", "4자리 숫자", "SPFLI", "Key · 어느 항공편을 예약했나", 1],
+      ["FLDATE", 1, "DATS", "비행 날짜", "YYYYMMDD", "SFLIGHT", "Key · 어느 항공편을 예약했나", 1],
+      ["BOOKID", 1, "NUMC 8", "예약 번호", "8자리 숫자", "", "Key · 어느 항공편을 예약했나", 1],
+      ["CUSTOMID", 0, "NUMC 8", "고객 번호", "8자리 숫자", "SCUSTOM", "누가", 1],
+      ["CUSTTYPE", 0, "CHAR 1", "고객 유형 (B 회사 · P 개인)", "B · P", "", "누가", 0],
+      ["PASSNAME", 0, "CHAR 25", "승객 이름", "", "", "누가", 1],
+      ["PASSFORM", 0, "CHAR 15", "승객 호칭", "", "", "누가", 0],
+      ["PASSBIRTH", 0, "DATS", "승객 생년월일", "", "", "누가", 0],
+      ["CLASS", 0, "CHAR 1", "좌석 등급", "Y · C · F", "", "어떤 좌석", 1],
+      ["SMOKER", 0, "CHAR 1", "흡연석 여부", "X 또는 빈칸", "", "어떤 좌석", 0],
+      ["LUGGWEIGHT", 0, "QUAN 8,4", "짐 무게", "", "", "짐", 0],
+      ["WUNIT", 0, "UNIT 3", "짐 무게 단위", "KG", "", "짐", 0],
+      ["FORCURAM", 0, "CURR 15,2", "결제 금액 (결제 통화)", "", "", "금액", 1],
+      ["FORCURKEY", 0, "CUKY 5", "결제 통화", "", "SCURX", "금액", 1],
+      ["LOCCURAM", 0, "CURR 15,2", "결제 금액 (항공사 통화)", "", "", "금액", 0],
+      ["LOCCURKEY", 0, "CUKY 5", "항공사 통화", "", "SCURX", "금액", 0],
+      ["ORDER_DATE", 0, "DATS", "예약한 날짜", "", "", "어디서 · 언제", 1],
+      ["COUNTER", 0, "NUMC 8", "판매 창구 번호", "", "SCOUNTER", "어디서 · 언제", 0],
+      ["AGENCYNUM", 0, "NUMC 8", "여행사 번호", "", "STRAVELAG", "어디서 · 언제", 0],
+      ["CANCELLED", 0, "CHAR 1", "취소 표시", "X 또는 빈칸", "", "상태", 1],
+      ["RESERVED", 0, "CHAR 1", "가예약 표시", "X 또는 빈칸", "", "상태", 0],
+      ["INVOICE", 0, "CHAR 1", "청구서 표시", "X 또는 빈칸", "", "상태", 0]
+    ]},
+  SAPLANE: {ko: "비행기 기종", line: "비행기 기종 하나", rows: "", keys: ["PLANETYPE"],
+    fields: [
+      ["PLANETYPE", 1, "CHAR 10", "기종 이름", "A380-800", "", "Key", 1],
+      ["PRODUCER", 0, "CHAR 5", "제조사", "", "", "기본", 1],
+      ["SEATSMAX", 0, "INT4", "Economy 최대 좌석", "", "", "좌석", 1],
+      ["SEATSMAX_B", 0, "INT4", "Business 최대 좌석", "", "", "좌석", 1],
+      ["SEATSMAX_F", 0, "INT4", "First 최대 좌석", "", "", "좌석", 1],
+      ["CONSUM", 0, "FLTP", "평균 연료 소비량", "", "", "연료", 0],
+      ["CON_UNIT", 0, "UNIT 3", "연료 소비량 단위", "", "", "연료", 0],
+      ["TANKCAP", 0, "QUAN 16,4", "최대 연료 탱크 용량", "", "", "연료", 0],
+      ["CAP_UNIT", 0, "UNIT 3", "탱크 용량 단위", "", "", "연료", 0],
+      ["WEIGHT", 0, "QUAN 14,4", "비행기 무게", "", "", "크기 · 속도", 0],
+      ["WEI_UNIT", 0, "UNIT 3", "무게 단위", "", "", "크기 · 속도", 0],
+      ["SPAN", 0, "FLTP", "날개 폭", "", "", "크기 · 속도", 0],
+      ["SPAN_UNIT", 0, "UNIT 3", "날개 폭 단위", "", "", "크기 · 속도", 0],
+      ["LENG", 0, "FLTP", "비행기 길이", "", "", "크기 · 속도", 0],
+      ["LENG_UNIT", 0, "UNIT 3", "길이 단위", "", "", "크기 · 속도", 0],
+      ["OP_SPEED", 0, "QUAN 17,4", "운항 속도", "", "", "크기 · 속도", 0],
+      ["SPEED_UNIT", 0, "UNIT 3", "속도 단위", "", "", "크기 · 속도", 0]
+    ]}
+};
+const MINOR = ["SCUSTOM", "STRAVELAG", "SBUSPART", "SAIRPORT", "SCOUNTER", "SGEOCITY", "SCURX"];
+
+function fieldTable(name, onlyMain) {
+  const fs = DEF[name].fields.filter(f => onlyMain === undefined ? true : (onlyMain ? f[7] : !f[7]));
+  const showEx = name !== "SAPLANE";
+  let g = null, h = "";
+  for (const f of fs) {
+    if (f[6] && f[6] !== g && name !== "SCARR") { g = f[6]; h += `<tr class="grp"><td colspan="${showEx ? 5 : 4}">${esc(g)}</td></tr>`; }
+    const to = f[5] ? `<span class="to${MINOR.includes(f[5]) ? " minor" : ""}" data-go="${f[5]}" title="${f[5]} 보기">→ ${f[5]}</span>` : "";
+    h += `<tr class="${f[1] ? "key" : ""}"><td class="f">${f[0]}</td><td>${esc(f[3])}</td><td class="t">${f[2]}</td>${showEx ? `<td class="ex">${esc(f[4])}</td>` : ""}<td>${to}</td></tr>`;
+  }
+  return `<div class="ftwrap"><table class="ft"><thead><tr><th>필드</th><th>뜻</th><th>Data Type ${tip("types")}</th>${showEx ? `<th>${name === "SBOOK" ? "값 모양" : "실제 값 예"}</th>` : ""}<th>연결 ${tip("check")}</th></tr></thead><tbody>${h}</tbody></table></div>`;
+}
+function fieldBlock(name) {
+  const rest = DEF[name].fields.filter(f => !f[7]).length;
+  if (!rest) return fieldTable(name);
+  return fieldTable(name, true) + `<details class="more"><summary>나머지 필드 ${rest}개 보기</summary><div class="in">${fieldTable(name, false)}</div></details>`;
+}
+function keyChips(keys, newFrom) {
+  return `<span class="kchips">${keys.map((k, i) => (i ? `<span class="kplus">+</span>` : "") + `<span class="kc${newFrom !== undefined && i >= newFrom ? " new" : ""}">${k}</span>`).join("")}</span>`;
+}
+function idCard(name, extra) {
+  const d = DEF[name];
+  return `<div class="idcard">
+    <div><b>1줄 =</b><span class="big">${d.line}</span></div>
+    <div><b>Key 필드 ${tip("key")}</b>${keyChips(d.keys)}<div style="font-size:12px;color:var(--muted);margin-top:4px">MANDT는 생략 ${tip("mandt")}</div></div>
+    <div><b>${extra[0]}</b><span class="big" style="font-size:15px">${extra[1]}</span></div>
+  </div>`;
+}
+
+/* ---------- 단계 ---------- */
+const STEPS = [
+  {id: "t0", rail: "한눈에 보기", sub: "테이블 지도"},
+  {id: "t1", rail: "SCARR", sub: "항공사", sep: "핵심 테이블"},
+  {id: "t2", rail: "SPFLI", sub: "운항 노선"},
+  {id: "t3", rail: "SFLIGHT", sub: "날짜별 항공편"},
+  {id: "t4", rail: "SBOOK", sub: "항공편 예약"},
+  {id: "t5", rail: "SAPLANE", sub: "비행기 기종"},
+  {id: "t6", rail: "그 밖의 테이블", sub: "고객·여행사·공항 등", sep: "그 밖의 테이블"},
+  {id: "t7", rail: "확인 문제 · 정리", sub: "7문제", sep: "마무리"}
+];
+
+const R = {};
+
+R.t0 = () => `
+  <span class="tag">0 · 한눈에 보기</span>
+  <h2>항공 예제 테이블 지도</h2>
+  <p class="lead">BC410 실습 화면은 대부분 SAP이 교육용으로 만든 항공 예제 테이블(Flight Data Model)의 데이터를 보여 주거나 저장합니다. 테이블이 많아 보이지만 핵심은 5개입니다.</p>
+
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>테이블 지도</h3>
+    <p class="guide">테이블 상자를 누르면 그 테이블이 무엇을 저장하는지와 어떤 필드로 연결되는지 아래에 나옵니다. 선 위의 글자는 두 테이블을 이어 주는 필드입니다.</p>
+    <div class="mapwrap">${mapSvg()}</div>
+    <div class="legend"><span><i></i>핵심 테이블 (자주 사용)</span><span><i class="mi"></i>그 밖의 테이블 (가끔 사용)</span><span>화살표 A → B : A의 Key 값이 B의 필드에 들어 있음</span></div>
+    <div class="mapinfo" id="mapinfo"><h4>테이블을 하나 눌러 보세요</h4><p style="margin:0;color:var(--muted)">먼저 가운데 줄의 <b>SCARR → SPFLI → SFLIGHT → SBOOK</b>을 왼쪽부터 차례로 눌러 보는 것을 권합니다.</p></div>
+  </div>
+
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>Key 필드가 하나씩 늘어납니다 ${tip("key")}</h3>
+    <p class="guide">핵심 테이블 4개는 오른쪽으로 갈수록 Key 필드가 <b>앞 테이블의 Key + 1개</b>입니다. <b>다음</b> 단추를 눌러 한 줄씩 확인합니다. 노란 테두리가 새로 늘어난 Key 필드입니다.</p>
+    <div class="stair" id="stair">
+      <div class="row"><b class="tn">SCARR</b>${keyChips(["CARRID"], 0)}<small>항공사 하나</small></div>
+      <div class="row hide"><b class="tn">SPFLI</b>${keyChips(["CARRID", "CONNID"], 1)}<small>그 항공사의 노선 하나</small></div>
+      <div class="row hide"><b class="tn">SFLIGHT</b>${keyChips(["CARRID", "CONNID", "FLDATE"], 2)}<small>그 노선의 어느 날짜 항공편</small></div>
+      <div class="row hide"><b class="tn">SBOOK</b>${keyChips(["CARRID", "CONNID", "FLDATE", "BOOKID"], 3)}<small>그 항공편의 예약 한 건</small></div>
+    </div>
+    <div class="btns"><button class="btn pri" id="stairNext">다음</button><button class="btn" id="stairReset">처음부터</button><span id="stairSay" style="font-size:14px;color:var(--muted)"></span></div>
+  </div>
+  <p style="margin-top:18px;font-size:14px;color:var(--muted)">SAPLANE은 이 줄과 따로 있고, SFLIGHT의 <code>PLANETYPE</code>으로 연결됩니다. 모든 테이블의 첫 필드 MANDT는 위에서 생략했습니다 ${tip("mandt")}</p>
+`;
+
+const MAP = {
+  SCARR:   {x: 20,  y: 170, core: 1},
+  SPFLI:   {x: 270, y: 170, core: 1},
+  SFLIGHT: {x: 540, y: 170, core: 1},
+  SBOOK:   {x: 790, y: 170, core: 1},
+  SAPLANE: {x: 540, y: 320, core: 1},
+  SCURX:   {x: 20,  y: 20},
+  SAIRPORT:{x: 200, y: 20},
+  SGEOCITY:{x: 380, y: 20},
+  SCOUNTER:{x: 700, y: 20},
+  SCUSTOM: {x: 880, y: 20},
+  STRAVELAG:{x: 790, y: 320},
+  SBUSPART:{x: 990, y: 320}
+};
+const MAPKO = {SCARR: "항공사", SPFLI: "운항 노선", SFLIGHT: "날짜별 항공편", SBOOK: "예약", SAPLANE: "비행기 기종",
+  SCURX: "통화", SAIRPORT: "공항", SGEOCITY: "도시 위치", SCUSTOM: "고객", SCOUNTER: "판매 창구", STRAVELAG: "여행사", SBUSPART: "파트너"};
+const BW = 150, BH = 64;
+// [from, to, label, core, 시작점, 끝점, 글자 위치]
+const LINKS = [
+  ["SCARR", "SPFLI", "CARRID", 1, [170, 202], [270, 202], [220, 194]],
+  ["SPFLI", "SFLIGHT", "CARRID+CONNID", 1, [420, 202], [540, 202], [480, 194]],
+  ["SFLIGHT", "SBOOK", "+FLDATE", 1, [690, 202], [790, 202], [740, 194]],
+  ["SFLIGHT", "SAPLANE", "PLANETYPE", 1, [615, 234], [615, 320], [655, 282]],
+  ["SCURX", "SCARR", "CURRCODE", 0, [95, 84], [95, 170], [95, 132]],
+  ["SAIRPORT", "SPFLI", "AIRPFROM, AIRPTO", 0, [275, 84], [310, 170], [268, 122]],
+  ["SGEOCITY", "SPFLI", "CITYFROM, CITYTO", 0, [455, 84], [390, 170], [462, 122]],
+  ["SCOUNTER", "SBOOK", "COUNTER", 0, [775, 84], [820, 170], [778, 132]],
+  ["SCUSTOM", "SBOOK", "CUSTOMID", 0, [940, 84], [910, 170], [952, 132]],
+  ["STRAVELAG", "SBOOK", "AGENCYNUM", 0, [865, 320], [865, 234], [865, 282]],
+  ["SBUSPART", "STRAVELAG", "AGENCYNUM", 0, [990, 352], [940, 352], [965, 312]],
+  ["SBUSPART", "SCUSTOM", "ID", 0, [1015, 320], [1015, 84], [1015, 260]]
+];
+function mapSvg() {
+  let lines = "", labels = "";
+  LINKS.forEach(([a, b, lab, core, p1, p2, pl]) => {
+    lines += `<path class="ln${core ? " core" : ""}" data-a="${a}" data-b="${b}" d="M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}" marker-end="url(#ar${core ? "c" : "m"})"/>`;
+    const w = lab.length * 7.4 + 10;
+    labels += `<g data-a="${a}" data-b="${b}" class="lbg"><rect class="lbbg" x="${pl[0] - w / 2}" y="${pl[1] - 13}" width="${w}" height="18" rx="4"/><text class="lb" x="${pl[0]}" y="${pl[1]}" text-anchor="middle">${lab}</text></g>`;
+  });
+  let boxes = "";
+  for (const n in MAP) {
+    const m = MAP[n];
+    boxes += `<g class="tb${m.core ? "" : " mi"}" data-t="${n}" tabindex="0" role="button" aria-label="${n} ${MAPKO[n]}">
+      <rect x="${m.x}" y="${m.y}" width="${BW}" height="${BH}" rx="10"/>
+      <path class="hd" d="M${m.x} ${m.y + 10} Q${m.x} ${m.y} ${m.x + 10} ${m.y} L${m.x + BW - 10} ${m.y} Q${m.x + BW} ${m.y} ${m.x + BW} ${m.y + 10} L${m.x + BW} ${m.y + 30} L${m.x} ${m.y + 30} Z"/>
+      <text x="${m.x + BW / 2}" y="${m.y + 21}" text-anchor="middle">${n}</text>
+      <text class="ko" x="${m.x + BW / 2}" y="${m.y + 51}" text-anchor="middle">${MAPKO[n]}</text></g>`;
+  }
+  const mk = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="${c}"/></marker>`;
+  return `<svg class="map" viewBox="0 0 1160 400" role="img" aria-label="Flight Data Model 테이블 관계 지도">
+    <defs>${mk("arc", "#1b4f8a")}${mk("arm", "#8f98a3")}</defs>
+    ${lines}${labels}${boxes}</svg>`;
+}
+const MAPINFO = {
+  SCARR: ["항공사 하나", "CARRID", "SPFLI · SFLIGHT · SBOOK의 CARRID가 이 테이블을 가리킵니다."],
+  SPFLI: ["노선 하나 (날짜 없음)", "CARRID + CONNID", "CARRID로 SCARR에, CARRID + CONNID로 SFLIGHT와 연결됩니다."],
+  SFLIGHT: ["어느 날짜의 항공편 하나", "CARRID + CONNID + FLDATE", "SPFLI의 노선 하나가 날짜마다 SFLIGHT에 한 줄씩 있습니다. PLANETYPE으로 SAPLANE과 연결됩니다."],
+  SBOOK: ["예약 한 건", "CARRID + CONNID + FLDATE + BOOKID", "어느 항공편(SFLIGHT)의 예약인지, 고객(SCUSTOM)·창구(SCOUNTER)·여행사(STRAVELAG)는 누구인지를 필드로 가리킵니다."],
+  SAPLANE: ["비행기 기종 하나", "PLANETYPE", "SFLIGHT의 PLANETYPE이 이 테이블을 가리킵니다. 좌석 수·연료·크기 같은 기종 정보가 있습니다."],
+  SCURX: ["통화 하나", "CURRKEY", "SCARR의 CURRCODE, SFLIGHT의 CURRENCY 같은 통화 필드가 가리킵니다."],
+  SAIRPORT: ["공항 하나", "ID", "SPFLI의 AIRPFROM · AIRPTO가 가리킵니다."],
+  SGEOCITY: ["도시 하나", "CITY + COUNTRY", "SPFLI의 출발·도착 도시와 나라가 가리킵니다."],
+  SCUSTOM: ["고객 한 명", "ID", "SBOOK의 CUSTOMID가 가리킵니다."],
+  SCOUNTER: ["항공사 판매 창구 하나", "CARRID + COUNTNUM", "SBOOK의 COUNTER(창구 번호)가 가리킵니다."],
+  STRAVELAG: ["여행사 하나", "AGENCYNUM", "SBOOK의 AGENCYNUM이 가리킵니다."],
+  SBUSPART: ["거래 파트너 하나", "BUSPARTNUM", "고객과 여행사 번호가 이 테이블의 번호와 같습니다."]
+};
+const STEPOF = {SCARR: "t1", SPFLI: "t2", SFLIGHT: "t3", SBOOK: "t4", SAPLANE: "t5"};
+function mapPick(n) {
+  $$(".map .tb").forEach(g => { g.classList.toggle("on", g.dataset.t === n); });
+  const rel = new Set([n]);
+  $$(".map .ln, .map .lbg").forEach(l => {
+    const on = l.dataset.a === n || l.dataset.b === n;
+    if (on) { rel.add(l.dataset.a); rel.add(l.dataset.b); }
+    l.classList.toggle("on", on); l.classList.toggle("dim", !on);
+    $$(".lb", l).forEach(t => t.classList.toggle("on", on));
+  });
+  $$(".map .tb").forEach(g => g.classList.toggle("dim", !rel.has(g.dataset.t)));
+  const i = MAPINFO[n], core = !!STEPOF[n];
+  $("#mapinfo").style.borderLeftColor = core ? "var(--accent)" : "#9aa1ab";
+  $("#mapinfo").innerHTML = `<h4><span class="mono">${n}</span> · ${MAPKO[n]} <span class="tag${core ? "" : " minor"}" style="vertical-align:2px;margin-left:6px">${core ? "핵심" : "그 밖의 테이블"}</span></h4>
+    <dl><dt>1줄 =</dt><dd>${i[0]}</dd><dt>Key 필드</dt><dd>${keyChips(i[1].split(" + "))}</dd><dt>연결</dt><dd>${i[2]}</dd></dl>
+    <div class="go"><button class="btn" data-go="${n}">${n} 자세히 보기 →</button></div>`;
+}
+
+R.t1 = () => `
+  <span class="tag">1 · 핵심 테이블</span>
+  <h2><span class="mono">SCARR</span> · 항공사</h2>
+  <p class="lead">항공사 목록입니다. 항공사 코드(CARRID)와 이름, 그 항공사가 쓰는 통화가 들어 있습니다. 필드가 4개뿐인 가장 작은 테이블입니다.</p>
+  ${idCard("SCARR", ["우리 수업 SAP", "18줄 (항공사 18개)"])}
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>필드</h3>
+    ${fieldTable("SCARR")}
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>실제 데이터 ${tip("src")}</h3>
+    <p class="guide">단추를 누르면 SFLIGHT에 항공편이 하나라도 있는 항공사만 진하게 보입니다. 항공사는 18개지만 항공편이 있는 항공사는 8개뿐입니다.</p>
+    <div class="dtools"><button class="fchip" id="carrHas" aria-pressed="false">SFLIGHT에 항공편이 있는 항공사만 진하게</button></div>
+    <div class="dwrap"><table class="dt" id="carrTbl"><thead><tr><th class="k">CARRID</th><th>CARRNAME</th><th>CURRCODE</th><th>URL</th></tr></thead><tbody>
+      ${DB.SCARR.map(r => `<tr data-c="${r[0]}"><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${esc(r[3])}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="dcount" id="carrCnt"></p>
+  </div>
+  <div class="watch"><h3>알아 둘 점</h3><ul>
+    <li>다른 테이블에서 항공사 <b>이름</b>이 필요하면 CARRID로 SCARR를 읽어서 CARRNAME을 가져옵니다. SPFLI·SFLIGHT·SBOOK에는 CARRID만 있고 이름은 없습니다.</li>
+    <li><code>CURRCODE</code>는 금액이 아니라 통화 코드(CUKY)입니다. SBOOK의 <code>LOCCURKEY</code>(항공사 통화)와 같은 뜻입니다 ${tip("twocur")}</li>
+  </ul></div>
+`;
+
+R.t2 = () => `
+  <span class="tag">2 · 핵심 테이블</span>
+  <h2><span class="mono">SPFLI</span> · 운항 노선</h2>
+  <p class="lead">항공사가 정기적으로 운항하는 노선입니다. 어디에서 어디로, 몇 시에 출발해 몇 시에 도착하는지가 들어 있습니다. <b>날짜는 없습니다.</b> 날짜별 항공편은 다음 단계의 SFLIGHT에 있습니다.</p>
+  ${idCard("SPFLI", ["우리 수업 SAP", "26줄 (노선 26개)"])}
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>필드</h3>
+    ${fieldBlock("SPFLI")}
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>실제 데이터 ${tip("src")}</h3>
+    <p class="guide">표의 줄을 누르면 오른쪽에 그 노선이 그림으로 나옵니다. 위의 항공사 단추로 줄을 골라 볼 수 있습니다.</p>
+    <div class="dtools" id="spfliF"><span class="lab">CARRID</span></div>
+    <div class="two">
+      <div><div class="dwrap"><table class="dt click" id="spfliTbl"><thead><tr><th class="k">CARRID</th><th class="k">CONNID</th><th>CITYFROM</th><th>CITYTO</th><th>DEPTIME</th><th>ARRTIME</th><th>FLTIME</th></tr></thead><tbody></tbody></table></div><p class="dcount" id="spfliCnt"></p></div>
+      <div class="route" id="route"></div>
+    </div>
+  </div>
+  <div class="watch"><h3>알아 둘 점</h3><ul>
+    <li><code>CONNID</code>는 NUMC 4자리라서 앞에 0이 채워져 있습니다. 17번 노선 = <code>0017</code> ${tip("numc")}</li>
+    <li><code>FLTIME</code>은 <b>분</b> 단위 정수입니다. SE16에서 <code>6:01</code>로 보여도 실제 값은 <code>361</code>입니다 ${tip("fltime")}</li>
+    <li><code>DISTANCE</code>는 단위 필드 <code>DISTID</code>와 짝입니다. 우리 수업 데이터에는 KM와 MI가 섞여 있어서, 거리를 비교할 때는 단위를 먼저 확인합니다 ${tip("quan")}</li>
+  </ul></div>
+`;
+
+R.t3 = () => `
+  <span class="tag">3 · 핵심 테이블</span>
+  <h2><span class="mono">SFLIGHT</span> · 날짜별 항공편</h2>
+  <p class="lead">SPFLI의 노선이 실제로 <b>어느 날짜에</b> 운항하는지가 들어 있습니다. 날짜마다 가격, 기종, 최대 좌석 수와 예약된 좌석 수가 있습니다. BC410 실습에서 가장 자주 보게 되는 테이블입니다.</p>
+  ${idCard("SFLIGHT", ["우리 수업 SAP", "356줄 (노선 26개 × 날짜 13～15개)"])}
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>SPFLI 1줄 → SFLIGHT 여러 줄</h3>
+    <p class="guide">같은 노선(CARRID + CONNID)이 날짜마다 한 줄씩 있습니다. 노선을 골라 SFLIGHT에 몇 줄이 있는지 확인합니다.</p>
+    <div class="dtools" id="splitF"><span class="lab">노선</span></div>
+    <div class="split">
+      <div class="mini-row" id="splitL"></div>
+      <div class="arrow">→</div>
+      <div class="dwrap" style="max-height:230px"><table class="dt"><thead><tr><th class="k">CARRID</th><th class="k">CONNID</th><th class="k">FLDATE</th><th>PLANETYPE</th><th>SEATSMAX</th><th>SEATSOCC</th></tr></thead><tbody id="splitR"></tbody></table></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>필드</h3>
+    ${fieldBlock("SFLIGHT")}
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>3</i>Key 필드로 한 줄 찾기 ${tip("key")}</h3>
+    <p class="guide">Key 필드 세 개를 왼쪽부터 차례로 골라 봅니다. 하나를 고를 때마다 남는 줄이 줄어들고, <b>세 개를 모두 골라야 딱 1줄</b>이 남습니다. 1줄이 남으면 그 항공편의 좌석이 그림으로 나옵니다.</p>
+    <div class="finder">
+      <label>CARRID<select id="fC"><option value="">고르세요</option></select></label>
+      <label>CONNID<select id="fN" disabled><option value="">CARRID 먼저</option></select></label>
+      <label>FLDATE<select id="fD" disabled><option value="">CONNID 먼저</option></select></label>
+    </div>
+    <div class="hits" id="hits"></div>
+    <div id="hitBody"></div>
+  </div>
+  <div class="watch"><h3>알아 둘 점</h3><ul>
+    <li><code>PRICE</code>는 금액(CURR)이라 통화 필드 <code>CURRENCY</code>와 짝입니다. 가격을 보여 줄 때는 통화도 함께 보여 줍니다 ${tip("curr")}</li>
+    <li>JL(Japan Airlines)의 가격이 다른 항공사보다 100배쯤 커 보이는 것은 JPY가 소수 자리가 없는 통화이기 때문입니다 ${tip("jpy")}</li>
+    <li>좌석 필드는 Economy · Business · First 세 쌍입니다. 남은 좌석 = <code>SEATSMAX − SEATSOCC</code> ${tip("seats")}</li>
+  </ul></div>
+`;
+
+R.t4 = () => `
+  <span class="tag">4 · 핵심 테이블</span>
+  <h2><span class="mono">SBOOK</span> · 항공편 예약</h2>
+  <p class="lead">SFLIGHT의 항공편 하나에 들어온 예약이 한 건씩 들어 있습니다. 누가 어떤 좌석을 얼마에, 어디서 예약했는지가 있어서 필드가 23개로 가장 많습니다.</p>
+  ${idCard("SBOOK", ["앞 테이블과 다른 점", "다른 테이블을 가리키는 필드가 많음"])}
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>SBOOK 한 줄이 가리키는 테이블</h3>
+    <p class="guide">바깥의 테이블 상자를 누르면, SBOOK의 어느 필드가 그 테이블을 가리키는지 가운데에 노랗게 표시됩니다.</p>
+    <div class="hub" id="hub">
+      <div class="node" data-h="SFLIGHT"><b>SFLIGHT</b><small>어느 항공편?</small></div>
+      <div class="center"><h4>SBOOK 1줄</h4>
+        <span data-f="CARRID">CARRID</span><span data-f="CONNID">CONNID</span><span data-f="FLDATE">FLDATE</span><span data-f="BOOKID">BOOKID</span>
+        <span data-f="CUSTOMID">CUSTOMID</span><span data-f="CLASS">CLASS · FORCURAM …</span><span data-f="COUNTER">COUNTER</span><span data-f="AGENCYNUM">AGENCYNUM</span></div>
+      <div class="node mi" data-h="SCUSTOM"><b>SCUSTOM</b><small>누가? (고객)</small></div>
+      <div class="node mi" data-h="SCOUNTER"><b>SCOUNTER</b><small>어느 창구에서?</small></div>
+      <div class="node mi" data-h="STRAVELAG"><b>STRAVELAG</b><small>어느 여행사에서?</small></div>
+    </div>
+    <div class="hubsay" id="hubsay">테이블 상자를 하나 눌러 보세요.</div>
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>필드</h3>
+    <p class="guide">우리 수업 SAP의 SBOOK 실제 데이터는 아직 이 페이지에 없어서, 예 대신 <b>값 모양</b>을 적었습니다.</p>
+    ${fieldBlock("SBOOK")}
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>3</i>짝으로 읽는 필드</h3>
+    <p class="guide">금액과 수량 필드는 혼자 읽으면 뜻이 정해지지 않습니다. 화살표 오른쪽 필드를 함께 읽어야 합니다.</p>
+    <div class="pair">
+      <div><b>FORCURAM <span class="arr">↔</span> FORCURKEY</b>고객이 결제한 금액과 그 통화 ${tip("twocur")}</div>
+      <div><b>LOCCURAM <span class="arr">↔</span> LOCCURKEY</b>같은 금액을 항공사 통화로 바꾼 값 ${tip("curr")}</div>
+      <div><b>LUGGWEIGHT <span class="arr">↔</span> WUNIT</b>짐 무게와 단위 ${tip("quan")}</div>
+    </div>
+  </div>
+  <div class="watch"><h3>알아 둘 점</h3><ul>
+    <li>예약을 취소해도 줄이 지워지지 않고 <code>CANCELLED = 'X'</code>가 됩니다. 살아 있는 예약만 셀 때는 이 필드를 확인합니다 ${tip("cancel")}</li>
+    <li><code>CLASS</code>에는 <code>Y</code>·<code>C</code>·<code>F</code>만 들어갑니다 ${tip("class")} · <code>CUSTTYPE</code>은 <code>B</code>·<code>P</code> ${tip("custtype")}</li>
+    <li>SBOOK의 <code>CUSTOMID</code>와 SCUSTOM의 <code>ID</code>처럼 필드 이름이 달라도 같은 값으로 연결됩니다 ${tip("diffname")}</li>
+  </ul></div>
+`;
+
+R.t5 = () => {
+  const cnt = {};
+  DB.SFLIGHT.forEach(r => cnt[r[5]] = (cnt[r[5]] || 0) + 1);
+  const types = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  const smax = {};
+  DB.SFLIGHT.forEach(r => (smax[r[5]] = smax[r[5]] || new Set()).add(r[6]));
+  return `
+  <span class="tag">5 · 핵심 테이블</span>
+  <h2><span class="mono">SAPLANE</span> · 비행기 기종</h2>
+  <p class="lead">비행기 <b>기종</b>(A380-800, 747-400 같은 모델)마다 좌석 수, 연료, 크기, 속도 같은 정보가 한 줄씩 들어 있습니다. 앞의 4개 테이블과 달리 CARRID가 없습니다. 기종 정보는 어느 항공사의 비행기인지와 관계가 없기 때문입니다.</p>
+  ${idCard("SAPLANE", ["연결", "SFLIGHT의 PLANETYPE → SAPLANE"])}
+  <div class="panel">
+    <h3 class="ptitle"><i>1</i>SFLIGHT에 나오는 기종 ${tip("src")}</h3>
+    <p class="guide">우리 수업 SAP의 SFLIGHT에는 아래 6개 기종이 나옵니다. 이 기종의 자세한 정보는 PLANETYPE으로 SAPLANE을 읽어서 가져옵니다.</p>
+    <div class="ftwrap"><table class="ft"><thead><tr><th>PLANETYPE</th><th>SFLIGHT 줄 수</th><th>SFLIGHT의 SEATSMAX ${tip("planeseat")}</th></tr></thead><tbody>
+      ${types.map(([t, n]) => `<tr><td class="f">${t}</td><td class="t">${n}줄</td><td class="t">${[...smax[t]].join(", ")}</td></tr>`).join("")}
+    </tbody></table></div>
+  </div>
+  <div class="panel">
+    <h3 class="ptitle"><i>2</i>필드</h3>
+    ${fieldBlock("SAPLANE")}
+  </div>
+  <div class="watch"><h3>알아 둘 점</h3><ul>
+    <li>Key 필드가 <code>PLANETYPE</code> 하나입니다. SFLIGHT 한 줄에서 PLANETYPE 값만 있으면 SAPLANE 한 줄을 바로 찾을 수 있습니다.</li>
+    <li>SAPLANE에도 SFLIGHT에도 <code>SEATSMAX</code>가 있습니다. SAPLANE은 기종의 좌석 수, SFLIGHT는 그 날짜 항공편의 좌석 수입니다 ${tip("planeseat")}</li>
+    <li>QUAN·FLTP 필드(TANKCAP, WEIGHT, SPAN …)마다 바로 뒤에 단위 필드(…_UNIT)가 있습니다 ${tip("quan")}</li>
+  </ul></div>`;
+};
+
+const MDEF = [
+  {g: "예약한 사람 · 회사", items: [
+    ["SCUSTOM", "고객", "고객 한 명", "ID", "SBOOK의 CUSTOMID", "SBOOK에서 고객 이름·주소가 필요할 때",
+      [["ID","NUMC 8","고객 번호"],["NAME","CHAR 25","고객 이름"],["FORM","CHAR 15","호칭"],["STREET","CHAR 30","거리 주소"],["POSTBOX","CHAR 10","사서함"],["POSTCODE","CHAR 10","우편번호"],["CITY","CHAR 25","도시"],["COUNTRY","CHAR 3","나라"],["REGION","CHAR 3","지역"],["TELEPHONE","CHAR 30","전화번호"],["CUSTTYPE","CHAR 1","고객 유형 (B · P)"],["DISCOUNT","NUMC 3","할인율"],["LANGU","LANG 1","언어"],["EMAIL","CHAR 40","이메일"],["WEBUSER","CHAR 25","웹 사용자 이름"]]],
+    ["STRAVELAG", "여행사", "여행사 하나", "AGENCYNUM", "SBOOK의 AGENCYNUM", "여행사를 통한 예약에서 여행사 이름이 필요할 때",
+      [["AGENCYNUM","NUMC 8","여행사 번호"],["NAME","CHAR 25","여행사 이름"],["STREET","CHAR 30","거리 주소"],["POSTBOX","CHAR 10","사서함"],["POSTCODE","CHAR 10","우편번호"],["CITY","CHAR 25","도시"],["COUNTRY","CHAR 3","나라"],["REGION","CHAR 3","지역"],["TELEPHONE","CHAR 30","전화번호"],["URL","CHAR 255","홈페이지 주소"],["LANGU","LANG 1","언어"],["CURRENCY","CUKY 5","여행사 통화"]]],
+    ["SBUSPART", "거래 파트너", "파트너 하나", "BUSPARTNUM", "SCUSTOM의 ID · STRAVELAG의 AGENCYNUM", "고객과 여행사의 번호를 한곳에서 관리할 때. BUSPATYP이 FC면 고객, TA면 여행사",
+      [["BUSPARTNUM","NUMC 8","파트너 번호"],["CONTACT","CHAR 25","담당자"],["CONTPHONO","CHAR 30","담당자 전화번호"],["BUSPATYP","CHAR 2","파트너 유형 (FC 고객 · TA 여행사)"]], "이 테이블만 첫 필드 이름이 MANDT가 아니라 MANDANT입니다."]
+  ]},
+  {g: "장소", items: [
+    ["SAIRPORT", "공항", "공항 하나", "ID", "SPFLI의 AIRPFROM · AIRPTO, SCOUNTER의 AIRPORT", "공항 코드(FRA, JFK …)로 공항 이름이 필요할 때",
+      [["ID","CHAR 3","공항 코드"],["NAME","CHAR 25","공항 이름"],["TIME_ZONE","CHAR 6","공항의 시간대"]]],
+    ["SCOUNTER", "판매 창구", "항공사 판매 창구 하나", "CARRID + COUNTNUM", "SBOOK의 COUNTER", "어느 공항 창구에서 예약했는지 알고 싶을 때",
+      [["CARRID","CHAR 3","항공사 코드"],["COUNTNUM","NUMC 8","창구 번호"],["AIRPORT","CHAR 3","창구가 있는 공항"]]],
+    ["SGEOCITY", "도시 위치", "도시 하나", "CITY + COUNTRY", "SPFLI의 CITYFROM · CITYTO와 나라", "도시의 위도·경도가 필요할 때",
+      [["CITY","CHAR 20","도시"],["COUNTRY","CHAR 3","나라"],["LATITUDE","FLTP","위도"],["LONGITUDE","FLTP","경도"]]]
+  ]},
+  {g: "통화", items: [
+    ["SCURX", "통화", "통화 하나", "CURRKEY", "SCARR의 CURRCODE, SFLIGHT의 CURRENCY 등", "통화의 소수 자리 수를 확인할 때. 이 테이블은 MANDT가 없습니다.",
+      [["CURRKEY","CUKY 5","통화 코드"],["CURRDEC","INT1","소수 자리 수"]]]
+  ]}
+];
+R.t6 = () => `
+  <span class="tag minor">6 · 그 밖의 테이블</span>
+  <h2>그 밖의 테이블</h2>
+  <p class="lead">핵심 테이블의 필드가 가리키는 테이블들입니다. 실습에서 자주 나오지는 않지만 <b>이름·주소처럼 핵심 테이블에 없는 정보</b>가 필요할 때 읽습니다. 지금은 "이런 테이블이 있고, 어느 필드로 연결된다" 정도만 알아 두면 충분합니다.</p>
+  <div class="ftwrap" style="margin-top:6px"><table class="ft"><thead><tr><th>핵심 테이블의 필드</th><th>가리키는 테이블</th><th>얻을 수 있는 정보</th></tr></thead><tbody>
+    <tr><td class="f">SBOOK-CUSTOMID</td><td><span class="to minor" data-go="SCUSTOM">→ SCUSTOM</span></td><td>고객 이름 · 주소 · 전화번호 ${tip("diffname")}</td></tr>
+    <tr><td class="f">SBOOK-AGENCYNUM</td><td><span class="to minor" data-go="STRAVELAG">→ STRAVELAG</span></td><td>여행사 이름 · 주소</td></tr>
+    <tr><td class="f">SBOOK-COUNTER</td><td><span class="to minor" data-go="SCOUNTER">→ SCOUNTER</span></td><td>판매 창구가 있는 공항</td></tr>
+    <tr><td class="f">SPFLI-AIRPFROM · AIRPTO</td><td><span class="to minor" data-go="SAIRPORT">→ SAIRPORT</span></td><td>공항 이름 · 시간대</td></tr>
+    <tr><td class="f">SPFLI-CITYFROM · CITYTO</td><td><span class="to minor" data-go="SGEOCITY">→ SGEOCITY</span></td><td>도시의 위도 · 경도</td></tr>
+    <tr><td class="f">SCARR-CURRCODE 등</td><td><span class="to minor" data-go="SCURX">→ SCURX</span></td><td>통화의 소수 자리 수</td></tr>
+  </tbody></table></div>
+  ${MDEF.map(grp => `<h3 class="ghead">${grp.g}</h3><div class="mgrid">${grp.items.map(m => `
+    <div class="mcard" id="m-${m[0]}"><h4>${m[0]}<small>${m[1]}</small></h4>
+      <dl><dt>1줄 =</dt><dd>${m[2]}</dd><dt>Key</dt><dd>${keyChips(m[3].split(" + "))}</dd><dt>연결</dt><dd>${m[4]}</dd><dt>언제</dt><dd>${m[5]}</dd></dl>
+      ${m[7] ? `<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">${m[7]}</p>` : ""}
+      <details><summary>필드 ${m[6].length}개 보기${m[0] === "SCURX" ? "" : " (MANDT 제외)"}</summary><table class="ft"><tbody>${m[6].map(f => `<tr class="${m[3].split(" + ").includes(f[0]) ? "key" : ""}"><td class="f">${f[0]}</td><td>${f[2]}</td><td class="t">${f[1]}</td></tr>`).join("")}</tbody></table></details>
+    </div>`).join("")}</div>`).join("")}
+`;
+
+const QUIZ = [
+  ["LH 0400 항공편의 날짜별 남은 좌석 수를 보려면 어느 테이블을 읽어야 할까요?", ["SPFLI", "SFLIGHT", "SBOOK", "SAPLANE"], 1, "날짜별 항공편과 좌석 수(SEATSMAX · SEATSOCC)는 SFLIGHT에 있습니다. SPFLI에는 날짜가 없습니다."],
+  ["SPFLI에서 한 줄을 딱 하나로 정하려면 어떤 Key 필드가 필요할까요? (MANDT 제외)", ["CARRID", "CARRID + CONNID", "CARRID + CONNID + FLDATE", "CONNID"], 1, "SPFLI의 Key 필드는 CARRID와 CONNID입니다. FLDATE는 SFLIGHT부터 Key 필드에 들어갑니다."],
+  ["SFLIGHT를 ALV로 보여 주는데 항공사 이름(American Airlines 등)도 함께 보여 달라고 합니다. 이름은 어디서 가져올까요?", ["SFLIGHT-CARRNAME", "SCARR-CARRNAME", "SPFLI-CARRNAME", "SBOOK-PASSNAME"], 1, "항공사 이름은 SCARR에만 있습니다. SFLIGHT의 CARRID로 SCARR를 읽어 CARRNAME을 가져옵니다."],
+  ["SBOOK 한 줄을 보고 예약한 고객의 이름을 알고 싶습니다. 어떤 필드로 어느 테이블을 읽을까요?", ["CUSTOMID로 SCUSTOM", "BOOKID로 SCUSTOM", "AGENCYNUM으로 STRAVELAG", "PASSNAME으로 SCUSTOM"], 0, "SBOOK의 CUSTOMID가 SCUSTOM의 ID를 가리킵니다. 필드 이름은 다르지만 같은 고객 번호입니다."],
+  ["SFLIGHT의 PRICE를 화면에 보여 줄 때 함께 보여 줘야 뜻이 정확해지는 필드는 무엇일까요?", ["SEATSMAX", "CURRENCY", "PLANETYPE", "PAYMENTSUM"], 1, "PRICE는 CURR 필드라서 통화 필드 CURRENCY와 짝입니다. 같은 666.00이라도 EUR인지 JPY인지에 따라 뜻이 완전히 달라집니다."],
+  ["A380-800 기종의 최대 연료 탱크 용량(TANKCAP)은 어느 테이블에 있을까요?", ["SFLIGHT", "SPFLI", "SAPLANE", "SCARR"], 2, "기종 정보(좌석 수 · 연료 · 크기 · 속도)는 SAPLANE에 있습니다. SFLIGHT의 PLANETYPE으로 연결됩니다."],
+  ["SPFLI를 읽었더니 AA 0017의 FLTIME 값이 361이었습니다. 이 값은 무엇일까요?", ["3시간 61분", "361분 (6시간 1분)", "361초", "오후 3시 61분 출발"], 1, "FLTIME은 분 단위 정수입니다. SE16에서는 6:01로 보이지만 실제 값은 361입니다."]
+];
+R.t7 = () => `
+  <span class="tag">7 · 마무리</span>
+  <h2>확인 문제 · 정리</h2>
+  <p class="lead">답을 하나 고르면 바로 맞았는지와 이유가 나옵니다. 틀리면 다시 고를 수 있습니다.</p>
+  <div class="quiz" id="quiz">
+    ${QUIZ.map((q, i) => `<div class="it" data-i="${i}"><p><span class="no">${i + 1}.</span>${esc(q[0])}</p>
+      <div class="opts">${q[1].map((o, j) => `<button type="button" class="${/^[A-Z0-9_ +\-]+$/.test(o) || o.includes("-") || o.includes("로 S") ? "mono" : ""}" data-j="${j}">${esc(o)}</button>`).join("")}</div><p class="why"></p></div>`).join("")}
+  </div>
+  <div class="score" id="score">0 / ${QUIZ.length} 맞음</div>
+  <div class="panel">
+    <h3 class="ptitle"><i>✓</i>핵심 테이블 정리</h3>
+    <div class="ftwrap"><table class="ft sumtbl"><thead><tr><th>테이블</th><th>1줄 =</th><th>Key 필드 (MANDT 제외)</th><th>자주 쓰는 필드</th></tr></thead><tbody>
+      <tr><td>SCARR</td><td>항공사 하나</td><td>${keyChips(["CARRID"])}</td><td class="t">CARRNAME · CURRCODE</td></tr>
+      <tr><td>SPFLI</td><td>노선 하나 (날짜 없음)</td><td>${keyChips(["CARRID", "CONNID"])}</td><td class="t">CITYFROM · CITYTO · DEPTIME · ARRTIME · FLTIME</td></tr>
+      <tr><td>SFLIGHT</td><td>어느 날짜의 항공편 하나</td><td>${keyChips(["CARRID", "CONNID", "FLDATE"])}</td><td class="t">PRICE · CURRENCY · PLANETYPE · SEATSMAX · SEATSOCC</td></tr>
+      <tr><td>SBOOK</td><td>예약 한 건</td><td>${keyChips(["CARRID", "CONNID", "FLDATE", "BOOKID"])}</td><td class="t">CUSTOMID · CLASS · FORCURAM · FORCURKEY · CANCELLED</td></tr>
+      <tr><td>SAPLANE</td><td>비행기 기종 하나</td><td>${keyChips(["PLANETYPE"])}</td><td class="t">SEATSMAX · SEATSMAX_B · SEATSMAX_F · PRODUCER</td></tr>
+    </tbody></table></div>
+  </div>
+`;
+
+/* ---------- 단계별 동작 ---------- */
+const INIT = {};
+INIT.t0 = () => {
+  $$(".map .tb").forEach(g => {
+    g.addEventListener("click", () => mapPick(g.dataset.t));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mapPick(g.dataset.t); } });
+  });
+  const rows = $$("#stair .row"); let k = 1;
+  const says = ["", "SPFLI = SCARR의 Key + CONNID", "SFLIGHT = SPFLI의 Key + FLDATE", "SBOOK = SFLIGHT의 Key + BOOKID"];
+  const upd = () => { rows.forEach((r, i) => r.classList.toggle("hide", i >= k)); $("#stairNext").disabled = k >= rows.length; $("#stairSay").textContent = k >= rows.length ? "끝까지 확인했습니다. 앞 테이블의 Key에 필드가 하나씩 붙습니다." : says[k - 1] || ""; };
+  $("#stairNext").onclick = () => { k++; upd(); };
+  $("#stairReset").onclick = () => { k = 1; upd(); };
+  upd();
+};
+INIT.t1 = () => {
+  const has = new Set(DB.SFLIGHT.map(r => r[0]));
+  const b = $("#carrHas");
+  const upd = () => {
+    const on = b.getAttribute("aria-pressed") === "true";
+    $$("#carrTbl tbody tr").forEach(tr => tr.classList.toggle("dim", on && !has.has(tr.dataset.c)));
+    $("#carrCnt").textContent = on ? `진한 줄 ${has.size}개: ${[...has].join(", ")} · 흐린 줄 ${DB.SCARR.length - has.size}개는 SFLIGHT에 항공편이 없습니다.` : `전체 ${DB.SCARR.length}줄`;
+  };
+  b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); upd(); };
+  upd();
+};
+INIT.t2 = () => {
+  const carrs = [...new Set(DB.SPFLI.map(r => r[0]))];
+  let cur = "", pick = DB.SPFLI.findIndex(r => r[0] === "LH" && r[1] === "0400");
+  $("#spfliF").insertAdjacentHTML("beforeend", ["전체", ...carrs].map(c => `<button class="fchip" data-c="${c === "전체" ? "" : c}" aria-pressed="${c === "전체"}">${c}</button>`).join(""));
+  const name = c => (DB.SCARR.find(r => r[0] === c) || [])[1] || "";
+  const draw = () => {
+    const rows = DB.SPFLI.map((r, i) => [r, i]).filter(([r]) => !cur || r[0] === cur);
+    $("#spfliTbl tbody").innerHTML = rows.map(([r, i]) => `<tr data-i="${i}" class="${i === pick ? "pick" : ""}"><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[3])}</td><td>${esc(r[6])}</td><td>${fmtTime(r[9])}</td><td>${fmtTime(r[10])}</td><td class="n">${r[8]}</td></tr>`).join("");
+    $("#spfliCnt").textContent = `${rows.length}줄${cur ? ` (CARRID = ${cur})` : " (전체)"}`;
+    const r = DB.SPFLI[pick];
+    $("#route").innerHTML = `<div class="rh"><b>${r[0]} ${r[1]}</b><span>${esc(name(r[0]))}</span>${r[13] === "X" ? `<span class="plus">Charter</span>` : ""}</div>
+      <div class="leg">
+        <div class="end"><div class="time">${fmtTime(r[9]).slice(0, 5)}</div><div class="city">${esc(r[3])}</div><div class="ap">${r[4]} · ${r[2]}</div></div>
+        <div class="mid">${fmtMin(r[8])}<span class="plane"></span>${num(r[11])} ${r[12]}</div>
+        <div class="end"><div class="time">${fmtTime(r[10]).slice(0, 5)}${r[14] ? `<span class="plus">+${r[14]}일</span>` : ""}</div><div class="city">${esc(r[6])}</div><div class="ap">${r[7]} · ${r[5]}</div></div>
+      </div>
+      <dl><dt>CARRID</dt><dd>${r[0]}</dd><dt>CONNID</dt><dd>${r[1]}</dd><dt>CITYFROM</dt><dd>${esc(r[3])} (AIRPFROM ${r[4]})</dd><dt>CITYTO</dt><dd>${esc(r[6])} (AIRPTO ${r[7]})</dd>
+      <dt>DEPTIME</dt><dd>${r[9]} → ${fmtTime(r[9])}</dd><dt>ARRTIME</dt><dd>${r[10]} → ${fmtTime(r[10])}</dd>
+      <dt>FLTIME</dt><dd>${r[8]} → ${fmtMin(r[8])} ${tip("fltime")}</dd><dt>PERIOD</dt><dd>${r[14]} ${r[14] ? `(${r[14]}일 뒤 도착)` : "(같은 날 도착)"} ${tip("period")}</dd>
+      <dt>DISTANCE</dt><dd>${num(r[11])} ${r[12]} (DISTID = ${r[12]})</dd></dl>`;
+  };
+  $("#spfliF").addEventListener("click", e => { const b = e.target.closest(".fchip"); if (!b) return; cur = b.dataset.c; $$(".fchip", $("#spfliF")).forEach(x => x.setAttribute("aria-pressed", x === b)); if (cur && DB.SPFLI[pick][0] !== cur) pick = DB.SPFLI.findIndex(r => r[0] === cur); draw(); });
+  $("#spfliTbl").addEventListener("click", e => { const tr = e.target.closest("tr[data-i]"); if (!tr) return; pick = +tr.dataset.i; draw(); });
+  draw();
+};
+INIT.t3 = () => {
+  // SPFLI 1줄 → SFLIGHT 여러 줄
+  const picks = [["LH", "0400"], ["AA", "0017"], ["SQ", "0002"], ["AZ", "0555"]];
+  $("#splitF").insertAdjacentHTML("beforeend", picks.map((p, i) => `<button class="fchip" data-i="${i}" aria-pressed="${i === 0}">${p[0]} ${p[1]}</button>`).join(""));
+  const split = i => {
+    const [c, n] = picks[i], s = DB.SPFLI.find(r => r[0] === c && r[1] === n);
+    const rows = DB.SFLIGHT.filter(r => r[0] === c && r[1] === n);
+    $("#splitL").innerHTML = `<div style="font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:12.5px;color:var(--muted);margin-bottom:4px">SPFLI · 1줄</div><b>${c} ${n}</b><br>${esc(s[3])} → ${esc(s[6])}<br>${fmtTime(s[9]).slice(0, 5)} 출발`;
+    $("#splitR").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmtDate(r[2])}</td><td>${r[5]}</td><td class="n">${r[6]}</td><td class="n">${r[7]}</td></tr>`).join("") + `<tr><td colspan="6" style="font-family:&quot;IBM Plex Sans KR&quot;,sans-serif;color:var(--sap);font-weight:700">SFLIGHT · ${rows.length}줄 (날짜만 다르고 CARRID · CONNID는 같음)</td></tr>`;
+  };
+  $("#splitF").addEventListener("click", e => { const b = e.target.closest(".fchip"); if (!b) return; $$(".fchip", $("#splitF")).forEach(x => x.setAttribute("aria-pressed", x === b)); split(+b.dataset.i); });
+  split(0);
+  // Key로 한 줄 찾기
+  const fC = $("#fC"), fN = $("#fN"), fD = $("#fD");
+  fC.insertAdjacentHTML("beforeend", [...new Set(DB.SFLIGHT.map(r => r[0]))].map(c => `<option>${c}</option>`).join(""));
+  const upd = () => {
+    const rows = DB.SFLIGHT.filter(r => (!fC.value || r[0] === fC.value) && (!fN.value || r[1] === fN.value) && (!fD.value || r[2] === fD.value));
+    const chosen = [fC.value && "CARRID", fN.value && "CONNID", fD.value && "FLDATE"].filter(Boolean);
+    const h = $("#hits"); h.classList.toggle("one", rows.length === 1);
+    h.innerHTML = `<span class="num">${rows.length}</span><span>줄 남음 · ${chosen.length ? `고른 Key 필드: ${keyChips(chosen)}` : "아직 아무 Key 필드도 고르지 않았습니다. 356줄 전체입니다."}${rows.length === 1 ? " <b>→ 딱 1줄입니다.</b>" : chosen.length ? ` <span style="color:var(--muted)">→ 아직 여러 줄입니다. ${chosen.length === 1 ? "CONNID" : "FLDATE"}도 골라 보세요.</span>` : ""}</span>`;
+    if (rows.length === 1) {
+      const r = rows[0], rest = (m, o) => m - o;
+      const bar = (lab, code, m, o) => `<div class="seat"><b>${lab}<br><code>${code}</code></b><div class="bar${m === o ? " full" : ""}"><i style="width:${m ? o / m * 100 : 0}%"></i></div><span class="v">${o} / ${m}<br>남은 ${rest(m, o)}석</span></div>`;
+      $("#hitBody").innerHTML = `<div class="dwrap" style="max-height:none"><table class="dt"><thead><tr><th class="k">CARRID</th><th class="k">CONNID</th><th class="k">FLDATE</th><th>PRICE</th><th>CURRENCY</th><th>PLANETYPE</th><th>SEATSMAX</th><th>SEATSOCC</th></tr></thead><tbody><tr class="pick"><td>${r[0]}</td><td>${r[1]}</td><td>${fmtDate(r[2])}</td><td class="n">${num(r[3])}</td><td>${r[4]}</td><td>${r[5]}</td><td class="n">${r[6]}</td><td class="n">${r[7]}</td></tr></tbody></table></div>
+        <div class="seats">${bar("Economy", "SEATSMAX · OCC", r[6], r[7])}${bar("Business", "_B", r[9], r[10])}${bar("First", "_F", r[11], r[12])}</div>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 0">막대 = 예약된 좌석 / 최대 좌석. 막대가 끝까지 차고 갈색이면 만석입니다. ${tip("seats")}</p>`;
+    } else {
+      $("#hitBody").innerHTML = rows.length ? `<div class="dwrap" style="max-height:200px"><table class="dt"><thead><tr><th class="k">CARRID</th><th class="k">CONNID</th><th class="k">FLDATE</th><th>PLANETYPE</th><th>SEATSMAX</th><th>SEATSOCC</th></tr></thead><tbody>${rows.slice(0, 60).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmtDate(r[2])}</td><td>${r[5]}</td><td class="n">${r[6]}</td><td class="n">${r[7]}</td></tr>`).join("")}${rows.length > 60 ? `<tr><td colspan="6" style="font-family:&quot;IBM Plex Sans KR&quot;,sans-serif;color:var(--muted)">… 앞의 60줄만 보입니다</td></tr>` : ""}</tbody></table></div>` : "";
+    }
+  };
+  fC.onchange = () => {
+    fN.innerHTML = fC.value ? `<option value="">고르세요</option>` + [...new Set(DB.SFLIGHT.filter(r => r[0] === fC.value).map(r => r[1]))].map(n => `<option>${n}</option>`).join("") : `<option value="">CARRID 먼저</option>`;
+    fN.disabled = !fC.value; fD.innerHTML = `<option value="">CONNID 먼저</option>`; fD.disabled = true; upd();
+  };
+  fN.onchange = () => {
+    fD.innerHTML = fN.value ? `<option value="">고르세요</option>` + DB.SFLIGHT.filter(r => r[0] === fC.value && r[1] === fN.value).map(r => `<option value="${r[2]}">${fmtDate(r[2])}</option>`).join("") : `<option value="">CONNID 먼저</option>`;
+    fD.disabled = !fN.value; upd();
+  };
+  fD.onchange = upd;
+  upd();
+};
+INIT.t4 = () => {
+  const H = {
+    SFLIGHT: [["CARRID", "CONNID", "FLDATE"], "<code>CARRID</code> + <code>CONNID</code> + <code>FLDATE</code>가 SFLIGHT의 Key 필드와 같습니다. 이 세 필드로 어느 항공편의 예약인지 알 수 있습니다. 여기에 <code>BOOKID</code>를 더한 것이 SBOOK의 Key 필드입니다."],
+    SCUSTOM: [["CUSTOMID"], "<code>CUSTOMID</code>가 SCUSTOM의 <code>ID</code>를 가리킵니다. 고객 이름·주소는 SCUSTOM에서 읽습니다."],
+    SCOUNTER: [["CARRID", "COUNTER"], "<code>CARRID</code> + <code>COUNTER</code>가 SCOUNTER의 Key 필드(CARRID + COUNTNUM)를 가리킵니다. 항공사 판매 창구에서 직접 예약한 경우에만 값이 있습니다."],
+    STRAVELAG: [["AGENCYNUM"], "<code>AGENCYNUM</code>이 STRAVELAG를 가리킵니다. 여행사를 통해 예약한 경우에 값이 있습니다."]
+  };
+  $("#hub").addEventListener("click", e => {
+    const n = e.target.closest(".node"); if (!n) return;
+    const [fs, say] = H[n.dataset.h];
+    $$("#hub .node").forEach(x => x.classList.toggle("on", x === n));
+    $$("#hub .center span").forEach(s => s.classList.toggle("on", fs.includes(s.dataset.f)));
+    $("#hubsay").innerHTML = say;
+  });
+};
+INIT.t7 = () => {
+  const done = new Set();
+  $("#quiz").addEventListener("click", e => {
+    const b = e.target.closest(".opts button"); if (!b || b.disabled) return;
+    const it = b.closest(".it"), q = QUIZ[+it.dataset.i], j = +b.dataset.j;
+    if (j === q[2]) {
+      b.classList.add("right"); $$(".opts button", it).forEach(x => x.disabled = true);
+      $(".why", it).textContent = "맞았습니다. " + q[3]; done.add(it.dataset.i);
+    } else {
+      b.classList.add("wrong"); b.disabled = true;
+      $(".why", it).textContent = "다시 골라 보세요.";
+    }
+    $("#score").textContent = `${done.size} / ${QUIZ.length} 맞음` + (done.size === QUIZ.length ? " · 모두 맞았습니다." : "");
+  });
+};
+
+/* ---------- 화면 전환 ---------- */
+let curStep = 0;
+function railHtml() {
+  return STEPS.map((s, i) => `${s.sep ? `<li class="sep">${s.sep}</li>` : ""}<li><button data-s="${i}" aria-current="${i === curStep}"><span class="n">${i}</span><span><span class="${/^[A-Z]+$/.test(s.rail) ? "tn" : ""}">${s.rail}</span><small>${s.sub}</small></span></button></li>`).join("");
+}
+function show(i, focusMinor) {
+  curStep = Math.max(0, Math.min(STEPS.length - 1, i));
+  const s = STEPS[curStep];
+  $("#rail").innerHTML = railHtml();
+  const prev = STEPS[curStep - 1], next = STEPS[curStep + 1];
+  $("#main").innerHTML = `<section class="step" id="${s.id}">${R[s.id]()}
+    <div class="foot"><a href="#${prev ? prev.id : ""}" class="${prev ? "" : "off"}">← ${prev ? prev.rail : "처음"}</a><span>${curStep} / ${STEPS.length - 1}</span><a href="#${next ? next.id : ""}" class="${next ? "" : "off"}">${next ? next.rail : "끝"} →</a></div></section>`;
+  if (INIT[s.id]) INIT[s.id]();
+  if (location.hash !== "#" + s.id) history.replaceState(null, "", "#" + s.id);
+  if (focusMinor) { const m = $("#m-" + focusMinor); if (m) { m.scrollIntoView({block: "center"}); m.style.boxShadow = "0 0 0 4px #ffe27a"; setTimeout(() => m.style.boxShadow = "", 1600); return; } }
+  window.scrollTo(0, 0);
+}
+function goTable(n) { if (STEPOF[n]) show(+STEPOF[n].slice(1)); else show(6, n); }
+$("#rail").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) show(+b.dataset.s); });
+window.addEventListener("hashchange", () => { const i = STEPS.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== curStep) show(i); });
+
+/* 팝업 · 이동 */
+let popEl = null;
+function closePop() { if (popEl) { popEl.remove(); popEl = null; } }
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tip]");
+  if (t) {
+    e.stopPropagation(); const same = popEl && popEl._for === t; closePop(); if (same) return;
+    const [h, body] = TIPS[t.dataset.tip];
+    popEl = document.createElement("div"); popEl.className = "pop"; popEl._for = t; popEl.setAttribute("role", "dialog");
+    popEl.innerHTML = `<h5>${h}</h5>${body}<button class="x" aria-label="닫기">✕</button>`;
+    document.body.appendChild(popEl);
+    const r = t.getBoundingClientRect(), w = popEl.offsetWidth;
+    popEl.style.left = Math.max(12, Math.min(window.scrollX + r.left - 20, window.scrollX + document.documentElement.clientWidth - w - 12)) + "px";
+    popEl.style.top = (window.scrollY + r.bottom + 8) + "px";
+    return;
+  }
+  if (popEl && (e.target.closest(".pop .x") || !e.target.closest(".pop"))) closePop();
+  const g = e.target.closest("[data-go]");
+  if (g) goTable(g.dataset.go);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
+
+const start = STEPS.findIndex(s => "#" + s.id === location.hash);
+show(start >= 0 ? start : 0);
+</script>
+</body>
+</html>
