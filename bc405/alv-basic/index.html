@@ -1420,7 +1420,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 
     <div class="panel">
       <h3 class="ptitle"><i>1</i>소스 그림 · 필드 추가 → 값 넣기 → Layout에 지정</h3>
-      <p class="ask small">파란 막대가 있는 줄이 이번 단계에서 새로 넣거나 바꾼 줄입니다. 짧게 보려고 9 · 10단계에서 넣은 grid_title · sel_mode · 정렬 조건 줄과 MODULE status_0100 · clear_ok_code는 생략했습니다. 실제 프로그램에서는 지우지 않고 함께 둡니다.</p>
+      <p class="ask small">파란 막대가 있는 줄이 이번 단계에서 새로 넣거나 바꾼 줄입니다. 짧게 보려고 9 · 10단계에서 넣은 grid_title · sel_mode · 정렬 조건 줄은 생략했습니다. 실제 프로그램에서는 지우지 않고 함께 둡니다.</p>
       <pre class="code scrollcode" id="c-src"></pre>
       <div class="anat">
         <div style="--c:var(--accent)"><code>light · color</code><b>필드 추가</b><span>INCLUDE STRUCTURE sflight 뒤에 신호등 필드(C 1)와 줄 색 필드(C 4)를 추가</span></div>
@@ -2632,7 +2632,11 @@ markSrc($('t-src'),T_SRC);tDraw();tAlv();
 /* =====================================================
    STEP 11 · 줄 색 · 신호등
    ===================================================== */
-const C_SRC=`+TYPES BEGIN OF ts_flight.
+const C_SRC=`REPORT yg##_alv01.
+
+TABLES sflight.
+
++TYPES BEGIN OF ts_flight.
 +        INCLUDE STRUCTURE sflight.
 +TYPES:  light TYPE c LENGTH 1,
 +        color TYPE c LENGTH 4,
@@ -2653,6 +2657,11 @@ START-OF-SELECTION.
 
   CALL SCREEN 0100.
 
+MODULE status_0100 OUTPUT.
+  SET PF-STATUS 'S0100'.
+  SET TITLEBAR 'T0100'.
+ENDMODULE.
+
 ${MOD_HEAD}
     gs_layout-zebra      = 'X'.
     gs_layout-cwidth_opt = 'X'.
@@ -2664,6 +2673,10 @@ ${MOD_HEAD}
                 is_layout        = gs_layout
       CHANGING  it_outtab        = gt_flight.
 ${MOD_TAIL}
+
+MODULE clear_ok_code OUTPUT.
+  CLEAR ok_code.
+ENDMODULE.
 
 MODULE user_command_0100 INPUT.
   CASE ok_code.
