@@ -506,7 +506,7 @@ table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12
 @media (max-width:560px){.inc .crow{gap:3px}.inc .crow button{padding:6px 7px;font-size:12px}.inc .crow button.has::after{width:5px;height:5px;margin-left:3px}.inc pre.code{font-size:12.5px}.inc.play pre.code{min-height:0}}
 .ocard .oinc{display:inline-block;margin:0 0 3px;padding:0 8px;border-radius:999px;background:#e9eef4;color:var(--sap);font-size:11.5px;font-weight:700}
 .code .ln.add{background:#eaf1fb;box-shadow:inset 3px 0 0 var(--accent)}
-.code .ln.off{color:#9aa1a8;text-decoration:line-through;background:#f4f3ef}
+.code .ln.off{color:#6a7178;text-decoration:line-through;background:#f4f3ef}
 .code .ln.cur{background:#ffd84d}
 .code .ln.add.cur{background:#ffd84d}
 .anat.four{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1523,7 +1523,7 @@ section.step{scroll-margin-top:400px}
     </div>
     <div class="panel">
       <h3 class="ptitle"><i>2</i><span>체험 ① · 색 코드 만들기</span></h3>
-      <p class="guide">색 번호, 진하게, 반전을 바꿔 가며 <b>서로 다른 색 코드를 세 가지 이상</b> 만들어 보세요. 가운데 줄에 바로 적용됩니다.</p>
+      <p class="guide">색 번호, 진하게, 반전을 바꿔 가며 <b>서로 다른 색 코드를 세 가지 이상</b> 만들어 보세요. 가운데 줄에 바로 적용됩니다. 하늘색 Key 컬럼의 색은 바뀌지 않습니다.</p>
       <div class="colorbuild">
         <div>
           <p class="ask small"><b>색 번호 (x)</b></p><div class="opts" id="cc-x"></div>
@@ -2833,7 +2833,7 @@ const TIPS={
  corr:['INTO CORRESPONDING FIELDS OF TABLE','<p>gt_flight에 light · color가 추가되어 SFLIGHT와 구조가 달라졌습니다. 그래서 <b>이름이 같은 필드끼리</b> 값을 넣습니다. light · color는 비어 있는 상태로 남습니다.</p>'],
  incl:['INCLUDE STRUCTURE','<p>SFLIGHT의 모든 필드를 이 TYPES 안에 넣습니다. 그 뒤에 필요한 필드를 추가합니다.</p><p>INCLUDE STRUCTURE는 따로 끝나는 문장이라서 앞줄 <code>TYPES BEGIN OF ts_flight.</code>도 마침표로 끝냅니다.</p>'],
  led:['신호등 대신 LED로 표시하기','<p><code>gs_layout-excp_led = \'X\'.</code>를 넣으면 신호등 대신 LED 하나로 표시됩니다. LIGHT 값의 뜻은 같습니다.</p>'],
- cellcolor:['셀 하나만 색칠하려면?',()=>'<p>줄마다 <b>어느 필드를 무슨 색으로</b> 칠할지 적은 Internal Table 필드를 추가하고, Layout의 <b>ctab_fname</b>에 그 필드 이름을 지정합니다.</p><pre class="code">'+CELL_SRC.split('\n').map(l=>lineHtml(l,'')).join('\n')+'</pre>','wide'],
+ cellcolor:['셀 하나만 색칠하려면?',()=>'<p>줄마다 <b>어느 필드를 무슨 색으로</b> 칠할지 적은 Internal Table 필드를 추가하고, Layout의 <b>ctab_fname</b>에 그 필드 이름을 지정합니다.</p><pre class="code">'+CELL_SRC.split('\n').map(l=>lineHtml(l,'')).join('\n')+'</pre><p>Key 필드의 셀을 칠할 때는 <code>ls_cell_color-nokeycol = \'X\'.</code>도 넣습니다.</p>','wide'],
  colornum:['색 번호 1 ~ 7의 뜻','<table class="mini"><tbody>'+[['1','회청색','제목'],['2','연회색','일반 목록'],['3','노랑','합계'],['4','청록','Key'],['5','초록','양수'],['6','빨강','음수'],['7','주황','그룹']].map(r=>`<tr><td><span class="sw" style="background:${CPAL[r[0]][1]}"></span> <b>${r[0]}</b> ${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody></table><p>실제 색은 SAP GUI 테마에 따라 조금 다릅니다.</p>'],
  repid:['sy-repid','<p>지금 실행 중인 <b>프로그램의 이름</b>이 들어있는 System Field입니다. Layout은 프로그램별로 저장됩니다.</p>'],
  userglobal:['사용자별 Layout과 공용 Layout','<ul><li><b>사용자별(User-Specific)</b> 저장한 사용자만 불러올 수 있습니다.</li><li><b>공용</b> 모든 사용자가 불러올 수 있습니다.</li></ul>'],
