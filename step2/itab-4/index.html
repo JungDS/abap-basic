@@ -734,12 +734,22 @@ table.it.fld tr.on td{background:var(--accent-soft)}
 @container scene (min-width:900px){.pr-in{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pr-in>div{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pr-in>div>b{font-size:16px}
+
+/* 6단계: 삭제할 줄, 전과 후를 나란히 (소스 옆에 '다음', 그 아래 두 그림) */
+.six table.it.fx tr.outr td{background:var(--warn-soft);text-decoration:line-through;text-decoration-color:var(--warn);text-decoration-thickness:2px}
+.six table.it.fx tr.outr td.no{text-decoration:none}
+.ph-t{border:1.5px dashed var(--sapline);border-radius:8px;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;margin-top:24px}
+@container scene (min-width:800px){
+  .runside.lp.bf{grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"s c" "f f" "v v" "q q";row-gap:12px}
+  .runside.lp.bf .rs-src .src{padding-right:32px}
+  .runside.lp.bf .rs-ctl{align-self:center}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 4단계 (READ TABLE로 한 줄 찾기)</p></div></div>
-  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="./" aria-current=page>4</a><a href="../itab-5/">5</a></nav>
+  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="./" aria-current=page>4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
@@ -750,7 +760,7 @@ table.it.fld tr.on td{background:var(--accent-soft)}
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
 'use strict';
-const REVIEW=false,STAGE="4",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "5": "../itab-5/"},NEXT_STAGE={"url": "../itab-5/", "name": "5단계 MODIFY"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_216\n*& [예제] READ TABLE로 비행 일정 한 건 찾기\n*&---------------------------------------------------------------------*\nREPORT yg##_216.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid    TYPE sflight-carrid,\n        connid    TYPE sflight-connid,\n        fldate    TYPE sflight-fldate,\n        seatsmax  TYPE sflight-seatsmax,\n        seatsocc  TYPE sflight-seatsocc,\n        seatsfree TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 385.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 120.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsmax = 330.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 260.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 항공사 LH, 항공편 번호 0402인 줄을 찾아서 꺼내기\n  READ TABLE gt_flight INTO gs_flight\n       WITH KEY carrid = 'LH'\n                connid = '0402'.\n\n  \" 찾았으면 예약 좌석을, 못 찾았으면 안내 문장을 출력\n  IF sy-subrc = 0.\n    cl_demo_output=>display( gs_flight-seatsocc ).\n  ELSE.\n    cl_demo_output=>display( '찾지 못했습니다.' ).\n  ENDIF.", "no": 216};
+const REVIEW=false,STAGE="4",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "5": "../itab-5/", "6": "../itab-6/"},NEXT_STAGE={"url": "../itab-5/", "name": "5단계 MODIFY"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_216\n*& [예제] READ TABLE로 비행 일정 한 건 찾기\n*&---------------------------------------------------------------------*\nREPORT yg##_216.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid    TYPE sflight-carrid,\n        connid    TYPE sflight-connid,\n        fldate    TYPE sflight-fldate,\n        seatsmax  TYPE sflight-seatsmax,\n        seatsocc  TYPE sflight-seatsocc,\n        seatsfree TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 385.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 120.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsmax = 330.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 260.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 항공사 LH, 항공편 번호 0402인 줄을 찾아서 꺼내기\n  READ TABLE gt_flight INTO gs_flight\n       WITH KEY carrid = 'LH'\n                connid = '0402'.\n\n  \" 찾았으면 예약 좌석을, 못 찾았으면 안내 문장을 출력\n  IF sy-subrc = 0.\n    cl_demo_output=>display( gs_flight-seatsocc ).\n  ELSE.\n    cl_demo_output=>display( '찾지 못했습니다.' ).\n  ENDIF.", "no": 216};
 /* 학생이 쓴 소스를 실행해 보는 작은 실행기 (3단계부터의 페이지에서 함께 씀). practice/abap-mini.js에 아래 문장을 더했다.
    LOOP AT … INTO … [WHERE] / ENDLOOP, IF / ELSEIF / ELSE / ENDIF, READ TABLE … INDEX | WITH KEY, MODIFY, DELETE, SORT,
    DESCRIBE TABLE, lines( ), 사칙연산, CONTINUE / EXIT / CHECK, sy-tabix / sy-subrc.
@@ -1073,9 +1083,9 @@ const vt=(k,name,kind,cnt,note,no,body)=>`<div class="vt six ${k}"><div class="v
 // gs_flight: vals = 값 6개(없으면 초기값). set = 방금 값이 들어온 필드(true면 모두, 숫자면 그 필드만)
 const gsT=(vals,o={})=>vt('gs','gs_flight','Work Area','',o.note,'<th class="sp"></th>',`<tr><td class="sp"></td>${(vals||INI).map((v,i)=>cell(X(v,!vals?'ini':o.set===true||(Array.isArray(o.set)?o.set.includes(i):o.set===i)?'set':o.cmp===i||(Array.isArray(o.cmp)&&o.cmp.includes(i))?'cmp':''),i)).join('')}</tr>`);
 // gt_flight: cur = 지금 꺼낸 줄(▶), dim = 건너뛴 줄, newRow = 새로 추가한 줄, cmp = 지금 줄에서 비교하는 필드,
-// chg = {줄: [값이 바뀐 필드]}, left = {줄: [잘못 지워진 필드]}
+// chg = {줄: [값이 바뀐 필드]}, left = {줄: [잘못 지워진 필드]}, out = 삭제할 줄
 const gtT=(rows,o={})=>vt('gt','gt_flight','Internal Table',o.count===false?'':`<i class="cnt">${rows.length}줄</i>`,o.note,'<th class="no">줄</th>',
-  rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':''} ${(o.dim||[]).includes(n)?'dimr':''} ${o.newRow===n?'new':''}"><td class="no">${o.cur===n?'▶':''}${n}</td>${r.map((v,j)=>cell([].concat(o.cmp??[]).includes(j)&&o.cur===n?X(v,'cmp'):((o.chg||{})[n]||[]).includes(j)?X(v,'wr'):((o.left||{})[n]||[]).includes(j)?X(v,'left'):v,j)).join('')}</tr>`}).join(''));
+  rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':''} ${(o.dim||[]).includes(n)?'dimr':''} ${o.newRow===n?'new':''} ${(o.out||[]).includes(n)?'outr':''}"><td class="no">${o.cur===n?'▶':''}${n}</td>${r.map((v,j)=>cell([].concat(o.cmp??[]).includes(j)&&o.cur===n?X(v,'cmp'):((o.chg||{})[n]||[]).includes(j)?X(v,'wr'):((o.left||{})[n]||[]).includes(j)?X(v,'left'):v,j)).join('')}</tr>`}).join(''));
 // gs_flight와 gt_flight 사이의 화살표 한 줄. 없을 때도 높이를 비워 둠
 const mv=t=>`<div class="mv">${t||'&nbsp;'}</div>`;
 const UP=n=>mv(`↑ ${n}번째 줄을 gs_flight로 복사`);
@@ -1125,7 +1135,7 @@ function quiz(question,options,ok,o={}){return{mount(box,done){box.classList.add
 // 소스를 실행하며 보기. 왼쪽 = 소스, 지금 일어난 일과 변수, '다음', 질문. 오른쪽 = gs_flight와 gt_flight.
 // render(k, 답함) → [소스, 오른쪽, 소스 아래]. asks = {k: 질문 또는 [질문들]}: 그 단계에서 답해야 이어짐
 function loopStep(n,render,o={}){return{fit:true,mount(box,done){let k=0,fin=false;const asks=o.asks||{},ok=new Set();
-  const w=el(`<div class="runside lp"><div class="rs-src"></div><div class="stepview"></div><div class="rs-vars"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn ghost bk" ${n<2?'hidden':''}>이전</button><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost sm jp" hidden>끝까지 보기</button></div></div><div class="rs-q"></div></div>`);
+  const w=el(`<div class="runside lp ${o.cls||''}"><div class="rs-src"></div><div class="stepview"></div><div class="rs-vars"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn ghost bk" ${n<2?'hidden':''}>이전</button><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost sm jp" hidden>끝까지 보기</button></div></div><div class="rs-q"></div></div>`);
   box.append(w);const nb=$('.nx',w),bk=$('.bk',w),jp=$('.jp',w),cnt=$('.stepcnt',w),view=$('.stepview',w),vars=$('.rs-vars',w),slot=$('.rs-q',w);
   const put=(j,a)=>{const [s,f,v]=render(j,a);$('.rs-src',w).innerHTML=s;view.innerHTML=f;vars.innerHTML=v||'';vars.hidden=!v};
   const wait=()=>!!asks[k]&&!ok.has(k);
