@@ -205,7 +205,11 @@
     .tip .tip-q{margin-top:12px}.tip-q .term{font-weight:700;color:#156abc}
     .sorts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sorts>div>b{color:#17304d}
     .modal .sorts p{margin-top:8px}.why .sorts .seat td{background:#fff;font-weight:400;border-bottom:0;width:auto}.why .sorts .seat .del td{background:#f1f3f5}
-    .key-question>div:first-child{flex:none}.key-question h3,.key-question p{white-space:nowrap}@media(max-width:400px){.key-question{padding:18px 16px}.key-question h3{font-size:16px}.key-items span{padding:7px 8px;font-size:11px}}
+    .key-question>div:first-child{flex:none}.key-question h3,.key-question p{white-space:nowrap}
+    .key-items{display:grid;gap:7px}
+    @media(min-width:741px){.key-items{grid-template-columns:auto auto}.key-items span{display:grid;grid-template-columns:subgrid;grid-column:1/-1;column-gap:12px;padding:7px 16px;font-size:13px}}
+    @media screen and (min-width:741px) and (max-width:880px){.key-question{flex-direction:column;align-items:start;gap:14px}}
+    @media(max-width:400px){.key-question{padding:18px 16px}.key-question h3{font-size:16px}.key-items span{padding:7px 8px;font-size:11px}}
     /* 더 알아보기: 05번 다음 내용은 접어 둠 */
     .more{margin-top:26px}
     .more summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:18px 24px;border:2px solid #306dcc;border-radius:15px;background:#fff;color:#17304d;cursor:pointer;list-style:none}
@@ -491,7 +495,7 @@
       </div>
     </section>
 
-    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 필드</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
+    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 값 1개를 저장하는 변수</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
 
     <details class="more" id="more">
       <summary><span class="more-t"><b>더 알아보기</b> Internal Table에서 중복 제거하기 · 한 행 찾기</span><span class="more-b" aria-hidden="true"></span>
