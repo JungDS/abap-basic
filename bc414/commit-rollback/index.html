@@ -897,6 +897,8 @@ section.step{scroll-margin-top:400px}
 .iwc h4{margin:0;font-size:16px}
 .iwc h4 small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
 .iwc pre.code{padding:8px 6px;font-size:13px;line-height:1.65}
+.code .ln.look{background:#d6e8fb}
+.incgo button[aria-pressed=true]{background:#d6e8fb;border-color:var(--accent);color:var(--sap)}
 .code .ln.skip{color:#8b9198;text-decoration:line-through;background:#f4f3ef}
 .code .ln.skip *{color:inherit}
 .iwdb{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #c9d5e4;border-radius:8px;background:#f4f7fb;font-family:var(--mono);font-size:13.5px}
@@ -1002,6 +1004,7 @@ section.step{scroll-margin-top:400px}
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>잘못된 날짜로 실행하기</span></h3>
       <div class="predict"><p>옮길 날짜에 비행일정이 없는 2027.06.17을 입력했습니다. 프로그램이 끝나면 두 날짜의 예약 좌석 합계는 얼마일까요?</p><div class="opts" id="q1o"></div><p class="predres" id="q1f"></p></div>
+      <p class="guide">소스의 노란 줄은 <b>이제 실행할 문장</b>입니다. SAP Debugger의 노란 화살표와 뜻이 같습니다. '다음 줄'을 누르면 노란 줄을 실행합니다.</p>
       <div id="r1"></div>
     </div>
     <p class="gatenote" id="s1gate">끝까지 실행하면 2번이 나타납니다.</p>
@@ -1304,11 +1307,11 @@ function incTabs(el,src,o={}){
   const draw=()=>{const p=P[t];
     el.innerHTML=(G.length?`<div class="incgo"><b>실행 순서</b>${G.map((g,i)=>`${i?'<span>→</span>':''}<button type="button" data-g="${i}" aria-pressed="${i===go}">${g[0]}</button>`).join('')}</div>`:'')+
       `<div class="crow" role="tablist" aria-label="소스가 있는 곳">${P.map((x,i)=>`<button type="button" role="tab" data-t="${i}" aria-selected="${i===t}"${plus[i]?' class="has"':''}>${x.k}</button>`).join('')}</div>`+
-      `<div class="cbody"><p class="incname"><code>${esc(nm(p.f))}</code><span>${esc(p.d)}</span><button type="button" class="copyb" data-c="${t}">소스 복사</button></p><pre class="code live">${p.src.split('\n').map((l,i)=>{const add=l.startsWith('+'),off=l.startsWith('-');if(off)return `<span class="ln off">${esc(nm(l.slice(1)))}</span>`;return lineHtml(add?l.slice(1):l,(add?' add':'')+(i===hot?' cur':past.includes(p.k+'|'+i)?' past':''));}).join('\n')}</pre></div>`;
+      `<div class="cbody"><p class="incname"><code>${esc(nm(p.f))}</code><span>${esc(p.d)}</span><button type="button" class="copyb" data-c="${t}">소스 복사</button></p><pre class="code live">${p.src.split('\n').map((l,i)=>{const add=l.startsWith('+'),off=l.startsWith('-');if(off)return `<span class="ln off">${esc(nm(l.slice(1)))}</span>`;return lineHtml(add?l.slice(1):l,(add?' add':'')+(i===hot?' look':past.includes(p.k+'|'+i)?' past':''));}).join('\n')}</pre></div>`;
     mark();};
   /* 새로 넣은 줄이 아래쪽에 있으면 보이는 곳까지 이동 */
-  const mark=()=>{const c=el.querySelector('.ln.cur')||el.querySelector('.ln.off,.ln.add');if(!c)return;const b=c.closest('pre');if(!b.clientHeight)return;
-    if(c.classList.contains('cur')||(!b.scrollTop&&c.offsetTop>b.clientHeight-60))b.scrollTop=Math.max(0,c.offsetTop-b.clientHeight/3);};
+  const mark=()=>{const c=el.querySelector('.ln.look')||el.querySelector('.ln.off,.ln.add');if(!c)return;const b=c.closest('pre');if(!b.clientHeight)return;
+    if(c.classList.contains('look')||(!b.scrollTop&&c.offsetTop>b.clientHeight-60))b.scrollTop=Math.max(0,c.offsetTop-b.clientHeight/3);};
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.c){copyText(nm(P[+b.dataset.c].src.split('\n').filter(l=>!l.startsWith('-')).map(l=>l.replace(/^\+/,'')).join('\n')));return;}
     if(b.dataset.t){t=+b.dataset.t;if(!o.play){hot=-1;go=-1;}else hot=-1;draw();}
@@ -1479,7 +1482,8 @@ const sumOf=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const pad=(s,n)=>String(s).padStart(n);
 const iga=v=>v+('013678'.includes(String(v).slice(-1))?'이':'가'),ro=v=>v+('036'.includes(String(v).slice(-1))?'으로':'로');
 
-/* k: mkSrc 종류 · f1 f2: 입력한 날짜 · qt: 옮길 좌석 수 → 장면 목록 */
+/* k: mkSrc 종류 · f1 f2: 입력한 날짜 · qt: 옮길 좌석 수 → 장면 목록
+   장면마다 cur = 그 장면에서 실행한 문장. 화면의 노란 줄은 SAP Debugger처럼 이제 실행할 문장이므로 다음 장면의 cur를 씀(runner) */
 function makeFrames(k,f1,f2,qt=3){
   const P=incParts(mkSrc(k)),F=[],simple=k==='none',sum=k==='sum';
   let c={...BASE},n={...BASE},rc='',cnt='',tot=sum?'':null;
@@ -1495,7 +1499,8 @@ function makeFrames(k,f1,f2,qt=3){
     `${dt(D1)}의 예약 3석을 ${dt(D2)}으로 옮깁니다. 실행을 누르세요.`,{win:'sel'});
   const main=P[0].src.split('\n').findIndex(l=>l.startsWith('START-OF-SELECTION'));
   if(sum)tot=0;
-  push('go',{tab:'Main',cur:[main,main+1]},'START-OF-SELECTION에서 FORM modify_data를 실행합니다.');
+  push('go',{tab:'Main',cur:[main]},'START-OF-SELECTION이 시작되었습니다. 노란 줄은 이제 실행할 문장입니다.');
+  push('in',{tab:'Main',cur:[main+1]},'FORM modify_data가 시작되었습니다. 첫 번째 UPDATE를 실행할 차례입니다.');
   const upd=(no,d,sign)=>{
     const less=d in BASE&&sign<0&&n[d]<qt,ok=d in BASE&&!less;let say;
     if(ok){const b=n[d];n[d]+=sign*qt;rc=0;cnt=1;
@@ -1503,7 +1508,7 @@ function makeFrames(k,f1,f2,qt=3){
     else if(less){rc=4;cnt=0;say=`예약이 ${n[d]}석이라 seatsocc GE pa_cnt에 맞지 않습니다. 바뀐 줄이 없고 sy-subrc는 4입니다.`;}
     else{rc=4;cnt=0;say=`${dt(d)}에는 비행일정이 없습니다. 바뀐 줄이 없고 sy-subrc는 4입니다.`;}
     push('up'+no,at('F01','UPDATE',no-1),say,{cls:ok?'':'warn',hit:ok?d:'',miss:ok?'':less?`${n[d]}석 < ${qt}석`:dt(d)});
-    if(sum){const b=tot;tot+=rc;push('add'+no,at('F01','ADD sy-subrc',no-1),`lv_subrc에 sy-subrc를 더합니다. ${b} + ${rc} = ${tot}`,{cls:rc?'warn':''});}
+    if(sum){const b=tot;tot+=rc;push('add'+no,at('F01','ADD sy-subrc',no-1),`lv_subrc에 sy-subrc를 더했습니다. ${b} + ${rc} = ${tot}`,{cls:rc?'warn':''});}
   };
   const commit=(nth,mid)=>{const ch=Object.keys(n).filter(d=>n[d]!==c[d]);c={...n};rc=0;
     push(mid?'mid':'commit',at('F01','COMMIT WORK.',nth),
@@ -1515,7 +1520,7 @@ function makeFrames(k,f1,f2,qt=3){
   if(k==='commit')commit(0);
   if(k==='last'||k==='mid'||sum){
     const v=sum?tot:rc,nm2=sum?'lv_subrc':'sy-subrc',good=v===0;
-    push('if',at('F01',`IF ${nm2}`),good?`${nm2}가 0이므로 IF 바로 아래를 실행합니다.`:`${nm2}가 ${v}이므로 ELSE 아래를 실행합니다.`);
+    push('if',at('F01',`IF ${nm2}`),good?`${nm2}가 0이므로 IF 바로 아래로 갑니다.`:`${nm2}가 ${v}이므로 ELSE 아래로 갑니다.`);
     if(good)commit(k==='mid'?1:0);
     else{const back=Object.keys(n).filter(d=>n[d]!==c[d]);n={...c};rc=0;
       push('rollback',at('F01','ROLLBACK WORK.'),back.length?`ROLLBACK WORK가 실행되어 확정하지 않은 변경이 모두 취소되었습니다. ${back.map(d=>`${dt(d)}${d===D1?'는':'은'} 다시 ${c[d]}입니다.`).join(' ')}`
@@ -1523,14 +1528,13 @@ function makeFrames(k,f1,f2,qt=3){
     push('msg',at('F01','MESSAGE',good?0:1),'메시지는 다음에 나타나는 화면의 상태 표시줄에 표시됩니다.',{msg:good});
     F.good=good;
   }
-  push('disp',{tab:'Main',cur:[main+2]},'FORM display_data에서 DB Table을 다시 읽어 목록을 만듭니다.');
   rc=0;cnt=2;c={...n};
-  const L=P.find(p=>p.k==='F01').src.split('\n'),a=L.findIndex(l=>l.trim().startsWith('LOOP AT')),b=L.findIndex(l=>l.includes("'합계'"));
+  const L=P.find(p=>p.k==='F01').src.split('\n'),a=L.findIndex(l=>l.trim().startsWith('SELECT *')),b=L.findIndex(l=>l.includes("'합계'"));
   const s=sumOf(n);
-  push('end',{tab:'F01',cur:Array.from({length:b-a+1},(x,i)=>a+i)},
-    s===38?`프로그램이 끝나고 목록이 출력되었습니다. 합계는 38 그대로입니다.`
-    :s<38?`프로그램이 끝나고 목록이 출력되었습니다. 합계가 38에서 ${s}로 줄었습니다. 3석이 사라졌습니다.`
-    :`프로그램이 끝나고 목록이 출력되었습니다. 합계가 38에서 ${s}로 늘었습니다. 없던 ${s-38}석이 생겼습니다.`,{win:'list',cls:s===38?'green':'warn'});
+  push('end',{tab:'Main',cur:[main+2],inF01:Array.from({length:b-a+1},(x,i)=>a+i).filter(i=>L[i].trim())},
+    s===38?`FORM display_data가 목록을 출력하고 프로그램이 끝났습니다. 합계는 38 그대로입니다.`
+    :s<38?`FORM display_data가 목록을 출력하고 프로그램이 끝났습니다. 합계가 38에서 ${s}로 줄었습니다. 3석이 사라졌습니다.`
+    :`FORM display_data가 목록을 출력하고 프로그램이 끝났습니다. 합계가 38에서 ${s}로 늘었습니다. 없던 ${s-38}석이 생겼습니다.`,{win:'list',cls:s===38?'green':'warn'});
   F.simple=simple;F.src=mkSrc(k);return F;
 }
 
@@ -1558,12 +1562,13 @@ function runner(box,F,onTag={}){
    <div class="rgrid"><div class="inc play srcp"><div class="crow" role="tablist" aria-label="소스가 있는 곳"></div><div class="cbody"><p class="incname"></p><pre class="code live"></pre></div></div>
    <div class="rside"><div class="vars"></div><div class="box db"><h4>DB Table <code></code><small>AA 0017</small></h4><div class="dbw"></div></div><div class="winw"></div></div></div>`;
   const q=s=>box.querySelector(s);let tab=null;
-  const src=()=>{const f=F[i],p=P.find(x=>x.k===(tab||f.tab));
+  /* 노란 줄 = 다음 장면에서 실행할 문장. 첫 장면은 잘못 입력한 줄(파란색), 마지막 장면은 노란 줄 없음 */
+  const src=()=>{const f=i&&F[i+1]||F[i],mk=i===0?' look':i<F.length-1?' cur':'',p=P.find(x=>x.k===(tab||f.tab));
     q('.crow').innerHTML=P.map(x=>`<button type="button" role="tab" data-k="${x.k}" aria-selected="${x===p}">${x.k}</button>`).join('');
     q('.incname').innerHTML=`<code>${esc(nm(p.f))}</code><span>${esc(p.d)}</span>`;
-    const here=p.k===f.tab,pre=q('pre.code'),past=new Set(F.slice(0,i).filter(x=>x.tab===p.k&&x.tag!=='start').flatMap(x=>x.cur));
-    pre.innerHTML=p.src.split('\n').map((l,j)=>lineHtml(l,here&&f.cur.includes(j)?' cur':past.has(j)?' past':'')).join('\n');
-    const c=pre.querySelectorAll('.ln.cur');if(c.length){const t=c[0].offsetTop,b=c[c.length-1].offsetTop+c[c.length-1].offsetHeight;pre.scrollTop=Math.max(0,(t+b)/2-pre.clientHeight/2);}else pre.scrollTop=0;};
+    const here=p.k===f.tab,pre=q('pre.code'),past=new Set(F.slice(1,i+1).flatMap(x=>x.tab===p.k?x.cur:p.k==='F01'&&x.inF01||[]));
+    pre.innerHTML=p.src.split('\n').map((l,j)=>lineHtml(l,mk&&here&&f.cur.includes(j)?mk:past.has(j)?' past':'')).join('\n');
+    const c=pre.querySelectorAll('.ln.cur,.ln.look');if(c.length){const t=c[0].offsetTop,b=c[c.length-1].offsetTop+c[c.length-1].offsetHeight;pre.scrollTop=Math.max(0,(t+b)/2-pre.clientHeight/2);}else pre.scrollTop=0;};
   const draw=()=>{const f=F[i],last=i===F.length-1;
     q('.nx').textContent=i===0?'▶ 실행 (F8)':last?'끝났습니다':'다음 줄 ▶';q('.nx').disabled=last;q('.pv').disabled=q('.ag').disabled=i===0;
     q('.cnt').textContent=`${i+1} / ${F.length}`;
@@ -1678,8 +1683,8 @@ choose($('g6'),[
  ['화면이나 팝업이 나타나 사용자의 입력을 기다립니다.',1,'두 UPDATE 사이에 화면을 띄우면 첫 번째 UPDATE가 먼저 확정됩니다.']],['자동으로 확정','자동으로 취소'],()=>openRest('s6rest','s6gate','2번이 나타났습니다.'));
 const IWE=[
  {k:'I',n:'Information',sub:'팝업으로 알리고 계속 실행',f:[
-  ['MESSAGE를 실행하면 팝업이 나타납니다. 화면이 입력을 기다리는 이때 9가 확정됩니다.','m'],
-  ['팝업을 닫은 뒤 ROLLBACK WORK가 실행됩니다. 이미 확정되어 되돌릴 변경이 없습니다.','r']]},
+  ['팝업이 나타났습니다. 화면이 입력을 기다리는 이때 9가 확정됩니다.','m'],
+  ['팝업을 닫은 뒤 ROLLBACK WORK가 실행되었습니다. 이미 확정되어 되돌릴 변경이 없습니다.','r']]},
  {k:'W',n:'Warning',sub:'START-OF-SELECTION에서는 에러처럼 멈춤',f:[
   ['메시지가 나오고 프로그램이 여기서 멈춥니다. 9가 확정됩니다.','m'],
   ['ROLLBACK WORK는 실행되지 않습니다. 9가 남습니다.','x']]},
@@ -1688,13 +1693,13 @@ const IWE=[
   ['ROLLBACK WORK는 실행되지 않습니다. 9가 남습니다.','x']]}];
 const iw=[0,0,0];
 function iwDraw(j){const t=IWE[j],i=iw[j],s=i?t.f[i-1]:['두 번째 UPDATE가 실패했습니다. 첫 번째 UPDATE의 9는 아직 확정 전입니다.',''],L=['ELSE.','  MESSAGE',"    '옮기지 못했습니다.'",`    TYPE '${t.k}'.`,'  ROLLBACK WORK.','ENDIF.'];
-  const cur=i===0?[0]:i===1?[1,2,3]:s[1]==='r'?[4]:[],stop=t.k!=='I'&&i>0;
+  const stop=t.k!=='I'&&i>0,cur=i===0?[1,2,3]:i===1&&!stop?[4]:[],past=i===0?[0]:i===1||stop?[0,1,2,3]:[0,1,2,3,4];
   $('iw'+j).innerHTML=`<h4><code>TYPE '${t.k}'</code><small>${t.n} · ${t.sub}</small></h4>
-   <pre class="code live">${L.map((l,k)=>lineHtml(l,cur.includes(k)?' cur':stop&&k>3?' skip':'')).join('\n')}</pre>
+   <pre class="code live">${L.map((l,k)=>lineHtml(l,cur.includes(k)?' cur':stop&&k>3?' skip':past.includes(k)?' past':'')).join('\n')}</pre>
    <div class="iwdb"><span>${dt(D1)}</span><b class="${i?'':'pend'}">9</b>${i?'<em class="cm">확정</em>':'<em class="pd">확정 전</em>'}</div>
    <div class="iww">${i===1&&t.k==='I'?'<div class="ipop"><b>Information</b><p>옮기지 못했습니다.</p></div>':i&&t.k!=='I'?`<p class="bar2"><span class="ic ${t.k==='E'?'e':'w'}">!</span>옮기지 못했습니다.</p><p class="stopm">프로그램 종료</p>`:i===2?'<p class="stopm">팝업을 닫았습니다</p>':'<p class="stopm">실행 중</p>'}</div>
    <div class="say ${i?'warn':''}" role="status">${s[0]}</div>
-   <button type="button" class="btn pri" data-j="${j}">${i===0?'다음 줄 ▶':i===1?(t.k==='I'?'팝업 닫기 ✓':'다음 줄 ▶'):'다시 보기'}</button>`;}
+   <button type="button" class="btn pri" data-j="${j}">${i===0?'다음 줄 ▶':i===1?(t.k==='I'?'팝업 닫기 ✓':'결과 확인 ▶'):'다시 보기'}</button>`;}
 [0,1,2].forEach(iwDraw);
 const iwSeen=new Set();
 $('iwe').onclick=e=>{const b=e.target.closest('button[data-j]');if(!b||b.classList.contains('plock'))return;const j=+b.dataset.j;iw[j]=(iw[j]+1)%3;iwDraw(j);$('iw'+j).querySelector('button').focus({preventScroll:true});
