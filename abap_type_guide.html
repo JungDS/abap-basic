@@ -304,7 +304,7 @@
           <div class="picture states" aria-label="선언 직후 비어 있는 필드와, 값을 넣은 뒤의 필드 그림">
             <div class="state"><span class="when">선언 직후</span><div class="micro-label">LV_NAME</div><div class="single empty"></div></div>
             <div class="state-arrow" aria-hidden="true">↓</div>
-            <div class="state"><span class="when after">값을 넣은 뒤</span><div class="micro-label">LV_NAME</div><div class="single">'정훈영'</div></div>
+            <div class="state"><span class="when after">값을 넣은 뒤</span><div class="micro-label">LV_NAME</div><div class="single">정훈영</div></div>
           </div>
           <div class="result"><span>결과 → 필드 1개</span><a href="#simple">자세히 보기 ↓</a></div>
         </article>
@@ -315,7 +315,7 @@
           <div class="picture states" aria-label="선언 직후 필드 4개가 비어 있는 Structure와, 값을 넣은 뒤의 Structure 그림">
             <div class="state"><span class="when">선언 직후</span><div class="micro-label">LS_CARRIER</div><div class="struct"><span>CARRID</span><span></span><span>CARRNAME</span><span></span><span>CURRCODE</span><span></span><span>URL</span><span></span></div></div>
             <div class="state-arrow" aria-hidden="true">↓</div>
-            <div class="state"><span class="when after">값을 넣은 뒤</span><div class="micro-label">LS_CARRIER</div><div class="struct"><span>CARRID</span><span>'AA'</span><span>CARRNAME</span><span>'American Airlines'</span><span>CURRCODE</span><span>'USD'</span><span>URL</span><span>'http://www.aa.com'</span></div></div>
+            <div class="state"><span class="when after">값을 넣은 뒤</span><div class="micro-label">LS_CARRIER</div><div class="struct"><span>CARRID</span><span>AA</span><span>CARRNAME</span><span>American Airlines</span><span>CURRCODE</span><span>USD</span><span>URL</span><span>http://www.aa.com</span></div></div>
           </div>
           <div class="result"><span>결과 → 필드 여러 개</span><a href="#structure">자세히 보기 ↓</a></div>
         </article>
@@ -343,14 +343,14 @@
           <colgroup><col style="width:24%"><col style="width:24%"><col></colgroup>
           <thead><tr><th>TYPE 뒤의 타입</th><th>분류</th><th>저장하는 값</th></tr></thead>
           <tbody>
-            <tr><td><code>STRING</code></td><td>문자열</td><td>길이가 변하는 문자 데이터 <span class="muted">예: 'Hello ABAP'</span></td></tr>
-            <tr><td><code>C</code></td><td>문자</td><td>고정 길이의 문자 필드 <span class="muted">예: 'BC400'</span></td></tr>
-            <tr><td><code>N</code></td><td>숫자 텍스트</td><td>숫자 모양의 문자 필드 <span class="muted">예: '00012'</span></td></tr>
+            <tr><td><code>STRING</code></td><td>문자열</td><td>길이가 변하는 문자 데이터 <span class="muted">예: Hello ABAP</span></td></tr>
+            <tr><td><code>C</code></td><td>문자</td><td>고정 길이의 문자 필드 <span class="muted">예: BC400</span></td></tr>
+            <tr><td><code>N</code></td><td>숫자 텍스트</td><td>숫자 모양의 문자 필드 <span class="muted">예: 00012</span></td></tr>
             <tr><td><code>I</code></td><td>정수</td><td>소수점 없는 정수 <span class="muted">예: 120</span></td></tr>
             <tr><td><code>F</code></td><td>부동소수점</td><td>실수 계산용 근삿값</td></tr>
             <tr><td><code>P</code></td><td>고정 소수점</td><td>자릿수를 지정하는 Packed Number <span class="muted">예: 97.40</span></td></tr>
-            <tr><td><code>D</code></td><td>날짜</td><td>YYYYMMDD 형태 <span class="muted">예: '20261119'</span></td></tr>
-            <tr><td><code>T</code></td><td>시간</td><td>HHMMSS 형태 <span class="muted">예: '183000'</span></td></tr>
+            <tr><td><code>D</code></td><td>날짜</td><td>YYYYMMDD 형태 <span class="muted">예: 20261119</span></td></tr>
+            <tr><td><code>T</code></td><td>시간</td><td>HHMMSS 형태 <span class="muted">예: 183000</span></td></tr>
           </tbody>
         </table>
         <div class="shape first">
@@ -581,7 +581,7 @@
 
         <div class="danger"><b>BINARY SEARCH 앞에는 같은 필드의 SORT가 필요합니다.</b>
           <div class="miss"><ol class="rows"><li class="lost"><b>UA</b><em>찾는 행인데 비교하지 않음</em></li><li class="v"><b>AA</b><i>1</i><em>가운데. UA는 더 뒤</em></li><li class="v"><b>LH</b><i>2</i><em>UA는 더 뒤, 남은 행 없음</em></li></ol>
-          <p>정렬하지 않은 Internal Table에서 'UA'를 찾은 결과입니다. 데이터가 있어도 찾지 못하고, <b>오류도 나지 않습니다.</b> sy-subrc만 0이 아닙니다.</p></div></div>
+          <p>정렬하지 않은 Internal Table에서 UA를 찾은 결과입니다. 데이터가 있어도 찾지 못하고, <b>오류도 나지 않습니다.</b> sy-subrc만 0이 아닙니다.</p></div></div>
       </div>
     </section>
 
