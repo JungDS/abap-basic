@@ -945,6 +945,22 @@ section.step{scroll-margin-top:400px}
 .predict p.predres>.sz{visibility:hidden}
 /* 휴대폰: 제목 두 줄, 내 번호와 겹치지 않게 */
 @media (max-width:480px){.brand{min-width:0}.brand h1{white-space:normal;font-size:14px;line-height:1.3;max-width:9em;word-break:keep-all}}
+/* 고르는 문제 안의 그림: 실행 전 값 · 실행하는 문장 */
+.pfacts{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;margin:2px 0 12px;max-width:860px}
+.pfacts>div{padding:10px 14px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pfacts h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.pfacts dl,.pfacts ol{margin:0;padding:0;list-style:none}
+.pfacts dl div{display:flex;justify-content:space-between;padding:3px 0;font:600 14.5px/1.6 var(--mono)}
+.pfacts dt,.pfacts dd{margin:0}
+.pfacts dl .tot{margin-top:3px;padding-top:5px;border-top:1px solid var(--line);font-weight:700}
+.pfacts li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:4px 0;font-size:14.5px;line-height:1.6}
+.pfacts li:has(em){grid-template-columns:118px auto minmax(0,1fr)}
+.pfacts li code{font-size:14px;font-weight:700;white-space:nowrap}
+.pfacts li em{justify-self:start;padding:0 10px;border-radius:999px;background:var(--subtle);color:var(--muted);font:700 12.5px/1.9 "IBM Plex Sans KR",sans-serif}
+.pfacts li em.w{background:var(--warn-soft);color:var(--warn)}.pfacts li em.g{background:var(--good-soft);color:var(--good)}
+.runner>.rguide{margin:0 0 12px}
+@media (max-width:900px){.pfacts li,.pfacts li:has(em){grid-template-columns:auto minmax(0,1fr);gap:1px 10px;padding:5px 0}.pfacts li+li{border-top:1px solid var(--line)}.pfacts li span{grid-row:2;grid-column:1/-1}}
+@media (max-width:700px){.pfacts{grid-template-columns:minmax(0,1fr);gap:8px}}
 </style>
 </head>
 <body>
@@ -1003,8 +1019,7 @@ section.step{scroll-margin-top:400px}
     <p class="lead">UPDATE 두 문장 중 하나만 성공하면 어떻게 될까요? 옮길 날짜를 잘못 입력하고 실행해 봅니다.</p>
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>잘못된 날짜로 실행하기</span></h3>
-      <div class="predict"><p>옮길 날짜에 비행일정이 없는 2027.06.17을 입력했습니다. 프로그램이 끝나면 두 날짜의 예약 좌석 합계는 얼마일까요?</p><div class="opts" id="q1o"></div><p class="predres" id="q1f"></p></div>
-      <p class="guide">소스의 노란 줄은 <b>이제 실행할 문장</b>입니다. SAP Debugger의 노란 화살표와 뜻이 같습니다. '다음 줄'을 누르면 노란 줄을 실행합니다.</p>
+      <div class="predict"><p>옮길 날짜에 2027.06.17을 잘못 입력했습니다. 프로그램이 끝나면 합계는 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span></li><li><code>UPDATE ②</code><span>2027.06.17에 3석을 더합니다.</span><em class="w">비행일정이 없는 날짜</em></li></ol></div></div><div class="opts" id="q1o"></div><p class="predres" id="q1f"></p></div>
       <div id="r1"></div>
     </div>
     <p class="gatenote" id="s1gate">끝까지 실행하면 2번이 나타납니다.</p>
@@ -1036,7 +1051,7 @@ section.step{scroll-margin-top:400px}
       <h3 class="ptitle"><i>1</i><span>확정된 값과 지금 값</span></h3>
       <pre class="code big"><span class="k">COMMIT WORK</span>.</pre>
       <p class="guide">이제 DB Table을 <b>확정된 값</b>과 <b>지금 값</b>으로 나누어 봅니다. 두 값이 다르면 아직 확정 전입니다. <button type="button" class="tipchip" data-tip="nowval"><span>두 값은 어떻게 다른가요?</span></button></p>
-      <div class="predict"><p>두 UPDATE가 모두 성공했고, COMMIT WORK는 아직 실행하지 않았습니다. 이때 2027.05.15의 '확정된 값'은 얼마일까요?</p><div class="opts" id="q2o"></div><p class="predres" id="q2f"></p></div>
+      <div class="predict"><p>두 UPDATE를 실행했고, COMMIT WORK는 아직 실행하지 않았습니다. 2027.05.15의 '확정된 값'은 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span><em class="g">성공</em></li><li><code>UPDATE ②</code><span>2027.06.16에 3석을 더합니다.</span><em class="g">성공</em></li><li><code>COMMIT WORK</code><span>지금까지의 변경을 확정합니다.</span><em class="">아직 실행 전</em></li></ol></div></div><div class="opts" id="q2o"></div><p class="predres" id="q2f"></p></div>
       <div id="r2"></div>
     </div>
     <p class="gatenote" id="s2gate2">끝까지 실행하면 핵심 문장이 나타납니다.</p>
@@ -1057,7 +1072,7 @@ section.step{scroll-margin-top:400px}
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>실패하면 모두 취소하기</span></h3>
       <pre class="code big"><span class="k">ROLLBACK WORK</span>.</pre>
-      <div class="predict"><p>1단계처럼 옮길 날짜에 2027.06.17을 잘못 입력했습니다. 두 번째 UPDATE가 실패해 ROLLBACK WORK가 실행되면, 2027.05.15의 값은 얼마일까요?</p><div class="opts" id="q3o"></div><p class="predres" id="q3f"></p></div>
+      <div class="predict"><p>1단계처럼 옮길 날짜에 2027.06.17을 잘못 입력했습니다. ROLLBACK WORK까지 실행하면 2027.05.15의 값은 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span><em class="g">성공</em></li><li><code>UPDATE ②</code><span>2027.06.17에 3석을 더합니다.</span><em class="w">비행일정이 없는 날짜 · 실패</em></li><li><code>ROLLBACK WORK</code><span>UPDATE ②가 실패해서 실행합니다.</span></li></ol></div></div><div class="opts" id="q3o"></div><p class="predres" id="q3f"></p></div>
       <div id="r3"></div>
     </div>
     <p class="gatenote" id="s3gate">끝까지 실행하면 2번이 나타납니다.</p>
@@ -1089,7 +1104,7 @@ section.step{scroll-margin-top:400px}
     <p class="lead">UPDATE마다 COMMIT WORK를 쓰면 ROLLBACK WORK로 되돌릴 수 없는 변경이 생깁니다.</p>
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>첫 번째 UPDATE 뒤에 확정하면</span></h3>
-      <div class="predict"><p>첫 번째 UPDATE 바로 다음에 COMMIT WORK를 하나 더 썼습니다. 옮길 날짜에 2027.06.17을 잘못 입력하고 실행하면, 2027.05.15의 값은 얼마일까요?</p><div class="opts" id="q4o"></div><p class="predres" id="q4f"></p></div>
+      <div class="predict"><p>첫 번째 UPDATE 바로 다음에 COMMIT WORK를 하나 더 썼습니다. ROLLBACK WORK까지 실행하면 2027.05.15의 값은 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span><em class="g">성공</em></li><li><code>COMMIT WORK</code><span>지금까지의 변경을 확정합니다.</span></li><li><code>UPDATE ②</code><span>2027.06.17에 3석을 더합니다.</span><em class="w">비행일정이 없는 날짜 · 실패</em></li><li><code>ROLLBACK WORK</code><span>UPDATE ②가 실패해서 실행합니다.</span></li></ol></div></div><div class="opts" id="q4o"></div><p class="predres" id="q4f"></p></div>
       <div id="r4"></div>
     </div>
     <p class="gatenote" id="s4gate">끝까지 실행하면 2번이 나타납니다.</p>
@@ -1118,7 +1133,7 @@ section.step{scroll-margin-top:400px}
     <p class="lead">sy-subrc는 다음 UPDATE를 실행하면 새 결과로 바뀝니다. 마지막 결과만 확인하면 앞의 실패를 놓칩니다.</p>
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>첫 번째 UPDATE가 실패하면</span></h3>
-      <div class="predict"><p>이번에는 <b>옮길 좌석 수</b>에 20을 입력했습니다. 2027.05.15의 예약은 12석이라 첫 번째 UPDATE는 <code>seatsocc GE pa_cnt</code>에 맞지 않아 실패하고, 두 번째 UPDATE는 성공합니다. 어떤 결과가 나올까요?</p><div class="opts" id="q5o"></div><p class="predres" id="q5f"></p></div>
+      <div class="predict"><p>이번에는 옮길 좌석 수에 20을 입력했습니다. 어떤 결과가 나올까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 20석을 뺍니다.</span><em class="w">예약 12석보다 많음 · 실패</em></li><li><code>UPDATE ②</code><span>2027.06.16에 20석을 더합니다.</span><em class="g">성공</em></li><li><code>IF sy-subrc = 0</code><span>맞으면 COMMIT WORK, 아니면 ROLLBACK WORK를 실행합니다.</span></li></ol></div></div><div class="opts" id="q5o"></div><p class="predres" id="q5f"></p></div>
       <div id="r5"></div>
     </div>
     <p class="gatenote" id="s5gate">끝까지 실행하면 2번이 나타납니다.</p>
@@ -1601,6 +1616,7 @@ incTabs($('s0src'),mkSrc('none'),{tab:'Main'});
 
 /* 1 · 왜 필요한가 */
 {const r=runner($('r1'),makeFrames('none',D1,X2),{end(){show();openRest('s1rest','s1gate','2번이 나타났습니다.');}});
+ $('r1').querySelector('.say').insertAdjacentHTML('afterend',`<p class="guide rguide">소스의 노란 줄은 <b>이제 실행할 문장</b>입니다. SAP Debugger의 노란 화살표와 뜻이 같습니다. '다음 줄'을 누르면 노란 줄을 실행합니다.</p>`);
  const show=predictBox($('q1o'),$('q1f'),['35','38','41'],0,'첫 번째 UPDATE만 성공해서 12 − 3 = 9가 되었고, 두 번째 UPDATE는 바꿀 줄이 없었습니다. 9 + 26 = 35입니다.',{lock:[r.next]});}
 const GROUPS=[
  ['계좌 A에서 10만 원을 빼고, 계좌 B에 10만 원을 더합니다.',1,'한쪽만 되면 10만 원이 사라지거나 생깁니다.'],
