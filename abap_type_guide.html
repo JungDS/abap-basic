@@ -109,14 +109,33 @@
     .shape+.shape{margin-top:12px}
     .shape h4{margin:0;font-size:15px}.shape-src p{font-size:13px;color:#566c80;margin:4px 0 0}
     .shape-name{font:700 13px/1.4 var(--mono);color:#246f50}.shape-note{font-size:12px;color:#5c6f82;margin-left:8px}
-    .fieldrow{display:grid;grid-template-columns:2.6fr 4.4fr 2.8fr 4.8fr;border:2px solid #7dc5a4;border-radius:9px;overflow:hidden;background:#fff;margin-top:6px}
-    .fieldrow.f5{grid-template-columns:2.6fr 2.6fr 4.4fr 2.8fr 4.8fr}
+    .fieldrow{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr);border:2px solid #7dc5a4;border-radius:9px;overflow:hidden;background:#fff;margin-top:6px}
+    .fieldrow.f5{grid-template-columns:repeat(4,auto) minmax(0,1fr)}
     .fieldrow>div{min-width:0;border-right:1px solid #c3e5d4;display:flex;flex-direction:column}
     .fieldrow>div:last-child{border-right:0}
     .fieldrow b,.fieldrow i,.fieldrow em{display:block;padding:5px 7px;font-style:normal;overflow-wrap:anywhere}
     .fieldrow b{font:700 12px/1.5 var(--mono);background:#d9f3e6;color:#1d6246}
     .fieldrow i{font:400 11px/1.4 var(--mono);color:#5c6f82;padding-bottom:0}
     .fieldrow em{font:400 12px/1.5 var(--mono);color:#182a3f}
+    .fieldrow em{padding:7px 7px 9px}
+    .flow-head .prompt-sub{margin:4px 0 0;font-size:13px;color:#566c80}
+    /* 선언 직후의 모양: 작은 네모 하나가 1자리 */
+    .cells{display:inline-flex;align-items:flex-end;vertical-align:middle;--cw:12px}
+    .cells span{box-sizing:border-box;width:var(--cw);height:20px;margin-right:-1px;border:1px solid #7dc5a4;background:#fff;font:400 11px/18px var(--mono);text-align:center;color:#5c6f82}
+    .cells b{padding:0 3px 0 4px;background:none;font:700 13px/18px var(--mono);color:#5c6f82}
+    .cells.more{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent);mask-image:linear-gradient(90deg,#000 45%,transparent)}
+    .cells.open{width:150px;height:20px;border:1px solid #7dc5a4;border-right:2px dashed #7dc5a4;background:#fff}
+    .shape.first{margin-top:14px}.shape.first .code{margin:0}
+    .vars{margin:0;display:grid;gap:10px}
+    .vars>div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center}
+    .vars dt{font:700 13px/1.4 var(--mono);color:#246f50}
+    .vars dd{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+    .vars small{font-size:12px;color:#5c6f82}
+    .empty-itab{margin-top:14px;border:1px solid #e1e9f0;border-radius:12px;padding:14px 16px}
+    .empty-itab .fieldrow{border-color:#b9a0dc;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-width:1px}
+    .empty-itab .fieldrow>div{border-color:#ddd0ef}.empty-itab .fieldrow b{background:#efe7fa;color:#5a3a8a}.empty-itab .shape-name{color:#6b46a3}
+    .fieldrow.f5.head{grid-template-columns:repeat(4,auto) minmax(0,1fr)}.fieldrow.head>div{display:block;border-bottom:0;border-right:1px solid #ddd0ef}.fieldrow.head>div:last-child{border-right:0}
+    .empty-itab p{margin:0;padding:10px 12px;border:2px dashed #b9a0dc;border-top:0;border-radius:0 0 9px 9px;font-size:13px;color:#566c80}
     .fieldrow .diff b{background:#ffe9a8;color:#6b4a00}
     .keynote{display:block;margin-top:10px;padding:9px 11px;border-radius:8px;background:#fff3c4;color:#5c4300;font-size:13px;text-decoration:none}
     .keynote:hover{text-decoration:underline}
@@ -194,7 +213,7 @@
     .modal .small{font-size:11px;font-weight:700;color:#3770b8;letter-spacing:.1em}
     .modal h2{font-size:23px;letter-spacing:-.04em;margin:7px 0 10px}.modal p{margin:0;color:#53687c;font-size:14px;line-height:1.8}
     .close{position:absolute;top:14px;right:14px;border:none;background:#f2f5f8;border-radius:9px;width:31px;height:31px;color:#53687b;font-size:20px;line-height:1}
-    @media(max-width:740px){.wrap{padding:0 16px}.hero{padding-top:35px}.overview{padding:21px 15px}.cards{grid-template-columns:1fr}.type-card{padding:18px}.type-card p,.type-names{min-height:0}.section-top .hint{display:none}.mini-grid{grid-template-columns:1fr}.section-label{flex-direction:column;gap:2px;align-items:flex-start}.detail-header{padding:17px 16px 12px}.body{padding:0 16px 17px}.data-table th,.data-table td{padding:8px 6px;font-size:11px}.data-table code{font-size:11px}.code-hero{font-size:23px;padding:16px 12px}.code-hero .blank{width:3.2em}.shape,.auto,.before,.key-compare,.qa,.find{grid-template-columns:minmax(0,1fr)}.auto-eq{transform:rotate(90deg);justify-self:center}.fieldrow,.fieldrow.f5{grid-template-columns:minmax(0,1fr)}.fieldrow>div{display:grid;grid-template-columns:86px 66px minmax(0,1fr);align-items:center;border-right:0;border-bottom:1px solid #c3e5d4;min-height:0}.fieldrow>div:last-child{border-bottom:0}.fieldrow em{border-top:0}.scenario-table td,.scenario-table th{padding:9px 7px;font-size:12px}.key-question{flex-direction:column;align-items:start;gap:14px}.key-items{justify-content:start}.topbar{height:62px}.chip{display:none}}
+    @media(max-width:740px){.wrap{padding:0 16px}.hero{padding-top:35px}.overview{padding:21px 15px}.cards{grid-template-columns:1fr}.type-card{padding:18px}.type-card p,.type-names{min-height:0}.section-top .hint{display:none}.mini-grid{grid-template-columns:1fr}.section-label{flex-direction:column;gap:2px;align-items:flex-start}.detail-header{padding:17px 16px 12px}.body{padding:0 16px 17px}.data-table th,.data-table td{padding:8px 6px;font-size:11px}.data-table code{font-size:11px}.code-hero{font-size:23px;padding:16px 12px}.code-hero .blank{width:3.2em}.shape,.auto,.before,.key-compare,.qa,.find{grid-template-columns:minmax(0,1fr)}.auto-eq{transform:rotate(90deg);justify-self:center}.fieldrow:not(.head){grid-template-columns:minmax(0,1fr)}.fieldrow:not(.head)>div{display:grid;grid-template-columns:86px minmax(0,1fr);border-right:0;border-bottom:1px solid #c3e5d4;min-height:0}.fieldrow:not(.head)>div:last-child{border-bottom:0}.fieldrow:not(.head) b{grid-row:1/3}.cells{--cw:10px}.fieldrow.head b{font-size:10.5px;padding:5px 4px}.scenario-table td,.scenario-table th{padding:9px 7px;font-size:12px}.key-question{flex-direction:column;align-items:start;gap:14px}.key-items{justify-content:start}.topbar{height:62px}.chip{display:none}}
     @page{size:A4;margin:12mm}
     @media print{
       :root{--bg:#fff}
@@ -218,6 +237,8 @@
       .key-lead{font-size:12px;margin:12px 0 8px}.key-result,.qa-card ul,.miss p,.tip,.tip code,.keynote{font-size:10px}.qa-a,.danger,.find-sum{font-size:11px}.rows li{height:22px}.rows b{font-size:11px}.rows em{font-size:9px}.find-card p{min-height:0}.find-card p code{font-size:10px}
       .scenario-table td,.scenario-table th{padding:5px 7px;font-size:10px}.scenario-table code,.callout code,.scenario-table small{font-size:9px}
       .find~.code,.detail .code{line-height:1.5}.key-question{padding:10px 14px;margin-top:8px}
+      .cells{--cw:8px}.cells span{height:14px;font-size:8px;line-height:12px}.cells b{font-size:9px;line-height:12px}.cells.open{height:14px;width:100px}.shape.first{margin-top:8px}.vars{gap:5px}.vars>div{grid-template-columns:62px minmax(0,1fr)}.vars dt{font-size:9.5px}.vars small,.empty-itab p,.flow-head .prompt-sub{font-size:9px}.empty-itab{margin-top:8px;padding:8px 10px}.empty-itab p{padding:5px 8px}.fieldrow em{padding:3px 5px 5px}
+      .mini-grid,.empty-itab{break-inside:avoid}
       .key-question{padding:12px 15px;margin-top:12px;break-inside:avoid}.key-question h3{font-size:14px}.key-items span{font-size:9px;padding:5px 8px}
       footer{font-size:9px;padding:9px 0}
       .modal-backdrop{display:none!important}
@@ -241,7 +262,7 @@
 
     <section class="overview" aria-labelledby="overview-title">
       <div class="section-top"><h2 id="overview-title">01 · 한눈에 보는 TYPE의 결과</h2><span class="hint">각 그림의 형태에 주목해 보세요.</span></div>
-      <div class="flow-head"><div class="code-hero"><span class="kw">DATA</span> 변수명 <span class="kw">TYPE</span> <span class="blank" aria-label="빈칸"></span>.</div><p class="prompt">TYPE 뒤의 종류에 따라 결과가 달라집니다.</p></div>
+      <div class="flow-head"><div class="code-hero"><span class="kw">DATA</span> 변수명 <span class="kw">TYPE</span> <span class="blank" aria-label="빈칸"></span>.</div><p class="prompt">TYPE 뒤의 종류에 따라 결과가 달라집니다.</p><p class="prompt-sub">아래 그림은 선언한 뒤 값을 넣은 모습입니다. 선언만 하면 값이 없습니다.</p></div>
       <div class="cards">
         <article class="type-card one">
           <span class="tag">ELEMENTARY</span><h3>한 개의 필드</h3>
@@ -293,10 +314,19 @@
             <tr><td><code>T</code></td><td>시간</td><td>HHMMSS 형태 <span class="muted">예: '183000'</span></td></tr>
           </tbody>
         </table>
+        <div class="shape first">
         <pre class="code"><span class="kw">DATA</span> lv_title  <span class="kw">TYPE</span> <span class="ref">string</span>.
 <span class="kw">DATA</span> lv_code   <span class="kw">TYPE</span> <span class="ref">c LENGTH 5</span>.
 <span class="kw">DATA</span> lv_number <span class="kw">TYPE</span> <span class="ref">n LENGTH 5</span>.
 <span class="kw">DATA</span> lv_rate   <span class="kw">TYPE</span> <span class="ref">p LENGTH 8 DECIMALS 2</span>.</pre>
+          <dl class="vars" aria-label="선언 직후 변수의 모양">
+            <div><dt>LV_TITLE</dt><dd><span class="cells open" aria-hidden="true"></span><small>길이가 정해져 있지 않음</small></dd></div>
+            <div><dt>LV_CODE</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><small>문자 5자리</small></dd></div>
+            <div><dt>LV_NUMBER</dt><dd><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><small>숫자 5자리</small></dd></div>
+            <div><dt>LV_RATE</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span>0</span><b>.</b><span>0</span><span>0</span></span><small>숫자 15자리, 그중 소수 2자리</small></dd></div>
+          </dl>
+        </div>
+        <p class="fine">선언 직후의 모양입니다. 작은 네모 하나가 1자리이고, 값은 아직 넣지 않았습니다. 숫자를 저장하는 N과 P는 0에서 시작합니다.</p>
         <div class="callout"><span class="bulb">ⓘ</span><div><b>C와 N에 LENGTH를 생략하면 기본 길이는 1입니다.</b> P에 LENGTH와 DECIMALS를 생략하면 기본 길이 8바이트, 소수 자릿수 0입니다. STRING은 가변 길이이며, 모두 <b>한 개의 필드</b>입니다.</div></div>
       </div>
     </section>
@@ -304,7 +334,13 @@
     <section class="detail" aria-labelledby="dataelem-title">
       <div class="detail-header"><span class="num">02</span><div><h3 id="dataelem-title"><button class="term" data-term="dataelement">Data Element</button> → 한 개의 필드</h3><p>ABAP Dictionary의 Data Element를 변수의 타입으로 사용합니다.</p></div></div>
       <div class="body">
-        <pre class="code"><span class="kw">DATA</span> lv_carrid <span class="kw">TYPE</span> <span class="ref">s_carr_id</span>.   <span class="comment">" 항공사 ID용 Data Element</span></pre>
+        <div class="shape first">
+          <pre class="code"><span class="comment">* 항공사 ID용 Data Element</span>
+<span class="kw">DATA</span> lv_carrid <span class="kw">TYPE</span> <span class="ref">s_carr_id</span>.</pre>
+          <dl class="vars" aria-label="선언 직후 변수의 모양">
+            <div><dt>LV_CARRID</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span></span><small>S_CARR_ID는 CHAR 3 → 문자 3자리</small></dd></div>
+          </dl>
+        </div>
         <div class="callout"><span class="bulb">ⓘ</span><div>Data Element가 지정한 타입·길이 등 속성을 사용하여 변수를 선언합니다. 일반적으로 <b>단일 필드</b>가 만들어집니다. <button class="term" data-term="reference">참조 타입</button>을 정의한 Data Element라면 참조 변수입니다.</div></div>
       </div>
     </section>
@@ -320,7 +356,7 @@
           </div>
           <div class="shape-pic"><span class="shape-name">LS_CARRIER</span><span class="shape-note">필드 4개</span>
             <div class="fieldrow f4">
-              <div><b>CARRID</b><i>CHAR 3</i><em>'AA'</em></div><div><b>CARRNAME</b><i>CHAR 20</i><em>'American Airlines'</em></div><div><b>CURRCODE</b><i>CUKY 5</i><em>'USD'</em></div><div><b>URL</b><i>CHAR 255</i><em>'http://www.aa.com'</em></div>
+              <div><b>CARRID</b><i>CHAR 3</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span></span></em></div><div><b>CARRNAME</b><i>CHAR 20</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></em></div><div><b>CURRCODE</b><i>CUKY 5</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></em></div><div><b>URL</b><i>CHAR 255</i><em><span class="cells more" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></em></div>
             </div>
           </div>
         </div>
@@ -332,11 +368,11 @@
           </div>
           <div class="shape-pic"><span class="shape-name">LS_SCARR</span><span class="shape-note">필드 5개</span>
             <div class="fieldrow f5">
-              <div class="diff"><b>MANDT</b><i>CLNT 3</i><em>'100'</em></div><div><b>CARRID</b><i>CHAR 3</i><em>'AA'</em></div><div><b>CARRNAME</b><i>CHAR 20</i><em>'American Airlines'</em></div><div><b>CURRCODE</b><i>CUKY 5</i><em>'USD'</em></div><div><b>URL</b><i>CHAR 255</i><em>'http://www.aa.com'</em></div>
+              <div class="diff"><b>MANDT</b><i>CLNT 3</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span></span></em></div><div><b>CARRID</b><i>CHAR 3</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span></span></em></div><div><b>CARRNAME</b><i>CHAR 20</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></em></div><div><b>CURRCODE</b><i>CUKY 5</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></em></div><div><b>URL</b><i>CHAR 255</i><em><span class="cells more" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></em></div>
             </div>
           </div>
         </div>
-        <p class="fine">그림의 값은 예시입니다. 선언 직후에는 모든 필드의 값이 비어 있습니다. 두 이름 모두 SE11에서 필드를 직접 확인할 수 있습니다.</p>
+        <p class="fine">선언 직후의 모양입니다. 작은 네모 하나가 문자 1자리이고, 모든 필드의 값이 비어 있습니다. 두 이름 모두 SE11에서 필드를 직접 확인할 수 있습니다.</p>
         <div class="callout"><span class="bulb">ⓘ</span><div><b>TYPE scarr</b>는 DB Table의 데이터를 읽는 문장이 아닙니다. SCARR의 한 행과 <b>같은 모양의 변수</b>를 선언합니다.</div></div>
       </div>
     </section>
@@ -349,6 +385,10 @@
           <div class="mini"><h4>Table Type으로 선언</h4><p>Table Type을 먼저 정의하고 TYPE 뒤에 지정합니다.</p><pre class="code"><span class="kw">TYPES</span> ty_carriers <span class="kw">TYPE STANDARD TABLE OF</span> <span class="ref">scarr</span>
                   <span class="kw">WITH EMPTY KEY</span>.
 <span class="kw">DATA</span>  lt_carriers <span class="kw">TYPE</span> <span class="ref">ty_carriers</span>.</pre></div>
+        </div>
+        <div class="empty-itab"><span class="shape-name">LT_CARRIERS</span><span class="shape-note">선언 직후 0행</span>
+          <div class="fieldrow f5 head"><div><b>MANDT</b></div><div><b>CARRID</b></div><div><b>CARRNAME</b></div><div><b>CURRCODE</b></div><div><b>URL</b></div></div>
+          <p>아직 행이 없습니다. 행을 추가하면 한 행이 LS_SCARR와 같은 모양입니다.</p>
         </div>
         <p class="fine">Dictionary에 만들어 둔 Table Type도 TYPE 뒤에 지정할 수 있습니다. 한 행이 Structure가 아니라 필드 1개인 Internal Table도 만들 수 있습니다.</p>
       </div>
