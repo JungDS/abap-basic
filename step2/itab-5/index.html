@@ -744,12 +744,43 @@ table.it.fld tr.on td{background:var(--accent-soft)}
   .runside.lp.bf .rs-src .src{padding-right:32px}
   .runside.lp.bf .rs-ctl{align-self:center}
 }
+
+/* 7단계: Internal Table 두 개. 위 = Work Area 두 개, 아래 = Internal Table 두 개, 가운데 = 무엇이 오가는지 */
+.std .tb table.it.fx{width:100%;min-width:var(--w);max-width:calc(var(--w)*1.25)}
+.tb table.it.fx tr.hit td{background:#fffbe0}
+.tb table.it.fx tr.hit td.cmp,.tb table.it.fx tr.hit td.no{background:var(--hl);color:var(--ink);font-weight:700}
+.duo{display:grid;gap:6px 12px;grid-template-columns:minmax(0,1fr);min-width:0}
+.duo>div{min-width:0}
+.dm{font-size:14px;font-weight:700;color:var(--accent);line-height:1.45;text-align:center;word-break:keep-all}
+.dm:empty{display:none}
+@container scene (min-width:800px){
+  .duo{grid-template-columns:minmax(0,416fr) 92px minmax(0,336fr);gap:4px 10px}
+  .duo .dm,.duo .dm:empty{display:block}
+  .duo .m1{padding-top:72px}
+  .duo .m2{padding-top:84px}
+  .runside.lp.tw{grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"s v" "s c" "s q" "f f";row-gap:10px;column-gap:26px}
+  .runside.lp.tw .rs-src .src{padding-right:26px}
+  .runside.lp.tw .rs-q{min-height:124px}
+  .tw .varbox{display:flex;flex-direction:row;align-items:stretch;min-width:0}
+  .tw .varbox .nm{display:flex;align-items:center;padding:0 12px;border-bottom:0;border-right:2px solid var(--sapline)}
+  .tw .varbox .vv{min-width:44px;text-align:center;min-height:34px;padding:3px 10px}
+  .tw .rs-q .blk,.tw .rs-q{gap:8px}
+  .runside.lp.tw .rs-q:empty{display:flex!important}
+}
+.opt.ml{white-space:pre;text-align:left}
+.tb table.it.fx col{width:var(--c)}
+@container scene (max-width:480px){.tb table.it.fx col{width:var(--n)}.std .tb table.it.fx{min-width:0}.tb table.it.fx th,.tb table.it.fx td{padding-left:3px;padding-right:2px}}
+.nb,.goto,.xl{white-space:nowrap}
+.rail h2{word-break:keep-all}
+.sr>span{flex-wrap:wrap}
+@container scene (min-width:800px){.tb table.it.fx td{height:31px;padding-top:2px;padding-bottom:2px}}
+.hand{display:flex;flex-direction:column;gap:12px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 5단계 (MODIFY로 줄 바꾸기)</p></div></div>
-  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="./" aria-current=page>5</a><a href="../itab-6/">6</a></nav>
+  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="./" aria-current=page>5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
@@ -760,7 +791,7 @@ table.it.fld tr.on td{background:var(--accent-soft)}
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
 'use strict';
-const REVIEW=false,STAGE="5",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "6": "../itab-6/"},NEXT_STAGE={"url": "../itab-6/", "name": "6단계 DELETE"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_221\n*& [예제] 줄마다 남은 좌석을 계산해서 넣기\n*&---------------------------------------------------------------------*\nREPORT yg##_221.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid    TYPE sflight-carrid,\n        connid    TYPE sflight-connid,\n        fldate    TYPE sflight-fldate,\n        seatsmax  TYPE sflight-seatsmax,\n        seatsocc  TYPE sflight-seatsocc,\n        seatsfree TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 385.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 120.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsmax = 330.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 260.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 한 줄씩 꺼내기, 남은 좌석 계산하기, 되돌려 넣기\n  LOOP AT gt_flight INTO gs_flight.\n    gs_flight-seatsfree = gs_flight-seatsmax - gs_flight-seatsocc.\n    MODIFY gt_flight FROM gs_flight.\n  ENDLOOP.\n\n  \" 결과 출력\n  cl_demo_output=>display( gt_flight ).", "no": 221};
+const REVIEW=false,STAGE="5",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "6": "../itab-6/", "7": "../itab-7/"},NEXT_STAGE={"url": "../itab-6/", "name": "6단계 DELETE"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_221\n*& [예제] 줄마다 남은 좌석을 계산해서 넣기\n*&---------------------------------------------------------------------*\nREPORT yg##_221.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid    TYPE sflight-carrid,\n        connid    TYPE sflight-connid,\n        fldate    TYPE sflight-fldate,\n        seatsmax  TYPE sflight-seatsmax,\n        seatsocc  TYPE sflight-seatsocc,\n        seatsfree TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 385.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 120.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsmax = 330.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 260.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 한 줄씩 꺼내기, 남은 좌석 계산하기, 되돌려 넣기\n  LOOP AT gt_flight INTO gs_flight.\n    gs_flight-seatsfree = gs_flight-seatsmax - gs_flight-seatsocc.\n    MODIFY gt_flight FROM gs_flight.\n  ENDLOOP.\n\n  \" 결과 출력\n  cl_demo_output=>display( gt_flight ).", "no": 221};
 /* 학생이 쓴 소스를 실행해 보는 작은 실행기 (3단계부터의 페이지에서 함께 씀). practice/abap-mini.js에 아래 문장을 더했다.
    LOOP AT … INTO … [WHERE] / ENDLOOP, IF / ELSEIF / ELSE / ENDIF, READ TABLE … INDEX | WITH KEY, MODIFY, DELETE, SORT,
    DESCRIBE TABLE, lines( ), 사칙연산, CONTINUE / EXIT / CHECK, sy-tabix / sy-subrc.
@@ -945,8 +976,10 @@ const ABAP=(()=>{
           if(w[i]==='WITH'){let j=i+1;if(w[j]==='TABLE')j++;if(w[j]!=='KEY')fail(L,'WITH 뒤에는 KEY를 씁니다. 예: WITH KEY carrid = \'LH\'');j++;key=[];
             while(j<s.length&&w[j]!=='INTO'&&w[j]!=='BINARY'){if(w[j]==='AND')fail(L,'WITH KEY에서는 조건 사이에 AND를 쓰지 않습니다. 필드 = 값을 띄어서 이어 씁니다.');if(w[j]==='WHERE')fail(L,'READ TABLE에서는 WHERE가 아니라 WITH KEY로 조건을 씁니다.');
               const q=w[j].split('-');if(q[0]===d.name.toUpperCase())fail(L,`WITH KEY의 필드 앞에는 ${d.name}-를 붙이지 않습니다. ${low(q[1]||'carrid')}라고만 씁니다.`);
+              if(q.length>1&&V[q[0]])fail(L,`= 왼쪽에는 ${d.name}의 필드 이름만 씁니다. ${low(s[j].v)}는 찾는 값이므로 = 오른쪽에 씁니다.`);
               const f=d.t.row.k==='s'&&d.t.row.fields.find(z=>z.n===w[j]);if(!f)fail(L,`${d.name}에 ${low(s[j].v)}라는 필드가 없습니다.${near(w[j],d.t.row.k==='s'?d.t.row.fields.map(z=>z.n):[])}`);
               if(w[j+1]!=='=')fail(L,`${low(f.n)} 뒤에는 =을 씁니다. = 양옆은 한 칸 이상 띄웁니다.`);const v=s[j+2];if(!v||w[j+2]==='INTO')fail(L,`${low(f.n)} = 뒤에 비교할 값이 없습니다.`);
+              const wa=v.t==='w'&&Object.keys(V).find(n=>n!=='SY'&&V[n].t.k==='s'&&sig(V[n].t)!==sig(d.t.row)&&V[n].t.fields.some(z=>z.n===v.v.toUpperCase()));if(wa&&!V[v.v.toUpperCase()])fail(L,`${low(v.v)}는 필드의 이름입니다. 꺼낸 줄의 값으로 찾으려면 ${low(wa)}-${low(v.v)}라고 씁니다.`);
               if(v.t==='w'&&!/^\d+$/.test(v.v)&&!V[v.v.split('-')[0].toUpperCase()])fail(L,`${v.v}는 선언되지 않은 이름입니다. 글자와 비교하려면 따옴표(' ') 안에 씁니다.`);
               const e=[v];key.push({n:f.n,v:()=>conv(f.t,expr(e,L).v,null,L,f.n)});key[key.length-1].v();j+=3}
             if(!key.length)fail(L,'WITH KEY 뒤에 조건이 없습니다.');i=j;if(w[i]==='BINARY'){if(w[i+1]!=='SEARCH')fail(L,'BINARY 뒤에는 SEARCH를 씁니다.');key.bin=true;i+=2}continue}
@@ -1090,6 +1123,10 @@ const gtT=(rows,o={})=>vt('gt','gt_flight','Internal Table',o.count===false?'':`
 const mv=t=>`<div class="mv">${t||'&nbsp;'}</div>`;
 const UP=n=>mv(`↑ ${n}번째 줄을 gs_flight로 복사`);
 const DOWN=n=>mv(`↓ gs_flight의 값으로 ${n}번째 줄을 바꿈`);
+// 필드가 다른 Internal Table과 Work Area 그림. cols = [[필드, 우리말, 너비(px), 숫자인가, 휴대폰에서의 너비]], id = 그림을 찾을 때 쓰는 이름
+// one = 한 줄짜리(Work Area). hl = {줄: {필드 번호: 'set' | 'cmp' | 'wr' | 'left'}}, 한 줄짜리는 줄 번호 1
+const tb=(id,name,cols,rows,o={})=>{const one=o.one,W=cols.reduce((a,c)=>a+c[2],34);
+  return `<div class="vt six tb ${one?'gs':'gt'} ${id}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup><col style="--c:34px;--n:26px">${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':'<th class="no">줄</th>'}${cols.map(c=>`<th class="${c[3]?'num':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''}">${one?'<td class="sp"></td>':`<td class="no">${o.cur===n?'▶':''}${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
 const vb=(n,v,cls='')=>`<div class="varbox ${cls}"><div class="nm">${n}</div><div class="vv">${v}</div></div>`;
 // sy-subrc 그림. 0 = 찾음, 4 = 못 찾음(노란색), 그 밖 = 아직 모름
 const subrc=v=>vb('sy-subrc',v===0||v===4?v:v||'&nbsp;',v===4?'nf':v===0?'on':'');
@@ -1147,15 +1184,15 @@ function loopStep(n,render,o={}){return{fit:true,mount(box,done){let k=0,fin=fal
   // 줄과 변수가 바뀌어도 화면이 움직이지 않게 가장 큰 모습의 높이를 미리 잡아 둠
   const size=()=>{[view,vars].forEach(e=>{e.style.minHeight=''});let a=0,b=0;for(let j=0;j<=n;j++){put(j,true);a=Math.max(a,view.offsetHeight);b=Math.max(b,vars.offsetHeight)}view.style.minHeight=a+'px';if(b)vars.style.minHeight=b+'px'};
   size();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(w.isConnected){size();draw()}});
-  const go=j=>{k=j;slot.innerHTML='';draw();if(wait())ask();else end();if(k<n||wait())keepView(w,wait()?slot:$('.rs-ctl',w))};
+  const go=j=>{k=j;slot.innerHTML='';draw();if(wait())ask();else end();if(k<n||wait())keepView(w,o.cls==='tw'&&wide(w)?view:wait()?slot:$('.rs-ctl',w),o.cls==='tw'&&wide(w))};
   nb.addEventListener('click',()=>{if(k<n&&!wait())go(k+1)});jp.addEventListener('click',()=>go(far()));
   bk.addEventListener('click',()=>{if(k){k--;slot.innerHTML='';draw();if(wait())ask()}});draw();if(wait())ask()}}}
 // 오른쪽에 그림을 두고 질문을 차례로 고르기
 function side(list,right){return{fit:true,mount(box,done){const w=el('<div class="ct sd"><div class="ct-l"></div><div class="ct-r"></div></div>'),l=$('.ct-l',w);$('.ct-r',w).innerHTML=right;box.append(w);let i=0;
   const one=()=>{const b=el('<div class="blk"></div>');l.append(b);list[i].mount(b,()=>{if(++i<list.length){b.classList.add('past');one();keepView(w,l.lastElementChild)}else done()})};one()}}}
 // loopStep의 질문으로 쓰는 것: 오른쪽 gt_flight의 row번째 줄에서 cols의 필드를 모두 누르기. hint(필드) = 다른 곳을 눌렀을 때의 말
-function pickCells(S,question,row,cols,hint,right){return{mount(b,done){b.innerHTML=`${q(question)}<div class="fb info" aria-live="polite">0 / ${cols.length}</div>`;const fb=$('.fb',b),got=new Set();
-  const fig=$$('.vt.gt',S.host).pop();$$('td:not(.no)',$$('tr',fig)[row]).forEach((td,c)=>{const ok=cols.includes(c);td.classList.add('clk');td.tabIndex=0;td.setAttribute('role','button');td._ok=ok;
+function pickCells(S,question,row,cols,hint,right,sel='.vt.gt'){return{mount(b,done){b.innerHTML=`${q(question)}<div class="fb info" aria-live="polite">0 / ${cols.length}</div>`;const fb=$('.fb',b),got=new Set();
+  const fig=$$(sel,S.host).pop();$$('td:not(.no)',$$('tr',fig)[row]).forEach((td,c)=>{const ok=cols.includes(c);td.classList.add('clk');td.tabIndex=0;td.setAttribute('role','button');td._ok=ok;
     const hit=()=>{if(!td.classList.contains('clk'))return;if(!ok){td.classList.add('no-x');fb.className='fb bad';fb.textContent=hint(c);return}
       td.classList.remove('clk');td.classList.add('left');td.removeAttribute('tabindex');got.add(c);fb.className='fb info';fb.textContent=`${got.size} / ${cols.length}`;
       if(got.size===cols.length){$$('td.clk',fig).forEach(t=>{t.classList.remove('clk','no-x');t.removeAttribute('tabindex');t.removeAttribute('role')});fb.className='fb good';fb.textContent=right;done()}};
@@ -1163,9 +1200,9 @@ function pickCells(S,question,row,cols,hint,right){return{mount(b,done){b.innerH
 // 문장을 실행할 순서대로 누르기. p = [{t:문장, n:순서(0 = 쓰지 않는 문장), h:잘못 눌렀을 때의 말}], labels = 순서마다 할 일, render(k) = k개를 실행한 뒤의 그림
 function orderBox(p,labels,render){return{fit:true,mount(box,done){const N=labels.length;let k=0;
   const w=el('<div class="ct auto"><div class="ct-l"><div class="os"></div><div class="opts col"></div><div class="fb" aria-live="polite"></div></div><div class="ct-r"></div></div>'),fb=$('.fb',w),R=$('.ct-r',w);box.append(w);
-  const draw=()=>{$('.os',w).innerHTML=src(labels.map((l,i)=>{const x=p.find(z=>z.n===i+1);return i<k?{t:x.t,c:i===k-1?'cur':''}:`" ${i+1}. ${l}`}));R.innerHTML=render(k)};
+  const draw=()=>{$('.os',w).innerHTML=src(labels.map((l,i)=>{const x=p.find(z=>z.n===i+1);return i<k?(x.s||[x.t]).map((t,j)=>({t,c:i===k-1?(j?'cur2':'cur'):''})):`" ${i+1}. ${l}`}).flat());R.innerHTML=render(k)};
   for(let j=N,h=0;j>=0;j--){k=j;draw();h=Math.max(h,R.offsetHeight);R.style.minHeight=h+'px'}
-  shuffle(p.slice()).forEach(x=>{const b=el('<button type="button" class="opt mono"></button>');b.textContent=x.t;b._x=x;$('.opts',w).append(b);b.addEventListener('click',()=>{if(w.dataset.done)return;
+  shuffle(p.slice()).forEach(x=>{const b=el('<button type="button" class="opt mono"></button>');b.textContent=x.t;b._x=x;if(x.t.includes('\n'))b.classList.add('ml');$('.opts',w).append(b);b.addEventListener('click',()=>{if(w.dataset.done)return;
     if(x.n===k+1){k++;b.remove();$$('.opt.no',w).forEach(z=>z.classList.remove('no'));fb.className='fb info';fb.textContent='';draw();if(k===N){w.dataset.done='1';$('.opts',w).hidden=true;fb.className='fb good';fb.textContent='맞았습니다.';done()}}
     else{b.classList.add('no');fb.className='fb bad';fb.textContent=x.h}})});
   w._auto=bad=>{const a=$$('.opt',w),x=bad&&a.find(b=>b._x.n!==k+1&&!b._seen);if(x){x._seen=1;x.click();return 'X '+x.textContent+' → '+fb.textContent}a.find(b=>b._x.n===k+1).click();return 'order'}}}}
@@ -1271,7 +1308,7 @@ const hashOf=id=>id==='정리'?'sum':id;
 const real=()=>SCENES.filter(c=>!c.sum);
 function drawRail(){const rail=$('#rail');let h='';
   for(const s of STAGES){h+=`<h2>${s.name}</h2><ol>`;SCENES.forEach((c,i)=>{if(c.stage!==s.no)return;const d=DONE.has(c.id)&&!c.sum;
-    h+=`<li><button type="button" class="go ${d?'done':''}" data-i="${i}" ${i===CUR?'aria-current="true"':''}><span class="n">${c.id}</span><span class="tt">${c.t}</span><span class="st">${d?'✓':''}</span></button></li>`});h+='</ol>'}
+    h+=`<li><button type="button" class="go ${d?'done':''}" data-i="${i}" ${i===CUR?'aria-current="true"':''}><span class="n">${c.id}</span><span class="tt">${c.t.replace(/sy-\w+/g,'<span class="nb">$&</span>')}</span><span class="st">${d?'✓':''}</span></button></li>`});h+='</ol>'}
   h+=`<p class="help">보고 싶은 장면을 바로 고를 수 있습니다. 끝낸 장면에는 ✓가 붙습니다. 진행 기록은 이 브라우저에 저장됩니다.</p><button type="button" class="reset">진행 기록 지우기</button>`;
   rail.innerHTML=h;$$('button.go',rail).forEach(b=>b.addEventListener('click',()=>show(+b.dataset.i)));
   const rs=$('.reset',rail);let armed=false;rs.addEventListener('click',()=>{if(!armed){armed=true;rs.textContent='한 번 더 누르면 처음부터 다시 시작합니다';setTimeout(()=>{armed=false;rs.textContent='진행 기록 지우기'},4000);return}DONE.clear();save();ls.set(PAGE.key+'-ans','{}');show(0)});
@@ -1302,7 +1339,9 @@ function show(i,keepScroll){CUR=i;const c=SCENES[i],stage=STAGES.find(s=>s.no===
 const glide=dy=>{if(dy>0)window.scrollBy({top:dy,behavior:calm()})};
 const topGap=()=>(getComputedStyle($('.topbar')).position==='sticky'?$('.topbar').offsetHeight:0)+14;
 // 틀의 맨 위(소스)와 지금 눌러야 하는 곳(low)이 함께 보이게. 화면이 작아 다 안 들어오면 눌러야 하는 곳이 먼저
-function keepView(w,low){const lo=low.getBoundingClientRect().bottom-innerHeight+16,hi=w.getBoundingClientRect().top-topGap(),dy=lo>hi?lo:Math.min(Math.max(0,lo),hi);if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:calm()})}
+// top = 화면이 작을 때 틀의 맨 위를 먼저 보이게 (누르는 곳이 위쪽에 있는 틀)
+const wide=w=>w.closest('.screen-in').clientWidth>=850;
+function keepView(w,low,top){const lo=low.getBoundingClientRect().bottom-innerHeight+16,hi=w.getBoundingClientRect().top-topGap(),dy=lo>hi&&!top?lo:Math.min(Math.max(0,lo),hi);if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:calm()})}
 function fitView(first,box){glide(Math.min(box.getBoundingClientRect().bottom-innerHeight+16,first.getBoundingClientRect().top-topGap()))}
 function peek(prev,first){glide(Math.min(first.getBoundingClientRect().bottom-innerHeight+16,prev.getBoundingClientRect().top-topGap()))}
 function reveal(e){if(e.getBoundingClientRect().top>innerHeight-120)e.scrollIntoView({block:'center',behavior:calm()})}
