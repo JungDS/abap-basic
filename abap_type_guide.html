@@ -312,7 +312,7 @@
     <section class="hero">
       <div class="eyebrow">ABAP BASICS / DATA OBJECT</div>
       <h1><code>TYPE</code> 뒤에 무엇을 적으면<br>어떤 변수가 만들어질까요?</h1>
-      <p class="subtitle"><strong class="intro-strong">TYPE 뒤에 지정하는 데이터 타입</strong>에 따라, 변수는 <b>한 개의 필드</b>, <b>여러 필드를 묶은 Structure</b>, <b>여러 행을 저장하는 Internal Table</b>이 됩니다.</p>
+      <p class="subtitle"><strong class="intro-strong">TYPE 뒤에 지정하는 데이터 타입</strong>에 따라 <b>단일 값을 저장하는 변수</b>, <b>여러 필드를 묶은 Structure</b>, <b>여러 행을 저장하는 Internal Table</b>이 만들어집니다.</p>
     </section>
 
     <section class="overview" aria-labelledby="overview-title">
@@ -320,15 +320,15 @@
       <div class="flow-head"><div class="code-hero"><span class="kw">DATA</span> 변수명 <span class="kw">TYPE</span> <span class="blank" aria-label="빈칸"></span>.</div><p class="prompt">TYPE 뒤의 종류에 따라 결과가 달라집니다.</p></div>
       <div class="cards">
         <article class="type-card one">
-          <span class="tag">ELEMENTARY</span><h3>한 개의 필드</h3>
-          <p>값을 하나의 필드로 다루는 <button class="term" data-term="elementary">기본형 변수</button></p>
+          <span class="tag">ELEMENTARY</span><h3>단일 값을 저장하는 변수</h3>
+          <p>문자, 숫자, 날짜 같은 값을 저장하는 <button class="term" data-term="elementary">기본형 변수</button></p>
           <span class="type-names">STRING · C · N · I · F · P · D · T<br>Data Element</span>
-          <div class="picture states" aria-label="선언 직후 비어 있는 필드와, 값을 넣은 뒤의 필드 그림">
+          <div class="picture states" aria-label="선언 직후 비어 있는 변수와, 값을 넣은 뒤의 변수 그림">
             <div class="state"><span class="when">선언 직후</span><div class="micro-label">LV_NAME</div><div class="single empty"></div></div>
             <div class="state-arrow" aria-hidden="true">↓</div>
             <div class="state"><span class="when after">값을 넣은 뒤</span><div class="micro-label">LV_NAME</div><div class="single">정훈영</div></div>
           </div>
-          <div class="result"><span>결과 → 필드 1개</span><a href="#simple">자세히 보기 ↓</a></div>
+          <div class="result"><span>결과 → 단일 값</span><a href="#simple">자세히 보기 ↓</a></div>
         </article>
         <article class="type-card two">
           <span class="tag">STRUCTURE</span><h3>Structure 변수</h3>
@@ -353,21 +353,21 @@
           <div class="result"><span>결과 → 행 여러 개</span><a href="#tabletype">자세히 보기 ↓</a></div>
         </article>
       </div>
-      <div class="takeaway"><strong>기억할 점</strong><span>필드 1개는 글자 1개가 아니라 <b>값 1개</b>를 저장합니다. <span class="light">예: STRING 필드 하나에 긴 문자열도 저장할 수 있습니다.</span></span></div>
+      <div class="takeaway"><strong>기억할 점</strong><span><b>단일 값</b>은 글자 1개라는 뜻이 아닙니다. <span class="light">예: STRING 변수 하나에 긴 문자열도 저장할 수 있습니다.</span></span></div>
     </section>
 
     <div class="section-label"><h2>02 · 종류별로 살펴보기</h2><span>선언 예제를 함께 확인해 보세요.</span></div>
 
     <section id="simple" class="detail" aria-labelledby="simple-title">
-      <div class="detail-header"><span class="num">01</span><div><h3 id="simple-title">기본 데이터 타입 → 한 개의 필드</h3><p>미리 정의된 ABAP 데이터 타입을 TYPE 뒤에 지정합니다.</p></div></div>
+      <div class="detail-header"><span class="num">01</span><div><h3 id="simple-title">기본 데이터 타입 → 단일 값을 저장하는 변수</h3><p>미리 정의된 ABAP 데이터 타입을 TYPE 뒤에 지정합니다.</p></div></div>
       <div class="body">
         <table class="data-table">
           <colgroup><col style="width:24%"><col style="width:24%"><col></colgroup>
           <thead><tr><th>TYPE 뒤의 타입</th><th>분류</th><th>저장하는 값</th></tr></thead>
           <tbody>
             <tr><td><code>STRING</code></td><td>문자열</td><td>길이가 변하는 문자 데이터 <span class="muted">예: Hello ABAP</span></td></tr>
-            <tr><td><code>C</code></td><td>문자</td><td>고정 길이의 문자 필드 <span class="muted">예: BC400</span></td></tr>
-            <tr><td><code>N</code></td><td>숫자 텍스트</td><td>숫자 모양의 문자 필드 <span class="muted">예: 00012</span></td></tr>
+            <tr><td><code>C</code></td><td>문자</td><td>고정 길이의 문자 <span class="muted">예: BC400</span></td></tr>
+            <tr><td><code>N</code></td><td>숫자 텍스트</td><td>숫자 모양의 문자 <span class="muted">예: 00012</span></td></tr>
             <tr><td><code>I</code></td><td>정수</td><td>소수점 없는 정수 <span class="muted">예: 120</span></td></tr>
             <tr><td><code>F</code></td><td>부동소수점</td><td>실수 계산용 근삿값</td></tr>
             <tr><td><code>P</code></td><td>고정 소수점</td><td>자릿수를 지정하는 Packed Number <span class="muted">예: 97.40</span></td></tr>
@@ -394,12 +394,12 @@
             <div><dt>LV_TIME</dt><dd><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><small>이어진 6자리 문자(HHMMSS)</small></dd></div>
           </dl>
         </div>
-        <div class="callout"><span class="bulb">ⓘ</span><div><b>C와 N에 LENGTH를 생략하면 기본 길이는 1입니다.</b> P에 LENGTH와 DECIMALS를 생략하면 기본 길이 8바이트, 소수 자릿수 0입니다. STRING은 가변 길이이며, 모두 <b>한 개의 필드</b>입니다.</div></div>
+        <div class="callout"><span class="bulb">ⓘ</span><div><b>C와 N에 LENGTH를 생략하면 기본 길이는 1입니다.</b> P에 LENGTH와 DECIMALS를 생략하면 기본 길이 8바이트, 소수 자릿수 0입니다. STRING은 가변 길이입니다. 모두 <b>단일 값</b>을 저장합니다.</div></div>
       </div>
     </section>
 
     <section class="detail" aria-labelledby="dataelem-title">
-      <div class="detail-header"><span class="num">02</span><div><h3 id="dataelem-title"><button class="term" data-term="dataelement">Data Element</button> → 한 개의 필드</h3><p>ABAP Dictionary의 Data Element를 변수의 타입으로 사용합니다.</p></div></div>
+      <div class="detail-header"><span class="num">02</span><div><h3 id="dataelem-title"><button class="term" data-term="dataelement">Data Element</button> → 단일 값을 저장하는 변수</h3><p>ABAP Dictionary의 Data Element를 변수의 타입으로 사용합니다.</p></div></div>
       <div class="body">
         <div class="shape first">
           <pre class="code"><span class="comment">* 항공사 ID용 Data Element</span>
@@ -409,7 +409,7 @@
             <div><dt>LV_CARRID</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span></span><small>S_CARR_ID는 CHAR 3 → 문자 3자리</small></dd></div>
           </dl>
         </div>
-        <div class="callout"><span class="bulb">ⓘ</span><div>Data Element가 지정한 타입·길이 등 속성을 사용하여 변수를 선언합니다. 일반적으로 <b>단일 필드</b>가 만들어집니다. <button class="term" data-term="reference">참조 타입</button>을 정의한 Data Element라면 참조 변수입니다.</div></div>
+        <div class="callout"><span class="bulb">ⓘ</span><div>Data Element가 지정한 타입·길이 등 속성을 사용하여 변수를 선언합니다. 일반적으로 <b>단일 값을 저장하는 변수</b>가 만들어집니다. <button class="term" data-term="reference">참조 타입</button>을 정의한 Data Element라면 참조 변수입니다.</div></div>
       </div>
     </section>
 
@@ -495,7 +495,7 @@
       </div>
     </section>
 
-    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 값 1개를 저장하는 변수</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
+    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 단일 값을 저장하는 변수</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
 
     <details class="more" id="more">
       <summary><span class="more-t"><b>더 알아보기</b> Internal Table에서 중복 제거하기 · 한 행 찾기</span><span class="more-b" aria-hidden="true"></span>
@@ -707,10 +707,10 @@
   (() => {
     'use strict';
     const notes = {
-      elementary: ['기본형(기본 데이터 타입)', '문자, 숫자, 날짜, 시간처럼 하나의 값으로 취급하는 데이터를 저장하는 타입입니다. 그림의 큰 사각형 하나는 실제 저장 길이가 아니라 필드 1개를 나타냅니다.'],
+      elementary: ['기본형(기본 데이터 타입)', '문자, 숫자, 날짜, 시간처럼 하나의 값으로 취급하는 데이터를 저장하는 타입입니다. 그림의 큰 사각형 하나는 실제 저장 길이가 아니라 단일 값을 나타냅니다.'],
       structure: ['Structure', '여러 필드를 하나로 묶은 타입입니다. 항공사 코드 CARRID, 항공사 이름 CARRNAME, 통화 CURRCODE, 홈페이지 주소 URL을 LS_CARRIER 변수 하나로 사용할 수 있습니다.'],
-      internal: ['Internal Table', 'ABAP 프로그램 안에서 여러 행을 저장하고 처리하는 변수입니다. 한 행의 모양은 Structure일 수도 있고 필드 1개일 수도 있습니다. DB Table과는 다릅니다.'],
-      dataelement: ['Data Element', 'ABAP Dictionary에서 정의하는 타입입니다. 기본 타입과 길이뿐 아니라 필드 이름표(Field Label)와 같은 의미 정보도 가집니다. 대부분 기본형 필드를 정의하며, 참조 타입인 경우도 있습니다.'],
+      internal: ['Internal Table', 'ABAP 프로그램 안에서 여러 행을 저장하고 처리하는 변수입니다. 한 행의 모양은 Structure일 수도 있고 단일 값일 수도 있습니다. DB Table과는 다릅니다.'],
+      dataelement: ['Data Element', 'ABAP Dictionary에서 정의하는 타입입니다. 기본 타입과 길이뿐 아니라 필드 이름표(Field Label)와 같은 의미 정보도 가집니다. 대부분 기본형을 정의하며, 참조 타입인 경우도 있습니다.'],
       reference: ['참조 타입(Reference Type)', '문자나 숫자 값을 직접 저장하지 않고, 객체 또는 데이터의 위치를 가리키는 변수의 타입입니다.'],
       transparent: ['Transparent Table', 'ABAP Dictionary에 정의하는 DB Table입니다. DATA ls_scarr TYPE scarr.처럼 이름을 타입으로 사용하면, DB Table의 데이터를 읽지 않고 한 행과 같은 필드를 가진 변수만 만듭니다.'],
       view: ['View', 'ABAP Dictionary에서 하나 또는 여러 DB Table의 필드를 골라 만든 정의입니다. 데이터를 따로 저장하지 않습니다. DATA ls_flight TYPE sv_flights.처럼 이름을 타입으로 사용하면, 데이터를 읽지 않고 View의 필드를 가진 변수만 만듭니다.'],
