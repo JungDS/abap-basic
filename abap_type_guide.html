@@ -137,7 +137,6 @@
     .cells b{padding:0 3px 0 4px;background:none;font:700 13px/18px var(--mono);color:#5c6f82}
     .cells.more{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent);mask-image:linear-gradient(90deg,#000 45%,transparent)}
     .cells.open{width:150px;height:20px;border:1px solid #7dc5a4;border-right:2px dashed #7dc5a4;background:#fff}
-    .cells u{display:inline-flex;text-decoration:none}.cells u+u{margin-left:7px}
     .cells.int{box-sizing:border-box;justify-content:flex-end;width:72px;height:20px;padding-right:6px;border:1px solid #7dc5a4;background:#fff;font:400 11px/18px var(--mono);color:#5c6f82}
     .shape.first{margin-top:14px}.shape.first .code{margin:0}
     .vars{margin:0;display:grid;gap:10px}
@@ -145,6 +144,24 @@
     .vars dt{font:700 13px/1.4 var(--mono);color:#246f50}
     .vars dd{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
     .vars small{font-size:13px;color:#33475b}
+    .vars small .term{color:#156abc}
+    /* 팝업 안의 그림 (정수의 범위) */
+    #dialog-more:empty{display:none}
+    .modal{max-height:100%;overflow:auto}
+    .why{display:grid;gap:14px;margin-top:14px;color:#33475b;font-size:15px;line-height:1.6}
+    .modal .why p{margin:0;color:#33475b;font-size:15px;line-height:1.6;word-break:keep-all}.why span.nb{white-space:nowrap}
+    .why .bytes{display:flex;flex-wrap:wrap;gap:8px 10px}
+    .why .byte{display:grid;gap:3px;text-align:center;font-size:13px}
+    .why .cells{--cw:14px}.why .cells span{color:#33475b}
+    .why .pack .cells{--cw:23px}.why .pack .sign{background:#fff0c9;font-weight:700}.why .pack{gap:8px 6px}
+    .why table{border-collapse:collapse;width:100%}
+    .why td{padding:6px 10px;border-bottom:1px solid #d9e3ec}
+    .why td:first-child{width:5.5em;font-weight:700}.why .w td:first-child{width:8em}
+    .why tr:last-child td{background:#eaf3fd;font-weight:700;border-bottom:0}
+    .why .half{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+    .why .half div{display:grid;gap:2px;padding:10px 6px;border:1px solid #9cc3ea;background:#f4f9ff}
+    .why .half div+div{border-left:0;background:#eaf7f0;border-color:#7dc5a4}
+    .why .half b{font:700 14px/1.5 var(--mono)}
     .empty-itab{margin-top:14px;border:1px solid #e1e9f0;border-radius:12px;padding:14px 16px}
     .empty-itab .fieldrow{border-color:#b9a0dc;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-width:1px}
     .empty-itab .fieldrow>div{border-color:#ddd0ef}.empty-itab .fieldrow b{background:#efe7fa;color:#5a3a8a}.empty-itab .shape-name{color:#6b46a3}
@@ -254,7 +271,7 @@
       .cells{--cw:8px}.cells span{height:14px;font-size:8px;line-height:12px}.cells b{font-size:9px;line-height:12px}.cells.open{height:14px;width:100px}.shape.first{margin-top:8px}.vars{gap:5px}.vars>div{grid-template-columns:62px minmax(0,1fr)}.vars dt{font-size:9.5px}.vars small,.empty-itab p{font-size:9px}.empty-itab{margin-top:8px;padding:8px 10px}.empty-itab p{padding:5px 8px}.fieldrow em{padding:3px 5px 5px}
       .mini-grid,.empty-itab{break-inside:avoid}
       .picture.states{height:auto;gap:5px}.state{gap:3px}.state .micro-label{font-size:8px}.when{font-size:9px;padding:0 6px}.state-arrow{font-size:12px}.vars .cap{font-size:9.5px}.struct span{padding:2px 6px}.struct span:nth-child(even){min-height:18px}.single{height:32px}.tiny-row span{padding:4px 3px}.tiny-none{padding:5px;font-size:10px}
-      .cells.int{height:14px;width:50px;font-size:8px;line-height:12px}.cells u+u{margin-left:4px}
+      .cells.int{height:14px;width:50px;font-size:8px;line-height:12px}
       .key-question{padding:12px 15px;margin-top:12px;break-inside:avoid}.key-question h3{font-size:14px}.key-items span{font-size:9px;padding:5px 8px}
       footer{font-size:9px;padding:9px 0}
       .modal-backdrop{display:none!important}
@@ -349,10 +366,10 @@
             <div><dt>LV_TITLE</dt><dd><span class="cells open" aria-hidden="true"></span><small>길이가 정해져 있지 않음</small></dd></div>
             <div><dt>LV_CODE</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><small>문자 5자리</small></dd></div>
             <div><dt>LV_NUMBER</dt><dd><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><small>숫자 5자리</small></dd></div>
-            <div><dt>LV_COUNT</dt><dd><span class="cells int" aria-hidden="true">0</span><small>정수(약 ±21억까지)</small></dd></div>
-            <div><dt>LV_RATE</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span>0</span><b>.</b><span>0</span><span>0</span></span><small>숫자 15자리(소수 2자리)</small></dd></div>
-            <div><dt>LV_DATE</dt><dd><span class="cells" aria-hidden="true"><u><span>0</span><span>0</span><span>0</span><span>0</span></u><u><span>0</span><span>0</span></u><u><span>0</span><span>0</span></u></span><small>연 4자리 · 월 2자리 · 일 2자리</small></dd></div>
-            <div><dt>LV_TIME</dt><dd><span class="cells" aria-hidden="true"><u><span>0</span><span>0</span></u><u><span>0</span><span>0</span></u><u><span>0</span><span>0</span></u></span><small>시 · 분 · 초 각각 2자리</small></dd></div>
+            <div><dt>LV_COUNT</dt><dd><span class="cells int" aria-hidden="true">0</span><small><button class="term" data-term="intrange">정수(약 ±21억까지)</button></small></dd></div>
+            <div><dt>LV_RATE</dt><dd><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span>0</span><b>.</b><span>0</span><span>0</span></span><small><button class="term" data-term="packlen">숫자 15자리(소수 2자리)</button></small></dd></div>
+            <div><dt>LV_DATE</dt><dd><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><small>이어진 8자리 문자(YYYYMMDD)</small></dd></div>
+            <div><dt>LV_TIME</dt><dd><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><small>이어진 6자리 문자(HHMMSS)</small></dd></div>
           </dl>
         </div>
         <div class="callout"><span class="bulb">ⓘ</span><div><b>C와 N에 LENGTH를 생략하면 기본 길이는 1입니다.</b> P에 LENGTH와 DECIMALS를 생략하면 기본 길이 8바이트, 소수 자릿수 0입니다. STRING은 가변 길이이며, 모두 <b>한 개의 필드</b>입니다.</div></div>
@@ -598,10 +615,31 @@
     <footer><div>ABAP 학습 자료 · 배포자 정훈영</div><div>참고: <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keyword/data-type-abap-type">SAP Keyword Documentation</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keywords-standard-abap/ddic-data-elements">DDIC Data Elements</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keywords/types-key">Internal Table Keys</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keyword/standard-key">Standard Key</a></div></footer>
   </main>
 
+  <template id="more-packlen"><div class="why">
+    <div class="bytes pack"><div class="byte"><span class="cells"><span>1</span><span>2</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>3</span><span>4</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>5</span><span>6</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>7</span><span>8</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>9</span><span>10</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>11</span><span>12</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>13</span><span>14</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>15</span><span class="sign">±</span></span><span>1바이트</span></div></div>
+    <p>1부터 15까지는 숫자가 들어가는 자리의 번호이고, <b>±</b>는 부호(양수 · 음수)를 저장하는 자리입니다.</p>
+    <table class="w"><tbody>
+      <tr><td>8바이트 × 2</td><td>16자리</td></tr>
+      <tr><td>부호</td><td>마지막 1자리를 사용합니다.</td></tr>
+      <tr><td>16 - 1</td><td>숫자 15자리</td></tr>
+    </tbody></table>
+    <p>DECIMALS 2이므로 15자리 중 <b>뒤의 2자리가 소수</b>, 앞의 13자리가 정수입니다. 소수점은 위치만 정해져 있고, 자리를 사용하지 않습니다.</p>
+  </div></template>
+  <template id="more-intrange"><div class="why">
+    <div class="bytes"><div class="byte"><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><span>1바이트 = 8비트</span></div><div class="byte"><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><span>1바이트 = 8비트</span></div><div class="byte"><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><span>1바이트 = 8비트</span></div><div class="byte"><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span><span>1바이트 = 8비트</span></div></div>
+    <table><tbody>
+      <tr><td>1비트</td><td>2가지 (0, 1)</td></tr>
+      <tr><td>2비트</td><td>4가지 (00, 01, 10, 11)</td></tr>
+      <tr><td>3비트</td><td>8가지. 비트가 1개 늘 때마다 2배가 됩니다.</td></tr>
+      <tr><td>32비트</td><td>4,294,967,296가지 <span class="nb">(약 43억)</span></td></tr>
+    </tbody></table>
+    <p>약 43억 가지를 음수와 0 이상의 수가 <b>절반씩</b> 나누어 사용합니다. 그래서 약 ±21억까지입니다.</p>
+    <div class="half"><div><span>음수</span><b>-2,147,483,648 ~ -1</b></div><div><span>0과 양수</span><b>0 ~ 2,147,483,647</b></div></div>
+  </div></template>
   <div id="dialog" class="modal-backdrop" role="presentation" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-body">
       <button id="closeDialog" class="close" type="button" aria-label="설명 닫기">×</button>
-      <div class="small">TERM NOTE · 용어 설명</div><h2 id="dialog-title"></h2><p id="dialog-body"></p>
+      <div class="small">TERM NOTE · 용어 설명</div><h2 id="dialog-title"></h2><p id="dialog-body"></p><div id="dialog-more"></div>
     </div>
   </div>
   <script>
@@ -618,6 +656,8 @@
       emptykey: ['WITH EMPTY KEY', 'Key Field가 0개라는 선언입니다. 행이 비어 있다거나 데이터를 저장할 수 없다는 뜻이 아닙니다. STANDARD TABLE에서만 사용할 수 있습니다.'],
       defaultkey: ['WITH DEFAULT KEY', '한 행의 필드 중 문자형(C · N · D · T · STRING)과 바이트형 필드가 모두 Key Field가 됩니다. 숫자 필드(I · P · F)는 들어가지 않습니다. STANDARD TABLE에서는 Key가 같은 행도 여러 개 저장할 수 있습니다.'],
       dbkey: ['DB Table의 Key', 'DB Table에서 한 행을 구분하는 필드들입니다. SE11에서 Key에 체크된 필드입니다. Internal Table의 DEFAULT KEY와는 관계가 없습니다.'],
+      intrange: ['TYPE I는 왜 약 ±21억까지인가요?', 'TYPE I는 정수를 4바이트에 저장합니다. 1바이트는 8비트이므로 모두 32비트입니다. 비트 하나에는 0 또는 1만 저장할 수 있습니다.'],
+      packlen: ['TYPE P는 왜 LENGTH 8이 15자리인가요?', 'LENGTH 8은 숫자의 자릿수가 아니라 저장 공간의 크기인 8바이트입니다. TYPE P는 1바이트를 둘로 나누어 숫자를 2자리씩 저장합니다.'],
       sortedtable: ['SORTED TABLE', '행을 항상 Key Field 순서로 정렬해 저장하는 Internal Table입니다. WITH UNIQUE KEY를 쓰면 Key가 같은 행을 두 번 저장할 수 없습니다.']
     };
     const overlay = document.getElementById('dialog');
@@ -629,6 +669,8 @@
       lastActive = btn;
       document.getElementById('dialog-title').textContent = item[0];
       document.getElementById('dialog-body').textContent = item[1];
+      const more = document.getElementById('more-' + btn.dataset.term);
+      document.getElementById('dialog-more').replaceChildren(...(more ? [more.content.cloneNode(true)] : []));
       overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');close.focus();
     }));
     close.addEventListener('click',hide);
