@@ -111,6 +111,7 @@
     .shape-name{font:700 13px/1.4 var(--mono);color:#246f50}.shape-note{font-size:13px;color:#33475b;margin-left:8px}
     .fieldrow{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr);border:2px solid #7dc5a4;border-radius:9px;overflow:hidden;background:#fff;margin-top:6px}
     .fieldrow.f5{grid-template-columns:repeat(4,auto) minmax(0,1fr)}
+    .fieldrow.f6{grid-template-columns:repeat(5,auto) minmax(0,1fr)}.fieldrow .etc b{flex:1;text-align:center}
     .fieldrow>div{min-width:0;border-right:1px solid #c3e5d4;display:flex;flex-direction:column}
     .fieldrow>div:last-child{border-right:0}
     .fieldrow b,.fieldrow i,.fieldrow em{display:block;padding:5px 7px;font-style:normal;overflow-wrap:anywhere}
@@ -166,11 +167,10 @@
     .empty-itab{margin-top:14px;border:1px solid #e1e9f0;border-radius:12px;padding:14px 16px}
     .empty-itab .fieldrow{border-color:#b9a0dc;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-width:1px}
     .empty-itab .fieldrow>div{border-color:#ddd0ef}.empty-itab .fieldrow b{background:#efe7fa;color:#5a3a8a}.empty-itab .shape-name{color:#6b46a3}
-    .fieldrow.f5.head{grid-template-columns:repeat(4,auto) minmax(0,1fr)}.fieldrow.head>div{display:block;border-bottom:0;border-right:1px solid #ddd0ef}.fieldrow.head>div:last-child{border-right:0}
+    .fieldrow.f6.head{grid-template-columns:repeat(6,auto)}.fieldrow.head>div{display:block;border-bottom:0;border-right:1px solid #ddd0ef}.fieldrow.head>div:last-child{border-right:0}
     .empty-itab p{margin:0;padding:10px 12px;border:2px dashed #b9a0dc;border-top:0;border-radius:0 0 9px 9px;font-size:14px;color:#33475b}
     .fieldrow .diff b{background:#ffe9a8;color:#6b4a00}
-    .keynote{display:block;margin-top:10px;padding:9px 11px;border-radius:8px;background:#fff3c4;color:#5c4300;font-size:13px;text-decoration:none}
-    .keynote:hover{text-decoration:underline}
+    .mini p{font-size:14px;color:#33475b}.same{margin:14px 0 0;text-align:center;font-size:15px;font-weight:700;color:#5a3a8a}
     /* 05 DEFAULT KEY */
     .auto{display:grid;grid-template-columns:minmax(0,4fr) auto minmax(0,5fr);gap:14px;align-items:center;background:#fffaf0;border:2px solid #f0cf73;border-radius:14px;padding:18px}
     .auto .code{margin-top:6px;font-size:14px}
@@ -266,11 +266,11 @@
       .section-label{break-after:avoid}.detail{break-inside:auto}.shape,.auto,.before,.key-card,.qa-card,.find,.danger,.scenario-table,.code,.callout{break-inside:avoid}.detail-header{break-after:avoid}
       .shape{padding:10px}.auto{padding:12px}.auto .code{font-size:10px}.key-card{padding:10px}.key-card .code{font-size:8.5px;padding:7px}.key-card h4,.qa-card h4,.find-card h4{font-size:12px}
       .fields span,.fields.big span{font-size:9px;padding:4px 5px}.fieldrow b,.fieldrow em{font-size:9px;padding:4px 5px}.fieldrow i{font-size:8.5px;padding:4px 5px 0}.seat{font-size:10px}.seat td,.seat th{padding:4px 7px;font-size:10px}
-      .key-lead{font-size:12px;margin:12px 0 8px}.key-result,.qa-card ul,.miss p,.tip,.tip code,.keynote{font-size:10px}.qa-a,.danger,.find-sum{font-size:11px}.rows li{height:22px}.rows b{font-size:11px}.rows em{font-size:9px}.find-card p{min-height:0}.find-card p code{font-size:10px}
+      .key-lead{font-size:12px;margin:12px 0 8px}.key-result,.qa-card ul,.miss p,.tip,.tip code{font-size:10px}.qa-a,.danger,.find-sum{font-size:11px}.rows li{height:22px}.rows b{font-size:11px}.rows em{font-size:9px}.find-card p{min-height:0}.find-card p code{font-size:10px}
       .scenario-table td,.scenario-table th{padding:5px 7px;font-size:10px}.scenario-table code,.callout code,.scenario-table small{font-size:9px}
       .find~.code,.detail .code{line-height:1.5}.key-question{padding:10px 14px;margin-top:8px}
       .cells{--cw:8px}.cells span{height:14px;font-size:8px;line-height:12px}.cells b{font-size:9px;line-height:12px}.cells.open{height:14px;width:100px}.shape.first{margin-top:8px}.vars{gap:5px}.vars>div{grid-template-columns:62px minmax(0,1fr)}.vars dt{font-size:9.5px}.vars small,.empty-itab p{font-size:9px}.empty-itab{margin-top:8px;padding:8px 10px}.empty-itab p{padding:5px 8px}.fieldrow em{padding:3px 5px 5px}
-      .mini-grid,.empty-itab{break-inside:avoid}
+      .mini-grid,.empty-itab{break-inside:avoid}.same{font-size:11px;margin-top:7px}.mini p{font-size:10px}
       .picture.states{height:auto;gap:5px}.state{gap:3px}.state .micro-label{font-size:8px}.when{font-size:9px;padding:0 6px}.state-arrow{font-size:12px}.vars .cap{font-size:9.5px}.struct span{padding:2px 6px}.struct span:nth-child(even){min-height:18px}.single{height:32px}.tiny-row span{padding:4px 3px}.tiny-none{padding:5px;font-size:10px}
       .cells.int{height:14px;width:50px;font-size:8px;line-height:12px}
       .key-question{padding:12px 15px;margin-top:12px;break-inside:avoid}.key-question h3{font-size:14px}.key-items span{font-size:9px;padding:5px 8px}
@@ -312,7 +312,7 @@
         <article class="type-card two">
           <span class="tag">STRUCTURE</span><h3>Structure 변수</h3>
           <p>여러 개의 필드가 묶인 <button class="term" data-term="structure">Structure</button></p>
-          <span class="type-names">Structure Type<br>Transparent Table</span>
+          <span class="type-names">Structure Type<br>Transparent Table · View</span>
           <div class="picture states" aria-label="선언 직후 필드 4개가 비어 있는 Structure와, 값을 넣은 뒤의 Structure 그림">
             <div class="state"><span class="when">선언 직후</span><div class="micro-label">LS_CARRIER</div><div class="struct"><span>CARRID</span><span></span><span>CARRNAME</span><span></span><span>CURRCODE</span><span></span><span>URL</span><span></span></div></div>
             <div class="state-arrow" aria-hidden="true">↓</div>
@@ -393,7 +393,7 @@
     </section>
 
     <section id="structure" class="detail" aria-labelledby="structure-title">
-      <div class="detail-header"><span class="num">03</span><div><h3 id="structure-title">Structure Type / Transparent Table → Structure 변수</h3><p>TYPE 뒤에 지정한 이름의 필드가 순서대로 한 변수에 묶입니다.</p></div></div>
+      <div class="detail-header"><span class="num">03</span><div><h3 id="structure-title">Structure Type / Transparent Table / View → Structure 변수</h3><p>TYPE 뒤에 지정한 이름의 필드가 순서대로 한 변수에 묶입니다.</p></div></div>
       <div class="body">
         <div class="shape">
           <div class="shape-src">
@@ -419,7 +419,19 @@
             </div>
           </div>
         </div>
-        <p class="fine">BC400_S_CARRIER와 SCARR 모두 SE11에서 필드를 직접 확인할 수 있습니다.</p>
+        <div class="shape">
+          <div class="shape-src">
+            <h4><button class="term" data-term="view">View</button></h4>
+            <p>SCARR · SPFLI · SFLIGHT의 필드를 모은 <b>SV_FLIGHTS</b>를 사용합니다.</p>
+            <pre class="code"><span class="kw">DATA</span> ls_flight <span class="kw">TYPE</span> <span class="ref">sv_flights</span>.</pre>
+          </div>
+          <div class="shape-pic"><span class="when">선언 직후</span><span class="shape-name">LS_FLIGHT</span><span class="shape-note">필드 중 5개만 표시</span>
+            <div class="fieldrow f6">
+              <div><b>CARRID</b><i>CHAR 3</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span></span></em></div><div><b>CONNID</b><i>NUMC 4</i><em><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span></span></em></div><div><b>CITYFROM</b><i>CHAR 20</i><em><span class="cells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></em></div><div><b>FLDATE</b><i>DATS 8</i><em><span class="cells" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></span></em></div><div><b>SEATSOCC</b><i>INT4</i><em><span class="cells int" aria-hidden="true">0</span></em></div><div class="etc"><b>…</b></div>
+            </div>
+          </div>
+        </div>
+        <p class="fine">BC400_S_CARRIER, SCARR, SV_FLIGHTS 모두 SE11에서 필드를 직접 확인할 수 있습니다.</p>
         <div class="callout"><span class="bulb">ⓘ</span><div><b>TYPE scarr</b>는 DB Table의 데이터를 읽는 문장이 아닙니다. SCARR의 한 행과 <b>같은 모양의 변수</b>를 선언합니다.</div></div>
       </div>
     </section>
@@ -428,16 +440,15 @@
       <div class="detail-header"><span class="num">04</span><div><h3 id="table-title">TABLE OF / <button class="term" data-term="tabletype">Table Type</button> → Internal Table 변수</h3><p>같은 모양의 행을 0개 이상 저장할 수 있습니다.</p></div></div>
       <div class="body">
         <div class="mini-grid">
-          <div class="mini"><h4>TABLE OF로 바로 선언</h4><p>한 행의 모양을 TABLE OF 뒤에 지정합니다.</p><pre class="code"><span class="kw">DATA</span> lt_carriers <span class="kw">TYPE TABLE OF</span> <span class="ref">scarr</span>.</pre><a class="keynote" href="#keys">Key를 쓰지 않았으므로 <b>DEFAULT KEY</b>가 적용됩니다 ↓</a></div>
-          <div class="mini"><h4>Table Type으로 선언</h4><p>Table Type을 먼저 정의하고 TYPE 뒤에 지정합니다.</p><pre class="code"><span class="kw">TYPES</span> ty_carriers <span class="kw">TYPE STANDARD TABLE OF</span> <span class="ref">scarr</span>
-                  <span class="kw">WITH EMPTY KEY</span>.
-<span class="kw">DATA</span>  lt_carriers <span class="kw">TYPE</span> <span class="ref">ty_carriers</span>.</pre></div>
+          <div class="mini"><h4>Structure Type으로 선언</h4><p>한 행의 모양인 Structure Type을 <b>TABLE OF</b> 뒤에 지정합니다.</p><pre class="code"><span class="kw">DATA</span> lt_flights <span class="kw">TYPE TABLE OF</span> <span class="ref">bc400_s_flight</span>.</pre></div>
+          <div class="mini"><h4>Table Type으로 선언</h4><p>Internal Table의 모양인 Table Type을 <b>TYPE</b> 뒤에 바로 지정합니다.</p><pre class="code"><span class="kw">DATA</span> lt_flights <span class="kw">TYPE</span> <span class="ref">bc400_t_flights</span>.</pre></div>
         </div>
-        <div class="empty-itab"><span class="when">선언 직후</span><span class="shape-name">LT_CARRIERS</span><span class="shape-note">0행</span>
-          <div class="fieldrow f5 head"><div><b>MANDT</b></div><div><b>CARRID</b></div><div><b>CARRNAME</b></div><div><b>CURRCODE</b></div><div><b>URL</b></div></div>
-          <p>아직 행이 없습니다. 행을 추가하면 한 행이 LS_SCARR와 같은 모양입니다.</p>
+        <p class="same"><span aria-hidden="true">↓</span> 어느 방법으로 선언해도 같은 모양의 Internal Table이 만들어집니다.</p>
+        <div class="empty-itab"><span class="when">선언 직후</span><span class="shape-name">LT_FLIGHTS</span><span class="shape-note">0행</span>
+          <div class="fieldrow f6 head"><div><b>CARRID</b></div><div><b>CONNID</b></div><div><b>FLDATE</b></div><div><b>SEATSMAX</b></div><div><b>SEATSOCC</b></div><div><b>PERCENTAGE</b></div></div>
+          <p>아직 행이 없습니다. 행을 추가하면 한 행이 BC400_S_FLIGHT와 같은 모양입니다.</p>
         </div>
-        <p class="fine">Dictionary에 만들어 둔 Table Type도 TYPE 뒤에 지정할 수 있습니다. 한 행이 Structure가 아니라 필드 1개인 Internal Table도 만들 수 있습니다.</p>
+        <p class="fine">BC400_S_FLIGHT와 BC400_T_FLIGHTS 모두 SE11에서 직접 확인할 수 있습니다.</p>
       </div>
     </section>
 
@@ -611,7 +622,7 @@
       </div>
     </section>
 
-    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 필드</strong></span><span>Structure Type / Transparent Table <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
+    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 필드</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
 
     <footer><div>ABAP 학습 자료 · 배포자 정훈영</div><div>참고: <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keyword/data-type-abap-type">SAP Keyword Documentation</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keywords-standard-abap/ddic-data-elements">DDIC Data Elements</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keywords/types-key">Internal Table Keys</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keyword/standard-key">Standard Key</a></div></footer>
   </main>
@@ -654,6 +665,7 @@
       dataelement: ['Data Element', 'ABAP Dictionary에서 정의하는 타입입니다. 기본 타입과 길이뿐 아니라 필드 이름표(Field Label)와 같은 의미 정보도 가집니다. 대부분 기본형 필드를 정의하며, 참조 타입인 경우도 있습니다.'],
       reference: ['참조 타입(Reference Type)', '문자나 숫자 값을 직접 저장하지 않고, 객체 또는 데이터의 위치를 가리키는 변수의 타입입니다.'],
       transparent: ['Transparent Table', 'ABAP Dictionary에 정의하는 DB Table입니다. DATA ls_scarr TYPE scarr.처럼 이름을 타입으로 사용하면, DB Table의 데이터를 읽지 않고 한 행과 같은 필드를 가진 변수만 만듭니다.'],
+      view: ['View', 'ABAP Dictionary에서 하나 또는 여러 DB Table의 필드를 골라 만든 정의입니다. 데이터를 따로 저장하지 않습니다. DATA ls_flight TYPE sv_flights.처럼 이름을 타입으로 사용하면, 데이터를 읽지 않고 View의 필드를 가진 변수만 만듭니다.'],
       tabletype: ['Table Type', 'Internal Table을 만들기 위한 타입입니다. 한 행의 모양, 종류(STANDARD · SORTED · HASHED), Key Field를 정합니다.'],
       emptykey: ['WITH EMPTY KEY', 'Key Field가 0개라는 선언입니다. 행이 비어 있다거나 데이터를 저장할 수 없다는 뜻이 아닙니다. STANDARD TABLE에서만 사용할 수 있습니다.'],
       defaultkey: ['WITH DEFAULT KEY', '한 행의 필드 중 문자형(C · N · D · T · STRING)과 바이트형 필드가 모두 Key Field가 됩니다. 숫자 필드(I · P · F)는 들어가지 않습니다. STANDARD TABLE에서는 Key가 같은 행도 여러 개 저장할 수 있습니다.'],
