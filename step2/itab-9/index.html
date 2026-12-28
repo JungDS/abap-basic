@@ -904,12 +904,21 @@ span.tchip{border:0;background:none;padding:0 4px}
 .tb.cp.ca{max-width:435px}
 .tb.db.sc{max-width:393px}
 .win-t small{font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
+
+/* 11단계 */
+.std table.dbl td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.std table.dbl small{display:block;font-family:var(--sans);font-weight:400;font-size:14px;color:var(--muted)}
+.std table.dbl td:last-child{font-family:var(--mono);font-size:14px;line-height:1.6;word-break:normal}
+@container scene (min-width:800px){.winrow .win{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);width:fit-content}.winrow .win-t{grid-column:1/-1}.winrow .ob+.ob{border-top:0;padding-left:22px}}
+.winrow{min-width:0;max-width:100%}.winrow .ob{overflow-x:auto}
+@container scene (max-width:799.9px){.winrow .win{width:100%;max-width:100%;min-width:0;box-sizing:border-box}}
+@container scene (max-width:560px){.winrow::after{content:"표를 옆으로 밀면 SEATSFREE까지 보입니다.";display:block;margin-top:8px;font-size:14px;color:var(--muted)}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 9단계 (정렬하고, 중복을 삭제하고, 빠르게 찾기)</p></div></div>
-  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="../itab-8/">8</a><a href="./" aria-current=page>9</a><a href="../itab-10/">10</a></nav>
+  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="../itab-8/">8</a><a href="./" aria-current=page>9</a><a href="../itab-10/">10</a><a href="../itab-11/">11</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
@@ -920,7 +929,7 @@ span.tchip{border:0;background:none;padding:0 4px}
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
 'use strict';
-const REVIEW=false,STAGE="9",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "5": "../itab-5/", "6": "../itab-6/", "7": "../itab-7/", "8": "../itab-8/", "10": "../itab-10/"},NEXT_STAGE={"url": "../itab-10/", "name": "10단계 SELECT"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_237\n*& [예제] 정렬하기, 중복된 줄 삭제하기, BINARY SEARCH로 찾기\n*&---------------------------------------------------------------------*\nREPORT yg##_237.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid   TYPE sflight-carrid,\n        connid   TYPE sflight-connid,\n        fldate   TYPE sflight-fldate,\n        seatsocc TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0064'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 320.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 7번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0401'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 252.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 8번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 1) 항공사 ID 순서로 정렬하기 (같은 항공사는 예약 좌석이 많은 줄부터)\n  SORT gt_flight BY carrid ASCENDING seatsocc DESCENDING.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 2) 항공사마다 맨 위의 한 줄만 남기기\n  DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 3) 남은 줄에서 LH를 BINARY SEARCH로 찾기\n  READ TABLE gt_flight INTO gs_flight\n       WITH KEY carrid = 'LH'\n       BINARY SEARCH.\n  IF sy-subrc = 0.\n    cl_demo_output=>write( gs_flight ).\n  ENDIF.\n\n  \" 결과 출력\n  cl_demo_output=>display( ).", "no": 237};
+const REVIEW=false,STAGE="9",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "5": "../itab-5/", "6": "../itab-6/", "7": "../itab-7/", "8": "../itab-8/", "10": "../itab-10/", "11": "../itab-11/"},NEXT_STAGE={"url": "../itab-10/", "name": "10단계 SELECT"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_237\n*& [예제] 정렬하기, 중복된 줄 삭제하기, BINARY SEARCH로 찾기\n*&---------------------------------------------------------------------*\nREPORT yg##_237.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid   TYPE sflight-carrid,\n        connid   TYPE sflight-connid,\n        fldate   TYPE sflight-fldate,\n        seatsocc TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0064'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 320.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 7번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0401'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 252.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 8번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 1) 항공사 ID 순서로 정렬하기 (같은 항공사는 예약 좌석이 많은 줄부터)\n  SORT gt_flight BY carrid ASCENDING seatsocc DESCENDING.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 2) 항공사마다 맨 위의 한 줄만 남기기\n  DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 3) 남은 줄에서 LH를 BINARY SEARCH로 찾기\n  READ TABLE gt_flight INTO gs_flight\n       WITH KEY carrid = 'LH'\n       BINARY SEARCH.\n  IF sy-subrc = 0.\n    cl_demo_output=>write( gs_flight ).\n  ENDIF.\n\n  \" 결과 출력\n  cl_demo_output=>display( ).", "no": 237};
 /* 학생이 쓴 소스를 실행해 보는 작은 실행기 (3단계부터의 페이지에서 함께 씀). practice/abap-mini.js에 아래 문장을 더했다.
    LOOP AT … INTO … [WHERE] / ENDLOOP, IF / ELSEIF / ELSE / ENDIF, READ TABLE … INDEX | WITH KEY, MODIFY, DELETE, SORT,
    DESCRIBE TABLE, lines( ), 사칙연산, CONTINUE / EXIT / CHECK, sy-tabix / sy-subrc.
@@ -941,7 +950,7 @@ const ABAP=(()=>{
   const sig=t=>t.k==='s'?'('+t.fields.map(f=>sig(f.t)).join(',')+')':t.k==='t'?'['+sig(t.row)+']':t.k+(t.len||'');
 
   /* 소스를 문장으로 나눈다 */
-  const HEAD=/^(DATA|TYPES|APPEND|CLEAR|REFRESH|FREE|REPORT|START-OF-SELECTION|LOOP|ENDLOOP|IF|ELSEIF|ELSE|ENDIF|READ|MODIFY|DELETE|DESCRIBE|SORT|CONTINUE|EXIT|CHECK|SELECT|WRITE|CL_DEMO_OUTPUT=>.*)$/i;
+  const HEAD=/^(DATA|TYPES|APPEND|CLEAR|REFRESH|FREE|REPORT|START-OF-SELECTION|LOOP|ENDLOOP|IF|ELSEIF|ELSE|ENDIF|READ|MODIFY|DELETE|DESCRIBE|SORT|CONTINUE|EXIT|CHECK|SELECT|WRITE|ADD|SUBTRACT|CL_DEMO_OUTPUT=>.*)$/i;
   function split(text){const out=[];let cur=[];const lines=text.split('\n');
     lines.forEach((ln,i)=>{const L=i+1;if(ln[0]==='*')return;const cq=ln.split('"')[0].match(/[‘’“”]/);if(cq)fail(L,`따옴표 모양이 다릅니다(${cq[0]}). 키보드의 작은따옴표(')를 씁니다.`);let p=0,first=true;
       while(p<ln.length){const c=ln[p];
@@ -970,6 +979,13 @@ const ABAP=(()=>{
       if(s[0]&&/^SELECT$/i.test(s[0].v))for(let a;(a=s.findIndex((t,k)=>k>0&&t.t==='w'&&/^IN$/i.test(t.v)&&s[k+1]&&s[k+1].t==='('))>0;){const f=s[a-1],e=s.findIndex((t,k)=>k>a&&t.t===')'),W1=(v,t='w')=>({...f,t,v});if(e<0)fail(f.line,'닫는 괄호가 없습니다.');
         const vs=s.slice(a+2,e);if(!vs.length||vs.some((t,k)=>(k%2===1)!==(t.t===','))||vs.length%2===0)fail(f.line,"IN 뒤의 괄호 안에는 값을 쉼표로 나누어 씁니다. 예: currcode IN ( 'EUR', 'USD' )");
         s.splice(a-1,e-a+2,W1('(','('),...vs.flatMap(t=>t.t===','?[W1('OR')]:[f,W1('='),t]),W1(')',')'))}
+      // 필드 BETWEEN 값 AND 값 → ( 필드 >= 값 AND 필드 <= 값 )
+      if(s[0]&&/^(SELECT|LOOP|DELETE|IF|ELSEIF|CHECK)$/i.test(s[0].v))for(let b;(b=s.findIndex((t,k)=>k>1&&t.t==='w'&&/^BETWEEN$/i.test(t.v)))>0;){const f=s[b-1],x=s[b+1],y=s[b+3],W2=(v,t='w')=>({...f,t,v});
+        if(!x||!y||!/^AND$/i.test((s[b+2]||{}).v||''))fail(f.line,"BETWEEN 뒤에는 시작 값과 끝 값을 AND로 이어 씁니다. 예: fldate BETWEEN '20261206' AND '20261207'");
+        s.splice(b-1,5,W2('(','('),f,W2('>='),x,W2('AND'),f,W2('<='),y,W2(')',')'))}
+      // ADD 값 TO 변수. / SUBTRACT 값 FROM 변수. → 변수 = 변수 + 값
+      if(s[0]&&/^(ADD|SUBTRACT)$/i.test(s[0].v)&&c<0){const add=/^ADD$/i.test(s[0].v),pr=add?'TO':'FROM';if(s.length!==4||s[2].v.toUpperCase()!==pr)fail(s[0].line,add?'ADD는 더할 값 뒤에 TO와 변수를 씁니다. 예: ADD 1 TO gs_sum-cnt.':'SUBTRACT는 뺄 값 뒤에 FROM과 변수를 씁니다. 예: SUBTRACT 1 FROM gs_sum-cnt.');
+        const v={...s[3],line:s[0].line};s.splice(0,4,v,{...v,v:'='},{...v},{...v,v:add?'+':'-'},s[1])}
       if(c<0){const m=s.find(t=>t.t===',');if(m&&s[0]&&/^(READ|LOOP|MODIFY|DELETE|IF|ELSEIF|SELECT|SORT)$/i.test(s[0].v))fail(m.line,'조건이나 필드 사이에는 쉼표(,)를 쓰지 않습니다. 띄어서 이어 씁니다.');if(m)fail(m.line,'쉼표(,)로 이어 쓰려면 첫 낱말 뒤에 콜론(:)이 있어야 합니다. 예: DATA:');st.push(s);continue}
       const head=s.slice(0,c);if(!head.length)fail(s[c].line,'콜론(:) 앞에 낱말이 없습니다.');let part=[];
       const push=(ln)=>{if(!part.length)fail(ln,'쉼표(,) 다음에 이어지는 내용이 없습니다.');st.push([{...head[0],line:part[0].line},...head.slice(1),...part]);part=[]};
@@ -1031,7 +1047,7 @@ const ABAP=(()=>{
     const conv=(t,v,from,line,name)=>{
       if(t.k==='i'){if(typeof v==='number')return v;const s=String(v).trim();if(s==='')return 0;if(!/^[+-]?\d+$/.test(s))fail(line,`${name}는 정수입니다. '${v}'를 숫자로 바꿀 수 없습니다.`);return +s}
       if(t.k==='n'){const s=String(v).replace(/\D/g,'').slice(-t.len);return s.padStart(t.len,'0')}
-      if(t.k==='d')return String(v).replace(/\D/g,'').padEnd(8,'0').slice(0,8);
+      if(t.k==='d'){if(!/^\d{8}$/.test(String(v))||typeof v==='number')fail(line,"날짜는 연, 월, 일을 붙인 숫자 8자리를 따옴표 안에 씁니다. 예: '20261206'");return String(v)}
       if(t.k==='g')return String(v);
       return String(v).slice(0,t.len).replace(/\s+$/,'')};
     // 계산식: 숫자, 글자, 변수, lines( itab ), + - * / DIV MOD, 괄호
@@ -1447,9 +1463,11 @@ function codeTask(T){return{fit:true,mount(box,done){const goalRun=ABAP.run(answ
   const bad=(t,n)=>{tries++;if(tries>=2)ab.disabled=false;fb.className='fb bad';fb.textContent=n?`소스 ${n}번째 줄: ${t}`:t;if(n)mark(n)};
   const outText=o=>o.map(b=>b.kind==='text'?b.text:b.cols.length===1&&!b.table?`${b.name} = ${showVal(b.rows[0][0])}`:`${b.name} ${b.table?b.rows.length+'줄':''}`.trim()).join(', ');
   function run(){clean();ed.scrollLeft=0;const em=F.filter(f=>f.tagName==='INPUT'&&!f.value.trim());if(em.length){em.forEach(f=>f.classList.add('no'));fb.className='fb bad';fb.textContent=`빈칸 ${em.length}곳이 비어 있습니다.`;em[0].focus();return}
-    if(F.some(f=>f.tagName==='TEXTAREA'&&!f.value.trim())){fb.className='fb bad';fb.textContent='아직 적지 않은 소스가 있습니다.';F.find(f=>!f.value.trim()).focus();return}
+    if(!(T.blankOk&&F.some(f=>f.value.trim()))&&F.some(f=>f.tagName==='TEXTAREA'&&!f.value.trim())){   // blankOk: 일부만 적어도 실행할 수 있음
+      fb.className='fb bad';fb.textContent='아직 적지 않은 소스가 있습니다.';F.find(f=>!f.value.trim()).focus();return}
     const r=ABAP.run(text());if(r.err)return bad(r.err.msg,r.err.line);const mine=outRows(r);if(r.left)return bad('write로 출력한 내용이 아직 보이지 않습니다. 결과 창을 여는 display 문장이 필요합니다.');
     if(fin){const d=diffOut(goal,mine);fb.className='fb info';fb.textContent=!mine.length?'실행했습니다. 출력된 결과가 없습니다.':`실행했습니다. ${d?'지금 나온 값: ':'같은 결과입니다: '}${outText(mine)}`;return}
+    if(T.blankOk&&F.some(f=>!f.value.trim())){fb.className='fb info';const b0=mine[0]||{};fb.textContent=`여기까지 실행했습니다. ${outText(mine)}이 나왔습니다.${b0.rows&&b0.rows.length?` 1번째 줄은 ${b0.cols.map((c,i)=>`${c} ${b0.rows[0][i]===''?'비어 있음':b0.rows[0][i]}`).join(', ')}입니다.`:''} 다음 번호를 이어서 적으세요.`;return}
     const d=diffOut(goal,mine);if(d)return bad(d);const c=T.check&&T.check(r,text());if(c)return bad(c);
     fin=true;fb.className='fb good';fb.textContent=[T.right||'맞았습니다.',T.plus?T.plus(text()):''].filter(Boolean).join(' ');if(T.after)$('.ct-d',w).innerHTML=T.after;hl.hidden=true;hb.hidden=true;ab.disabled=false;done()}
   $('.run',w).addEventListener('click',run);
