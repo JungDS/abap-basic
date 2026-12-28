@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Internal Table 특별 세션 · 0~2단계</title>
-<meta name="description" content="ABAP Internal Table을 선언하고, Work Area에 값을 넣어 한 줄씩 추가하는 과정을 장면마다 직접 눌러 보며 익히는 학습 페이지입니다.">
+<title>Internal Table 특별 세션 · 0~1단계</title>
+<meta name="description" content="ABAP Internal Table이 무엇인지 확인하고, 선언하는 방법을 장면마다 직접 눌러 보며 익히는 학습 페이지입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -284,6 +284,12 @@ button,input{font:inherit}
 .brand h1{margin:0;font-size:18px;line-height:1.25}
 .brand p{margin:2px 0 0;font-size:13px;color:var(--muted);max-width:none}
 .prog{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--accent)}
+.pgs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--subtle);margin-left:auto}
+.pgs a{padding:6px 14px;border-radius:8px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none;white-space:nowrap}
+.pgs a:hover{color:var(--accent)}
+.pgs a[aria-current]{background:var(--accent);color:#fff}
+a.btn{text-decoration:none}
+@media (max-width:560px){.pgs{margin-left:0}.topbar:has(.pgs){padding:8px 14px;gap:8px 12px}.topbar:has(.pgs) .brand{flex:1 0 100%}.topbar:has(.pgs) .brand p,.topbar:has(.pgs) .prog-bar{display:none}}
 .prog-bar{width:160px;height:10px;border-radius:6px;background:var(--subtle);border:1px solid var(--line);overflow:hidden}
 .prog-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 
@@ -493,8 +499,9 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 0~2단계 (선언, 한 줄씩 추가)</p></div></div>
-  <div class="prog"><span id="progtxt">0 / 25 장면</span><div class="prog-bar"><i id="progbar"></i></div></div>
+  <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 0~1단계 (시작 전 요약, 선언)</p></div></div>
+  <nav class="pgs" aria-label="특별 세션 페이지"><a href="./" aria-current="page">0~1단계</a><a href="../itab-2/">2단계</a></nav>
+  <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
 <div class="layout">
   <nav class="rail" id="rail" aria-label="장면 목록"></nav>
@@ -502,7 +509,8 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 </div>
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
-/* Internal Table 특별 세션 0~2단계 학생용 페이지.
+const PAGE='01';
+/* Internal Table 특별 세션 학생용 페이지. 0~1단계(PAGE='01')와 2단계(PAGE='2') 두 페이지가 이 파일을 함께 쓴다. PAGE는 build.py가 넣는다.
    장면 내용은 구성안(storyboard_0-2/index.html)의 '학생이 보는 화면'을 그대로 옮기고, 누르는 조작을 붙임. */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -625,8 +633,12 @@ function typing(model){return{mount(box,done){
   inp.addEventListener('paste',e=>{e.preventDefault();fb.className='fb info';fb.textContent='붙여 넣지 말고 직접 입력해 보세요.'})}}}
 
 /* ---------- 장면 ---------- */
-const STAGES=[{no:'0',name:'0단계. 시작 전 요약'},{no:'1',name:'1단계. 선언'},{no:'2',name:'2단계. 한 줄씩 추가'},{no:'덧',name:'덧붙임. 다른 선언 방법'}];
-const SCENES=[];const add=(stage,id,t,blocks)=>SCENES.push({stage,id,t,blocks});
+// 페이지마다 보여 줄 단계와, 마지막 장면에서 이어 주는 페이지
+const PG={
+  '01':{stages:['0','1','덧'],end:'<b>0~1단계의 마지막 장면입니다.</b> Internal Table에 한 줄씩 추가하는 것은 <a href="../itab-2/">2단계</a>에서 이어집니다.',next:'<a class="btn nx" href="../itab-2/">2단계로 →</a>'},
+  '2':{stages:['2'],end:'<b>2단계의 마지막 장면입니다.</b> 선언하는 방법은 <a href="../itab/">0~1단계</a>에서 다시 볼 수 있습니다.',next:''}}[PAGE];
+const STAGES=[{no:'0',name:'0단계. 시작 전 요약'},{no:'1',name:'1단계. 선언'},{no:'2',name:'2단계. 한 줄씩 추가'},{no:'덧',name:'덧붙임. 다른 선언 방법'}].filter(s=>PG.stages.includes(s.no));
+const SCENES=[];const add=(stage,id,t,blocks)=>{if(PG.stages.includes(stage))SCENES.push({stage,id,t,blocks})};
 const ERR_HL='"GT_CARR" is a table without a header line and therefore does not have a component called ';
 
 add('0','0-1','시작 전에 짧게 확인합니다',S=>[
@@ -1054,30 +1066,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('.chain button.sw
 
 /* ---------- 페이지: 장면 목록, 진행 기록, 장면 열기 ---------- */
 const KEY='abap-step2-itab-0-2-v1';
-const OPEN_ALL=new URLSearchParams(location.search).has('open');
-let DONE=new Set();try{DONE=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(_){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...DONE]))}catch(_){}};
+// 끝낸 장면 표시(✓). 두 페이지가 같은 기록을 쓰므로, 저장할 때 다른 페이지의 기록을 지우지 않는다
+const load=()=>{try{return new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(_){return new Set()}};
+let DONE=load();
+const save=f=>{const saved=load();f(DONE);f(saved);try{localStorage.setItem(KEY,JSON.stringify([...saved]))}catch(_){}};
 const hashOf=id=>id.replace('덧','d');
-const unlocked=i=>OPEN_ALL||i===0||DONE.has(SCENES[i-1].id)||DONE.has(SCENES[i].id);
+const atHash=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(_){}return h};
+const findHash=()=>SCENES.findIndex(c=>hashOf(c.id)===atHash());
 let CUR=0;
 // 같은 틀을 쓰는 장면
 const STD=['2-1','2-2','2-3','2-4','2-5','2-7'];
 function drawRail(){const rail=$('#rail');let h='';
-  for(const s of STAGES){h+=`<h2>${s.name}</h2><ol>`;SCENES.forEach((c,i)=>{if(c.stage!==s.no)return;const d=DONE.has(c.id),u=unlocked(i);
-    h+=`<li><button type="button" class="go ${d?'done':''}" data-i="${i}" ${u?'':'disabled'} ${i===CUR?'aria-current="true"':''}><span class="n">${c.id}</span><span class="tt">${c.t}</span><span class="st">${d?'✓':u?'':'잠김'}</span></button></li>`});h+='</ol>'}
-  h+=`<p class="help">장면의 할 일을 끝내면 다음 장면이 열립니다. 끝낸 장면은 언제든 다시 볼 수 있습니다. 진행 기록은 이 브라우저에 저장됩니다.${OPEN_ALL?' <b>검토용: 모든 장면이 열려 있습니다.</b>':''}</p><button type="button" class="reset">진행 기록 지우기</button>`;
+  for(const s of STAGES){h+=`<h2>${s.name}</h2><ol>`;SCENES.forEach((c,i)=>{if(c.stage!==s.no)return;const d=DONE.has(c.id);
+    h+=`<li><button type="button" class="go ${d?'done':''}" data-i="${i}" title="${c.t.replace(/"/g,'&quot;')}" ${i===CUR?'aria-current="true"':''}><span class="n">${c.id}</span><span class="tt">${c.t}</span><span class="st">${d?'✓':''}</span></button></li>`});h+='</ol>'}
+  h+=`<p class="help">보고 싶은 장면을 바로 고를 수 있습니다. 할 일을 끝낸 장면에는 ✓가 표시되고, 이 브라우저에 저장됩니다.</p><button type="button" class="reset">✓ 표시 지우기</button>`;
   rail.innerHTML=h;
   $$('button.go',rail).forEach(b=>b.addEventListener('click',()=>show(+b.dataset.i)));
-  const rs=$('.reset',rail);let armed=false;rs.addEventListener('click',()=>{if(!armed){armed=true;rs.textContent='한 번 더 누르면 처음부터 다시 시작합니다';setTimeout(()=>{armed=false;rs.textContent='진행 기록 지우기'},4000);return}DONE.clear();save();show(0)});
-  const n=DONE.size;$('#progtxt').textContent=`${n} / ${SCENES.length} 장면`;$('#progbar').style.width=(n/SCENES.length*100)+'%';
+  const rs=$('.reset',rail);let armed=false;rs.addEventListener('click',()=>{if(!armed){armed=true;rs.textContent='한 번 더 누르면 이 페이지의 ✓를 모두 지웁니다';setTimeout(()=>{armed=false;rs.textContent='✓ 표시 지우기'},4000);return}save(set=>SCENES.forEach(c=>set.delete(c.id)));show(0)});
+  const n=SCENES.filter(c=>DONE.has(c.id)).length;$('#progtxt').textContent=`끝낸 장면 ${n} / ${SCENES.length}`;$('#progbar').style.width=(n/SCENES.length*100)+'%';
   const cur=$('button.go[aria-current]',rail);if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
 function show(i,keepScroll){CUR=i;const c=SCENES[i],stage=STAGES.find(s=>s.no===c.stage);const main=$('#main');
-  main.innerHTML=`<article class="card"><header class="card-h"><div class="stg">${stage.name}</div><div class="ttl"><span class="no">${c.id}</span><h2>${c.t}</h2></div></header><div class="screen-in" id="scene"></div><footer class="card-f"><button type="button" class="btn ghost pv" ${i?'':'disabled'}>← 이전 장면</button><span class="msg" aria-live="polite"></span><button type="button" class="btn nx" disabled>다음 장면 →</button></footer></article>`;
-  const host=$('#scene');host.classList.toggle('std',STD.includes(c.id));const msg=$('.card-f .msg'),nx=$('.card-f .nx'),last=i===SCENES.length-1;
-  if(last)nx.hidden=true;
-  const ready=()=>{nx.disabled=false;msg.className='msg ok';msg.textContent=last?'':'이 장면을 끝냈습니다. 다음 장면으로 넘어가세요.'};
-  if(DONE.has(c.id)||OPEN_ALL){nx.disabled=false;msg.textContent=DONE.has(c.id)?'이미 끝낸 장면입니다. 다시 해 볼 수 있습니다.':''}else msg.textContent='이 장면의 할 일을 끝내면 다음 장면이 열립니다.';
-  $('.pv',main).addEventListener('click',()=>show(i-1));nx.addEventListener('click',()=>show(i+1));
+  main.innerHTML=`<article class="card"><header class="card-h"><div class="stg">${stage.name}</div><div class="ttl"><span class="no">${c.id}</span><h2>${c.t}</h2></div></header><div class="screen-in" id="scene"></div><footer class="card-f"><button type="button" class="btn ghost pv" ${i?'':'disabled'}>← 이전 장면</button><span class="msg" aria-live="polite"></span>${i===SCENES.length-1?PG.next:'<button type="button" class="btn nx">다음 장면 →</button>'}</footer></article>`;
+  const host=$('#scene');host.classList.toggle('std',STD.includes(c.id));const msg=$('.card-f .msg'),last=i===SCENES.length-1;
+  const ready=()=>{msg.className='msg ok';msg.textContent='이 장면을 끝냈습니다.'};
+  if(DONE.has(c.id))msg.textContent='이미 끝낸 장면입니다. 다시 해 볼 수 있습니다.';
+  $('.pv',main).addEventListener('click',()=>show(i-1));if(!last)$('.nx',main).addEventListener('click',()=>show(i+1));
   const S={host,flag:{},pulse(sel){$$(sel,host).forEach(e=>{e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')});const f=$(sel,host);if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:'smooth'})},
     showCount(){S.flag.cnt=true;$$('.cnt.later',host).forEach(e=>{e.className='cnt';e.textContent=e.dataset.n+'줄'})}};
   const blocks=c.blocks(S);let bi=0,mounting=false;const pending=el('<div class="pending">위의 할 일을 끝내면 다음 내용이 나타납니다.</div>');
@@ -1089,8 +1102,8 @@ function show(i,keepScroll){CUR=i;const c=SCENES[i],stage=STAGES.find(s=>s.no===
       mounting=true;b.mount(box,done);mounting=false;
       if(b.gate!==false&&!fired){if(bi<blocks.length)host.appendChild(pending);if(scroll&&first)go(first,b,box);return}}
     if(scroll&&first)go(first);
-    if(last)host.insertAdjacentHTML('beforeend','<div class="endbox"><b>0~2단계와 덧붙임을 모두 마쳤습니다.</b> Internal Table을 선언하고, Work Area에 값을 넣어 한 줄씩 추가하는 것까지 했습니다.</div>');
-    DONE.add(c.id);save();drawRail();ready()};
+    if(last)host.insertAdjacentHTML('beforeend',`<div class="endbox">${PG.end}</div>`);
+    save(set=>set.add(c.id));drawRail();ready()};
   drawRail();next(false);
   if(location.hash.slice(1)!==hashOf(c.id))history.replaceState(null,'','#'+hashOf(c.id));
   if(!keepScroll)window.scrollTo(0,0)}
@@ -1102,10 +1115,12 @@ function fitView(first,box){glide(Math.min(box.getBoundingClientRect().bottom-in
 // fit 블록을 끝냈을 때: 방금 누른 결과는 남겨 두고, 다음 내용의 첫 부분이 보일 만큼만 내림
 function peek(prev,first){glide(Math.min(first.getBoundingClientRect().bottom-innerHeight+16,prev.getBoundingClientRect().top-topGap()))}
 function reveal(e){const r=e.getBoundingClientRect();if(r.top>innerHeight-120)e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-(function start(){let i=SCENES.findIndex(c=>hashOf(c.id)===decodeURIComponent(location.hash.slice(1)));
-  if(i<0||!unlocked(i)){i=SCENES.findIndex(c=>!DONE.has(c.id));if(i<0)i=0}
+// 0~2단계가 한 페이지였을 때의 주소(#2-5 등)로 들어오면 그 장면이 있는 페이지로 보낸다
+const otherPage=()=>{const m=/^([012d])-\d+$/.exec(atHash());const p=m&&(m[1]==='2'?'2':'01');return p&&p!==PAGE?(p==='2'?'../itab-2/':'../itab/')+location.hash:''};
+(function start(){const to=otherPage();if(to){location.replace(to);return}
+  let i=findHash();if(i<0)i=Math.max(0,SCENES.findIndex(c=>!DONE.has(c.id)));
   show(i,true)})();
-window.addEventListener('hashchange',()=>{const i=SCENES.findIndex(c=>hashOf(c.id)===decodeURIComponent(location.hash.slice(1)));if(i>=0&&i!==CUR&&unlocked(i))show(i)});
+window.addEventListener('hashchange',()=>{const to=otherPage();if(to){location.replace(to);return}const i=findHash();if(i>=0&&i!==CUR)show(i)});
 
 </script>
 </body>
