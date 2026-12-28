@@ -913,12 +913,34 @@ span.tchip{border:0;background:none;padding:0 4px}
 .winrow{min-width:0;max-width:100%}.winrow .ob{overflow-x:auto}
 @container scene (max-width:799.9px){.winrow .win{width:100%;max-width:100%;min-width:0;box-sizing:border-box}}
 @container scene (max-width:560px){.winrow::after{content:"표를 옆으로 밀면 SEATSFREE까지 보입니다.";display:block;margin-top:8px;font-size:14px;color:var(--muted)}}
+/* 12단계 */
+.k3{display:grid;gap:16px 22px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.k3>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.k3 .p{margin:0;font-size:16px;line-height:1.5}
+.hg.k6{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.hg.k6>div{padding:4px 2px}
+.sr.kd>p{margin:0;font-size:16px;line-height:1.5;word-break:keep-all}
+@container scene (min-width:700px){.sr.kd{grid-template-columns:130px minmax(0,auto) minmax(150px,1fr)}}
+.b6{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.b6 b{font-size:16px}
+.bar6{display:flex;gap:2px;overflow:hidden}
+.bar6>div{min-width:0;padding:5px 0;text-align:center;font-family:var(--mono);font-size:14px;line-height:1.35;border:1px solid var(--sapline);background:var(--surface)}
+.bar6 small{display:block;font-family:var(--sans);font-size:14px;color:var(--muted);white-space:nowrap}
+.bar6 .mid{background:var(--hl);border-color:var(--warn)}
+.bar6 .hit{background:#c9def5;border-color:var(--accent)}
+.ktb{display:flex;flex-direction:column;gap:14px}
+.std table.kt td{height:38px;word-break:keep-all}
+.std table.kt td:first-child{font-weight:700}
+.std table.kt tr.on td{background:var(--hl)}
+.std table.kt td.k{font-weight:700;color:var(--accent)}
+@container scene (max-width:560px){.std table.kt,.std table.halft{width:100%}.std table.kt td,.std table.kt th,.std table.halft td,.std table.halft th{padding:6px;font-size:14px}}
+@container scene (max-width:560px){.std table.kt,.std table.halft{margin-left:0;margin-right:0}.std table.halft td,.std table.halft th{padding:6px 4px}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 9단계 (정렬하고, 중복을 삭제하고, 빠르게 찾기)</p></div></div>
-  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="../itab-8/">8</a><a href="./" aria-current=page>9</a><a href="../itab-10/">10</a><a href="../itab-11/">11</a></nav>
+  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="../itab-8/">8</a><a href="./" aria-current=page>9</a><a href="../itab-10/">10</a><a href="../itab-11/">11</a><a href="../itab-12/">12</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
@@ -929,7 +951,7 @@ span.tchip{border:0;background:none;padding:0 4px}
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
 'use strict';
-const REVIEW=false,STAGE="9",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "5": "../itab-5/", "6": "../itab-6/", "7": "../itab-7/", "8": "../itab-8/", "10": "../itab-10/", "11": "../itab-11/"},NEXT_STAGE={"url": "../itab-10/", "name": "10단계 SELECT"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_237\n*& [예제] 정렬하기, 중복된 줄 삭제하기, BINARY SEARCH로 찾기\n*&---------------------------------------------------------------------*\nREPORT yg##_237.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid   TYPE sflight-carrid,\n        connid   TYPE sflight-connid,\n        fldate   TYPE sflight-fldate,\n        seatsocc TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0064'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 320.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 7번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0401'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 252.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 8번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 1) 항공사 ID 순서로 정렬하기 (같은 항공사는 예약 좌석이 많은 줄부터)\n  SORT gt_flight BY carrid ASCENDING seatsocc DESCENDING.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 2) 항공사마다 맨 위의 한 줄만 남기기\n  DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 3) 남은 줄에서 LH를 BINARY SEARCH로 찾기\n  READ TABLE gt_flight INTO gs_flight\n       WITH KEY carrid = 'LH'\n       BINARY SEARCH.\n  IF sy-subrc = 0.\n    cl_demo_output=>write( gs_flight ).\n  ENDIF.\n\n  \" 결과 출력\n  cl_demo_output=>display( ).", "no": 237};
+const REVIEW=false,STAGE="9",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "5": "../itab-5/", "6": "../itab-6/", "7": "../itab-7/", "8": "../itab-8/", "10": "../itab-10/", "11": "../itab-11/", "12": "../itab-12/"},NEXT_STAGE={"url": "../itab-10/", "name": "10단계 SELECT"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_237\n*& [예제] 정렬하기, 중복된 줄 삭제하기, BINARY SEARCH로 찾기\n*&---------------------------------------------------------------------*\nREPORT yg##_237.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid   TYPE sflight-carrid,\n        connid   TYPE sflight-connid,\n        fldate   TYPE sflight-fldate,\n        seatsocc TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0064'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 320.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 7번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0401'.\n  gs_flight-fldate   = '20261208'.\n  gs_flight-seatsocc = 252.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 8번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 1) 항공사 ID 순서로 정렬하기 (같은 항공사는 예약 좌석이 많은 줄부터)\n  SORT gt_flight BY carrid ASCENDING seatsocc DESCENDING.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 2) 항공사마다 맨 위의 한 줄만 남기기\n  DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid.\n  cl_demo_output=>write( gt_flight ).\n\n  \" 3) 남은 줄에서 LH를 BINARY SEARCH로 찾기\n  READ TABLE gt_flight INTO gs_flight\n       WITH KEY carrid = 'LH'\n       BINARY SEARCH.\n  IF sy-subrc = 0.\n    cl_demo_output=>write( gs_flight ).\n  ENDIF.\n\n  \" 결과 출력\n  cl_demo_output=>display( ).", "no": 237};
 /* 학생이 쓴 소스를 실행해 보는 작은 실행기 (3단계부터의 페이지에서 함께 씀). practice/abap-mini.js에 아래 문장을 더했다.
    LOOP AT … INTO … [WHERE] / ENDLOOP, IF / ELSEIF / ELSE / ENDIF, READ TABLE … INDEX | WITH KEY, MODIFY, DELETE, SORT,
    DESCRIBE TABLE, lines( ), 사칙연산, CONTINUE / EXIT / CHECK, sy-tabix / sy-subrc.
@@ -950,7 +972,7 @@ const ABAP=(()=>{
   const sig=t=>t.k==='s'?'('+t.fields.map(f=>sig(f.t)).join(',')+')':t.k==='t'?'['+sig(t.row)+']':t.k+(t.len||'');
 
   /* 소스를 문장으로 나눈다 */
-  const HEAD=/^(DATA|TYPES|APPEND|CLEAR|REFRESH|FREE|REPORT|START-OF-SELECTION|LOOP|ENDLOOP|IF|ELSEIF|ELSE|ENDIF|READ|MODIFY|DELETE|DESCRIBE|SORT|CONTINUE|EXIT|CHECK|SELECT|WRITE|ADD|SUBTRACT|CL_DEMO_OUTPUT=>.*)$/i;
+  const HEAD=/^(DATA|TYPES|APPEND|CLEAR|REFRESH|FREE|REPORT|START-OF-SELECTION|LOOP|ENDLOOP|IF|ELSEIF|ELSE|ENDIF|READ|MODIFY|DELETE|DESCRIBE|SORT|CONTINUE|EXIT|CHECK|SELECT|INSERT|WRITE|ADD|SUBTRACT|CL_DEMO_OUTPUT=>.*)$/i;
   function split(text){const out=[];let cur=[];const lines=text.split('\n');
     lines.forEach((ln,i)=>{const L=i+1;if(ln[0]==='*')return;const cq=ln.split('"')[0].match(/[‘’“”]/);if(cq)fail(L,`따옴표 모양이 다릅니다(${cq[0]}). 키보드의 작은따옴표(')를 씁니다.`);let p=0,first=true;
       while(p<ln.length){const c=ln[p];
@@ -996,7 +1018,7 @@ const ABAP=(()=>{
   function near(name,list){const y=/^(?:SY[_.]?)?(SUBRC|TABIX|DBCNT)$/.exec(name);if(y)return ` sy-${y[1].toLowerCase()}라고 씁니다.`;const d=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
     const c=list.map(x=>[d(name,x)+(/^G[ST]_/.test(name)&&x.slice(0,3)!==name.slice(0,3)?.5:0),x]).sort((a,b)=>a[0]-b[0])[0];return c&&c[0]<=2?` ${low(c[1])}를 쓰려던 것인지 확인하세요.`:''}
 
-  function run(text){const V={SY:{t:{k:'s',name:'SY',fields:[{n:'TABIX',t:I()},{n:'SUBRC',t:I()},{n:'INDEX',t:I()},{n:'DBCNT',t:I()}]},v:{TABIX:0,SUBRC:0,INDEX:0,DBCNT:0}}},T={},stack=[];let wins=[],buf=[];const count={append:0,clear:0,write:0,display:0,loop:0,read:0,modify:0,delete:0,describe:0,sort:0,select:0};const log=[];const sy=(k,x)=>{V.SY.v[k]=x};
+  function run(text){const V={SY:{t:{k:'s',name:'SY',fields:[{n:'TABIX',t:I()},{n:'SUBRC',t:I()},{n:'INDEX',t:I()},{n:'DBCNT',t:I()}]},v:{TABIX:0,SUBRC:0,INDEX:0,DBCNT:0}}},T={},stack=[];let wins=[],buf=[];const count={append:0,clear:0,write:0,display:0,loop:0,read:0,modify:0,delete:0,describe:0,sort:0,select:0,insert:0};const log=[];const sy=(k,x)=>{V.SY.v[k]=x};
     const res={ok:false,vars:V,types:T,wins,count,log};
     // 이름 → 값을 읽고 쓰는 곳
     function ref(tk){if(/[=<>]/.test(tk.v))fail(tk.line,'비교 기호나 = 의 양옆은 한 칸 이상 띄웁니다.');const up=tk.v.toUpperCase().replace(/\[\]$/,'');const p=up.split('-');const v=V[p[0]];
@@ -1012,10 +1034,17 @@ const ABAP=(()=>{
       return {t,get:()=>path.length?at()[path[path.length-1]]:v.v,set:x=>{if(path.length)at()[path[path.length-1]]=x;else v.v=x},name:low(up),base:low(p[0])}}
     function typeOf(kw,toks,line){ // TYPE/LIKE 뒤
       const w=toks.map(t=>t.v.toUpperCase());if(!w.length)fail(line,`${kw} 뒤에 타입이나 참조할 이름이 없습니다.`);
-      let i=0;if(w[0]==='STANDARD'&&w[1]==='TABLE')i=1;
+      let i=0;const kd=/^(STANDARD|SORTED|HASHED)$/.test(w[0])?w[0]:'';if(kd){if(w[1]!=='TABLE')fail(line,`${kd} 뒤에는 TABLE OF를 씁니다. 예: TYPE ${kd} TABLE OF scarr`);i=1}
       if(w[i]==='TABLE'){if(w[i+1]!=='OF')fail(line,'TABLE 뒤에는 OF를 씁니다. 예: LIKE TABLE OF gs_order');
         const rest=toks.slice(i+2);if(!rest.length)fail(line,'TABLE OF 뒤에 참조할 이름이 없습니다.');const wi=rest.findIndex(t=>t.v.toUpperCase()==='WITH');
-        return {k:'t',row:typeOf(kw,wi<0?rest:rest.slice(0,wi),line)}}
+        const row=typeOf(kw,wi<0?rest:rest.slice(0,wi),line),R=wi<0?[]:rest.slice(wi+1).map(t=>t.v.toUpperCase()),kn=kd==='SORTED'?'Sorted':kd==='HASHED'?'Hashed':'Standard';
+        if(!R.length){if(kd==='SORTED'||kd==='HASHED')fail(line,wi<0?`${kn} Table은 키까지 선언합니다. 뒤에 WITH UNIQUE KEY와 필드 이름을 씁니다.`:'WITH 뒤에 UNIQUE KEY와 필드 이름이 없습니다.');return {k:'t',row}}
+        let q=0,uq=null;if(R[0]==='UNIQUE'||R[0]==='NON-UNIQUE'){uq=R[0]==='UNIQUE';q=1}else if(R[0]==='NON'&&R[1]==='UNIQUE')fail(line,'NON-UNIQUE는 하이픈(-)으로 이어서 씁니다.');
+        if(R[q]!=='KEY'&&R[q]!=='DEFAULT')fail(line,uq===null?'WITH 뒤에는 UNIQUE KEY 또는 NON-UNIQUE KEY를 씁니다.':`${R[0]} 뒤에는 KEY와 필드 이름을 씁니다.`);if(R[q]==='DEFAULT'){if(kd==='SORTED'||kd==='HASHED')fail(line,'이 페이지에서는 키로 쓸 필드의 이름을 직접 씁니다.');return {k:'t',row}}
+        const ks=R.slice(q+1);if(!ks.length)fail(line,'KEY 뒤에 필드 이름이 없습니다.');ks.forEach((f,n)=>{if(f==='AND')fail(line,'KEY 뒤에는 필드 이름을 AND 없이 띄어서 이어 씁니다.');if(row.k!=='s'||!row.fields.some(z=>z.n===f))fail(line,`한 줄에 ${low(f)}라는 필드가 없습니다.${near(f,(row.fields||[]).map(z=>z.n))}`)});
+        if(!kd||kd==='STANDARD'){if(uq)fail(line,'Standard Table의 키에는 UNIQUE를 쓸 수 없습니다. 키의 값이 같은 줄도 추가할 수 있기 때문입니다.');return {k:'t',row}}
+        if(uq===null)fail(line,`${kn} Table은 KEY 앞에 ${kd==='HASHED'?'UNIQUE를':'UNIQUE 또는 NON-UNIQUE를'} 씁니다.`);if(kd==='HASHED'&&!uq)fail(line,'Hashed Table의 키는 UNIQUE만 쓸 수 있습니다. 키의 값이 같은 줄은 한 줄만 넣을 수 있습니다.');
+        return {k:'t',row,kind:kd==='SORTED'?'S':'H',key:ks,uq}}
       if(w[0]==='OF')fail(line,'OF 앞에 TABLE이 없습니다. 여러 줄을 쌓는 변수는 TABLE OF로 선언합니다.');
       if(w[0]==='LINE'&&w[1]==='OF'){const t=typeOf(kw,toks.slice(2),line);if(t.k!=='t')fail(line,'LINE OF 뒤에는 Internal Table을 씁니다.');return t.row}
       const nm=w[0],p=nm.split('-');let rest=w.slice(1);
@@ -1113,6 +1142,11 @@ const ABAP=(()=>{
     const itabOf=(tk,L,where)=>{if(!tk)fail(L,`${where} 뒤에 Internal Table의 이름이 없습니다.`);const d=ref(tk);if(d.t.k!=='t')fail(L,`${d.name}는 Internal Table이 아닙니다. ${where} 뒤에는 Internal Table을 씁니다.`);return d};
     const waOf=(tk,d,L,where)=>{if(!tk)fail(L,`${where} 뒤에 Work Area의 이름이 없습니다.`);if(tk.t!=='w')fail(L,`${where} 뒤에는 Work Area의 이름을 씁니다.`);const x=ref(tk);if(x.t.k==='t')fail(L,`${x.name}는 여러 줄입니다. ${where} 뒤에는 한 줄짜리 변수(Work Area)를 씁니다.`);
       if(sig(x.t)!==sig(d.t.row))fail(L,`${x.name}와 ${d.name}의 한 줄은 필드가 다릅니다. ${where} 뒤에는 필드가 같은 Work Area를 씁니다.`);return x};
+    const noIx=(d,L)=>{if(d.t.kind==='H')fail(L,`${d.name}는 Hashed Table입니다. 줄 번호가 없어서 INDEX를 쓸 수 없습니다.`)};
+    const kcmp=(t,a,b)=>{for(const f of t.key){if(a[f]<b[f])return -1;if(a[f]>b[f])return 1}return 0};
+    // 키에 맞는 곳에 한 줄 넣기. 넣지 못하면 -1
+    const place=(t,ar,v,after)=>{if(!t.kind){ar.push(v);return ar.length-1}if(t.uq&&ar.some(r=>!kcmp(t,r,v)))return -1;if(t.kind==='H'){ar.push(v);return ar.length-1}let i=ar.findIndex(r=>after?kcmp(t,r,v)>0:kcmp(t,r,v)>=0);if(i<0)i=ar.length;ar.splice(i,0,v);LP.forEach(l=>{if(l.arr===ar&&i<=l.i)l.i++});return i};
+    const keyTx=(t,v)=>t.key.map(f=>`${f} ${v[f]}`).join(', ');
     const W=s=>s.map(t=>t.t==='s'?"'"+t.v+"'":t.v.toUpperCase());
     const LP=[];   // 지금 돌고 있는 LOOP: {d: Internal Table, i: 지금 줄(0부터)}
     const inLoop=d=>[...LP].reverse().find(l=>l.arr===d.get());
@@ -1122,8 +1156,8 @@ const ABAP=(()=>{
         let c=null;if(s.length>5){if(w[5]!=='WHERE')fail(L,`${s[4].v} 뒤의 ${s[5].v}를 읽을 수 없습니다. 조건을 붙이려면 WHERE를 씁니다.`);c=cond(s.slice(6),L,d.t.row,d.name)}return {d,x,c}},
       READ(s,L){const w=W(s);if(w[1]!=='TABLE')fail(L,'READ 뒤에는 TABLE을 씁니다. 예: READ TABLE gt_flight INTO gs_flight INDEX 3.');const d=itabOf(s[2],L,'READ TABLE');let i=3,x=null,ix=null,key=null;
         while(i<s.length){if(w[i]==='INTO'){x=waOf(s[i+1],d,L,'INTO');i+=2;continue}
-          if(w[i]==='INDEX'){let j=i+1;while(j<s.length&&!/^(INTO|WITH)$/.test(w[j]))j++;const e=s.slice(i+1,j);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');ix=()=>expr(e,L).v;ix();i=j;continue}
-          if(w[i]==='WITH'){let j=i+1;if(w[j]==='TABLE')j++;if(w[j]!=='KEY')fail(L,'WITH 뒤에는 KEY를 씁니다. 예: WITH KEY carrid = \'LH\'');j++;key=[];
+          if(w[i]==='INDEX'){let j=i+1;while(j<s.length&&!/^(INTO|WITH)$/.test(w[j]))j++;const e=s.slice(i+1,j);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');noIx(d,L);ix=()=>expr(e,L).v;ix();i=j;continue}
+          if(w[i]==='WITH'){let j=i+1,tk=false;if(w[j]==='TABLE'){j++;tk=true}if(w[j]!=='KEY')fail(L,'WITH 뒤에는 KEY를 씁니다. 예: WITH KEY carrid = \'LH\'');j++;key=[];
             while(j<s.length&&w[j]!=='INTO'&&w[j]!=='BINARY'){if(w[j]==='AND')fail(L,'WITH KEY에서는 조건 사이에 AND를 쓰지 않습니다. 필드 = 값을 띄어서 이어 씁니다.');if(w[j]==='WHERE')fail(L,'READ TABLE에서는 WHERE가 아니라 WITH KEY로 조건을 씁니다.');
               const q=w[j].split('-');if(q[0]===d.name.toUpperCase())fail(L,`WITH KEY의 필드 앞에는 ${d.name}-를 붙이지 않습니다. ${low(q[1]||'carrid')}라고만 씁니다.`);
               if(q.length>1&&V[q[0]])fail(L,`= 왼쪽에는 ${d.name}의 필드 이름만 씁니다. ${low(s[j].v)}는 찾는 값이므로 = 오른쪽에 씁니다.`);
@@ -1132,7 +1166,8 @@ const ABAP=(()=>{
               const wa=v.t==='w'&&Object.keys(V).find(n=>n!=='SY'&&V[n].t.k==='s'&&sig(V[n].t)!==sig(d.t.row)&&V[n].t.fields.some(z=>z.n===v.v.toUpperCase()));if(wa&&!V[v.v.toUpperCase()])fail(L,`${low(v.v)}는 필드의 이름입니다. 꺼낸 줄의 값으로 찾으려면 ${low(wa)}-${low(v.v)}라고 씁니다.`);
               if(v.t==='w'&&!/^\d+$/.test(v.v)&&!V[v.v.split('-')[0].toUpperCase()])fail(L,`${v.v}는 선언되지 않은 이름입니다. 글자와 비교하려면 따옴표(' ') 안에 씁니다.`);
               const e=[v];key.push({n:f.n,v:()=>conv(f.t,expr(e,L).v,null,L,f.n)});key[key.length-1].v();j+=3}
-            if(!key.length)fail(L,'WITH KEY 뒤에 조건이 없습니다.');i=j;if(w[i]==='BINARY'){if(w[i+1]!=='SEARCH')fail(L,'BINARY 뒤에는 SEARCH를 씁니다.');key.bin=true;i+=2}continue}
+            if(!key.length)fail(L,'WITH KEY 뒤에 조건이 없습니다.');i=j;if(w[i]==='BINARY'){if(w[i+1]!=='SEARCH')fail(L,'BINARY 뒤에는 SEARCH를 씁니다.');if(d.t.kind==='H')fail(L,'Hashed Table에는 BINARY SEARCH를 쓸 수 없습니다. 키로 찾으면 바로 찾습니다.');key.bin=!d.t.kind;i+=2}
+            if(tk){if(!d.t.kind)fail(L,`${d.name}를 선언할 때 키를 정하지 않았습니다. WITH TABLE KEY 대신 WITH KEY로 찾습니다.`);const mi=d.t.key.filter(f=>!key.some(k=>k.n===f)),ex=key.find(k=>!d.t.key.includes(k.n));if(ex)fail(L,`${low(ex.n)} 필드는 ${d.name}의 키가 아닙니다. WITH TABLE KEY에는 키의 필드만 씁니다.`);if(mi.length)fail(L,`WITH TABLE KEY에는 키의 필드를 모두 씁니다. ${mi.map(low).join(', ')}가 없습니다.`)}continue}
           if(w[i]==='WHERE')fail(L,'READ TABLE에서는 WHERE가 아니라 WITH KEY로 조건을 씁니다.');
           if(w[i]==='TRANSPORTING'&&w[i+1]==='NO'&&w[i+2]==='FIELDS'){x={none:true};i+=3;continue}
           if(w[i]==='BINARY')fail(L,'BINARY SEARCH는 WITH KEY와 조건을 쓴 다음, 문장의 맨 끝에 씁니다.');
@@ -1141,7 +1176,7 @@ const ABAP=(()=>{
         if(!x)fail(L,'INTO와 Work Area가 없습니다. 예: READ TABLE gt_flight INTO gs_flight INDEX 3.');if(!ix&&!key)fail(L,'어느 줄을 꺼낼지 정하지 않았습니다. INDEX 또는 WITH KEY를 씁니다. 이미 썼다면 그 앞에 마침표가 있는지 확인하세요.');return {d,x,ix,key}},
       MODIFY(s,L,lp){const w=W(s);let k=1;if(w[1]==='TABLE'){fail(L,'이 페이지에서는 MODIFY 뒤에 바로 Internal Table의 이름을 씁니다. 예: MODIFY gt_flight FROM gs_flight.')}const d=itabOf(s[k],L,'MODIFY');let i=k+1,x=null,ix=null,tr=null,c=null;
         while(i<s.length){if(w[i]==='FROM'){x=waOf(s[i+1],d,L,'FROM');i+=2;continue}
-          if(w[i]==='INDEX'){let j=i+1;while(j<s.length&&!/^(FROM|TRANSPORTING|WHERE)$/.test(w[j]))j++;const e=s.slice(i+1,j);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');ix=()=>expr(e,L).v;ix();i=j;continue}
+          if(w[i]==='INDEX'){let j=i+1;while(j<s.length&&!/^(FROM|TRANSPORTING|WHERE)$/.test(w[j]))j++;const e=s.slice(i+1,j);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');noIx(d,L);ix=()=>expr(e,L).v;ix();i=j;continue}
           if(w[i]==='TRANSPORTING'){let j=i+1;tr=[];while(j<s.length&&!/^(FROM|INDEX|WHERE)$/.test(w[j])){if(w[j]==='AND')fail(L,'TRANSPORTING 뒤에는 필드 이름을 AND 없이 띄어서 이어 씁니다.');const q=w[j].split('-');if(q.length>1&&V[q[0]])fail(L,`TRANSPORTING 뒤에는 필드 이름만 씁니다. ${low(q[1])}라고 씁니다.`);if(!d.t.row.fields||!d.t.row.fields.some(f=>f.n===w[j]))fail(L,`${d.name}에 ${low(s[j].v)}라는 필드가 없습니다.${near(w[j],(d.t.row.fields||[]).map(z=>z.n))}`);tr.push(w[j]);j++}if(!tr.length)fail(L,'TRANSPORTING 뒤에 바꿀 필드의 이름이 없습니다.');i=j;continue}
           if(w[i]==='WHERE'){if(!tr)fail(L,'MODIFY에 WHERE를 쓰려면 앞에 TRANSPORTING과 바꿀 필드가 있어야 합니다.');c=cond(s.slice(i+1),L,d.t.row,d.name);i=s.length;continue}
           if(w[i]==='TO'||w[i]==='INTO')fail(L,`MODIFY에서는 ${w[i]}가 아니라 FROM을 씁니다. gs_flight의 값으로 gt_flight의 줄을 바꿉니다.`);
@@ -1181,7 +1216,10 @@ const ABAP=(()=>{
           if(fs.length>row.fields.length)fail(L,`SELECT에 쓴 필드는 ${fs.length}개인데, ${rn}에는 필드가 ${row.fields.length}개뿐입니다.`);
           map=fs.map((f,j)=>{const z=row.fields[j];if(z.t.k!==f.t.k)fail(L,`SELECT의 ${j+1}번째 필드 ${low(f.n)}(${ty[f.t.k]})가 ${rn}의 ${j+1}번째 필드 ${low(z.n)}(${ty[z.t.k]||'여러 줄'})에 들어갑니다. INTO TABLE은 이름이 아니라 순서대로 넣습니다.`);return [f.n,z.n]})}
         return {d,T0:tn,one,c,by,map,row,fs,add:m}},
-      SORT(s,L,lp){const w=W(s);if(w[1]==='BY')fail(L,'SORT 뒤에 정렬할 Internal Table의 이름이 없습니다. 예: SORT gt_flight BY seatsocc.');const d=itabOf(s[1],L,'SORT');if(lp.some(n=>n===d.name))fail(L,`${d.name}에서 한 줄씩 꺼내는 LOOP 안에서는 ${d.name}를 SORT할 수 없습니다. SORT는 LOOP 앞에 씁니다.`);let by=[],i=2,all=1;if(/^(ASCENDING|DESCENDING)$/.test(w[i])){all=w[i][0]==='D'?-1:1;i++}if(i<s.length){if(w[i]!=='BY')fail(L,`${d.name} 뒤에는 BY와 정렬할 필드를 씁니다. 예: SORT gt_flight BY seatsocc.`);i++;if(i>=s.length)fail(L,'BY 뒤에 정렬할 필드가 없습니다.');
+      INSERT(s,L){const w=W(s);if(w[1]==='INTO')fail(L,'INSERT 뒤에 넣을 한 줄(Work Area)이 없습니다. 예: INSERT gs_carr INTO TABLE gt_carr.');if(w[1]==='LINES'||w[1]==='INITIAL')fail(L,'이 페이지에서는 Work Area로 한 줄씩 넣습니다. 예: INSERT gs_carr INTO TABLE gt_carr.');if(w[2]==='TO')fail(L,'INSERT에서는 TO가 아니라 INTO TABLE을 씁니다. 예: INSERT gs_carr INTO TABLE gt_carr.');if(w[2]!=='INTO')fail(L,'Work Area 뒤에는 INTO TABLE과 Internal Table을 씁니다. 예: INSERT gs_carr INTO TABLE gt_carr.');
+        const tab=w[3]==='TABLE',k=tab?4:3,d=itabOf(s[k],L,tab?'INTO TABLE':'INTO'),x=waOf(s[1],d,L,'INSERT');if(tab){if(s.length>5)fail(L,`${s[4].v} 뒤의 ${s[5].v}를 읽을 수 없습니다.`);return {d,x}}
+        if(w[4]!=='INDEX')fail(L,'INTO 뒤에 TABLE이 없습니다. INTO TABLE이라고 씁니다.');const e=s.slice(5);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');noIx(d,L);const ix=()=>expr(e,L).v;ix();return {d,x,ix}},
+      SORT(s,L,lp){const w=W(s);if(w[1]==='BY')fail(L,'SORT 뒤에 정렬할 Internal Table의 이름이 없습니다. 예: SORT gt_flight BY seatsocc.');const d=itabOf(s[1],L,'SORT');if(d.t.kind==='S')fail(L,`${d.name}는 Sorted Table입니다. 늘 키의 순서로 정렬되어 있어서 SORT를 쓸 수 없습니다.`);if(lp.some(n=>n===d.name))fail(L,`${d.name}에서 한 줄씩 꺼내는 LOOP 안에서는 ${d.name}를 SORT할 수 없습니다. SORT는 LOOP 앞에 씁니다.`);let by=[],i=2,all=1;if(/^(ASCENDING|DESCENDING)$/.test(w[i])){all=w[i][0]==='D'?-1:1;i++}if(i<s.length){if(w[i]!=='BY')fail(L,`${d.name} 뒤에는 BY와 정렬할 필드를 씁니다. 예: SORT gt_flight BY seatsocc.`);i++;if(i>=s.length)fail(L,'BY 뒤에 정렬할 필드가 없습니다.');
           for(;i<s.length;i++){if(/^(ASCENDING|DESCENDING)$/.test(w[i])){if(!by.length)fail(L,`${w[i]} 앞에 정렬할 필드가 없습니다.`);by[by.length-1].d=w[i][0]==='D'?-1:1;continue}const f=d.t.row.fields&&d.t.row.fields.find(z=>z.n===w[i]);if(!f)fail(L,`${d.name}에 ${low(s[i].v)}라는 필드가 없습니다.${near(w[i],(d.t.row.fields||[]).map(z=>z.n))}`);by.push({n:f.n,d:all})}}
         else by=(d.t.row.fields||[]).filter(f=>f.t.k!=='i'&&f.t.k!=='t').map(f=>({n:f.n,d:all}));return {d,by}}};
     try{const st=split(text);const prog=[],open=[];
@@ -1198,7 +1236,7 @@ const ABAP=(()=>{
         if(h==='IF'){const c=cond(s.slice(1),L);open.push({k:'IF',L,js:[],last:prog.length});put('IF',{c});continue}
         if(h==='ELSEIF'||h==='ELSE'){const o=open[open.length-1];if(!o||o.k!=='IF')fail(L,`${h}는 있는데, 앞에 IF가 없습니다.`);o.js.push(prog.length);put('JMP',{});if(o.last!==null)prog[o.last].no=prog.length;if(h==='ELSE'){if(s.length>1)fail(L,'ELSE 뒤에는 조건을 쓰지 않습니다. 조건이 있으면 ELSEIF를 씁니다.');o.last=null}else{const c=cond(s.slice(1),L);o.last=prog.length;put('IF',{c})}continue}
         if(h==='ENDIF'){if(s.length>1)fail(L,'ENDIF 뒤에는 마침표(.)를 씁니다.');const o=open.pop();if(!o)fail(L,'ENDIF는 있는데, 짝이 되는 IF가 없습니다.');if(o.k!=='IF')fail(o.L,'LOOP는 있는데, 짝이 되는 ENDLOOP가 없습니다.');if(o.last!==null)prog[o.last].no=prog.length;o.js.forEach(j=>{prog[j].to=prog.length});put('NOP',{});continue}
-        if(h==='READ'||h==='MODIFY'||h==='DELETE'||h==='DESCRIBE'||h==='SORT'||(h==='SELECT'&&typeof DB!=='undefined')){put(h,F[h](s,L,lp()));count[low(h)]++;continue}
+        if(h==='READ'||h==='MODIFY'||h==='DELETE'||h==='DESCRIBE'||h==='SORT'||h==='INSERT'||(h==='SELECT'&&typeof DB!=='undefined')){put(h,F[h](s,L,lp()));count[low(h)]++;continue}
         if(h==='CONTINUE'||h==='EXIT'){if(s.length>1)fail(L,`${h} 뒤에는 마침표(.)를 씁니다.`);if(!lp().length)fail(L,`${h}는 LOOP와 ENDLOOP 사이에 씁니다.`);put(h,{});continue}
         if(h==='CHECK'){if(!lp().length)fail(L,'CHECK는 LOOP와 ENDLOOP 사이에 씁니다.');put('CHECK',{c:cond(s.slice(1),L)});continue}
         if(/^CL_\w*=>/.test(h)){if(!h.startsWith('CL_DEMO_OUTPUT=>'))fail(L,`${s[0].v.split('=>')[0]}라는 이름을 찾을 수 없습니다. cl_demo_output의 철자를 확인하세요.`);put('OUT',{s});continue}
@@ -1211,6 +1249,7 @@ const ABAP=(()=>{
           if(d.t.k!=='t')fail(L,`${d.name}는 Internal Table이 아닙니다. TO 뒤에는 Internal Table을 씁니다.`);
           if(x&&x.t.k==='t')fail(L,`${x.name}는 여러 줄입니다. APPEND 뒤에는 추가할 한 줄(Work Area)을 씁니다.`);
           if(x&&sig(x.t)!==sig(d.t.row))fail(L,`${x.name}와 ${d.name}의 한 줄은 필드가 다릅니다. 필드가 같아야 추가할 수 있습니다.`);
+          if(d.t.kind==='H')fail(L,`${d.name}는 Hashed Table입니다. APPEND를 쓸 수 없습니다. INSERT ... INTO TABLE을 씁니다.`);
           put('APPEND',{d,x});count.append++;continue}
         if(h==='CLEAR'||h==='REFRESH'||h==='FREE'){if(s.length<2)fail(L,`${h} 뒤에 비울 변수가 없습니다.`);if(s.length>2)fail(L,`${s[1].v} 뒤의 ${s[2].v}를 읽을 수 없습니다.`);const d=ref(s[1]);if(h==='REFRESH'&&d.t.k!=='t')fail(L,`REFRESH는 Internal Table에 씁니다. ${d.name}는 CLEAR로 비웁니다.`);put('CLEAR',{d});count.clear++;continue}
         if(s[1]&&(s[1].v==='='||/=/.test(s[0].v))||/^[\w-]+=/.test(s[0].v)){if(/=/.test(s[0].v)||s[1].v!=='=')fail(L,'값을 넣을 때는 = 양옆을 한 칸 이상 띄웁니다.');
@@ -1223,7 +1262,7 @@ const ABAP=(()=>{
         if(/^CL_DEMO_OUTPUT-/.test(h))fail(L,'cl_demo_output 뒤에는 =>를 씁니다. 예: cl_demo_output=>display( )');
         if(h==='WHERE'||h==='WITH'||h==='INTO'||h==='FROM')fail(L,`${h} 앞의 문장이 마침표(.)로 끝났습니다. 마침표는 문장의 맨 끝에 한 번만 씁니다.`);
         if(h==='END'&&/^(LOOP|IF)$/i.test((s[1]||{}).v||''))fail(L,`END와 ${s[1].v}를 붙여서 END${s[1].v.toUpperCase()}라고 씁니다.`);
-        const kw=near(h,['APPEND','CLEAR','DATA','TYPES','REFRESH','LOOP','ENDLOOP','ENDIF','ELSE','READ','MODIFY','DELETE','DESCRIBE','SORT',...(typeof DB!=='undefined'?['SELECT']:[])]);
+        const kw=near(h,['APPEND','CLEAR','DATA','TYPES','REFRESH','LOOP','ENDLOOP','ENDIF','ELSE','READ','MODIFY','DELETE','DESCRIBE','SORT','INSERT',...(typeof DB!=='undefined'?['SELECT']:[])]);
         fail(L,kw?`${s[0].v}라는 문장은 없습니다.${kw.replace(/([a-z]+)/,m=>m.toUpperCase())}`:'이 페이지에서는 실행할 수 없는 문장입니다.')}
       if(stack.length)fail(stack[0].line,`BEGIN OF ${low(stack[0].n)}는 있는데, 짝이 되는 END OF가 없습니다.`);
       if(open.length){const o=open[open.length-1];fail(o.L,o.k==='LOOP'?'LOOP는 있는데, 짝이 되는 ENDLOOP가 없습니다.':'IF는 있는데, 짝이 되는 ENDIF가 없습니다.')}
@@ -1231,7 +1270,7 @@ const ABAP=(()=>{
       const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
       const removeAt=(arr,i)=>{arr.splice(i,1);LP.forEach(l=>{if(l.arr===arr&&i<=l.i)l.i--})};
       let pc=0,n=0;
-      const next=(o,l)=>{const arr=l.arr;l.i++;while(l.i<arr.length&&o.c&&!o.c(arr[l.i]))l.i++;if(l.i<arr.length){o.x.set(copy(arr[l.i]));sy('TABIX',l.i+1);l.n++;return true}return false};
+      const next=(o,l)=>{const arr=l.arr;l.i++;while(l.i<arr.length&&o.c&&!o.c(arr[l.i]))l.i++;if(l.i<arr.length){o.x.set(copy(arr[l.i]));sy('TABIX',o.d.t.kind==='H'?0:l.i+1);l.n++;return true}return false};
       const leave=(o,l)=>{LP.pop();sy('TABIX',l.was);sy('SUBRC',l.n?0:4)};
       while(pc<prog.length){if(++n>20000)fail(prog[pc].L,'반복이 끝나지 않아서 실행을 멈췄습니다. LOOP로 돌고 있는 Internal Table에 줄을 계속 추가하고 있는지 확인하세요.');
         const o=prog[pc],L=o.L;log.push(L);
@@ -1245,18 +1284,22 @@ const ABAP=(()=>{
           case 'NOP':break;
           case 'SET':assign(o.s);break;
           case 'OUT':output(o.s);break;
-          case 'APPEND':o.d.get().push(o.x?copy(o.x.get()):init(o.d.t.row));sy('TABIX',o.d.get().length);sy('SUBRC',0);break;
+          case 'INSERT':{const ar=o.d.get(),v=copy(o.x.get());let i;if(o.ix){i=o.ix()-1;if(i<0)fail(L,'INDEX 뒤의 줄 번호는 1보다 작을 수 없습니다.');if(i>ar.length){sy('SUBRC',4);break}
+              if(o.d.t.kind&&(ar[i-1]&&kcmp(o.d.t,ar[i-1],v)>0||ar[i]&&kcmp(o.d.t,v,ar[i])>0||o.d.t.uq&&ar.some(r=>!kcmp(o.d.t,r,v))))fail(L,`실행하는 중에 오류가 나서 프로그램이 멈춥니다. 그 줄 번호에 넣으면 ${o.d.name}의 키 순서가 맞지 않습니다.`);ar.splice(i,0,v);LP.forEach(l=>{if(l.arr===ar&&i<=l.i)l.i++})}
+            else i=place(o.d.t,ar,v);if(i<0){sy('SUBRC',4);break}sy('SUBRC',0);if(o.d.t.kind!=='H')sy('TABIX',i+1);break}
+          case 'APPEND':if(o.d.t.kind){const ar=o.d.get(),v=o.x?o.x.get():init(o.d.t.row),z=ar[ar.length-1];if(z){const c=kcmp(o.d.t,z,v);if(c>0||c===0&&o.d.t.uq)fail(L,`실행하는 중에 오류가 나서 프로그램이 멈춥니다. APPEND는 맨 아래에 추가하는데, ${keyTx(o.d.t,v)}${c?`를 ${keyTx(o.d.t,z)} 아래에 두면 키의 순서가 맞지 않습니다.`:' 줄이 이미 있습니다.'}`)}}
+            o.d.get().push(o.x?copy(o.x.get()):init(o.d.t.row));sy('TABIX',o.d.get().length);sy('SUBRC',0);break;
           case 'CLEAR':if(o.d.t.k==='t'){o.d.get().length=0}else o.d.set(init(o.d.t));break;
           case 'DESCRIBE':o.x.set(o.d.get().length);break;
           case 'SORT':{const ar=o.d.get(),ix=ar.map((r,i)=>[r,i]);ix.sort((a,b)=>{for(const k of o.by){const x=a[0][k.n],y=b[0][k.n];if(x<y)return -k.d;if(x>y)return k.d}return a[1]-b[1]});ix.forEach(([r],i)=>{ar[i]=r});break}
           case 'SELECT':{let R=DB[o.T0].filter(r=>!o.c||o.c(r));if(o.by.length)R=R.map((r,i)=>[r,i]).sort((a,b)=>{for(const k of o.by){const x=a[0][k.n],y=b[0][k.n];if(x<y)return -k.d;if(x>y)return k.d}return a[1]-b[1]}).map(x=>x[0]);
             const mk=r=>{if(!o.map)return copy(r[o.fs[0].n]);const v=init(o.row);o.map.forEach(([a,b])=>{const z=o.row.fields.find(f=>f.n===b).t;v[b]=z.k==='c'?r[a].slice(0,z.len):r[a]});return v};sy('SUBRC',R.length?0:4);
             if(o.one){if(R.length){const v=mk(R[0]);if(o.map&&o.map.length<o.row.fields.length){const p=copy(o.d.get());o.map.forEach(([,b])=>{p[b]=v[b]});o.d.set(p)}else o.d.set(v)}sy('DBCNT',R.length?1:0);break}
-            const ar=o.d.get();if(!o.add)ar.length=0;R.forEach(r=>ar.push(mk(r)));sy('DBCNT',R.length);break}
+            const ar=o.d.get();if(!o.add)ar.length=0;if(o.d.t.kind)R.forEach(r=>{const v=mk(r);if(place(o.d.t,ar,v,1)<0)fail(L,`실행하는 중에 오류가 나서 프로그램이 멈춥니다. ${o.d.name}의 키는 UNIQUE인데, ${keyTx(o.d.t,v)}인 줄이 두 줄 이상 있습니다.`)});else R.forEach(r=>ar.push(mk(r)));sy('DBCNT',R.length);break}
           case 'READ':{const ar=o.d.get();let i=-1;if(o.ix){const k=o.ix();if(k>=1&&k<=ar.length)i=k-1}
             else{const ks=o.key.map(k=>[k.n,k.v()]);if(o.key.bin){let a=0,b=ar.length;const cmp=r=>{for(const [f,v] of ks){if(r[f]<v)return -1;if(r[f]>v)return 1}return 0};while(a<b){const m=(a+b)>>1;if(cmp(ar[m])<0)a=m+1;else b=m}if(a<ar.length&&cmp(ar[a])===0)i=a;else{sy('SUBRC',a<ar.length?4:8);sy('TABIX',a+1);break}}else i=ar.findIndex(r=>ks.every(([f,v])=>eq(r[f],v)))}
-            if(i>=0){if(!o.x.none)o.x.set(copy(ar[i]));sy('SUBRC',0);sy('TABIX',i+1)}else{sy('SUBRC',4);sy('TABIX',0)}break}
-          case 'MODIFY':{const ar=o.d.get(),v=o.x.get();const wr=i=>{if(o.tr)o.tr.forEach(f=>{ar[i][f]=copy(v[f])});else ar[i]=copy(v)};
+            if(i>=0){if(!o.x.none)o.x.set(copy(ar[i]));sy('SUBRC',0);sy('TABIX',o.d.t.kind==='H'?0:i+1)}else{sy('SUBRC',4);sy('TABIX',0)}break}
+          case 'MODIFY':{const ar=o.d.get(),v=o.x.get();const wr=i=>{if(o.d.t.kind&&(!o.tr||o.tr.some(f=>o.d.t.key.includes(f)))&&kcmp(o.d.t,ar[i],v))fail(L,`실행하는 중에 오류가 나서 프로그램이 멈춥니다. ${o.d.name}의 키인 ${o.d.t.key.map(low).join(', ')}의 값은 바꿀 수 없습니다.`);if(o.tr)o.tr.forEach(f=>{ar[i][f]=copy(v[f])});else ar[i]=copy(v)};
             if(o.c){let m=0;ar.forEach((r,i)=>{if(o.c(r)){wr(i);m++}});sy('SUBRC',m?0:4);break}
             let i;if(o.ix)i=o.ix()-1;else{const l=inLoop(o.d);if(!l)fail(L,`몇 번째 줄을 바꿀지 알 수 없습니다. ${o.d.name}의 LOOP 밖에서는 INDEX로 줄 번호를 정합니다.`);i=l.i}
             if(i>=0&&i<ar.length){wr(i);sy('SUBRC',0)}else sy('SUBRC',4);break}
@@ -1280,7 +1323,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smo
 
 /* ---------- 소스 ---------- */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const KW=new Set('REPORT DATA TYPES BEGIN OF END TYPE LIKE TABLE LOOP AT INTO ENDLOOP WHERE APPEND TO CLEAR DESCRIBE LINES START-OF-SELECTION READ INDEX WITH KEY IF ELSE ELSEIF ENDIF AND OR NOT IS INITIAL MODIFY FROM TRANSPORTING DELETE ADJACENT DUPLICATES COMPARING SORT BY ASCENDING DESCENDING BINARY SEARCH CONTINUE EXIT CHECK SELECT SINGLE CORRESPONDING FIELDS APPENDING ORDER'.split(' '));
+const KW=new Set('REPORT DATA TYPES BEGIN OF END TYPE LIKE TABLE LOOP AT INTO ENDLOOP WHERE APPEND TO CLEAR DESCRIBE LINES START-OF-SELECTION READ INDEX WITH KEY IF ELSE ELSEIF ENDIF AND OR NOT IS INITIAL MODIFY FROM TRANSPORTING DELETE ADJACENT DUPLICATES COMPARING SORT BY ASCENDING DESCENDING BINARY SEARCH CONTINUE EXIT CHECK SELECT SINGLE CORRESPONDING FIELDS APPENDING ORDER INSERT STANDARD SORTED HASHED UNIQUE NON-UNIQUE'.split(' '));
 // ABAP 문장 한 줄에 색 넣기: 키워드, 글자 값, 숫자, 주석 (첫걸음 교재와 같은 색)
 function abap(t){if(t[0]==='*')return `<i class="tk-cmt">${esc(t)}</i>`;let h='',m;const re=/(".*$)|('[^']*')|([A-Za-z_][\w#~]*(?:-[\w#]+)*)|(\d+)|([\s\S])/g;
   while((m=re.exec(t))){const [x,c,s,w,n]=m;h+=c?`<i class="tk-cmt">${esc(x)}</i>`:s?`<b class="tk-str">${esc(x)}</b>`:w?(KW.has(x)?`<b class="tk-kw">${x}</b>`:esc(x)):n?`<b class="tk-num">${x}</b>`:esc(x)}
@@ -1423,7 +1466,7 @@ const oneVal=b=>b.kind==='text'?b.text:b.rows.length===1&&b.cols.length===1?show
 const showVal=v=>v===''?'빈 값':String(v);
 // skip = 그림에서 생략할 필드의 이름들
 function resultBox(blocks,skip){if(skip)blocks=blocks.map(b=>{if(b.kind==='text')return b;const k=b.cols.map((c,i)=>skip.includes(c)?-1:i).filter(i=>i>-1);return {...b,cols:k.map(i=>b.cols[i]),num:k.map(i=>b.num[i]),rows:b.rows.map(r=>k.map(i=>r[i]))}});
-  return `<div class="win"><div class="win-t">프로그램 실행 결과${skip?` <small>${skip.join(', ')} 필드는 생략</small>`:''}</div>${blocks.map(b=>b.kind==='text'?`<div class="ob"><p class="ot">${esc(b.text)}</p></div>`:`<div class="ob"><div class="ob-t"><code>${b.name}</code></div>${b.cols.length===1&&!b.table?`<p class="ot">${esc(showVal(b.rows[0][0]))}</p>`:`<div class="figscroll"><table class="plain"><tr>${b.cols.map((c,i)=>`<th class="${b.num[i]?'num':''}">${c}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${b.num[i]?'num':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}</div>`).join('')}</div>`}
+  return `<div class="win"><div class="win-t">프로그램 실행 결과${skip?` <small>${skip.length>3?`필드 ${skip.length}개는 생략`:skip.join(', ')+' 필드는 생략'}</small>`:''}</div>${blocks.map(b=>b.kind==='text'?`<div class="ob"><p class="ot">${esc(b.text)}</p></div>`:`<div class="ob"><div class="ob-t"><code>${b.name}</code></div>${b.cols.length===1&&!b.table?`<p class="ot">${esc(showVal(b.rows[0][0]))}</p>`:`<div class="figscroll"><table class="plain"><tr>${b.cols.map((c,i)=>`<th class="${b.num[i]?'num':''}">${c}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${b.num[i]?'num':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}</div>`).join('')}</div>`}
 const winText=t=>resultBox(t===undefined||t===null?[]:[{kind:'text',text:t}]);
 // 나와야 할 결과와 지금 나온 결과의 첫 번째 차이
 function diffOut(goal,mine){const tag=(i,n)=>n>1?`${i+1}번째 결과 `:'';
