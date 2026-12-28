@@ -197,8 +197,9 @@ table.plain th{background:var(--subtle)}
 .notice{border:1.5px solid var(--sapline);background:var(--saphead);border-radius:8px;padding:8px 14px;font-size:15.5px}
 .plain-t{font-size:16px;line-height:1.6}
 .anno{font-family:var(--sans);font-style:normal;font-size:13.5px;color:var(--accent);font-weight:600;margin-left:18px}
-table.it tr.cur td.no{background:var(--hl);color:var(--ink);font-weight:700;white-space:nowrap}
+table.it tr.cur td.no{background:#bcd6f3;color:var(--ink);font-weight:700;white-space:nowrap}
 .src .cur2{background:var(--hl);font-weight:700}
+.src .mk{background:#dcebfb;font-weight:700}
 .src .cur2::before{content:"  "}
 .src .wrong{background:var(--warn-soft)}
 /* 12-16 댓글 반영: 1-1 콜론(:) 스위치, 1-3 두 변수 설명 */
@@ -536,8 +537,8 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 .six .num{text-align:right}
 .six table.it.fx .no{padding:4px 0}
 .six table.it.fx .sp{border:0;background:none}
-.six tr.cur td{background:#fffbe0}
-.six tr.cur td.no{background:var(--hl)}
+.six tr.cur td{background:#e3effb}
+.six tr.cur td.no{background:#bcd6f3}
 .six tr.cur td.cmp{background:var(--hl)}
 .six tr.dimr td{color:#b6bac1}
 .varbox{min-width:100px}
@@ -549,6 +550,13 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 .calc{display:flex;gap:4px;align-items:flex-start;font-family:var(--mono);font-size:19px;line-height:28px}
 .calc span{display:flex;flex-direction:column;padding:2px 5px;border-radius:6px}
 .calc small{font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.3}
+/* 3-2, 3-3: write한 값과 프로그램 실행 결과 */
+.wl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:8px;border:2px solid #d5dbe3;border-radius:8px;padding:6px 12px;background:#fff;min-height:40px}
+.wl b{font-size:14px;color:var(--muted)}
+.wl span{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wl i{font-family:var(--mono);font-style:normal;font-size:16px}
+.wl.end{border-color:var(--accent)}
+.wl.end b{color:var(--ink)}
 .calc .cmp{background:var(--hl)}
 .calc i{font-style:normal;padding-top:2px}
 
@@ -791,8 +799,8 @@ table.inn{border-collapse:collapse;table-layout:fixed;font-family:var(--mono);fo
 .std table.inn td.num,.std table.inn th.num{text-align:right}
 .std table.inn tr.set td{background:var(--accent-soft)}
 .std table.inn tr.left td{background:var(--warn-soft)}
-.std table.inn tr.cur td{background:#fffbe0}
-.std table.inn tr.cur td.cn{background:var(--hl);color:var(--ink);font-weight:700}
+.std table.inn tr.cur td{background:#e3effb}
+.std table.inn tr.cur td.cn{background:#bcd6f3;color:var(--ink);font-weight:700}
 .std table.inn td.set{background:var(--accent-soft)}
 .std table.inn tr.lit td,.std table.inn td.lit,.std .deep table.it.fx td.lit,.std .deep table.it.fx tr.lit>td{background:var(--hl)}
 .std .deep table.it.fx td.tf.lit table.inn,.std .deep table.it.fx tr.lit table.inn{outline:3px solid var(--accent)}
@@ -827,6 +835,8 @@ span.tchip{border:0;background:none;padding:0 4px}
   .deep .tfx{flex-direction:column}
 }
 .none0{border:1.5px dashed var(--sapline);border-top:0;color:var(--muted);font-size:14px;padding:5px 10px;width:100%;min-width:100%}
+
+@media (max-width:559px){.src.arc::before,.src.arc::after{display:none}}
 </style>
 </head>
 <body>
@@ -1155,7 +1165,7 @@ const KW=new Set('REPORT DATA TYPES BEGIN OF END TYPE LIKE TABLE LOOP AT INTO EN
 function abap(t){if(t[0]==='*')return `<i class="tk-cmt">${esc(t)}</i>`;let h='',m;const re=/(".*$)|('[^']*')|([A-Za-z_][\w#~]*(?:-[\w#]+)*)|(\d+)|([\s\S])/g;
   while((m=re.exec(t))){const [x,c,s,w,n]=m;h+=c?`<i class="tk-cmt">${esc(x)}</i>`:s?`<b class="tk-str">${esc(x)}</b>`:w?(KW.has(x)?`<b class="tk-kw">${x}</b>`:esc(x)):n?`<b class="tk-num">${x}</b>`:esc(x)}
   return h}
-// 소스 그림. 한 줄 = 글자 또는 {t, c}. c: cur(▶ 방금 실행한 문장), cur2(같은 문장의 둘째 줄)
+// 소스 그림. 한 줄 = 글자 또는 {t, c}. c: cur(▶ 이제 실행할 문장, SAP Debugger의 노란 화살표와 같은 뜻), cur2(함께 실행하는 줄), mk(실행과 관계없이 눈여겨볼 줄, 파란색)
 const src=(lines,cls='')=>`<div class="src ${cls}">${lines.map(l=>{const o=typeof l==='string'?{t:l,c:''}:l;return `<span class="${o.c||''} ${/^cur/.test(o.c||'')?'':'ind'}">${abap(o.t)||' '}</span>`}).join('')}</div>`;
 // marks: {줄 번호(0부터): 'cur' | 'cur2'}
 const srcAt=(lines,marks={},cls)=>src(lines.map((t,i)=>({t,c:marks[i]})),cls);
@@ -1168,10 +1178,10 @@ const cell=(c,i)=>{const o=c&&typeof c==='object'?c:{v:c??'',c:''};return `<td c
 const vt=(k,name,kind,cnt,note,no,body)=>`<div class="vt six ${k}"><div class="vt-h"><b>${name}</b><span>${kind}</span>${note?`<em>${note}</em>`:''}${cnt}</div><div class="figscroll"><table class="it fx"><colgroup><col class="c0"><col class="f1"><col class="f2"><col class="f3"><col class="f4"><col class="f5"><col></colgroup><tr>${no}${FF.map((f,i)=>`<th class="${i>2?'num':''}">${f[0]}<small>${f[1]}</small></th>`).join('')}</tr>${body}</table></div></div>`;
 // gs_flight: vals = 값 6개(없으면 초기값). set = 방금 값이 들어온 필드(true면 모두, 숫자면 그 필드만)
 const gsT=(vals,o={})=>vt('gs','gs_flight','Work Area','',o.note,'<th class="sp"></th>',`<tr><td class="sp"></td>${(vals||INI).map((v,i)=>cell(X(v,!vals?'ini':o.set===true||(Array.isArray(o.set)?o.set.includes(i):o.set===i)?'set':o.cmp===i||(Array.isArray(o.cmp)&&o.cmp.includes(i))?'cmp':''),i)).join('')}</tr>`);
-// gt_flight: cur = 지금 꺼낸 줄(▶), dim = 건너뛴 줄, newRow = 새로 추가한 줄, cmp = 지금 줄에서 비교하는 필드,
+// gt_flight: cur = 꺼낸 줄(파란색), dim = 건너뛴 줄, newRow = 새로 추가한 줄, cmp = 그 줄에서 비교하는 필드,
 // chg = {줄: [값이 바뀐 필드]}, left = {줄: [잘못 지워진 필드]}, out = 삭제할 줄
 const gtT=(rows,o={})=>vt('gt','gt_flight','Internal Table',o.count===false?'':`<i class="cnt">${rows.length}줄</i>`,o.note,'<th class="no">줄</th>',
-  rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':''} ${(o.dim||[]).includes(n)?'dimr':''} ${o.newRow===n?'new':''} ${(o.out||[]).includes(n)?'outr':''}"><td class="no">${o.cur===n?'▶':''}${n}</td>${r.map((v,j)=>cell([].concat(o.cmp??[]).includes(j)&&o.cur===n?X(v,'cmp'):((o.chg||{})[n]||[]).includes(j)?X(v,'wr'):((o.left||{})[n]||[]).includes(j)?X(v,'left'):v,j)).join('')}</tr>`}).join(''));
+  rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':''} ${(o.dim||[]).includes(n)?'dimr':''} ${o.newRow===n?'new':''} ${(o.out||[]).includes(n)?'outr':''}"><td class="no">${n}</td>${r.map((v,j)=>cell([].concat(o.cmp??[]).includes(j)&&o.cur===n?X(v,'cmp'):((o.chg||{})[n]||[]).includes(j)?X(v,'wr'):((o.left||{})[n]||[]).includes(j)?X(v,'left'):v,j)).join('')}</tr>`}).join(''));
 // gs_flight와 gt_flight 사이의 화살표 한 줄. 없을 때도 높이를 비워 둠
 const mv=t=>`<div class="mv">${t||'&nbsp;'}</div>`;
 const UP=n=>mv(`↑ ${n}번째 줄을 gs_flight로 복사`);
@@ -1179,7 +1189,7 @@ const DOWN=n=>mv(`↓ gs_flight의 값으로 ${n}번째 줄을 바꿈`);
 // 필드가 다른 Internal Table과 Work Area 그림. cols = [[필드, 우리말, 너비(px), 숫자인가, 휴대폰에서의 너비]], id = 그림을 찾을 때 쓰는 이름
 // one = 한 줄짜리(Work Area). hl = {줄: {필드 번호: 'set' | 'cmp' | 'wr' | 'left'}}, 한 줄짜리는 줄 번호 1
 const tb=(id,name,cols,rows,o={})=>{const one=o.one,W=cols.reduce((a,c)=>a+c[2],34);
-  return `<div class="vt six tb ${one?'gs':'gt'} ${id}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup><col style="--c:34px;--n:26px">${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':'<th class="no">줄</th>'}${cols.map(c=>`<th class="${c[3]?'num':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''}">${one?'<td class="sp"></td>':`<td class="no">${o.cur===n?'▶':''}${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
+  return `<div class="vt six tb ${one?'gs':'gt'} ${id}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup><col style="--c:34px;--n:26px">${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':'<th class="no">줄</th>'}${cols.map(c=>`<th class="${c[3]?'num':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''}">${one?'<td class="sp"></td>':`<td class="no">${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
 const vb=(n,v,cls='')=>`<div class="varbox ${cls}"><div class="nm">${n}</div><div class="vv">${v}</div></div>`;
 // sy-subrc 그림. 0 = 찾음, 4 = 못 찾음(노란색), 그 밖 = 아직 모름
 const subrc=v=>vb('sy-subrc',v===0||v===4?v:v||'&nbsp;',v===4?'nf':v===0?'on':'');
@@ -1224,10 +1234,15 @@ function quiz(question,options,ok,o={}){return{mount(box,done){box.classList.add
       else{b.classList.add('no');b.disabled=true;fb.className='fb bad';fb.textContent='다시 골라 보세요. '+((o.hints&&o.hints[i])||'');if(o.onWrong)o.onWrong(i)}})})}}}
 // 소스를 실행하며 보기. 왼쪽 = 소스, 지금 일어난 일과 변수, '다음', 질문. 오른쪽 = gs_flight와 gt_flight.
 // render(k, 답함) → [소스, 오른쪽, 소스 아래]. asks = {k: 질문 또는 [질문들]}: 그 단계에서 답해야 이어짐
+// render(k)의 소스에는 '다음'을 k번째로 눌렀을 때 실행한 문장을 표시한다. 화면의 ▶는 SAP Debugger처럼 '이제 실행할 문장'이므로,
+// 여기서 표시만 하나씩 앞으로 옮긴다. 마지막 단계에는 표시가 없다. o.at(k) → {줄: 'cur' | 'cur2'}를 주면 그 단계의 ▶를 직접 정하고, o.hide = [답하기 전에는 ▶를 숨길 단계]
 function loopStep(n,render,o={}){return{fit:true,mount(box,done){let k=0,fin=false;const asks=o.asks||{},ok=new Set();
   const w=el(`<div class="runside lp ${o.cls||''}"><div class="rs-src"></div><div class="stepview"></div><div class="rs-vars"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn ghost bk" ${n<2?'hidden':''}>이전</button><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost sm jp" hidden>끝까지 보기</button></div></div><div class="rs-q"></div></div>`);
   box.append(w);const nb=$('.nx',w),bk=$('.bk',w),jp=$('.jp',w),cnt=$('.stepcnt',w),view=$('.stepview',w),vars=$('.rs-vars',w),slot=$('.rs-q',w);
-  const put=(j,a)=>{const [s,f,v]=render(j,a);$('.rs-src',w).innerHTML=s;view.innerHTML=f;vars.innerHTML=v||'';vars.hidden=!v};
+  const lines=h=>$$('.src>span',el('<div>'+h+'</div>'));
+  const mark=(j,s,a)=>{const m=!a&&(o.hide||[]).includes(j)?{}:o.at&&o.at(j),t=el('<div>'+s+'</div>'),c=m?null:j<n?lines(render(j+1,false)[0]).map(e=>e.className):[];let one=false;
+    $$('.src>span',t).forEach((e,i)=>{let x=m?(m[i]||''):/\bcur2?\b/.exec(c[i]||'')?.[0]||'';if(x==='cur'){if(one)x='cur2';one=true}if(e.classList.contains('mk'))x='mk ind';e.className=x||'ind'});return t.innerHTML};
+  const put=(j,a)=>{const [s,f,v]=render(j,a);$('.rs-src',w).innerHTML=mark(j,s,a);view.innerHTML=f;vars.innerHTML=v||'';vars.hidden=!v};
   const wait=()=>!!asks[k]&&!ok.has(k);
   // '끝까지 보기'는 같은 일이 반복되는 긴 장면에서만, 처음 몇 단계를 본 뒤에 나온다. 다음 질문이 있으면 그 질문 앞에서 멈춘다
   const far=()=>{let j=k+1;while(j<n&&!(asks[j]&&!ok.has(j)))j++;return j};
@@ -1253,7 +1268,7 @@ function pickCells(S,question,row,cols,hint,right,sel='.vt.gt'){return{mount(b,d
 // 문장을 실행할 순서대로 누르기. p = [{t:문장, n:순서(0 = 쓰지 않는 문장), h:잘못 눌렀을 때의 말}], labels = 순서마다 할 일, render(k) = k개를 실행한 뒤의 그림
 function orderBox(p,labels,render,cls=''){return{fit:true,mount(box,done){const N=labels.length;let k=0;
   const w=el('<div class="ct auto '+cls+'"><div class="ct-l"><div class="os"></div><div class="opts col"></div><div class="fb" aria-live="polite"></div></div><div class="ct-r"></div></div>'),fb=$('.fb',w),R=$('.ct-r',w);box.append(w);
-  const draw=()=>{$('.os',w).innerHTML=src(labels.map((l,i)=>{const x=p.find(z=>z.n===i+1);return i<k?(x.s||[x.t]).map((t,j)=>({t,c:i===k-1?(j?'cur2':'cur'):''})):`" ${i+1}. ${l}`}).flat());R.innerHTML=render(k)};
+  const draw=()=>{$('.os',w).innerHTML=src(labels.map((l,i)=>{const x=p.find(z=>z.n===i+1);return i<k?(x.s||[x.t]).map((t,j)=>({t,c:i===k-1?'mk':''})):`" ${i+1}. ${l}`}).flat());R.innerHTML=render(k)};
   for(let j=N,h=0;j>=0;j--){k=j;draw();h=Math.max(h,R.offsetHeight);R.style.minHeight=h+'px'}
   shuffle(p.slice()).forEach(x=>{const b=el('<button type="button" class="opt mono"></button>');b.textContent=x.t;b._x=x;if(x.t.includes('\n'))b.classList.add('ml');$('.opts',w).append(b);b.addEventListener('click',()=>{if(w.dataset.done)return;
     const want=p.find(z=>z.n===k+1);if(x.n&&x.n!==k+1&&x.t===want.t){[x.n,want.n]=[want.n,x.n];[x.s,want.s]=[want.s,x.s]}   // 글자가 같은 문장(ENDLOOP 두 개)은 어느 쪽을 눌러도 됨
@@ -1262,7 +1277,7 @@ function orderBox(p,labels,render,cls=''){return{fit:true,mount(box,done){const 
   w._auto=bad=>{const a=$$('.opt',w),x=bad&&a.find(b=>b._x.n!==k+1&&!b._seen&&b._x.t!==p.find(z=>z.n===k+1).t);if(x){x._seen=1;x.click();return 'X '+x.textContent+' → '+fb.textContent}a.find(b=>b._x.n===k+1).click();return 'order'}}}}
 // 두 문장을 나란히 실행해 비교하기. items = [{t:제목, lines:소스, btn:단추 글자, fig:실행했는가 → 그림}]
 function pairRun(top,items){return{fit:true,mount(box,done){const w=el(`<div class="pr auto"><div class="pr-top">${top}</div><div class="pr-in">${items.map(x=>`<div><b>${x.t}</b><div class="pr-s"></div><div class="ctrl"><button type="button" class="btn">${x.btn}</button></div><div class="pr-f"></div></div>`).join('')}</div></div>`);box.append(w);
-  const C=$$('.pr-in>div',w),on=items.map(()=>false);const draw=i=>{$('.pr-s',C[i]).innerHTML=srcAt(items[i].lines,on[i]?{0:'cur'}:{});$('.pr-f',C[i]).innerHTML=items[i].fig(on[i])};
+  const C=$$('.pr-in>div',w),on=items.map(()=>false);const draw=i=>{$('.pr-s',C[i]).innerHTML=srcAt(items[i].lines,on[i]?{}:{0:'cur'});$('.pr-f',C[i]).innerHTML=items[i].fig(on[i])};
   items.forEach((x,i)=>{on[i]=true;draw(i);$('.pr-f',C[i]).style.minHeight=$('.pr-f',C[i]).offsetHeight+'px';on[i]=false;draw(i);$('.btn',C[i]).addEventListener('click',e=>{if(on[i])return;on[i]=true;e.currentTarget.disabled=true;draw(i);keepView(w,$('.pr-f',C[i]));if(on.every(Boolean)){w.dataset.done='1';done()}})});
   w._auto=()=>{$$('.btn:not(:disabled)',w)[0].click();return 'pair'}}}}
 /* ---------- 소스를 직접 써서 실행하기 ----------
@@ -1455,7 +1470,7 @@ add('7','7-1','두 Internal Table을 함께 씁니다',S=>[
 /* 7-2 */
 add('7','7-2','꺼낸 줄의 값으로 찾습니다',S=>[
   `<div class="pr-in"><div><b>4단계: 찾는 값을 직접 적음</b>${src(['READ TABLE gt_flight INTO gs_flight',"     WITH KEY carrid = 'LH'."])}</div><div><b>이번 단계: 꺼낸 줄에 있는 값으로 찾음</b>${src(['READ TABLE gt_carr INTO gs_carr','     WITH KEY carrid = gs_flight-carrid.'])}</div></div>`,
-  todo("'다음'을 눌러, READ TABLE이 gt_carr의 어느 줄을 찾는지 확인하세요."),
+  todo("'다음'을 누르면 노란 줄(▶)을 실행합니다. READ TABLE이 gt_carr의 어느 줄을 찾는지 확인하세요."),
   loopStep(6,k=>{if(!k)return [srcAt(S2),at0(),V7(now('두 Work Area에 아직 값이 없습니다.'))];const p=Math.ceil(k/2),s=k%2?1:2,r=FB[p-1];
     return [srcAt(S2,s===1?{0:'cur'}:{1:'cur',2:'cur2'}),at(p,s,{plain:true}),V7(now(s===1?`gt_flight의 ${p}번째 줄을 꺼냈습니다. gs_flight-carrid의 값은 ${r[0]}입니다.`:`gt_carr에서 CARRID가 ${r[0]}인 줄을 찾아 gs_carr로 꺼냈습니다.`))]},
     {cls:'tw',asks:{1:quiz('READ TABLE은 CARRID가 무엇인 줄을 찾을까요?',['AA','gs_flight','carrid'],0,{hints:{1:'gs_flight는 변수의 이름입니다. 찾는 값은 gs_flight-carrid에 들어 있는 값입니다.',2:'carrid는 필드의 이름입니다. 그 필드에서 찾을 값은 gs_flight-carrid에 들어 있습니다.'},onWrong:()=>S.pulse('.vt.gs.fl')}),
@@ -1472,7 +1487,7 @@ add('7','7-3','찾은 이름을 넣고 되돌려 넣습니다',S=>[
   loopStep(20,k=>{if(!k)return [srcAt(S3),at0(),V7(now('아직 실행하지 않았습니다.'))];const p=Math.ceil(k/4),s=(k-1)%4+1,r=FB[p-1],nm=nameOf(r[0]);
     return [srcAt(S3,[{0:'cur'},{1:'cur',2:'cur2'},{3:'cur'},{4:'cur'}][s-1]),at(p,s),V7(now(k===20?'5번째 줄까지 이름을 넣었습니다. 마지막 줄 UA는 다음 장면에서 실행합니다.':[`꺼내기: gt_flight의 ${p}번째 줄 ${r[0]} ${r[1]}`,`찾기: gt_carr에서 CARRID가 ${r[0]}인 줄`,`넣기: ${nm}. gt_flight는 아직 그대로입니다.`,`되돌려 넣기: gt_flight의 ${p}번째 줄`][s-1]))]},
     {cls:'tw',skip:12,asks:{2:quiz('다음 문장을 실행하면 이름이 어디에 들어갈까요?',['gs_flight','gt_flight','둘 다'],0,{hints:{1:'소스에서 = 왼쪽을 보세요. 값은 = 왼쪽에 쓴 필드에만 들어갑니다.',2:'gs_flight는 꺼낸 줄의 복사본입니다. gs_flight를 바꾸어도 gt_flight는 그대로입니다.'}}),
-      11:quiz('MODIFY는 gt_flight의 몇 번째 줄을 바꿀까요?',['3번째 줄','4번째 줄'],0,{hints:{1:'4번째는 gt_carr의 줄 번호입니다. LOOP 안의 MODIFY는 LOOP가 지금 꺼낸 줄을 바꿉니다. ▶ 표시를 보세요.'},onWrong:()=>S.pulse('.vt.gt.fl')})}}),
+      11:quiz('MODIFY는 gt_flight의 몇 번째 줄을 바꿀까요?',['3번째 줄','4번째 줄'],0,{hints:{1:'4번째는 gt_carr의 줄 번호입니다. LOOP 안의 MODIFY는 LOOP가 꺼낸 줄을 바꿉니다. gt_flight에서 파란 줄을 보세요.'},onWrong:()=>S.pulse('.vt.gt.fl')})}}),
   say('한 줄마다 꺼내기(LOOP), 찾기(READ TABLE), 넣기(=), 되돌려 넣기(MODIFY)를 합니다. '+XL('5-8','5-8')+'과 비교하면 찾기가 하나 더 들어갔습니다.')
 ]);
 
@@ -1495,7 +1510,7 @@ add('7','7-5','찾았을 때만 이름을 넣습니다',S=>[
   plain(`READ TABLE 바로 다음에 ${M('IF sy-subrc = 0.')}을 더했습니다. 4번째 줄까지는 이미 실행했습니다.`),
   todo("'다음'을 눌러, 찾은 줄 SQ와 찾지 못한 줄 UA가 어떻게 다른지 비교하세요."),
   loopStep(8,k=>{if(!k)return [srcAt(S5),at0(4),V7(subrc(''),now('4번째 줄까지 이름을 넣었습니다.'))];const [p,s,m,t,v]=W5[k-1];return [srcAt(S5,m),at(p,s===2.5?2.1:s),V7(subrc(v),now(t))]},
-    {cls:'tw',asks:{7:quiz('다음에는 어느 문장으로 갈까요?',[CP,'ENDIF.'],1,{mono:true,hints:{0:'sy-subrc가 4입니다. IF의 조건 sy-subrc = 0에 맞지 않습니다.'},onWrong:()=>S.pulse('.varbox')}),
+    {cls:'tw',at:k=>k===7?{3:'cur'}:k===8?{6:'cur'}:null,asks:{7:quiz('노란 줄의 IF를 실행하면 어느 문장으로 갈까요?',[CP,'ENDIF.'],1,{mono:true,hints:{0:'sy-subrc가 4입니다. IF의 조건 sy-subrc = 0에 맞지 않습니다.'},onWrong:()=>S.pulse('.varbox')}),
       8:quiz('프로그램이 끝나면 UA의 이름은 무엇일까요?',['비어 있다','Singapore Airlines'],0,{hints:{1:'이름을 넣는 문장과 MODIFY를 모두 건너뛰었습니다.'}})}}),
   say('sy-subrc는 READ TABLE 바로 다음에 확인합니다. 사이에 다른 문장이 있으면 sy-subrc의 값이 바뀔 수 있습니다.'),
   more('찾지 못한 줄에 다른 글자를 넣으려면','<p>ELSE를 더해서, 찾지 못했을 때 할 일을 씁니다.</p>'+src(['  IF sy-subrc = 0.','    '+CP,'  ELSE.',"    gs_flight-carrname = '이름 없음'.",'  ENDIF.','  '+MO])+'<p>이때는 두 경우 모두 되돌려 넣어야 하므로 MODIFY를 ENDIF 다음에 씁니다.</p>')
@@ -1510,8 +1525,8 @@ add('7','7-6','READ TABLE 뒤에는 sy-tabix가 바뀝니다',S=>[
   loopStep(4,k=>{const tx=['&nbsp;',3,4,4,4][k],n4=()=>DUO(gsF([...FB[2].slice(0,3),'Lufthansa'])+mv('↓ gs_flight의 값으로 4번째 줄을 바꿈'),gtF(badRow(),{cur:3,hl:{4:{1:'left',2:'left',3:'left'}}}),gsC(CR[3])+mv(),gtC());
     return [srcAt(S6,[{},{0:'cur'},{1:'cur',2:'cur2'},{4:'cur'},{5:'cur'}][k]),k===4?n4():k?at(3,k):at0(2),V7(vb('sy-tabix',tx,k===1||k===2?'on':''),now(['2번째 줄까지 실행했습니다.','LOOP가 3번째 줄을 꺼냈습니다.','READ TABLE이 gt_carr의 4번째 줄을 찾았습니다.','이름을 넣었습니다.','4번째 줄 LH 0402가 LH 0400으로 바뀌었습니다.'][k]))]},
     {cls:'tw',asks:{1:quiz('READ TABLE을 실행한 뒤 sy-tabix는 몇일까요?',['3','4'],1,{hints:{0:'READ TABLE도 찾은 줄의 번호를 sy-tabix에 넣습니다. gt_carr에서 LH는 몇 번째 줄입니까?'},onWrong:()=>S.pulse('.vt.gt.ca')}),
-      3:quiz('MODIFY는 gt_flight의 몇 번째 줄을 바꿀까요?',['3번째 줄','4번째 줄'],1,{hints:{0:'INDEX sy-tabix라고 썼습니다. 지금 sy-tabix의 값을 보세요.'},onWrong:()=>S.pulse('.varbox')})}}),
-  say('3번째 줄을 바꾸려고 했는데 4번째 줄이 바뀌었습니다. 그래서 LH 0402의 비행 일정이 없어졌습니다. LOOP 안에서 MODIFY와 DELETE를 쓸 때는 INDEX를 붙이지 않습니다. 그러면 LOOP가 지금 꺼낸 줄을 바꿉니다.'),
+      3:quiz('MODIFY는 gt_flight의 몇 번째 줄을 바꿀까요?',['3번째 줄','4번째 줄'],1,{hints:{0:'INDEX sy-tabix라고 썼습니다. 소스 아래에 있는 sy-tabix의 값을 보세요.'},onWrong:()=>S.pulse('.varbox')})}}),
+  say('3번째 줄을 바꾸려고 했는데 4번째 줄이 바뀌었습니다. 그래서 LH 0402의 비행 일정이 없어졌습니다. LOOP 안에서 MODIFY와 DELETE를 쓸 때는 INDEX를 붙이지 않습니다. 그러면 LOOP가 꺼낸 줄을 바꿉니다.'),
   more('LOOP가 꺼낸 줄의 번호가 꼭 필요하면','<p>READ TABLE을 실행하기 전에 다른 변수에 넣어 둡니다.</p>'+src(['DATA gv_tabix TYPE sy-tabix.','',L_AT,'  gv_tabix = sy-tabix.',R1,R2]))
 ]);
 
@@ -1520,7 +1535,7 @@ const RT='READ TABLE gt_carr INTO gs_carr\n     WITH KEY carrid = gs_flight-carr
 add('7','7-7','문장을 순서대로 놓습니다',S=>[
   todo('gt_flight에 항공사 이름을 넣는 소스를 만듭니다. 실행할 순서대로 문장을 누르세요. 쓰지 않는 문장이 세 개 섞여 있습니다.'),
   orderBox([{t:L_AT,n:1,h:'LOOP는 이미 시작했습니다.'},{t:RT,s:[R1,R2],n:2,h:'gs_flight에 아직 꺼낸 줄이 없습니다. 찾을 값이 있어야 찾을 수 있습니다.'},{t:'IF sy-subrc = 0.',s:['  IF sy-subrc = 0.'],n:3,h:'아직 READ TABLE을 실행하지 않았습니다. sy-subrc는 READ TABLE 다음에 확인합니다.'},
-    {t:CP,s:['    '+CP],n:4,h:'이름을 넣기 전에 할 일이 있습니다. 왼쪽에서 지금 할 일을 확인하세요.'},{t:MO,s:['    '+MO],n:5,h:'gs_flight에 아직 이름을 넣지 않았습니다. 되돌려 넣기는 이름을 넣은 다음에 합니다.'},{t:'ENDIF.',s:['  ENDIF.'],n:6,h:'IF 안에서 할 일이 남아 있거나, 아직 IF가 없습니다.'},{t:'ENDLOOP.',n:7,h:'LOOP 안에서 할 일이 남아 있습니다.'},
+    {t:CP,s:['    '+CP],n:4,h:'이름을 넣기 전에 할 일이 있습니다. 왼쪽에서 이번에 할 일을 확인하세요.'},{t:MO,s:['    '+MO],n:5,h:'gs_flight에 아직 이름을 넣지 않았습니다. 되돌려 넣기는 이름을 넣은 다음에 합니다.'},{t:'ENDIF.',s:['  ENDIF.'],n:6,h:'IF 안에서 할 일이 남아 있거나, 아직 IF가 없습니다.'},{t:'ENDLOOP.',n:7,h:'LOOP 안에서 할 일이 남아 있습니다.'},
     {t:RT.replace('gs_flight-carrid','gs_carr-carrid'),n:0,h:'gs_carr는 찾은 줄이 들어갈 곳입니다. 찾을 값은 LOOP가 꺼낸 gs_flight에 있습니다.'},{t:'gs_carr-carrname = gs_flight-carrname.',n:0,h:'방향이 반대입니다. 이름이 비어 있는 쪽은 gs_flight이고, = 왼쪽에 씁니다.'},{t:'MODIFY gt_carr FROM gs_carr.',n:0,h:'바꿀 것은 gt_carr가 아니라 gt_flight입니다.'}],
     ['gt_flight에서 한 줄 꺼내기','꺼낸 줄의 항공사 ID로 gt_carr에서 찾기','찾았으면','이름을 꺼낸 줄에 넣기','꺼낸 줄을 gt_flight에 되돌려 넣기','IF 끝내기','LOOP 끝내기'],
     k=>{const s=Math.min(k,5),nm=s>=4?'Lufthansa':'',rows=filled(2);if(s>=5)rows[2]=[...FB[2].slice(0,3),nm];return gsF(s?[...FB[2].slice(0,3),nm]:null,{hl:{1:k===1?{0:'set',1:'set',2:'set',3:'set'}:k===4?{3:'set'}:{}}})+gsC(s>=2?CR[3]:null,{hl:{1:k===2?{0:'set',1:'set',2:'set'}:{}}})+gtF(rows,{cur:s?3:0,note:'3번째 줄을 실행하는 모습',hl:k===5?{3:{3:'wr'}}:{}})}),
@@ -1546,7 +1561,7 @@ add('7','7-9','찾아서 넣는 소스를 작성합니다',S=>[
     check:r=>r.count.loop>1?'':'',right:'맞았습니다. LOOP, READ TABLE, MODIFY를 함께 쓰는 소스를 완성했습니다.'}),
   todo('2. gt_carr에 없는 항공사의 비행 일정은 삭제하려고 합니다. 문장을 더해서 UA 줄이 없어지고 5줄이 나오게 하세요.'),
   codeTask({key:'w2',data:DT,lines:p7([{area:FULL,a:in2([L_AT,R1,R2,'  IF sy-subrc = 0.','    '+CP,'    '+MO,'  ELSE.','    DELETE gt_flight.','  ENDIF.','ENDLOOP.']).join('\n')}]),
-    hints:['찾지 못했을 때 할 일은 ELSE 다음에 씁니다. ELSE는 MODIFY 문장과 ENDIF 사이에 넣습니다.','LOOP 안에서 지금 꺼낸 줄을 삭제하는 문장은 INDEX가 없는 DELETE입니다. '+XL('6-3','6-3 다시 보기')],alt:"LOOP가 끝난 뒤에 DELETE gt_flight WHERE carrname = ''. 라고 써도 결과가 같습니다.",
+    hints:['찾지 못했을 때 할 일은 ELSE 다음에 씁니다. ELSE는 MODIFY 문장과 ENDIF 사이에 넣습니다.','LOOP 안에서 꺼낸 줄을 삭제하는 문장은 INDEX가 없는 DELETE입니다. '+XL('6-3','6-3 다시 보기')],alt:"LOOP가 끝난 뒤에 DELETE gt_flight WHERE carrname = ''. 라고 써도 결과가 같습니다.",
     check:r=>r.count.delete?'':'결과는 같지만, DELETE로 줄을 삭제해 보세요.',right:'맞았습니다. 찾으면 이름을 넣고, 찾지 못하면 그 줄을 삭제합니다.'})
 ]);
 
@@ -1557,7 +1572,7 @@ add('7','7-10','틀린 소스를 고칩니다',S=>{const T=(k,bad,ok,o)=>codeTas
   todo('2. 실행하면 UA 0941에 Singapore Airlines가 들어갑니다. UA의 이름은 비어 있어야 합니다. 고쳐서 실행하세요.'),
   T(2,S3,S5,{hints:['UA는 gt_carr에 없습니다. 찾지 못했는데도 이름을 넣고 있습니다.'+GO(['7-4']),'READ TABLE 다음에 IF sy-subrc = 0. 을, MODIFY 다음에 ENDIF. 를 넣으세요.'+GO(['7-5'])],alt:'READ TABLE 앞에 CLEAR gs_carr.를 넣어도 됩니다. 찾지 못하면 비어 있는 이름을 넣게 됩니다.',right:'맞았습니다. 찾았을 때만 이름을 넣습니다.'}),
   todo('3. 실행하면 LH 0402가 없어지고 LH 0400이 두 줄 나옵니다. 고쳐서 실행하세요.'),
-  T(3,S6,S5,{hints:['MODIFY가 3번째 줄이 아니라 4번째 줄을 바꾸었습니다. 줄 번호를 어디에서 가져왔는지 보세요.','READ TABLE이 sy-tabix를 바꾸었습니다. MODIFY에서 INDEX sy-tabix를 빼세요.'+GO(['7-6'])],right:'맞았습니다. INDEX가 없으면 LOOP가 지금 꺼낸 줄을 바꿉니다.'})
+  T(3,S6,S5,{hints:['MODIFY가 3번째 줄이 아니라 4번째 줄을 바꾸었습니다. 줄 번호를 어디에서 가져왔는지 보세요.','READ TABLE이 sy-tabix를 바꾸었습니다. MODIFY에서 INDEX sy-tabix를 빼세요.'+GO(['7-6'])],right:'맞았습니다. INDEX가 없으면 LOOP가 꺼낸 줄을 바꿉니다.'})
 ]});
 
 /* 7-11 */
