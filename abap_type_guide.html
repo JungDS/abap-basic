@@ -158,6 +158,7 @@
     .why td{padding:6px 10px;border-bottom:1px solid #d9e3ec}
     .why td:first-child{width:5.5em;font-weight:700}.why .w td:first-child{width:8em}
     .why tr:last-child td{background:#eaf3fd;font-weight:700;border-bottom:0}
+    .why .ask{padding:12px 14px;border:1px solid #9cc3ea;border-radius:10px;background:#f4f9ff}.why .ask b{display:block;margin-bottom:4px;color:#17304d}
     .why .half{display:grid;grid-template-columns:1fr 1fr;text-align:center}
     .why .half div{display:grid;gap:2px;padding:10px 6px;border:1px solid #9cc3ea;background:#f4f9ff}
     .why .half div+div{border-left:0;background:#eaf7f0;border-color:#7dc5a4}
@@ -623,6 +624,7 @@
       <tr><td>부호</td><td>마지막 1자리를 사용합니다.</td></tr>
       <tr><td>16 - 1</td><td>숫자 15자리</td></tr>
     </tbody></table>
+    <div class="ask"><b>부호를 사용하지 않는 방법은 없나요?</b><p>없습니다. 양수만 저장해도 마지막 자리에는 항상 부호를 저장합니다. 자릿수가 더 필요하면 LENGTH를 늘립니다. LENGTH 9는 17자리, 가장 큰 LENGTH 16은 31자리입니다.</p></div>
     <p>DECIMALS 2이므로 15자리 중 <b>뒤의 2자리가 소수</b>, 앞의 13자리가 정수입니다. 소수점은 위치만 정해져 있고, 자리를 사용하지 않습니다.</p>
   </div></template>
   <template id="more-intrange"><div class="why">
