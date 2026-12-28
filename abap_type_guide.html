@@ -198,8 +198,10 @@
     .key-card .micro-title{font-size:12px;font-weight:700;color:#46607a;margin-bottom:6px}
     .key-card .seat{margin-top:12px}
     .key-result{margin-top:12px;font-size:13px;color:#385269;min-height:62px}
-    .tip{margin-top:14px;padding:13px 15px;border-radius:10px;background:#eaf3ff;font-size:14px;color:#23446c}
-    .tip code{display:block;margin-top:4px;font:400 13px/1.6 var(--mono);color:#1b5ea8}
+    .tip{margin-top:18px;padding:18px 20px;border:2px solid #1f7a54;border-radius:12px;background:#edf8f2;font-size:15px;line-height:1.6;color:#23394c}
+    .tip-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:18px;color:#14503a}
+    .pick{flex:none;padding:4px 12px;border-radius:999px;background:#1f7a54;color:#fff;font-size:14px;font-weight:700}
+    .tip p{margin:8px 0 0}.tip .code{margin:12px 0 0}.tip-r b{color:#14503a}
     /* 07 질문과 답 */
     .qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .qa-card{border:1px solid #cfdae4;border-radius:13px;padding:17px 18px;min-width:0}
@@ -266,7 +268,7 @@
       .section-label{break-after:avoid}.detail{break-inside:auto}.shape,.auto,.before,.key-card,.qa-card,.find,.danger,.scenario-table,.code,.callout{break-inside:avoid}.detail-header{break-after:avoid}
       .shape{padding:10px}.auto{padding:12px}.auto .code{font-size:10px}.key-card{padding:10px}.key-card .code{font-size:8.5px;padding:7px}.key-card h4,.qa-card h4,.find-card h4{font-size:12px}
       .fields span,.fields.big span{font-size:9px;padding:4px 5px}.fieldrow b,.fieldrow em{font-size:9px;padding:4px 5px}.fieldrow i{font-size:8.5px;padding:4px 5px 0}.seat{font-size:10px}.seat td,.seat th{padding:4px 7px;font-size:10px}
-      .key-lead{font-size:12px;margin:12px 0 8px}.key-result,.qa-card ul,.miss p,.tip,.tip code{font-size:10px}.qa-a,.danger,.find-sum{font-size:11px}.rows li{height:22px}.rows b{font-size:11px}.rows em{font-size:9px}.find-card p{min-height:0}.find-card p code{font-size:10px}
+      .key-lead{font-size:12px;margin:12px 0 8px}.key-result,.qa-card ul,.miss p{font-size:10px}.tip{font-size:10px;padding:9px 11px;margin-top:9px;break-inside:avoid}.tip-h{font-size:12px}.pick{font-size:9.5px;padding:2px 8px}.tip p{margin-top:4px}.tip .code{margin-top:6px}.qa-a,.danger,.find-sum{font-size:11px}.rows li{height:22px}.rows b{font-size:11px}.rows em{font-size:9px}.find-card p{min-height:0}.find-card p code{font-size:10px}
       .scenario-table td,.scenario-table th{padding:5px 7px;font-size:10px}.scenario-table code,.callout code,.scenario-table small{font-size:9px}
       .find~.code,.detail .code{line-height:1.5}.key-question{padding:10px 14px;margin-top:8px}
       .cells{--cw:8px}.cells span{height:14px;font-size:8px;line-height:12px}.cells b{font-size:9px;line-height:12px}.cells.open{height:14px;width:100px}.shape.first{margin-top:8px}.vars{gap:5px}.vars>div{grid-template-columns:62px minmax(0,1fr)}.vars dt{font-size:9.5px}.vars small,.empty-itab p{font-size:9px}.empty-itab{margin-top:8px;padding:8px 10px}.empty-itab p{padding:5px 8px}.fieldrow em{padding:3px 5px 5px}
@@ -519,7 +521,13 @@
             <div class="key-result"><b>2행이 남습니다.</b> 내가 지정한 CARRID만 비교하므로, 이어진 행 중 항공사마다 첫 행이 남습니다.</div>
           </article>
         </div>
-        <div class="tip"><b>문장에 필드를 직접 쓰면 Key와 상관없이 그 필드를 비교합니다.</b><code>DELETE ADJACENT DUPLICATES FROM lt_seat COMPARING carrid connid.</code></div>
+        <div class="tip">
+          <div class="tip-h"><span class="pick">실무 · 추천</span><b>중복을 제거할 때는 COMPARING에 비교할 필드를 직접 씁니다.</b></div>
+          <p>실무에서는 Internal Table의 Key Field를 거의 활용하지 않으므로, COMPARING을 거의 필수로 사용합니다.</p>
+          <pre class="code"><span class="kw">DELETE ADJACENT DUPLICATES FROM</span> lt_seat
+  <mark>COMPARING carrid connid</mark>.</pre>
+          <p class="tip-r"><b>①, ②, ③ 어느 선언이든 결과는 똑같이 3행입니다.</b> Key와 상관없이 내가 쓴 필드 CARRID, CONNID만 비교합니다.</p>
+        </div>
       </div>
     </section>
 
