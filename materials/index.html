@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교육자료 모음 · CODE 2기 부산반</title>
-<meta name="description" content="CODE 2기 부산반 ABAP 수업에서 쓰는 교재·랩·연습문제 페이지를 과정 순서대로 모은 목록입니다.">
+<meta name="description" content="CODE 2기 부산반 ABAP 수업에서 쓰는 교재와 랩 페이지를 과정 순서대로 모은 목록입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
   --sap:#244266;
   --t-book:#1b4f8a;--t-book-bg:#e6eef7;
   --t-lab:#156e43;--t-lab-bg:#e2f3ea;
-  --t-ex:#6a3fa0;--t-ex-bg:#efe8f8;
+
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -63,7 +63,6 @@ section > p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
 .tag{flex:none;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px}
 .tag.book{color:var(--t-book);background:var(--t-book-bg)}
 .tag.lab{color:var(--t-lab);background:var(--t-lab-bg)}
-.tag.ex{color:var(--t-ex);background:var(--t-ex-bg)}
 
 footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
 
@@ -93,12 +92,12 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 </header>
 
 <main class="wrap">
-  <p class="lead">수업에서 쓰는 교재·랩·연습문제 페이지를 과정 순서대로 모았습니다.</p>
+  <p class="lead">수업에서 쓰는 교재와 랩 페이지를 과정 순서대로 모았습니다.</p>
   <p class="lead-sub">카드를 누르면 해당 페이지로 이동합니다. 새 자료가 나오면 이 목록에 추가됩니다.</p>
 
   <ul class="jump" aria-label="과정 바로 가기">
     <li><a href="#basic">ABAP 기초</a></li>
-    <li><a href="#bc400">BC400</a></li>
+    <li><a href="#template">프로그램 기본 틀</a></li>
     <li><a href="#itab">Internal Table 특별 세션</a></li>
     <li><a href="#bc405">BC405</a></li>
     <li><a href="#bc410">BC410</a></li>
@@ -108,7 +107,6 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
   <div class="legend" aria-label="자료 종류">
     <span><b class="tag book">교재</b> 읽으며 따라 하는 책</span>
     <span><b class="tag lab">랩</b> 직접 눌러 보며 익히는 페이지</span>
-    <span><b class="tag ex">연습문제</b> 교재 연습문제 한글판</span>
   </div>
 
   <section id="basic" aria-labelledby="h-basic">
@@ -133,19 +131,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
     </ul>
   </section>
 
-  <section id="bc400" aria-labelledby="h-bc400">
-    <h2 id="h-bc400">BC400 <span class="code">Unit 6</span></h2>
-    <p>BC400 교재 연습문제를 한글로 옮긴 페이지입니다. 단계마다 ? 단추로 설명을 볼 수 있습니다.</p>
+  <section id="template" aria-labelledby="h-template">
+    <h2 id="h-template">프로그램 기본 틀 <span class="code">모든 과정 공통</span></h2>
+    <p>앞으로 만드는 프로그램은 항상 INCLUDE로 나누어 작성합니다. 어느 과정에서든 이 구조로 시작합니다.</p>
     <ul class="grid">
-      <li><a class="card" href="../bc400/ex17/">
-        <div class="top"><span class="ico" aria-hidden="true">✍️</span><span class="tag ex">연습문제</span></div>
-        <h3>Exercise 17 · SELECT 반복문(Loop) 구현하기</h3>
-        <p>Function Module 안에서 SELECT 반복문으로 데이터를 한 줄씩 읽어 Internal Table에 채웁니다.</p>
-        <span class="go">열기 →</span></a></li>
-      <li><a class="card" href="../bc400/ex18/">
-        <div class="top"><span class="ico" aria-hidden="true">✍️</span><span class="tag ex">연습문제</span></div>
-        <h3>Exercise 18 · Array Fetch 구현하기</h3>
-        <p>같은 조회를 Array Fetch로 바꿔 Internal Table을 한 번에 채우는 선택 연습문제입니다.</p>
+      <li><a class="card" href="../bc405/program-template/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>ABAP 프로그램 템플릿 구조</h3>
+        <p>INCLUDE 5개와 ABAP Event 4개로 이루어진 프로그램 기본 틀을 5단계로 익힙니다.</p>
         <span class="go">열기 →</span></a></li>
     </ul>
   </section>
@@ -170,11 +163,6 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>WRITE 복습 랩</h3>
         <p>WRITE 문장을 하나씩 실행하며 목록 화면의 출력 위치와 Type별 출력 모양을 예측해 봅니다.</p>
-        <span class="go">열기 →</span></a></li>
-      <li><a class="card" href="../bc405/program-template/">
-        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
-        <h3>ABAP 프로그램 템플릿 구조</h3>
-        <p>INCLUDE 5개와 ABAP Event 4개로 이루어진 프로그램 기본 틀을 5단계로 익힙니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../bc405/alv-basic/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
