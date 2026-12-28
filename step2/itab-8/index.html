@@ -197,8 +197,9 @@ table.plain th{background:var(--subtle)}
 .notice{border:1.5px solid var(--sapline);background:var(--saphead);border-radius:8px;padding:8px 14px;font-size:15.5px}
 .plain-t{font-size:16px;line-height:1.6}
 .anno{font-family:var(--sans);font-style:normal;font-size:13.5px;color:var(--accent);font-weight:600;margin-left:18px}
-table.it tr.cur td.no{background:var(--hl);color:var(--ink);font-weight:700;white-space:nowrap}
+table.it tr.cur td.no{background:#bcd6f3;color:var(--ink);font-weight:700;white-space:nowrap}
 .src .cur2{background:var(--hl);font-weight:700}
+.src .mk{background:#dcebfb;font-weight:700}
 .src .cur2::before{content:"  "}
 .src .wrong{background:var(--warn-soft)}
 /* 12-16 댓글 반영: 1-1 콜론(:) 스위치, 1-3 두 변수 설명 */
@@ -536,8 +537,8 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 .six .num{text-align:right}
 .six table.it.fx .no{padding:4px 0}
 .six table.it.fx .sp{border:0;background:none}
-.six tr.cur td{background:#fffbe0}
-.six tr.cur td.no{background:var(--hl)}
+.six tr.cur td{background:#e3effb}
+.six tr.cur td.no{background:#bcd6f3}
 .six tr.cur td.cmp{background:var(--hl)}
 .six tr.dimr td{color:#b6bac1}
 .varbox{min-width:100px}
@@ -549,6 +550,13 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 .calc{display:flex;gap:4px;align-items:flex-start;font-family:var(--mono);font-size:19px;line-height:28px}
 .calc span{display:flex;flex-direction:column;padding:2px 5px;border-radius:6px}
 .calc small{font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.3}
+/* 3-2, 3-3: write한 값과 프로그램 실행 결과 */
+.wl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:8px;border:2px solid #d5dbe3;border-radius:8px;padding:6px 12px;background:#fff;min-height:40px}
+.wl b{font-size:14px;color:var(--muted)}
+.wl span{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wl i{font-family:var(--mono);font-style:normal;font-size:16px}
+.wl.end{border-color:var(--accent)}
+.wl.end b{color:var(--ink)}
 .calc .cmp{background:var(--hl)}
 .calc i{font-style:normal;padding-top:2px}
 
@@ -791,8 +799,8 @@ table.inn{border-collapse:collapse;table-layout:fixed;font-family:var(--mono);fo
 .std table.inn td.num,.std table.inn th.num{text-align:right}
 .std table.inn tr.set td{background:var(--accent-soft)}
 .std table.inn tr.left td{background:var(--warn-soft)}
-.std table.inn tr.cur td{background:#fffbe0}
-.std table.inn tr.cur td.cn{background:var(--hl);color:var(--ink);font-weight:700}
+.std table.inn tr.cur td{background:#e3effb}
+.std table.inn tr.cur td.cn{background:#bcd6f3;color:var(--ink);font-weight:700}
 .std table.inn td.set{background:var(--accent-soft)}
 .std table.inn tr.lit td,.std table.inn td.lit,.std .deep table.it.fx td.lit,.std .deep table.it.fx tr.lit>td{background:var(--hl)}
 .std .deep table.it.fx td.tf.lit table.inn,.std .deep table.it.fx tr.lit table.inn{outline:3px solid var(--accent)}
@@ -827,12 +835,45 @@ span.tchip{border:0;background:none;padding:0 4px}
   .deep .tfx{flex-direction:column}
 }
 .none0{border:1.5px dashed var(--sapline);border-top:0;color:var(--muted);font-size:14px;padding:5px 10px;width:100%;min-width:100%}
+
+@media (max-width:559px){.src.arc::before,.src.arc::after{display:none}}
+
+/* 9단계: 정렬한 필드(연한 파란색), 줄 전체 누르기, 반씩 나누어 찾기 */
+.six table.it.fx td.key{background:#eef4fb}
+.six table.it.fx tr.cur td.key{background:#e3effb}
+.six table.it.fx tr.new td.key{background:var(--accent-soft)}
+.six table.it.fx tr.outr td.key{background:var(--warn-soft)}
+.six table.it.fx tr.dimr td.key{background:transparent}
+.six table.it.fx tr.rowb{cursor:pointer}
+.six table.it.fx tr.rowb td.clk{outline:0;border-top-style:dashed;border-bottom-style:dashed;border-top-color:var(--accent);border-bottom-color:var(--accent)}
+.six table.it.fx tr.rowb:hover td.clk,.six table.it.fx tr.rowb:focus-visible td.clk{background:var(--accent-soft)}
+.six table.it.fx tr.rowb td.no-x{background:var(--bad-soft)}
+.pr-in>div>.vt,.pr-in .pr-f>.vt,.pr-in .l>.vt,.pr-in .r>.vt{max-width:460px}
+.opt.ml2{white-space:pre-wrap;text-align:left}
+.half{display:flex;flex-direction:column;gap:12px}
+.hg{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;max-width:900px}
+.hg>div{border:1px solid var(--sapline);border-radius:6px;padding:4px 2px 6px;text-align:center;font-family:var(--mono);font-size:16px;background:var(--surface);line-height:1.3}
+.hg small{display:block;font-size:14px;color:var(--muted);font-family:var(--sans)}
+.hg .off{color:#b6bac1;background:var(--subtle)}
+.hg .off small{color:#b6bac1}
+.hg .mid{background:var(--hl);font-weight:700;border-color:var(--warn)}
+.hg .hit{background:#c9def5;font-weight:700;border-color:var(--accent)}
+@container scene (max-width:760px){.hg{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}
+.std table.txt{font-family:var(--sans);word-break:keep-all;width:auto}
+.std table.halft td{white-space:nowrap}
+.std table.halft td,.std table.halft th{padding:6px 14px;text-align:right}
+.rec{border:2px solid var(--accent);border-radius:10px;padding:12px 16px;background:var(--accent-soft)}
+.rec b{font-size:16px;color:var(--accent)}
+.rec p{margin:4px 0 0;font-size:16px}
+.wk{display:flex;flex-direction:column;gap:8px}
+.wk b{font-size:16px}
+@media (max-width:560px){.pgs{margin-left:0;width:100%;gap:0}.pgs span{padding:0 2px 0 6px;white-space:nowrap}.pgs a{flex:1;padding:6px 0;text-align:center}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 8단계 (한 줄 안에 Internal Table 넣기)</p></div></div>
-  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="./" aria-current=page>8</a></nav>
+  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="./" aria-current=page>8</a><a href="../itab-9/">9</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
@@ -843,7 +884,7 @@ span.tchip{border:0;background:none;padding:0 4px}
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
 'use strict';
-const REVIEW=false,STAGE="8",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "5": "../itab-5/", "6": "../itab-6/", "7": "../itab-7/"},NEXT_STAGE=null,EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_236\n*& [예제] 항공사 한 줄 안에 비행 일정 여러 줄 넣기 (Deep Structure)\n*&---------------------------------------------------------------------*\nREPORT yg##_236.\n\n\" 비행 일정: 한 줄(Work Area)과 여러 줄(Internal Table)\nDATA: BEGIN OF gs_flight,\n        carrid   TYPE sflight-carrid,\n        connid   TYPE sflight-connid,\n        fldate   TYPE sflight-fldate,\n        seatsocc TYPE sflight-seatsocc,\n      END OF gs_flight.\nDATA gt_flight LIKE TABLE OF gs_flight.\n\n\" 항공사: t_flight 필드 안에 비행 일정 여러 줄이 들어감\nDATA: BEGIN OF gs_carr,\n        carrid   TYPE scarr-carrid,\n        carrname TYPE scarr-carrname,\n        t_flight LIKE gt_flight,\n      END OF gs_carr.\nDATA gt_carr LIKE TABLE OF gs_carr.\n\nSTART-OF-SELECTION.\n\n  \" ----- 비행 일정 6줄 -----\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" ----- 항공사 5줄 (t_flight는 아직 0줄) -----\n  \" AA\n  gs_carr-carrid   = 'AA'.\n  gs_carr-carrname = 'American Airlines'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" AZ\n  gs_carr-carrid   = 'AZ'.\n  gs_carr-carrname = 'Alitalia'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" JL\n  gs_carr-carrid   = 'JL'.\n  gs_carr-carrname = 'Japan Airlines'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" LH\n  gs_carr-carrid   = 'LH'.\n  gs_carr-carrname = 'Lufthansa'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" SQ\n  gs_carr-carrid   = 'SQ'.\n  gs_carr-carrname = 'Singapore Airlines'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" 항공사마다 자기 비행 일정을 안쪽 Internal Table에 넣기\n  LOOP AT gt_carr INTO gs_carr.\n    LOOP AT gt_flight INTO gs_flight\n         WHERE carrid = gs_carr-carrid.\n      APPEND gs_flight TO gs_carr-t_flight.\n    ENDLOOP.\n    MODIFY gt_carr FROM gs_carr.\n  ENDLOOP.\n\n  \" 4번째 줄(LH) 안의 비행 일정 출력\n  READ TABLE gt_carr INTO gs_carr INDEX 4.\n  cl_demo_output=>display( gs_carr-t_flight ).", "no": 236};
+const REVIEW=false,STAGE="8",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "5": "../itab-5/", "6": "../itab-6/", "7": "../itab-7/", "9": "../itab-9/"},NEXT_STAGE={"url": "../itab-9/", "name": "9단계 SORT와 BINARY SEARCH"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_236\n*& [예제] 항공사 한 줄 안에 비행 일정 여러 줄 넣기 (Deep Structure)\n*&---------------------------------------------------------------------*\nREPORT yg##_236.\n\n\" 비행 일정: 한 줄(Work Area)과 여러 줄(Internal Table)\nDATA: BEGIN OF gs_flight,\n        carrid   TYPE sflight-carrid,\n        connid   TYPE sflight-connid,\n        fldate   TYPE sflight-fldate,\n        seatsocc TYPE sflight-seatsocc,\n      END OF gs_flight.\nDATA gt_flight LIKE TABLE OF gs_flight.\n\n\" 항공사: t_flight 필드 안에 비행 일정 여러 줄이 들어감\nDATA: BEGIN OF gs_carr,\n        carrid   TYPE scarr-carrid,\n        carrname TYPE scarr-carrname,\n        t_flight LIKE gt_flight,\n      END OF gs_carr.\nDATA gt_carr LIKE TABLE OF gs_carr.\n\nSTART-OF-SELECTION.\n\n  \" ----- 비행 일정 6줄 -----\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" ----- 항공사 5줄 (t_flight는 아직 0줄) -----\n  \" AA\n  gs_carr-carrid   = 'AA'.\n  gs_carr-carrname = 'American Airlines'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" AZ\n  gs_carr-carrid   = 'AZ'.\n  gs_carr-carrname = 'Alitalia'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" JL\n  gs_carr-carrid   = 'JL'.\n  gs_carr-carrname = 'Japan Airlines'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" LH\n  gs_carr-carrid   = 'LH'.\n  gs_carr-carrname = 'Lufthansa'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" SQ\n  gs_carr-carrid   = 'SQ'.\n  gs_carr-carrname = 'Singapore Airlines'.\n  APPEND gs_carr TO gt_carr.\n  CLEAR gs_carr.\n\n  \" 항공사마다 자기 비행 일정을 안쪽 Internal Table에 넣기\n  LOOP AT gt_carr INTO gs_carr.\n    LOOP AT gt_flight INTO gs_flight\n         WHERE carrid = gs_carr-carrid.\n      APPEND gs_flight TO gs_carr-t_flight.\n    ENDLOOP.\n    MODIFY gt_carr FROM gs_carr.\n  ENDLOOP.\n\n  \" 4번째 줄(LH) 안의 비행 일정 출력\n  READ TABLE gt_carr INTO gs_carr INDEX 4.\n  cl_demo_output=>display( gs_carr-t_flight ).", "no": 236};
 /* 학생이 쓴 소스를 실행해 보는 작은 실행기 (3단계부터의 페이지에서 함께 씀). practice/abap-mini.js에 아래 문장을 더했다.
    LOOP AT … INTO … [WHERE] / ENDLOOP, IF / ELSEIF / ELSE / ENDIF, READ TABLE … INDEX | WITH KEY, MODIFY, DELETE, SORT,
    DESCRIBE TABLE, lines( ), 사칙연산, CONTINUE / EXIT / CHECK, sy-tabix / sy-subrc.
@@ -1038,6 +1079,7 @@ const ABAP=(()=>{
             if(!key.length)fail(L,'WITH KEY 뒤에 조건이 없습니다.');i=j;if(w[i]==='BINARY'){if(w[i+1]!=='SEARCH')fail(L,'BINARY 뒤에는 SEARCH를 씁니다.');key.bin=true;i+=2}continue}
           if(w[i]==='WHERE')fail(L,'READ TABLE에서는 WHERE가 아니라 WITH KEY로 조건을 씁니다.');
           if(w[i]==='TRANSPORTING'&&w[i+1]==='NO'&&w[i+2]==='FIELDS'){x={none:true};i+=3;continue}
+          if(w[i]==='BINARY')fail(L,'BINARY SEARCH는 WITH KEY와 조건을 쓴 다음, 문장의 맨 끝에 씁니다.');
           if(w[i]==='KEY')fail(L,'KEY 앞에 WITH가 없습니다. 예: WITH KEY carrid = \'LH\'');
           fail(L,`${s[i].v}를 읽을 수 없습니다. 낱말의 순서와 철자를 확인하세요.`)}
         if(!x)fail(L,'INTO와 Work Area가 없습니다. 예: READ TABLE gt_flight INTO gs_flight INDEX 3.');if(!ix&&!key)fail(L,'어느 줄을 꺼낼지 정하지 않았습니다. INDEX 또는 WITH KEY를 씁니다. 이미 썼다면 그 앞에 마침표가 있는지 확인하세요.');return {d,x,ix,key}},
@@ -1050,12 +1092,12 @@ const ABAP=(()=>{
           fail(L,`${s[i].v}를 읽을 수 없습니다. 낱말의 순서와 철자를 확인하세요.`)}
         if(!x)fail(L,'FROM과 Work Area가 없습니다. 예: MODIFY gt_flight FROM gs_flight.');
         if(!ix&&!c&&!lp.some(n=>n===d.name))fail(L,`몇 번째 줄을 바꿀지 알 수 없습니다. ${d.name}의 LOOP 밖에서는 INDEX로 줄 번호를 정합니다.`);return {d,x,ix,tr,c}},
-      DELETE(s,L,lp){const w=W(s);if(w[1]==='ADJACENT'){if(w[2]!=='DUPLICATES'||w[3]!=='FROM')fail(L,'중복된 줄은 DELETE ADJACENT DUPLICATES FROM 뒤에 Internal Table을 써서 삭제합니다.');const d=itabOf(s[4],L,'FROM');let f=null;if(s.length>5){if(w[5]!=='COMPARING')fail(L,`${s[5].v}를 읽을 수 없습니다. 비교할 필드는 COMPARING 뒤에 씁니다.`);f=w.slice(6);if(!f.length)fail(L,'COMPARING 뒤에 비교할 필드가 없습니다.');if(f[0]==='ALL'&&f[1]==='FIELDS')f=null;else f.forEach((n,k)=>{if(!d.t.row.fields.some(z=>z.n===n))fail(L,`${d.name}에 ${low(s[6+k].v)}라는 필드가 없습니다.${near(n,d.t.row.fields.map(z=>z.n))}`)})}return {d,dup:true,f:f||d.t.row.fields.map(z=>z.n)}}
+      DELETE(s,L,lp){const w=W(s);if(w[1]==='DUPLICATES')fail(L,'DUPLICATES 앞에 ADJACENT가 없습니다. 예: DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid.');if(w[1]==='ADJACENT'){if(w[2]!=='DUPLICATES'||w[3]!=='FROM')fail(L,'중복된 줄은 DELETE ADJACENT DUPLICATES FROM 뒤에 Internal Table을 써서 삭제합니다.');const d=itabOf(s[4],L,'FROM');let f=null;if(s.length>5){if(w[5]!=='COMPARING')fail(L,`${s[5].v}를 읽을 수 없습니다. 비교할 필드는 COMPARING 뒤에 씁니다.`);f=w.slice(6);if(!f.length)fail(L,'COMPARING 뒤에 비교할 필드가 없습니다.');if(f[0]==='ALL'&&f[1]==='FIELDS')f=null;else f.forEach((n,k)=>{if(!d.t.row.fields.some(z=>z.n===n))fail(L,`${d.name}에 ${low(s[6+k].v)}라는 필드가 없습니다.${near(n,d.t.row.fields.map(z=>z.n))}`)})}return {d,dup:true,f:f||d.t.row.fields.map(z=>z.n)}}
         if(w[1]==='FROM'||w[1]==='TABLE')fail(L,'이 페이지에서는 DELETE 뒤에 바로 Internal Table의 이름을 씁니다. 예: DELETE gt_flight INDEX 2.');const d=itabOf(s[1],L,'DELETE');let ix=null,c=null;
         if(w[2]==='INDEX'){const e=s.slice(3);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');ix=()=>expr(e,L).v;ix()}else if(w[2]==='WHERE')c=cond(s.slice(3),L,d.t.row,d.name);else if(s.length>2)fail(L,`${s[2].v}를 읽을 수 없습니다. INDEX 또는 WHERE를 씁니다.`);
         else if(!lp.some(n=>n===d.name))fail(L,`몇 번째 줄을 삭제할지 알 수 없습니다. INDEX로 줄 번호를 정하거나 WHERE로 조건을 씁니다.`);return {d,ix,c}},
       DESCRIBE(s,L){const w=W(s);if(w[1]!=='TABLE')fail(L,'DESCRIBE 뒤에는 TABLE을 씁니다. 예: DESCRIBE TABLE gt_flight LINES gv_lines.');const d=itabOf(s[2],L,'DESCRIBE TABLE');if(w[3]!=='LINES')fail(L,`${d.name} 뒤에는 LINES와 줄 수를 넣을 변수를 씁니다.`);if(!s[4])fail(L,'LINES 뒤에 줄 수를 넣을 변수가 없습니다.');if(s.length>5)fail(L,`${s[4].v} 뒤의 ${s[5].v}를 읽을 수 없습니다.`);const x=ref(s[4]);if(x.t.k!=='i')fail(L,`${x.name}는 정수(TYPE i) 변수가 아닙니다. 줄 수는 정수 변수에 넣습니다.`);return {d,x}},
-      SORT(s,L){const w=W(s);const d=itabOf(s[1],L,'SORT');let by=[],i=2,all=1;if(/^(ASCENDING|DESCENDING)$/.test(w[i])){all=w[i][0]==='D'?-1:1;i++}if(i<s.length){if(w[i]!=='BY')fail(L,`${d.name} 뒤에는 BY와 정렬할 필드를 씁니다. 예: SORT gt_flight BY seatsocc.`);i++;if(i>=s.length)fail(L,'BY 뒤에 정렬할 필드가 없습니다.');
+      SORT(s,L,lp){const w=W(s);if(w[1]==='BY')fail(L,'SORT 뒤에 정렬할 Internal Table의 이름이 없습니다. 예: SORT gt_flight BY seatsocc.');const d=itabOf(s[1],L,'SORT');if(lp.some(n=>n===d.name))fail(L,`${d.name}에서 한 줄씩 꺼내는 LOOP 안에서는 ${d.name}를 SORT할 수 없습니다. SORT는 LOOP 앞에 씁니다.`);let by=[],i=2,all=1;if(/^(ASCENDING|DESCENDING)$/.test(w[i])){all=w[i][0]==='D'?-1:1;i++}if(i<s.length){if(w[i]!=='BY')fail(L,`${d.name} 뒤에는 BY와 정렬할 필드를 씁니다. 예: SORT gt_flight BY seatsocc.`);i++;if(i>=s.length)fail(L,'BY 뒤에 정렬할 필드가 없습니다.');
           for(;i<s.length;i++){if(/^(ASCENDING|DESCENDING)$/.test(w[i])){if(!by.length)fail(L,`${w[i]} 앞에 정렬할 필드가 없습니다.`);by[by.length-1].d=w[i][0]==='D'?-1:1;continue}const f=d.t.row.fields&&d.t.row.fields.find(z=>z.n===w[i]);if(!f)fail(L,`${d.name}에 ${low(s[i].v)}라는 필드가 없습니다.${near(w[i],(d.t.row.fields||[]).map(z=>z.n))}`);by.push({n:f.n,d:all})}}
         else by=(d.t.row.fields||[]).filter(f=>f.t.k!=='i'&&f.t.k!=='t').map(f=>({n:f.n,d:all}));return {d,by}}};
     try{const st=split(text);const prog=[],open=[];
@@ -1124,7 +1166,7 @@ const ABAP=(()=>{
           case 'DESCRIBE':o.x.set(o.d.get().length);break;
           case 'SORT':{const ar=o.d.get(),ix=ar.map((r,i)=>[r,i]);ix.sort((a,b)=>{for(const k of o.by){const x=a[0][k.n],y=b[0][k.n];if(x<y)return -k.d;if(x>y)return k.d}return a[1]-b[1]});ix.forEach(([r],i)=>{ar[i]=r});break}
           case 'READ':{const ar=o.d.get();let i=-1;if(o.ix){const k=o.ix();if(k>=1&&k<=ar.length)i=k-1}
-            else{const ks=o.key.map(k=>[k.n,k.v()]);if(o.key.bin){let a=0,b=ar.length;const cmp=r=>{for(const [f,v] of ks){if(r[f]<v)return -1;if(r[f]>v)return 1}return 0};while(a<b){const m=(a+b)>>1;if(cmp(ar[m])<0)a=m+1;else b=m}if(a<ar.length&&cmp(ar[a])===0)i=a}else i=ar.findIndex(r=>ks.every(([f,v])=>eq(r[f],v)))}
+            else{const ks=o.key.map(k=>[k.n,k.v()]);if(o.key.bin){let a=0,b=ar.length;const cmp=r=>{for(const [f,v] of ks){if(r[f]<v)return -1;if(r[f]>v)return 1}return 0};while(a<b){const m=(a+b)>>1;if(cmp(ar[m])<0)a=m+1;else b=m}if(a<ar.length&&cmp(ar[a])===0)i=a;else{sy('SUBRC',a<ar.length?4:8);sy('TABIX',a+1);break}}else i=ar.findIndex(r=>ks.every(([f,v])=>eq(r[f],v)))}
             if(i>=0){if(!o.x.none)o.x.set(copy(ar[i]));sy('SUBRC',0);sy('TABIX',i+1)}else{sy('SUBRC',4);sy('TABIX',0)}break}
           case 'MODIFY':{const ar=o.d.get(),v=o.x.get();const wr=i=>{if(o.tr)o.tr.forEach(f=>{ar[i][f]=copy(v[f])});else ar[i]=copy(v)};
             if(o.c){let m=0;ar.forEach((r,i)=>{if(o.c(r)){wr(i);m++}});sy('SUBRC',m?0:4);break}
@@ -1155,7 +1197,7 @@ const KW=new Set('REPORT DATA TYPES BEGIN OF END TYPE LIKE TABLE LOOP AT INTO EN
 function abap(t){if(t[0]==='*')return `<i class="tk-cmt">${esc(t)}</i>`;let h='',m;const re=/(".*$)|('[^']*')|([A-Za-z_][\w#~]*(?:-[\w#]+)*)|(\d+)|([\s\S])/g;
   while((m=re.exec(t))){const [x,c,s,w,n]=m;h+=c?`<i class="tk-cmt">${esc(x)}</i>`:s?`<b class="tk-str">${esc(x)}</b>`:w?(KW.has(x)?`<b class="tk-kw">${x}</b>`:esc(x)):n?`<b class="tk-num">${x}</b>`:esc(x)}
   return h}
-// 소스 그림. 한 줄 = 글자 또는 {t, c}. c: cur(▶ 방금 실행한 문장), cur2(같은 문장의 둘째 줄)
+// 소스 그림. 한 줄 = 글자 또는 {t, c}. c: cur(▶ 이제 실행할 문장, SAP Debugger의 노란 화살표와 같은 뜻), cur2(함께 실행하는 줄), mk(실행과 관계없이 눈여겨볼 줄, 파란색)
 const src=(lines,cls='')=>`<div class="src ${cls}">${lines.map(l=>{const o=typeof l==='string'?{t:l,c:''}:l;return `<span class="${o.c||''} ${/^cur/.test(o.c||'')?'':'ind'}">${abap(o.t)||' '}</span>`}).join('')}</div>`;
 // marks: {줄 번호(0부터): 'cur' | 'cur2'}
 const srcAt=(lines,marks={},cls)=>src(lines.map((t,i)=>({t,c:marks[i]})),cls);
@@ -1168,10 +1210,10 @@ const cell=(c,i)=>{const o=c&&typeof c==='object'?c:{v:c??'',c:''};return `<td c
 const vt=(k,name,kind,cnt,note,no,body)=>`<div class="vt six ${k}"><div class="vt-h"><b>${name}</b><span>${kind}</span>${note?`<em>${note}</em>`:''}${cnt}</div><div class="figscroll"><table class="it fx"><colgroup><col class="c0"><col class="f1"><col class="f2"><col class="f3"><col class="f4"><col class="f5"><col></colgroup><tr>${no}${FF.map((f,i)=>`<th class="${i>2?'num':''}">${f[0]}<small>${f[1]}</small></th>`).join('')}</tr>${body}</table></div></div>`;
 // gs_flight: vals = 값 6개(없으면 초기값). set = 방금 값이 들어온 필드(true면 모두, 숫자면 그 필드만)
 const gsT=(vals,o={})=>vt('gs','gs_flight','Work Area','',o.note,'<th class="sp"></th>',`<tr><td class="sp"></td>${(vals||INI).map((v,i)=>cell(X(v,!vals?'ini':o.set===true||(Array.isArray(o.set)?o.set.includes(i):o.set===i)?'set':o.cmp===i||(Array.isArray(o.cmp)&&o.cmp.includes(i))?'cmp':''),i)).join('')}</tr>`);
-// gt_flight: cur = 지금 꺼낸 줄(▶), dim = 건너뛴 줄, newRow = 새로 추가한 줄, cmp = 지금 줄에서 비교하는 필드,
+// gt_flight: cur = 꺼낸 줄(파란색), dim = 건너뛴 줄, newRow = 새로 추가한 줄, cmp = 그 줄에서 비교하는 필드,
 // chg = {줄: [값이 바뀐 필드]}, left = {줄: [잘못 지워진 필드]}, out = 삭제할 줄
 const gtT=(rows,o={})=>vt('gt','gt_flight','Internal Table',o.count===false?'':`<i class="cnt">${rows.length}줄</i>`,o.note,'<th class="no">줄</th>',
-  rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':''} ${(o.dim||[]).includes(n)?'dimr':''} ${o.newRow===n?'new':''} ${(o.out||[]).includes(n)?'outr':''}"><td class="no">${o.cur===n?'▶':''}${n}</td>${r.map((v,j)=>cell([].concat(o.cmp??[]).includes(j)&&o.cur===n?X(v,'cmp'):((o.chg||{})[n]||[]).includes(j)?X(v,'wr'):((o.left||{})[n]||[]).includes(j)?X(v,'left'):v,j)).join('')}</tr>`}).join(''));
+  rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':''} ${(o.dim||[]).includes(n)?'dimr':''} ${o.newRow===n?'new':''} ${(o.out||[]).includes(n)?'outr':''}"><td class="no">${n}</td>${r.map((v,j)=>cell([].concat(o.cmp??[]).includes(j)&&o.cur===n?X(v,'cmp'):((o.chg||{})[n]||[]).includes(j)?X(v,'wr'):((o.left||{})[n]||[]).includes(j)?X(v,'left'):v,j)).join('')}</tr>`}).join(''));
 // gs_flight와 gt_flight 사이의 화살표 한 줄. 없을 때도 높이를 비워 둠
 const mv=t=>`<div class="mv">${t||'&nbsp;'}</div>`;
 const UP=n=>mv(`↑ ${n}번째 줄을 gs_flight로 복사`);
@@ -1179,7 +1221,7 @@ const DOWN=n=>mv(`↓ gs_flight의 값으로 ${n}번째 줄을 바꿈`);
 // 필드가 다른 Internal Table과 Work Area 그림. cols = [[필드, 우리말, 너비(px), 숫자인가, 휴대폰에서의 너비]], id = 그림을 찾을 때 쓰는 이름
 // one = 한 줄짜리(Work Area). hl = {줄: {필드 번호: 'set' | 'cmp' | 'wr' | 'left'}}, 한 줄짜리는 줄 번호 1
 const tb=(id,name,cols,rows,o={})=>{const one=o.one,W=cols.reduce((a,c)=>a+c[2],34);
-  return `<div class="vt six tb ${one?'gs':'gt'} ${id}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup><col style="--c:34px;--n:26px">${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':'<th class="no">줄</th>'}${cols.map(c=>`<th class="${c[3]?'num':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''}">${one?'<td class="sp"></td>':`<td class="no">${o.cur===n?'▶':''}${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
+  return `<div class="vt six tb ${one?'gs':'gt'} ${id}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup><col style="--c:34px;--n:26px">${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':'<th class="no">줄</th>'}${cols.map(c=>`<th class="${c[3]?'num':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''} ${(o.dim||[]).includes(n)?'dimr':''} ${(o.out||[]).includes(n)?'outr':''} ${o.newRow===n?'new':''}">${one?'<td class="sp"></td>':`<td class="no">${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
 const vb=(n,v,cls='')=>`<div class="varbox ${cls}"><div class="nm">${n}</div><div class="vv">${v}</div></div>`;
 // sy-subrc 그림. 0 = 찾음, 4 = 못 찾음(노란색), 그 밖 = 아직 모름
 const subrc=v=>vb('sy-subrc',v===0||v===4?v:v||'&nbsp;',v===4?'nf':v===0?'on':'');
@@ -1218,16 +1260,21 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function quiz(question,options,ok,o={}){return{mount(box,done){box.classList.add('quiz');
   box.innerHTML=`${q(question)}<div class="opts"></div><div class="fb" aria-live="polite"></div>`;const wrap=$('.opts',box),fb=$('.fb',box);
   let order=options.map((_,i)=>i);if(o.shuffle)order=shuffle(order);
-  order.forEach(i=>{const b=el(`<button type="button" class="opt ${o.mono?'mono':''}"></button>`);b.textContent=options[i];b._ok=i===ok;wrap.appendChild(b);
+  order.forEach(i=>{const b=el(`<button type="button" class="opt ${o.mono?'mono':''}"></button>`);b.textContent=options[i];if(options[i].includes('\n'))b.classList.add('ml2');b._ok=i===ok;wrap.appendChild(b);
     b.addEventListener('click',()=>{if(box.dataset.done)return;
       if(i===ok){box.dataset.done='1';b.classList.add('ok');$$('.opt',box).forEach(x=>x.disabled=true);fb.className='fb good';fb.textContent=o.right||'맞았습니다.';if(o.onRight)o.onRight();done()}
       else{b.classList.add('no');b.disabled=true;fb.className='fb bad';fb.textContent='다시 골라 보세요. '+((o.hints&&o.hints[i])||'');if(o.onWrong)o.onWrong(i)}})})}}}
 // 소스를 실행하며 보기. 왼쪽 = 소스, 지금 일어난 일과 변수, '다음', 질문. 오른쪽 = gs_flight와 gt_flight.
 // render(k, 답함) → [소스, 오른쪽, 소스 아래]. asks = {k: 질문 또는 [질문들]}: 그 단계에서 답해야 이어짐
+// render(k)의 소스에는 '다음'을 k번째로 눌렀을 때 실행한 문장을 표시한다. 화면의 ▶는 SAP Debugger처럼 '이제 실행할 문장'이므로,
+// 여기서 표시만 하나씩 앞으로 옮긴다. 마지막 단계에는 표시가 없다. o.at(k) → {줄: 'cur' | 'cur2'}를 주면 그 단계의 ▶를 직접 정하고, o.hide = [답하기 전에는 ▶를 숨길 단계]
 function loopStep(n,render,o={}){return{fit:true,mount(box,done){let k=0,fin=false;const asks=o.asks||{},ok=new Set();
   const w=el(`<div class="runside lp ${o.cls||''}"><div class="rs-src"></div><div class="stepview"></div><div class="rs-vars"></div><div class="rs-ctl"><div class="ctrl"><button type="button" class="btn ghost bk" ${n<2?'hidden':''}>이전</button><button type="button" class="btn nx">다음</button><span class="stepcnt"></span><button type="button" class="btn ghost sm jp" hidden>끝까지 보기</button></div></div><div class="rs-q"></div></div>`);
   box.append(w);const nb=$('.nx',w),bk=$('.bk',w),jp=$('.jp',w),cnt=$('.stepcnt',w),view=$('.stepview',w),vars=$('.rs-vars',w),slot=$('.rs-q',w);
-  const put=(j,a)=>{const [s,f,v]=render(j,a);$('.rs-src',w).innerHTML=s;view.innerHTML=f;vars.innerHTML=v||'';vars.hidden=!v};
+  const lines=h=>$$('.src>span',el('<div>'+h+'</div>'));
+  const mark=(j,s,a)=>{const m=!a&&(o.hide||[]).includes(j)?{}:o.at&&o.at(j),t=el('<div>'+s+'</div>'),c=m?null:j<n?lines(render(j+1,false)[0]).map(e=>e.className):[];let one=false;
+    $$('.src>span',t).forEach((e,i)=>{let x=m?(m[i]||''):/\bcur2?\b/.exec(c[i]||'')?.[0]||'';if(x==='cur'){if(one)x='cur2';one=true}if(e.classList.contains('mk'))x='mk ind';e.className=x||'ind'});return t.innerHTML};
+  const put=(j,a)=>{const [s,f,v]=render(j,a);$('.rs-src',w).innerHTML=mark(j,s,a);view.innerHTML=f;vars.innerHTML=v||'';vars.hidden=!v};
   const wait=()=>!!asks[k]&&!ok.has(k);
   // '끝까지 보기'는 같은 일이 반복되는 긴 장면에서만, 처음 몇 단계를 본 뒤에 나온다. 다음 질문이 있으면 그 질문 앞에서 멈춘다
   const far=()=>{let j=k+1;while(j<n&&!(asks[j]&&!ok.has(j)))j++;return j};
@@ -1253,7 +1300,7 @@ function pickCells(S,question,row,cols,hint,right,sel='.vt.gt'){return{mount(b,d
 // 문장을 실행할 순서대로 누르기. p = [{t:문장, n:순서(0 = 쓰지 않는 문장), h:잘못 눌렀을 때의 말}], labels = 순서마다 할 일, render(k) = k개를 실행한 뒤의 그림
 function orderBox(p,labels,render,cls=''){return{fit:true,mount(box,done){const N=labels.length;let k=0;
   const w=el('<div class="ct auto '+cls+'"><div class="ct-l"><div class="os"></div><div class="opts col"></div><div class="fb" aria-live="polite"></div></div><div class="ct-r"></div></div>'),fb=$('.fb',w),R=$('.ct-r',w);box.append(w);
-  const draw=()=>{$('.os',w).innerHTML=src(labels.map((l,i)=>{const x=p.find(z=>z.n===i+1);return i<k?(x.s||[x.t]).map((t,j)=>({t,c:i===k-1?(j?'cur2':'cur'):''})):`" ${i+1}. ${l}`}).flat());R.innerHTML=render(k)};
+  const draw=()=>{$('.os',w).innerHTML=src(labels.map((l,i)=>{const x=p.find(z=>z.n===i+1);return i<k?(x.s||[x.t]).map((t,j)=>({t,c:i===k-1?'mk':''})):`" ${i+1}. ${l}`}).flat());R.innerHTML=render(k)};
   for(let j=N,h=0;j>=0;j--){k=j;draw();h=Math.max(h,R.offsetHeight);R.style.minHeight=h+'px'}
   shuffle(p.slice()).forEach(x=>{const b=el('<button type="button" class="opt mono"></button>');b.textContent=x.t;b._x=x;if(x.t.includes('\n'))b.classList.add('ml');$('.opts',w).append(b);b.addEventListener('click',()=>{if(w.dataset.done)return;
     const want=p.find(z=>z.n===k+1);if(x.n&&x.n!==k+1&&x.t===want.t){[x.n,want.n]=[want.n,x.n];[x.s,want.s]=[want.s,x.s]}   // 글자가 같은 문장(ENDLOOP 두 개)은 어느 쪽을 눌러도 됨
@@ -1262,7 +1309,7 @@ function orderBox(p,labels,render,cls=''){return{fit:true,mount(box,done){const 
   w._auto=bad=>{const a=$$('.opt',w),x=bad&&a.find(b=>b._x.n!==k+1&&!b._seen&&b._x.t!==p.find(z=>z.n===k+1).t);if(x){x._seen=1;x.click();return 'X '+x.textContent+' → '+fb.textContent}a.find(b=>b._x.n===k+1).click();return 'order'}}}}
 // 두 문장을 나란히 실행해 비교하기. items = [{t:제목, lines:소스, btn:단추 글자, fig:실행했는가 → 그림}]
 function pairRun(top,items){return{fit:true,mount(box,done){const w=el(`<div class="pr auto"><div class="pr-top">${top}</div><div class="pr-in">${items.map(x=>`<div><b>${x.t}</b><div class="pr-s"></div><div class="ctrl"><button type="button" class="btn">${x.btn}</button></div><div class="pr-f"></div></div>`).join('')}</div></div>`);box.append(w);
-  const C=$$('.pr-in>div',w),on=items.map(()=>false);const draw=i=>{$('.pr-s',C[i]).innerHTML=srcAt(items[i].lines,on[i]?{0:'cur'}:{});$('.pr-f',C[i]).innerHTML=items[i].fig(on[i])};
+  const C=$$('.pr-in>div',w),on=items.map(()=>false);const draw=i=>{$('.pr-s',C[i]).innerHTML=srcAt(items[i].lines,on[i]?{}:{0:'cur'});$('.pr-f',C[i]).innerHTML=items[i].fig(on[i])};
   items.forEach((x,i)=>{on[i]=true;draw(i);$('.pr-f',C[i]).style.minHeight=$('.pr-f',C[i]).offsetHeight+'px';on[i]=false;draw(i);$('.btn',C[i]).addEventListener('click',e=>{if(on[i])return;on[i]=true;e.currentTarget.disabled=true;draw(i);keepView(w,$('.pr-f',C[i]));if(on.every(Boolean)){w.dataset.done='1';done()}})});
   w._auto=()=>{$$('.btn:not(:disabled)',w)[0].click();return 'pair'}}}}
 /* ---------- 소스를 직접 써서 실행하기 ----------
@@ -1419,10 +1466,10 @@ const FC8=[['CARRID','항공사 ID',64,0,48],['CONNID','항공편 번호',82,0,4
 const BL4=['','0000','0000-00-00',0],NO4=['','','',''];
 const gsF=(v,o={})=>tb('fl','gs_flight',FC8,[v||BL4],{one:true,...o}),gtF=(rows,o={})=>tb('fl','gt_flight',FC8,rows,o);
 // T_FLIGHT 필드 안에 든 Internal Table. o: cur = 꺼낸 줄, set·left = 표시할 줄들, keys = 줄마다 누를 수 있게 붙이는 이름의 앞부분
-const inn=(rows,o={})=>`<table class="inn"><colgroup><col style="--c:32px;--n:24px"><col style="--c:50px;--n:40px"><col style="--c:50px;--n:40px"><col style="--c:80px;--n:64px"><col style="--c:68px;--n:52px"></colgroup><tr><th class="cn">${rows.length}줄</th>${FC8.map(c=>`<th class="${c[3]?'num':''}">${c[0]}</th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':(o.set||[]).includes(n)?'set':(o.left||[]).includes(n)?'left':''}" data-r="${n}"><td class="cn">${o.cur===n?'▶':''}${n}</td>${r.map((v,j)=>`<td class="${FC8[j][3]?'num':''}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table>`;
+const inn=(rows,o={})=>`<table class="inn"><colgroup><col style="--c:32px;--n:24px"><col style="--c:50px;--n:40px"><col style="--c:50px;--n:40px"><col style="--c:80px;--n:64px"><col style="--c:68px;--n:52px"></colgroup><tr><th class="cn">${rows.length}줄</th>${FC8.map(c=>`<th class="${c[3]?'num':''}">${c[0]}</th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1;return `<tr class="${o.cur===n?'cur':(o.set||[]).includes(n)?'set':(o.left||[]).includes(n)?'left':''}" data-r="${n}"><td class="cn">${n}</td>${r.map((v,j)=>`<td class="${FC8[j][3]?'num':''}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table>`;
 const chip=n=>`<span class="tchip ${n?'':'z'}">${n}줄</span>`;
 // 항공사 그림. rows = [{k:[ID, 이름], f:[비행 일정], open, in:{안쪽 표시}, hl:{0:'set',1:'set'}, c:T_FLIGHT 필드의 표시}], o.one = Work Area
-const deep=(name,rows,o={})=>`<div class="vt six tb deep ${o.one?'gs':'gt'} ca"><div class="vt-h"><b>${name}</b><span>${o.one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${o.one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${(o.slim&&o.one?0:34)+68+(o.nw||136)+(o.tw||290)}px"><colgroup>${o.slim&&o.one?'':'<col style="--c:34px;--n:22px">'}<col style="--c:68px;--n:42px"><col style="--c:${o.nw||136}px;--n:66px"><col style="--c:${o.tw||290}px;--n:228px"></colgroup><tr>${o.one?o.slim?'':'<th class="sp"></th>':'<th class="no">줄</th>'}<th>CARRID<small>항공사 ID</small></th><th>CARRNAME<small>항공사 이름</small></th><th class="tfh">T_FLIGHT<small>비행 일정 여러 줄 (Internal Table)</small></th></tr>${rows.map((r,i)=>{const n=i+1,h=r.hl||{};return `<tr class="${!o.one&&o.cur===n?'cur':''}" data-n="${n}">${o.one?o.slim?'':'<td class="sp"></td>':`<td class="no">${o.cur===n?'▶':''}${n}</td>`}<td class="fst ${h[0]||''}" data-k="carrid">${esc(r.k[0])}</td><td class="fst wr-ok ${h[1]||''}" data-k="carrname">${esc(r.k[1])}</td><td class="tf ${r.c||''}">${r.btn?`<button type="button" class="tchip" data-o="${n}" aria-expanded="${!!r.open}">${r.open?'－':'＋'} ${r.f.length}줄</button>${r.open?`<div style="margin-top:5px">${inn(r.f,r.in)}</div>`:''}`:r.open?inn(r.f,r.in):chip(r.f.length)}</td></tr>`}).join('')}</table>${rows.length?'':'<div class="none0">아직 줄이 없습니다 (0줄)</div>'}</div></div>`;
+const deep=(name,rows,o={})=>`<div class="vt six tb deep ${o.one?'gs':'gt'} ca"><div class="vt-h"><b>${name}</b><span>${o.one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${o.one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${(o.slim&&o.one?0:34)+68+(o.nw||136)+(o.tw||290)}px"><colgroup>${o.slim&&o.one?'':'<col style="--c:34px;--n:22px">'}<col style="--c:68px;--n:42px"><col style="--c:${o.nw||136}px;--n:66px"><col style="--c:${o.tw||290}px;--n:228px"></colgroup><tr>${o.one?o.slim?'':'<th class="sp"></th>':'<th class="no">줄</th>'}<th>CARRID<small>항공사 ID</small></th><th>CARRNAME<small>항공사 이름</small></th><th class="tfh">T_FLIGHT<small>비행 일정 여러 줄 (Internal Table)</small></th></tr>${rows.map((r,i)=>{const n=i+1,h=r.hl||{};return `<tr class="${!o.one&&o.cur===n?'cur':''}" data-n="${n}">${o.one?o.slim?'':'<td class="sp"></td>':`<td class="no">${n}</td>`}<td class="fst ${h[0]||''}" data-k="carrid">${esc(r.k[0])}</td><td class="fst wr-ok ${h[1]||''}" data-k="carrname">${esc(r.k[1])}</td><td class="tf ${r.c||''}">${r.btn?`<button type="button" class="tchip" data-o="${n}" aria-expanded="${!!r.open}">${r.open?'－':'＋'} ${r.f.length}줄</button>${r.open?`<div style="margin-top:5px">${inn(r.f,r.in)}</div>`:''}`:r.open?inn(r.f,r.in):chip(r.f.length)}</td></tr>`}).join('')}</table>${rows.length?'':'<div class="none0">아직 줄이 없습니다 (0줄)</div>'}</div></div>`;
 const gsC=(k,f,o={})=>deep('gs_carr',[{k:k||['',''],f:f||[],open:true,in:o.in,hl:o.hl,c:o.c}],{one:true,note:o.note,nw:o.nw,slim:o.slim}),gtC=(rows,o)=>deep('gt_carr',rows,o);
 const R8=(c,f,o={})=>({k:C5.find(x=>x[0]===c),f,...o});
 // 위 = Work Area 두 개, 아래 = Internal Table 두 개. m = 가운데 화살표
@@ -1460,8 +1507,8 @@ add('8','8-1','필드 하나가 다시 여러 필드로 나뉩니다',S=>[
 const SA=['DATA: BEGIN OF gs_address,','        zipcode TYPE c LENGTH 5,','        city    TYPE c LENGTH 20,','        gu      TYPE c LENGTH 20,','        dong    TYPE c LENGTH 20,','      END OF gs_address.','','DATA: BEGIN OF gs_student,','        id      TYPE c LENGTH 4,','        name    TYPE c LENGTH 20,','        address LIKE gs_address,','      END OF gs_student.','',"gs_student-name = '홍길동'.","gs_student-address-city = '부산광역시'."];
 const adr=(a,o={})=>`<div class="vt six tb gs ad"><div class="vt-h"><b>gs_address</b><span>Structure</span>${o.note?`<em>${o.note}</em>`:''}</div><div class="figscroll"><table class="inn"><colgroup>${AD.map(c=>`<col style="--c:${c[2]+8}px;--n:${c[2]-8}px">`).join('')}</colgroup><tr>${AD.map(c=>`<th>${c[0]}</th>`).join('')}</tr><tr>${AD.map(()=>'<td></td>').join('')}</tr></table></div></div>`;
 add('8','8-2','필드 안에 한 줄을 넣어 선언합니다',S=>[
-  todo("소스와 그림을 비교한 다음, '다음'을 눌러 값을 넣으세요."),
-  loopStep(2,k=>[srcAt(SA,k?{[12+k]:'cur'}:{10:'cur2'}),adr()+stu(['',k?'홍길동':''],['',k===2?'부산광역시':'','',''],{set:k===1?['name']:k===2?['city']:[]}),now(['ADDRESS는 gs_address와 같은 모양입니다.','gs_student의 NAME에 값이 들어갔습니다.','ADDRESS 안의 CITY에 값이 들어갔습니다.'][k])],
+  todo("소스와 그림을 비교하세요. '다음'을 누르면 노란 줄(▶)을 실행해서 값을 넣습니다."),
+  loopStep(2,k=>[srcAt(SA,k?{[12+k]:'cur'}:{10:'mk'}),adr()+stu(['',k?'홍길동':''],['',k===2?'부산광역시':'','',''],{set:k===1?['name']:k===2?['city']:[]}),now(['ADDRESS는 gs_address와 같은 모양입니다.','gs_student의 NAME에 값이 들어갔습니다.','ADDRESS 안의 CITY에 값이 들어갔습니다.'][k])],
     {cls:'dw',asks:{1:quiz(`${M("gs_student-address-city = '부산광역시'.")}을 실행하면 값이 어디에 들어갈까요?`,['gs_address의 CITY','gs_student 안에 있는 ADDRESS의 CITY'],1,{hints:{0:'문장의 맨 앞을 보세요. gs_student로 시작합니다. gs_address와 gs_student는 서로 다른 변수입니다.'}})}}),
   quiz('우편번호 48058을 gs_student에 넣는 문장을 고르세요.',["gs_student-zipcode = '48058'.","gs_address-zipcode = '48058'.","gs_student-address-zipcode = '48058'."],2,{mono:true,hints:{0:'ZIPCODE는 gs_student 바로 아래에 없습니다. ADDRESS 안에 있습니다.',1:'gs_address에 값이 들어갑니다. gs_student의 값은 바뀌지 않습니다.'}}),
   say('LIKE 뒤에 한 줄(gs_address)을 쓰면 필드 안에 한 줄이 들어갑니다. gs_address는 모양을 정하는 데만 쓰고, 값은 gs_student에 넣습니다.')
@@ -1487,7 +1534,7 @@ add('8','8-4','필드 하나에 Internal Table이 들어 있습니다',S=>[
   plain('T_FLIGHT 필드 하나에 그 항공사의 비행 일정이 모두 들어 있습니다. 몇 줄인지는 항공사마다 다릅니다.'),
   side([openRows([1,3,4]),
   quiz('비행 일정이 없는 JL의 T_FLIGHT 안에도 Internal Table이 있을까요?',['있다','없다'],0,{hints:{1:'JL 줄을 다시 보세요. "0줄"이라고 나옵니다. 줄이 없을 뿐, Internal Table은 있습니다.'},right:'맞았습니다. 0줄인 Internal Table이 있습니다.'}),
-  quiz('gt_carr에 항공사 QF를 한 줄 추가하면, T_FLIGHT 안의 Internal Table은 모두 몇 개가 될까요?',['5개','6개'],1,{hints:{0:'지금 gt_carr가 5줄이고, 한 줄에 하나씩 있습니다. 비행 일정의 수를 세지 말고 gt_carr의 줄 수를 세어 보세요.'}})],'','dw'),
+  quiz('gt_carr에 항공사 QF를 한 줄 추가하면, T_FLIGHT 안의 Internal Table은 모두 몇 개가 될까요?',['5개','6개'],1,{hints:{0:'gt_carr가 5줄이고, 한 줄에 하나씩 있습니다. 비행 일정의 수를 세지 말고 gt_carr의 줄 수를 세어 보세요.'}})],'','dw'),
   `<div class="pr-in cmp8"><div><b>ADDRESS 필드 안: 한 줄</b>${STU}</div><div><b>T_FLIGHT 필드 안: 여러 줄</b>${gsC(C5[3],[LH1,LH2],{nw:84,slim:true})}</div></div>`,
   say('gt_carr의 줄마다 T_FLIGHT 안에 Internal Table이 하나씩 있고, 줄 수는 서로 다릅니다. 이렇게 필드 안에 Internal Table이 들어 있으면 Deep Structure라고 합니다.'),
   more('Internal Table이 있어야만 Deep Structure입니까?','<p>아닙니다. STRING처럼 길이가 정해지지 않은 필드가 하나라도 있으면 Deep Structure입니다. 가장 자주 만나는 것이 필드 안에 Internal Table이 들어 있는 모양입니다.</p>')
@@ -1497,8 +1544,8 @@ add('8','8-4','필드 하나에 Internal Table이 들어 있습니다',S=>[
 const S85=[...SF,'',...SC];
 add('8','8-5','T_FLIGHT 필드를 선언합니다',S=>[
   todo("'다음'을 눌러, 선언마다 어떤 모양이 만들어지는지 확인하세요."),
-  loopStep(4,k=>{const mk=(a,b)=>Object.fromEntries(Array.from({length:b-a+1},(_,i)=>[a+i,i?'cur2':'cur']));
-    return [srcAt(S85,[{},mk(0,5),{6:'cur'},mk(8,12),{13:'cur'}][k]),(k>=1?gsF(NO4):'')+(k>=2?gtF([]):'')+(k>=3?gsC(null,[],{c:k===3?'lit':''}):'')+(k>=4?gtC([]):''),now(['','비행 일정 한 줄을 만들었습니다.','비행 일정 여러 줄을 넣을 gt_flight를 만들었습니다.','항공사 한 줄을 만들었습니다. T_FLIGHT 안에 0줄인 Internal Table이 있습니다.','항공사 여러 줄을 넣을 gt_carr를 만들었습니다.'][k])]},
+  loopStep(4,k=>{const mk=(a,b)=>Object.fromEntries(Array.from({length:b-a+1},(_,i)=>[a+i,'mk']));
+    return [srcAt(S85,[{},mk(0,5),{6:'mk'},mk(8,12),{13:'mk'}][k]),(k>=1?gsF(NO4):'')+(k>=2?gtF([]):'')+(k>=3?gsC(null,[],{c:k===3?'lit':''}):'')+(k>=4?gtC([]):''),now(['','비행 일정 한 줄을 만들었습니다.','비행 일정 여러 줄을 넣을 gt_flight를 만들었습니다.','항공사 한 줄을 만들었습니다. T_FLIGHT 안에 0줄인 Internal Table이 있습니다.','항공사 여러 줄을 넣을 gt_carr를 만들었습니다.'][k])]},
     {cls:'dw',asks:{2:quiz(`${M('t_flight LIKE gt_flight')}라고 선언하면 T_FLIGHT 안에 무엇이 만들어질까요?`,['비행 일정 한 줄','0줄인 Internal Table','gt_flight에 있는 줄의 복사본'],1,{hints:{0:'gt_flight는 한 줄이 아니라 여러 줄을 넣는 Internal Table입니다.',2:'LIKE는 모양만 똑같이 만듭니다. 값이나 줄은 복사하지 않습니다.'}})}}),
   quiz(`${M('t_flight LIKE gs_flight')}라고 쓰면 T_FLIGHT 안에는 무엇이 들어갈까요?`,['비행 일정 한 줄','0줄인 Internal Table'],0,{hints:{1:'gs_flight는 한 줄입니다. 8-2의 address LIKE gs_address와 같습니다.'},right:'맞았습니다. 8-2의 ADDRESS처럼 한 줄이 들어갑니다.'}),
   say('LIKE 뒤에 한 줄(gs_flight)을 쓰면 필드 안에 한 줄이, Internal Table(gt_flight)을 쓰면 필드 안에 0줄인 Internal Table이 만들어집니다. gt_flight를 보고 만들기 때문에 gt_flight를 먼저 선언합니다.')
@@ -1539,7 +1586,7 @@ add('8','8-8','안쪽에 추가하고, 바깥쪽에 추가합니다',S=>[
   loopStep(3,k=>[srcAt(S88,[{},{0:'cur',1:'cur'},{2:'cur'},{3:'cur'}][k]),D8(gsF(AA1)+mv(k===2?'→ gs_carr의 T_FLIGHT에 한 줄 추가':''),gsC(k?C5[0]:null,k>=2?[AA1]:[],{hl:k===1?SET2:{},in:{set:k===2?[1]:[]}})+mv(k===3?'↓ gs_carr를 gt_carr에 새 줄로 추가':''),'',gtC(k===3?[R8('AA',[AA1],{open:true,hl:SET2,in:{set:[1]}})]:[]),k===2?'→':''),
       NOW(['gs_carr와 gt_carr는 비어 있습니다.','gs_carr에 항공사 ID와 이름을 넣었습니다.','gs_carr 안의 T_FLIGHT가 1줄이 되었습니다.','gt_carr에 한 줄이 추가되었습니다.'][k])],
     {cls:'tw',asks:{1:quiz('첫 번째 APPEND를 실행하면 어디에 줄이 추가될까요?',['gt_carr','gt_flight','gs_carr 안의 T_FLIGHT'],2,{hints:{0:'APPEND에서 TO 뒤를 보세요. gs_carr-t_flight라고 썼습니다.',1:'APPEND에서 TO 뒤를 보세요. gs_carr-t_flight라고 썼습니다.'}}),
-      2:quiz('두 번째 APPEND로 추가되는 줄에는 비행 일정도 있을까요?',['들어 있다','항공사 ID와 이름만 있다'],0,{hints:{1:'gs_carr 한 줄을 그대로 추가합니다. 지금 gs_carr의 T_FLIGHT에는 비행 일정이 있습니다.'}})}}),
+      2:quiz('두 번째 APPEND로 추가되는 줄에는 비행 일정도 있을까요?',['들어 있다','항공사 ID와 이름만 있다'],0,{hints:{1:'gs_carr 한 줄을 그대로 추가합니다. gs_carr의 T_FLIGHT에는 비행 일정이 있습니다.'}})}}),
   say('APPEND를 두 번 씁니다. 먼저 안쪽(gs_carr-t_flight)에 비행 일정을 추가하고, 그 다음 바깥쪽(gt_carr)에 항공사 한 줄을 추가합니다. 비행 일정이 여러 줄이면 안쪽 APPEND를 그만큼 반복합니다.')
 ]);
 
@@ -1550,7 +1597,7 @@ add('8','8-9','CLEAR 없이 다음 항공사를 넣으면 섞입니다',S=>[
   todo("'다음'을 눌러, gs_carr의 T_FLIGHT가 어떻게 되는지 확인하세요."),
   loopStep(3,k=>[srcAt(S89,[{},{0:'cur',1:'cur'},{2:'cur'},{3:'cur'}][k]),D8(gsF(LH1)+mv(k===2?'→ gs_carr의 T_FLIGHT에 한 줄 추가':''),gsC(k?C5[3]:C5[0],k>=2?[AA1,LH1]:[AA1],{hl:k===1?SET2:{},in:{set:k===2?[2]:[]}})+mv(k===3?'↓ gs_carr를 gt_carr에 새 줄로 추가':''),'',gtC([R8('AA',[AA1]),...(k===3?[R8('LH',[AA1,LH1],{open:true})]:[])]),k===2?'→':''),
       NOW(['gs_carr에는 앞에서 넣은 AA의 값이 있습니다.','항공사 ID와 이름이 LH의 값으로 바뀌었습니다.','T_FLIGHT에 LH 0400이 추가되었습니다.','gt_carr에 LH 줄이 추가되었습니다.'][k])],
-    {cls:'tw',asks:{1:quiz('첫 번째 APPEND를 실행하면 T_FLIGHT는 몇 줄이 될까요?',['1줄','2줄'],1,{hints:{0:'지금 T_FLIGHT에 이미 한 줄이 있습니다. APPEND는 그 줄을 지우지 않고 맨 아래에 추가합니다.'}}),
+    {cls:'tw',asks:{1:quiz('첫 번째 APPEND를 실행하면 T_FLIGHT는 몇 줄이 될까요?',['1줄','2줄'],1,{hints:{0:'T_FLIGHT에 이미 한 줄이 있습니다. APPEND는 그 줄을 지우지 않고 맨 아래에 추가합니다.'}}),
       3:pickK(S,[{q:'gt_carr의 LH 줄 안에서 잘못 들어간 비행 일정을 누르세요.',k:'1',hint:()=>'LH의 비행 일정입니다. CARRID가 LH가 아닌 줄을 찾아보세요.',right:'맞았습니다. AA 0017은 앞에서 넣은 비행 일정입니다.'}],{sel:'.deep.gt table.inn td:not(.cn)'})}}),
   say('CARRID와 CARRNAME은 새 값을 넣어서 바뀌었습니다. 하지만 T_FLIGHT에는 줄을 추가하기 때문에, 앞 항공사의 비행 일정이 그대로 남아 섞입니다.')
 ]);
@@ -1584,12 +1631,12 @@ const S812=['LOOP AT gt_carr INTO gs_carr.','  LOOP AT gs_carr-t_flight INTO gs_
 const W12=[[0,1,0,0,'바깥 LOOP가 1번째 줄 AA를 꺼냈습니다.'],[1,1,1,0,'안쪽 LOOP가 AA의 1번째 비행 일정을 꺼냈습니다.'],[2,1,1,372,'0 + 372 = 372'],[0,2,0,372,'바깥 LOOP가 2번째 줄 LH를 꺼냈습니다.'],[1,2,1,372,'안쪽 LOOP가 LH의 1번째 비행 일정을 꺼냈습니다.'],[2,2,1,687,'372 + 315 = 687'],[1,2,2,687,'안쪽 LOOP가 LH의 2번째 비행 일정을 꺼냈습니다.'],[2,2,2,1142,'687 + 455 = 1142']];
 add('8','8-12','안쪽 Internal Table을 LOOP로 꺼냅니다',S=>[
   plain('gt_carr에 들어 있는 모든 비행 일정의 예약 좌석을 더합니다. 바깥 LOOP는 항공사를, 안쪽 LOOP는 그 항공사의 비행 일정을 한 줄씩 꺼냅니다.'),
-  todo("'다음'을 눌러, 두 LOOP가 꺼내는 줄(▶)을 확인하세요."),
+  todo("'다음'을 눌러, 두 LOOP가 꺼내는 줄(파란 줄)을 확인하세요."),
   loopStep(8,k=>{const rows=(cur)=>gtC([R8('AA',[AA1]),R8('LH',[LH1,LH2])],{cur});if(!k)return [srcAt(S812),D8(gsF(null)+mv(),gsC(null,[])+mv(),'',rows(0)),NOW('아직 실행하지 않았습니다.',vb('gv_total',0))];
     const [l,p,i,sum,t]=W12[k-1],f=p===1?[AA1]:[LH1,LH2],prev=k<2?null:l===0?AA1:f[i-1];
     return [srcAt(S812,{[l]:'cur'}),D8(gsF(prev,{hl:{1:l===1?{0:'set',1:'set',2:'set',3:'set'}:l===2?{3:'cmp'}:{}}})+mv(l===1?`← 안쪽 ${i}번째 줄을 gs_flight로 복사`:''),gsC(p===1?C5[0]:C5[3],f,{hl:l===0?SET2:{},in:{cur:i,set:l===0?f.map((_,j)=>j+1):[]}})+mv(l===0?`↑ ${p}번째 줄을 gs_carr로 복사`:''),'',rows(p),l===1?'←':''),NOW(t,vb('gv_total',sum,l===2?'on':''))]},
-    {cls:'tw',asks:{3:quiz('AA의 비행 일정은 한 줄뿐입니다. 다음에는 무엇을 꺼낼까요?',['AA의 비행 일정을 처음부터 다시','gt_carr의 2번째 줄 LH'],1,{hints:{0:'안쪽 LOOP는 마지막 줄까지 꺼내면 끝납니다. 그러면 바깥 LOOP가 다음 항공사를 꺼냅니다.'}}),
-      4:quiz('LH에서는 더하는 문장이 몇 번 실행될까요?',['1번','2번'],1,{hints:{0:'안쪽 LOOP는 gs_carr의 T_FLIGHT에 있는 줄만큼 반복합니다. 지금 몇 줄입니까?'},onWrong:()=>S.pulse('.deep.gs')})}}),
+    {cls:'tw',at:k=>k===3?{3:'cur'}:null,asks:{3:quiz('AA의 비행 일정은 한 줄뿐입니다. 다음에는 무엇을 꺼낼까요?',['AA의 비행 일정을 처음부터 다시','gt_carr의 2번째 줄 LH'],1,{hints:{0:'안쪽 LOOP는 마지막 줄까지 꺼내면 끝납니다. 그러면 바깥 LOOP가 다음 항공사를 꺼냅니다.'}}),
+      4:quiz('LH에서는 더하는 문장이 몇 번 실행될까요?',['1번','2번'],1,{hints:{0:'안쪽 LOOP는 gs_carr의 T_FLIGHT에 있는 줄만큼 반복합니다. 그림에서 몇 줄입니까?'},onWrong:()=>S.pulse('.deep.gs')})}}),
   say('안쪽 LOOP는 gs_carr-t_flight를 돕니다. 안쪽 LOOP가 모두 끝나야 바깥 LOOP가 다음 항공사를 꺼냅니다.')
 ]);
 
@@ -1602,7 +1649,7 @@ add('8','8-13','항공사의 비행 일정을 찾아 넣습니다',S=>[
     return [srcAt(ALL,m),D8(gsF(k<2?AZ1:fl,{note:k<2?'AZ에서 꺼낸 값이 남음':'',hl:{1:k===2||k===4?{0:'set',1:'set',2:'set',3:'set'}:{}}})+mv(k===2||k===4?`↑ ${cf}번째 줄을 gs_flight로 복사`:k===3||k===5?'→ gs_carr의 T_FLIGHT에 한 줄 추가':''),gsC(k?C5[3]:C5[2],f,{hl:k===1?SET2:k===2||k===4?{0:'cmp'}:{},in:{set:k===3?[1]:k===5?[2]:[]}})+mv(k===1?'↑ 4번째 줄을 gs_carr로 복사':k===6?'↓ gs_carr의 값으로 4번째 줄을 바꿈':''),
       gtF(F6,{cur:k<6?cf:0,hl:k===2||k===4?{[cf]:{0:'cmp'}}:{}}),gtC(done8(k===6?4:3,k===6?{4:{open:true,in:{set:[1,2]}}}:{}),{cur:k?4:0}),k===3||k===5?'→':''),
       NOW(['3번째 줄 JL까지 실행했습니다. JL의 비행 일정은 없었습니다.','바깥 LOOP가 4번째 줄 LH를 꺼냈습니다.','안쪽 LOOP가 CARRID가 LH인 줄을 꺼냈습니다.','gs_carr의 T_FLIGHT에 LH 0400을 추가했습니다.','안쪽 LOOP가 다음 LH 줄을 꺼냈습니다.','gs_carr의 T_FLIGHT에 LH 0402를 추가했습니다.','gt_carr의 4번째 줄에 되돌려 넣었습니다.'][k])]},
-    {cls:'tw',asks:{1:quiz('안쪽 LOOP는 gt_flight의 어느 줄을 꺼낼까요?',['4번째 줄','3번째 줄과 4번째 줄','6줄 모두'],1,{hints:{0:'WHERE의 조건은 줄 번호가 아니라 CARRID입니다. gs_carr-carrid의 값은 지금 LH입니다.',2:'WHERE carrid = gs_carr-carrid가 있어서 CARRID가 LH인 줄만 꺼냅니다.'},onWrong:()=>S.pulse('.vt.gt.fl')}),
+    {cls:'tw',asks:{1:quiz('안쪽 LOOP는 gt_flight의 어느 줄을 꺼낼까요?',['4번째 줄','3번째 줄과 4번째 줄','6줄 모두'],1,{hints:{0:'WHERE의 조건은 줄 번호가 아니라 CARRID입니다. gs_carr-carrid의 값은 LH입니다.',2:'WHERE carrid = gs_carr-carrid가 있어서 CARRID가 LH인 줄만 꺼냅니다.'},onWrong:()=>S.pulse('.vt.gt.fl')}),
       5:quiz('MODIFY를 빼면 gt_carr의 LH 줄 안에는 비행 일정이 몇 줄일까요?',['0줄','2줄'],0,{hints:{1:'두 줄은 gs_carr 안에만 있습니다. gt_carr의 4번째 줄을 보세요.'},onWrong:()=>S.pulse('.deep.gt')})}}),
   say('비행 일정은 gt_flight → gs_flight → gs_carr 안의 T_FLIGHT → gt_carr의 순서로 갑니다. 마지막 MODIFY가 없으면 gt_carr에는 들어가지 않습니다.'),
   plain('8-12와 비교해 보세요. 비행 일정을 넣을 때는 안쪽 LOOP가 gt_flight에서 찾고, 넣은 뒤에 꺼낼 때는 안쪽 LOOP가 gs_carr-t_flight를 돕니다.')
@@ -1614,9 +1661,9 @@ const W14=[[0,0,0],[1,1,1],[1,2,0],[2,2,1],[3,3,1],[4,4,1],[5,5,1]];
 add('8','8-14','다섯 항공사를 모두 실행합니다',S=>[
   plain("이번에는 처음부터 실행합니다. 이 소스에는 CLEAR gs_carr.가 없습니다. '다음'을 눌러 gs_carr가 어떻게 바뀌는지 확인하세요."),
   loopStep(6,k=>{const [n,p,in1]=W14[k],c=p?C5[p-1][0]:'',f=p&&in1?own(c):[],nos=in1?F6.map((r,i)=>r[0]===c?i+1:0).filter(Boolean):[],all=f.map((_,j)=>j+1);
-    return [srcAt(ALL,k===2?{0:'cur'}:{}),`<div class="duo dp"><div class="db">${gtF(F6,{hl:Object.fromEntries(nos.map(x=>[x,{0:'cmp'}]))})}</div><div class="dm m2"></div><div class="dd">${gsC(p?C5[p-1]:null,f,{hl:k===2?SET2:{},in:{set:all}})}${gtC(done8(n,in1&&f.length?{[p]:{open:true,in:{set:all}}}:{}),{cur:p})}</div></div>`,
-      NOW(k===2?'AZ를 꺼냈습니다. gs_carr의 AA 0017이 없어졌습니다.':k?`${p}번째 줄 ${c}: 비행 일정 ${f.length}줄을 넣었습니다.`:'gt_carr의 T_FLIGHT는 모두 0줄입니다.')]},
-    {cls:'tw',asks:{1:quiz('바깥 LOOP가 AZ를 꺼내면 gs_carr의 T_FLIGHT는 몇 줄이 될까요?',['0줄','1줄'],0,{hints:{1:'gt_carr의 2번째 줄 AZ를 보세요. T_FLIGHT가 0줄입니다. gs_carr 전체가 이 줄의 값으로 바뀝니다.'},onWrong:()=>S.pulse('.deep.gt')}),
+    return [srcAt(ALL),`<div class="duo dp"><div class="db">${gtF(F6,{hl:Object.fromEntries(nos.map(x=>[x,{0:'cmp'}]))})}</div><div class="dm m2"></div><div class="dd">${gsC(p?C5[p-1]:null,f,{hl:k===2?SET2:{},in:{set:all}})}${gtC(done8(n,in1&&f.length?{[p]:{open:true,in:{set:all}}}:{}),{cur:p})}</div></div>`,
+      NOW(k===2?'바깥 LOOP가 AZ를 꺼냈습니다. gs_carr의 AA 0017이 없어졌습니다.':k?`${p}번째 줄 ${c}: 비행 일정 ${f.length}줄을 넣었습니다.`:'gt_carr의 T_FLIGHT는 모두 0줄입니다.')]},
+    {cls:'tw',at:()=>({}),asks:{1:quiz('바깥 LOOP가 AZ를 꺼내면 gs_carr의 T_FLIGHT는 몇 줄이 될까요?',['0줄','1줄'],0,{hints:{1:'gt_carr의 2번째 줄 AZ를 보세요. T_FLIGHT가 0줄입니다. gs_carr 전체가 이 줄의 값으로 바뀝니다.'},onWrong:()=>S.pulse('.deep.gt')}),
       3:quiz('다음 항공사 JL에서는 안쪽의 APPEND가 몇 번 실행될까요?',['0번','1번','6번'],0,{hints:{1:'gt_flight에 CARRID가 JL인 줄이 있는지 보세요.',2:'WHERE의 조건에 맞는 줄에서만 실행됩니다.'},onWrong:()=>S.pulse('.vt.gt.fl')}),
       6:quiz('gt_flight의 UA 0941은 gt_carr의 어느 줄에 들어갔습니까?',['SQ 줄','어느 줄에도 들어가지 않았다'],1,{hints:{0:'SQ 줄 안에는 SQ 0002만 있습니다. gt_carr에 UA 줄이 있는지 보세요.'}})}}),
   say('LOOP AT gt_carr INTO gs_carr.는 줄을 꺼낼 때마다 gs_carr를 T_FLIGHT까지 새 줄의 값으로 바꿉니다. 그래서 이 소스에는 CLEAR가 필요 없습니다. CLEAR는 8-10처럼 값을 직접 넣고 APPEND로 추가할 때 필요합니다.')
@@ -1630,7 +1677,7 @@ add('8','8-15','안쪽 줄의 값을 고칩니다',S=>[
   loopStep(5,k=>[srcAt(S815,k?{[k-1]:'cur'}:{}),D8(gsF(k<2?null:k===2?LH2:LH3,{hl:{1:k===2?{0:'set',1:'set',2:'set',3:'set'}:k===3?{3:'cmp'}:{}}})+mv(k===2?'← T_FLIGHT의 2번째 줄을 복사':k===4?'→ T_FLIGHT의 2번째 줄을 바꿈':''),gsC(k?C5[3]:null,!k?[]:k>=4?[LH1,LH3]:[LH1,LH2],{hl:k===1?SET2:{},in:{set:k===1?[1,2]:k===4?[2]:[]}})+mv(k===1?'↑ 4번째 줄을 gs_carr로 복사':k===5?'↓ gs_carr의 값으로 4번째 줄을 바꿈':''),'',
       gtC(done8(5,{4:{open:true,f:k===5?[LH1,LH3]:[LH1,LH2],in:{set:k===5?[2]:[]}}})),k===2?'←':k===4?'→':''),
       NOW(['gs_carr와 gs_flight는 비어 있습니다.','꺼내기 ①: gt_carr의 4번째 줄 LH를 gs_carr로','꺼내기 ②: 안쪽의 2번째 줄 LH 0402를 gs_flight로','고치기: gs_flight의 SEATSOCC가 460이 되었습니다.','되돌려 넣기 ①: gs_carr 안의 LH 0402가 460이 되었습니다.','되돌려 넣기 ②: gt_carr 안의 LH 0402도 460이 되었습니다.'][k])],
-    {cls:'tw',asks:{3:quiz('지금 gs_carr 안의 LH 0402는 예약 좌석이 얼마일까요?',['455','460'],0,{hints:{1:'gs_flight는 꺼낸 줄의 복사본입니다. 고친 값을 아직 되돌려 넣지 않았습니다.'}}),
+    {cls:'tw',asks:{3:quiz('노란 줄의 MODIFY를 실행하기 전에, gs_carr 안의 LH 0402는 예약 좌석이 얼마일까요?',['455','460'],0,{hints:{1:'gs_flight는 꺼낸 줄의 복사본입니다. 고친 값을 아직 되돌려 넣지 않았습니다.'}}),
       4:quiz('여기에서 끝내면 gt_carr 안의 LH 0402는 얼마일까요?',['455','460'],0,{hints:{1:'460은 gs_carr 안에만 있습니다. gt_carr의 4번째 줄을 보세요.'},onWrong:()=>S.pulse('.deep.gt')})}}),
   say('두 번 꺼냈으므로 두 번 되돌려 넣습니다. 안쪽(gs_carr-t_flight)에 먼저 넣고, 그 다음 바깥쪽(gt_carr)에 넣습니다.')
 ]);
@@ -1668,10 +1715,10 @@ add('8','8-18','안쪽에 넣고 꺼내는 소스를 작성합니다',S=>{const 
 
 const G1=['  " AA',"  gs_carr-carrid   = 'AA'.","  gs_carr-carrname = 'American Airlines'.",'  READ TABLE gt_flight INTO gs_flight INDEX 1.','  '+AP,'  '+AP2],G2=['','  " LH',"  gs_carr-carrid   = 'LH'.","  gs_carr-carrname = 'Lufthansa'.",'  READ TABLE gt_flight INTO gs_flight INDEX 3.','  '+AP,'  '+AP2],OUT2=OUT8.map(x=>x.replace('INDEX 4','INDEX 2'));
 add('8','8-19','틀린 소스를 고칩니다',S=>{const A1=x=>p8([],[F_F,F_C],[x,...OUT8]),fx=(bad,ok)=>({area:in2(bad).join('\n'),a:in2(ok).join('\n')}),L1=A1(fx(ALL.filter(x=>x!==ALL[5]),ALL)),L2=p8([],[F_F],[{area:[...G1,...G2].join('\n'),a:[...G1,'  CLEAR gs_carr.',...G2].join('\n')},...OUT2]),L3=A1(fx(ALL.map(x=>x===ALL[3]?'    APPEND gs_flight TO gt_carr.':x),ALL));return [
-  todo('1. LH의 비행 일정 2줄이 나와야 하는데, 지금 소스를 실행하면 한 줄도 나오지 않습니다. 고쳐서 실행하세요.'),
+  todo('1. LH의 비행 일정 2줄이 나와야 하는데, 아래 소스를 실행하면 한 줄도 나오지 않습니다. 고쳐서 실행하세요.'),
   codeTask({key:'fix1',data:D8R,after:D8Z,plus:plus8,lines:L1,hints:['비행 일정은 gs_carr 안에만 추가되었습니다. gt_carr에 되돌려 넣는 문장이 있는지 보세요.','안쪽 ENDLOOP 다음에 MODIFY gt_carr FROM gs_carr. 를 넣으세요.'+GO(['8-13'])],check:same8(L1),right:'맞았습니다. gs_carr를 고친 다음에는 되돌려 넣어야 합니다.'}),
   todo('2. 이번에는 비어 있는 gt_carr에 AA와 LH를 직접 추가합니다. LH의 비행 일정은 1줄이어야 하는데, AA 0017이 섞여 나옵니다. 고쳐서 실행하세요.'),
-  codeTask({key:'fix2',data:gsC(C5[3],[AA1,LH1],{note:'지금 소스에서 LH를 추가할 때',nw:84,slim:true}),after:gsC(C5[3],[LH1],{note:'고친 소스에서 LH를 추가할 때',nw:84,slim:true}),lines:L2,hints:['LH를 넣을 때 gs_carr에 AA의 비행 일정이 남아 있습니다.'+GO(['8-9']),'AA를 gt_carr에 추가한 다음, LH의 값을 넣기 전에 gs_carr를 비우세요.'+GO(['8-10'])],alt:'CLEAR gs_carr-t_flight.라고 써서 안쪽만 비워도 결과가 같습니다.',check:same8(L2,g=>g.length<2?'gt_carr에 AA 줄이 없습니다. 비워야 하는 것은 gt_carr가 아니라 gs_carr입니다.':!g[1].CARRID?'LH 줄의 항공사 ID와 이름이 비어 있습니다. gs_carr를 비우는 문장은 LH의 값을 넣기 전에 씁니다.':'LH의 비행 일정은 맞지만, AA 줄이 다릅니다. AA의 비행 일정은 그대로 있어야 합니다.'),right:'맞았습니다. CLEAR gs_carr.는 T_FLIGHT 안의 줄까지 비웁니다.'}),
+  codeTask({key:'fix2',data:gsC(C5[3],[AA1,LH1],{note:'고치기 전 소스에서 LH를 추가할 때',nw:84,slim:true}),after:gsC(C5[3],[LH1],{note:'고친 소스에서 LH를 추가할 때',nw:84,slim:true}),lines:L2,hints:['LH를 넣을 때 gs_carr에 AA의 비행 일정이 남아 있습니다.'+GO(['8-9']),'AA를 gt_carr에 추가한 다음, LH의 값을 넣기 전에 gs_carr를 비우세요.'+GO(['8-10'])],alt:'CLEAR gs_carr-t_flight.라고 써서 안쪽만 비워도 결과가 같습니다.',check:same8(L2,g=>g.length<2?'gt_carr에 AA 줄이 없습니다. 비워야 하는 것은 gt_carr가 아니라 gs_carr입니다.':!g[1].CARRID?'LH 줄의 항공사 ID와 이름이 비어 있습니다. gs_carr를 비우는 문장은 LH의 값을 넣기 전에 씁니다.':'LH의 비행 일정은 맞지만, AA 줄이 다릅니다. AA의 비행 일정은 그대로 있어야 합니다.'),right:'맞았습니다. CLEAR gs_carr.는 T_FLIGHT 안의 줄까지 비웁니다.'}),
   todo('3. APPEND 문장에서 오류가 납니다. 고쳐서 실행하세요.'),
   codeTask({key:'fix3',data:D8R,after:D8Z,plus:plus8,lines:L3,hints:['gs_flight는 비행 일정 한 줄이고, gt_carr의 한 줄은 항공사입니다. 모양이 서로 다릅니다.','비행 일정은 gs_carr 안의 t_flight에 추가합니다. TO 뒤를 고치세요.'+GO(['8-8'])],check:same8(L3),right:'맞았습니다. 비행 일정을 추가하는 곳은 gs_carr-t_flight입니다.'})
 ]});
