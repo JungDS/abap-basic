@@ -864,16 +864,52 @@ span.tchip{border:0;background:none;padding:0 4px}
 .std table.halft td,.std table.halft th{padding:6px 14px;text-align:right}
 .rec{border:2px solid var(--accent);border-radius:10px;padding:12px 16px;background:var(--accent-soft)}
 .rec b{font-size:16px;color:var(--accent)}
-.rec p{margin:4px 0 0;font-size:16px}
+.rec p{margin:4px 0 0;font-size:16px;max-width:none;word-break:keep-all}
 .wk{display:flex;flex-direction:column;gap:8px}
 .wk b{font-size:16px}
 @media (max-width:560px){.pgs{margin-left:0;width:100%;gap:0}.pgs span{padding:0 2px 0 6px;white-space:nowrap}.pgs a{flex:1;padding:6px 0;text-align:center}}
+
+/* 10단계: DB Table 그림(줄 번호 없음, 테두리가 다름), 생략한 줄, 필드가 들어가는 자리 */
+.vt.db .vt-h span{background:#e6ede8;color:#2f5a44;border-radius:5px;padding:0 7px}
+.six.db table.it.fx{border:2px solid #7f9d8c}
+.six.db table.it.fx th{background:#e6ede8}
+.six.db table.it.fx th.ck{background:#bcd6f3}
+.std .tb.db table.it.fx td,.std .tb.cp table.it.fx td{height:25px;padding-top:0;padding-bottom:0}
+.six table.it.fx tr.pickd td,.six table.it.fx tr.pickd td.key{background:#d3e4f7}
+.six table.it.fx tr.gap td{text-align:center;color:var(--muted);font-family:var(--sans);font-size:14px;background:var(--subtle);height:22px;padding:0}
+.runside.lp.dbt .stepview{order:1}.runside.lp.dbt .rs-src{order:2}.runside.lp.dbt .rs-ctl{order:3}.runside.lp.dbt .rs-vars{order:4}.runside.lp.dbt .rs-q{order:5}
+@container scene (min-width:800px){
+  .runside.lp.dbt{grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"f s" "f c" "f v" "f q";column-gap:28px;row-gap:12px}
+}
+.dbt .rs-vars{display:flex;flex-direction:column;gap:8px}
+.dbt .rs-vars[hidden]{display:none}
+.std table.say3 td:first-child{font-family:var(--mono);white-space:nowrap}
+.pmem{display:flex;flex-direction:column;gap:6px;border:2px solid var(--sapline);border-radius:10px;padding:10px 12px 12px}
+.pmem>b{font-size:16px}
+.pmem.off{border-style:dashed;color:var(--muted)}
+.mapf{max-width:520px;font-size:14px;color:var(--muted);padding:4px 0 2px}
+.mapf>b{display:block;line-height:1.5}
+.mr{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:6px}
+.mr i{font-style:normal;font-family:var(--mono);color:var(--ink);text-align:center;border:1.5px solid var(--sapline);border-radius:6px;background:var(--surface);line-height:22px;position:relative}
+.mr.t i{background:#eef4fb;border-color:#9dbbdd}
+.mr i.bad{background:var(--warn-soft);border-color:var(--warn);font-weight:700}
+.mr.t i.in::before{content:"";position:absolute;left:50%;top:-9px;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--accent);border-bottom:0}
+.mr.t i.in.bad::before{border-top-color:var(--warn)}
+.mapf svg{display:block;width:100%;height:26px}
+.mapf path{stroke:var(--accent);stroke-width:2.5;fill:none;vector-effect:non-scaling-stroke}
+.mapf path.bad{stroke:var(--warn)}
+@container scene (max-width:480px){.mr{gap:3px}.mapf{font-size:14px}}
+.cntb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cntb .nm{font-family:var(--sans)}
+.tb.cp.ca{max-width:435px}
+.tb.db.sc{max-width:393px}
+.win-t small{font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 5단계 (MODIFY로 줄 바꾸기)</p></div></div>
-  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="./" aria-current=page>5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="../itab-8/">8</a><a href="../itab-9/">9</a></nav>
+  <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="./" aria-current=page>5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="../itab-8/">8</a><a href="../itab-9/">9</a><a href="../itab-10/">10</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>
 </header>
@@ -884,7 +920,7 @@ span.tchip{border:0;background:none;padding:0 4px}
 <noscript><p style="padding:24px">이 페이지는 JavaScript를 켜야 볼 수 있습니다.</p></noscript>
 <script>
 'use strict';
-const REVIEW=false,STAGE="5",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "6": "../itab-6/", "7": "../itab-7/", "8": "../itab-8/", "9": "../itab-9/"},NEXT_STAGE={"url": "../itab-6/", "name": "6단계 DELETE"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_221\n*& [예제] 줄마다 남은 좌석을 계산해서 넣기\n*&---------------------------------------------------------------------*\nREPORT yg##_221.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid    TYPE sflight-carrid,\n        connid    TYPE sflight-connid,\n        fldate    TYPE sflight-fldate,\n        seatsmax  TYPE sflight-seatsmax,\n        seatsocc  TYPE sflight-seatsocc,\n        seatsfree TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 385.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 120.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsmax = 330.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 260.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 한 줄씩 꺼내기, 남은 좌석 계산하기, 되돌려 넣기\n  LOOP AT gt_flight INTO gs_flight.\n    gs_flight-seatsfree = gs_flight-seatsmax - gs_flight-seatsocc.\n    MODIFY gt_flight FROM gs_flight.\n  ENDLOOP.\n\n  \" 결과 출력\n  cl_demo_output=>display( gt_flight ).", "no": 221};
+const REVIEW=false,STAGE="5",LINKS={"0": "../itab/", "1": "../itab/", "2": "../itab/", "3": "../itab-3/", "4": "../itab-4/", "6": "../itab-6/", "7": "../itab-7/", "8": "../itab-8/", "9": "../itab-9/", "10": "../itab-10/"},NEXT_STAGE={"url": "../itab-6/", "name": "6단계 DELETE"},EX={"src": "*&---------------------------------------------------------------------*\n*& Report YG##_221\n*& [예제] 줄마다 남은 좌석을 계산해서 넣기\n*&---------------------------------------------------------------------*\nREPORT yg##_221.\n\n\" 한 줄: Work Area로 쓸 Structure (비행 일정 한 건)\nDATA: BEGIN OF gs_flight,\n        carrid    TYPE sflight-carrid,\n        connid    TYPE sflight-connid,\n        fldate    TYPE sflight-fldate,\n        seatsmax  TYPE sflight-seatsmax,\n        seatsocc  TYPE sflight-seatsocc,\n        seatsfree TYPE sflight-seatsocc,\n      END OF gs_flight.\n\n\" 여러 줄: Internal Table\nDATA gt_flight LIKE TABLE OF gs_flight.\n\nSTART-OF-SELECTION.\n\n  \" 1번째 줄 (날짜는 숫자 8자리로 넣습니다)\n  gs_flight-carrid   = 'AA'.\n  gs_flight-connid   = '0017'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 385.\n  gs_flight-seatsocc = 372.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 2번째 줄\n  gs_flight-carrid   = 'AZ'.\n  gs_flight-connid   = '0555'.\n  gs_flight-fldate   = '20261206'.\n  gs_flight-seatsmax = 120.\n  gs_flight-seatsocc = 111.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 3번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0400'.\n  gs_flight-fldate   = '20261006'.\n  gs_flight-seatsmax = 330.\n  gs_flight-seatsocc = 315.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 4번째 줄\n  gs_flight-carrid   = 'LH'.\n  gs_flight-connid   = '0402'.\n  gs_flight-fldate   = '20261028'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 455.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 5번째 줄\n  gs_flight-carrid   = 'SQ'.\n  gs_flight-connid   = '0002'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 475.\n  gs_flight-seatsocc = 475.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 6번째 줄\n  gs_flight-carrid   = 'UA'.\n  gs_flight-connid   = '0941'.\n  gs_flight-fldate   = '20261207'.\n  gs_flight-seatsmax = 260.\n  gs_flight-seatsocc = 244.\n  APPEND gs_flight TO gt_flight.\n  CLEAR gs_flight.\n\n  \" 한 줄씩 꺼내기, 남은 좌석 계산하기, 되돌려 넣기\n  LOOP AT gt_flight INTO gs_flight.\n    gs_flight-seatsfree = gs_flight-seatsmax - gs_flight-seatsocc.\n    MODIFY gt_flight FROM gs_flight.\n  ENDLOOP.\n\n  \" 결과 출력\n  cl_demo_output=>display( gt_flight ).", "no": 221};
 /* 학생이 쓴 소스를 실행해 보는 작은 실행기 (3단계부터의 페이지에서 함께 씀). practice/abap-mini.js에 아래 문장을 더했다.
    LOOP AT … INTO … [WHERE] / ENDLOOP, IF / ELSEIF / ELSE / ENDIF, READ TABLE … INDEX | WITH KEY, MODIFY, DELETE, SORT,
    DESCRIBE TABLE, lines( ), 사칙연산, CONTINUE / EXIT / CHECK, sy-tabix / sy-subrc.
@@ -930,17 +966,21 @@ const ABAP=(()=>{
     // 빼기 기호를 붙여 쓴 곳: gs_flight-seatsmax-gs_flight-seatsocc, -gs_flight-seatsocc
     out.forEach(s=>s.forEach(t=>{if(t.t==='w'&&(/^-[a-z]/i.test(t.v)||/.-$/.test(t.v)||/-g[svtf]_/i.test(t.v)))fail(t.line,'빼기 기호(-)의 양옆은 한 칸 이상 띄웁니다.')}));
     for(const s of out){const c=s.findIndex(t=>t.t===':');
-      if(c<0){const m=s.find(t=>t.t===',');if(m&&s[0]&&/^(READ|LOOP|MODIFY|DELETE|IF|ELSEIF)$/i.test(s[0].v))fail(m.line,'조건이나 필드 사이에는 쉼표(,)를 쓰지 않습니다. 띄어서 이어 씁니다.');if(m)fail(m.line,'쉼표(,)로 이어 쓰려면 첫 낱말 뒤에 콜론(:)이 있어야 합니다. 예: DATA:');st.push(s);continue}
+      // SELECT의 WHERE: 필드 IN ( 값 , 값 ) → ( 필드 = 값 OR 필드 = 값 )
+      if(s[0]&&/^SELECT$/i.test(s[0].v))for(let a;(a=s.findIndex((t,k)=>k>0&&t.t==='w'&&/^IN$/i.test(t.v)&&s[k+1]&&s[k+1].t==='('))>0;){const f=s[a-1],e=s.findIndex((t,k)=>k>a&&t.t===')'),W1=(v,t='w')=>({...f,t,v});if(e<0)fail(f.line,'닫는 괄호가 없습니다.');
+        const vs=s.slice(a+2,e);if(!vs.length||vs.some((t,k)=>(k%2===1)!==(t.t===','))||vs.length%2===0)fail(f.line,"IN 뒤의 괄호 안에는 값을 쉼표로 나누어 씁니다. 예: currcode IN ( 'EUR', 'USD' )");
+        s.splice(a-1,e-a+2,W1('(','('),...vs.flatMap(t=>t.t===','?[W1('OR')]:[f,W1('='),t]),W1(')',')'))}
+      if(c<0){const m=s.find(t=>t.t===',');if(m&&s[0]&&/^(READ|LOOP|MODIFY|DELETE|IF|ELSEIF|SELECT|SORT)$/i.test(s[0].v))fail(m.line,'조건이나 필드 사이에는 쉼표(,)를 쓰지 않습니다. 띄어서 이어 씁니다.');if(m)fail(m.line,'쉼표(,)로 이어 쓰려면 첫 낱말 뒤에 콜론(:)이 있어야 합니다. 예: DATA:');st.push(s);continue}
       const head=s.slice(0,c);if(!head.length)fail(s[c].line,'콜론(:) 앞에 낱말이 없습니다.');let part=[];
       const push=(ln)=>{if(!part.length)fail(ln,'쉼표(,) 다음에 이어지는 내용이 없습니다.');st.push([{...head[0],line:part[0].line},...head.slice(1),...part]);part=[]};
       for(const t of s.slice(c+1)){if(t.t===',')push(t.line);else if(t.t===':')fail(t.line,'콜론(:)은 한 문장에 한 번만 씁니다.');else part.push(t)}push(s[s.length-1].line)}
     return st}
 
   function inFld(name,V){const wa=Object.keys(V).find(n=>n!=='SY'&&V[n].t.k==='s'&&V[n].t.fields.some(z=>z.n===name));return wa?` 필드 이름 앞에는 Work Area의 이름을 붙입니다. 예: ${low(wa)}-${low(name)}`:''}
-  function near(name,list){const y=/^(?:SY[_.]?)?(SUBRC|TABIX)$/.exec(name);if(y)return ` sy-${y[1].toLowerCase()}라고 씁니다.`;const d=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
+  function near(name,list){const y=/^(?:SY[_.]?)?(SUBRC|TABIX|DBCNT)$/.exec(name);if(y)return ` sy-${y[1].toLowerCase()}라고 씁니다.`;const d=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
     const c=list.map(x=>[d(name,x)+(/^G[ST]_/.test(name)&&x.slice(0,3)!==name.slice(0,3)?.5:0),x]).sort((a,b)=>a[0]-b[0])[0];return c&&c[0]<=2?` ${low(c[1])}를 쓰려던 것인지 확인하세요.`:''}
 
-  function run(text){const V={SY:{t:{k:'s',name:'SY',fields:[{n:'TABIX',t:I()},{n:'SUBRC',t:I()},{n:'INDEX',t:I()}]},v:{TABIX:0,SUBRC:0,INDEX:0}}},T={},stack=[];let wins=[],buf=[];const count={append:0,clear:0,write:0,display:0,loop:0,read:0,modify:0,delete:0,describe:0,sort:0};const log=[];const sy=(k,x)=>{V.SY.v[k]=x};
+  function run(text){const V={SY:{t:{k:'s',name:'SY',fields:[{n:'TABIX',t:I()},{n:'SUBRC',t:I()},{n:'INDEX',t:I()},{n:'DBCNT',t:I()}]},v:{TABIX:0,SUBRC:0,INDEX:0,DBCNT:0}}},T={},stack=[];let wins=[],buf=[];const count={append:0,clear:0,write:0,display:0,loop:0,read:0,modify:0,delete:0,describe:0,sort:0,select:0};const log=[];const sy=(k,x)=>{V.SY.v[k]=x};
     const res={ok:false,vars:V,types:T,wins,count,log};
     // 이름 → 값을 읽고 쓰는 곳
     function ref(tk){if(/[=<>]/.test(tk.v))fail(tk.line,'비교 기호나 = 의 양옆은 한 칸 이상 띄웁니다.');const up=tk.v.toUpperCase().replace(/\[\]$/,'');const p=up.split('-');const v=V[p[0]];
@@ -1025,7 +1065,7 @@ const ABAP=(()=>{
       const one=()=>{if(a[p]&&/^NOT$/i.test(a[p].v)){p++;const c=one();return r=>!c(r)}
         if(a[p]&&a[p].t==='('){p++;const c=or();if(!a[p]||a[p].t!==')')fail(L,'닫는 괄호가 없습니다.');p++;return c}
         const l=side();if(!l.length)fail(L,'비교할 왼쪽 값이 없습니다.');let lt,lg;
-        if(rowT){if(l.length>1||l[0].t!=='w')fail(L,'조건의 왼쪽에는 필드 이름을 하나만 씁니다.');const f=field(l[0]);lt=f.t;lg=f.get}
+        if(rowT){if(l.length===1&&l[0].t!=='w')fail(L,"AND나 OR 뒤에도 필드 이름과 비교 기호를 모두 씁니다. 예: currcode = 'EUR' OR currcode = 'USD'");if(l.length>1||l[0].t!=='w')fail(L,'조건의 왼쪽에는 필드 이름을 하나만 씁니다.');const f=field(l[0]);lt=f.t;lg=f.get}
         else if(l.length===1&&l[0].t==='w'&&!/^\d+$/.test(l[0].v)){const r=ref(l[0]);lt=r.t;lg=()=>r.get()}else{lt=I();lg=()=>expr(l,L).v;expr(l,L)}
         const op=a[p];if(!op)fail(L,`${l[l.length-1].v} 뒤에 비교 기호와 비교할 값이 없습니다.`);
         if(/^IS$/i.test(op.v)){p++;let neg=false;if(a[p]&&/^NOT$/i.test(a[p].v)){neg=true;p++}if(!a[p]||!/^INITIAL$/i.test(a[p].v))fail(L,'IS 뒤에는 INITIAL 또는 NOT INITIAL을 씁니다.');p++;return r=>isInit(lt,lg(r))!==neg}
@@ -1097,6 +1137,34 @@ const ABAP=(()=>{
         if(w[2]==='INDEX'){const e=s.slice(3);if(!e.length)fail(L,'INDEX 뒤에 줄 번호가 없습니다.');ix=()=>expr(e,L).v;ix()}else if(w[2]==='WHERE')c=cond(s.slice(3),L,d.t.row,d.name);else if(s.length>2)fail(L,`${s[2].v}를 읽을 수 없습니다. INDEX 또는 WHERE를 씁니다.`);
         else if(!lp.some(n=>n===d.name))fail(L,`몇 번째 줄을 삭제할지 알 수 없습니다. INDEX로 줄 번호를 정하거나 WHERE로 조건을 씁니다.`);return {d,ix,c}},
       DESCRIBE(s,L){const w=W(s);if(w[1]!=='TABLE')fail(L,'DESCRIBE 뒤에는 TABLE을 씁니다. 예: DESCRIBE TABLE gt_flight LINES gv_lines.');const d=itabOf(s[2],L,'DESCRIBE TABLE');if(w[3]!=='LINES')fail(L,`${d.name} 뒤에는 LINES와 줄 수를 넣을 변수를 씁니다.`);if(!s[4])fail(L,'LINES 뒤에 줄 수를 넣을 변수가 없습니다.');if(s.length>5)fail(L,`${s[4].v} 뒤의 ${s[5].v}를 읽을 수 없습니다.`);const x=ref(s[4]);if(x.t.k!=='i')fail(L,`${x.name}는 정수(TYPE i) 변수가 아닙니다. 줄 수는 정수 변수에 넣습니다.`);return {d,x}},
+      SELECT(s,L){const w=W(s),dbs=typeof DB==='undefined'?{}:DB;let i=1,one=false;const at=s.find(t=>/^@/.test(t.v));if(at)fail(at.line,'변수 이름 앞에 @를 쓰지 않습니다.');
+        const EX1='예: SELECT * FROM scarr INTO TABLE gt_carr.';if(w[i]==='SINGLE'){one=true;i++}
+        const list=[];while(i<s.length&&!/^(FROM|INTO|WHERE|ORDER)$/.test(w[i])){list.push(s[i]);i++}
+        if(!list.length)fail(L,'SELECT 뒤에는 * 또는 가져올 필드의 이름을 씁니다. '+EX1);const all=list.length===1&&list[0].v==='*';if(!all&&list.some(t=>t.v==='*'))fail(L,list.length===2&&dbs[list[1].v.toUpperCase()]?`${list[1].v} 앞에 FROM이 없습니다. `+EX1:'*는 모든 필드라는 뜻입니다. 필드 이름과 함께 쓰지 않습니다.');
+        let T0=null,tn='',d=null,corr=false,c=null,by=[],sawW=false,m=0;const lim=o=>one&&fail(L,o);
+        while(i<s.length){const k=w[i];
+          if(k==='FROM'){const t=s[i+1];if(!t||/^(INTO|WHERE)$/.test(w[i+1]))fail(L,'FROM 뒤에 DB Table의 이름이 없습니다.');tn=w[i+1];if(V[tn])fail(L,`FROM 뒤에는 DB Table의 이름을 씁니다. ${low(tn)}는 프로그램에서 선언한 변수입니다.`);if(!DICT[tn]||!dbs[tn])fail(L,`${t.v}라는 DB Table을 찾을 수 없습니다.${near(tn,Object.keys(dbs))}`);T0=DICT[tn];i+=2;continue}
+          if(k==='INTO'||k==='APPENDING'){if(sawW)fail(L,'INTO는 FROM 다음, WHERE 앞에 씁니다.');i++;if(w[i]==='CORRESPONDING'){if(w[i+1]!=='FIELDS'||w[i+2]!=='OF')fail(L,'INTO CORRESPONDING FIELDS OF TABLE의 순서로 씁니다.');corr=true;i+=3}
+            const tab=w[i]==='TABLE';if(tab)i++;if(!s[i]||/^(FROM|WHERE|ORDER)$/.test(w[i]))fail(L,tab?'INTO TABLE 뒤에 Internal Table의 이름이 없습니다.':'INTO 뒤에 값을 넣을 변수가 없습니다.');d=ref(s[i]);i++;m=k==='APPENDING'?1:0;
+            if(tab&&one)fail(L,'SELECT SINGLE은 한 줄만 가져옵니다. INTO 뒤에 한 줄짜리 변수(Work Area)를 씁니다.');
+            if(tab&&d.t.k!=='t')fail(L,`${d.name}는 한 줄짜리 변수입니다. INTO TABLE 뒤에는 Internal Table을 씁니다.`);
+            if(!tab&&d.t.k==='t')fail(L,one?`${d.name}는 Internal Table입니다. SELECT SINGLE은 한 줄만 가져오므로 Work Area에 넣습니다.`:'INTO 뒤에 TABLE이 없습니다. 여러 줄을 가져올 때는 INTO TABLE이라고 씁니다.');
+            if(!tab&&!one)fail(L,`${d.name}는 한 줄짜리 변수입니다. 여러 줄을 가져올 때는 INTO TABLE 뒤에 Internal Table을 씁니다.`);continue}
+          if(k==='WHERE'){if(!T0)fail(L,'FROM과 DB Table의 이름을 먼저 씁니다. '+EX1);sawW=true;let j=i+1;while(j<s.length&&!/^(INTO|ORDER|FROM)$/.test(w[j]))j++;const q=s.slice(i+1,j);if(!q.length)fail(L,'WHERE 뒤에 조건이 없습니다.');c=cond(q,L,T0,low(tn));i=j;continue}
+          if(k==='ORDER'){lim('SELECT SINGLE에는 ORDER BY를 쓰지 않습니다.');sawW=true;if(w[i+1]!=='BY')fail(L,'ORDER 뒤에는 BY를 씁니다.');i+=2;if(w[i]==='PRIMARY'&&w[i+1]==='KEY'){i+=2;continue}if(i>=s.length)fail(L,'ORDER BY 뒤에 정렬할 필드가 없습니다.');
+            for(;i<s.length&&!/^(INTO|WHERE|FROM)$/.test(w[i]);i++){if(/^(ASCENDING|DESCENDING)$/.test(w[i])){if(!by.length)fail(L,`${w[i]} 앞에 정렬할 필드가 없습니다.`);by[by.length-1].d=w[i][0]==='D'?-1:1;continue}const f=T0&&T0.fields.find(z=>z.n===w[i]);if(!f)fail(L,`${low(tn)}에 ${low(s[i].v)}라는 필드가 없습니다.${near(w[i],T0?T0.fields.map(z=>z.n):[])}`);by.push({n:f.n,d:1})}continue}
+          if(k==='TABLE')fail(L,'TABLE 앞에 INTO가 없습니다. INTO TABLE이라고 씁니다.');
+          fail(L,`${s[i].v}를 읽을 수 없습니다. 낱말의 순서와 철자를 확인하세요.`)}
+        if(!T0)fail(L,'FROM과 DB Table의 이름이 없습니다. '+EX1);if(!d)fail(L,one?'INTO와 Work Area가 없습니다.':'INTO TABLE과 Internal Table이 없습니다. '+EX1);
+        const row=one?d.t:d.t.row,rn=one?d.name:`${d.name}의 한 줄`;if(row.k!=='s'){if(all||list.length>1)fail(L,`${rn}은 값 하나입니다. 필드를 하나만 가져옵니다.`)}
+        const fs=all?T0.fields:list.map(t=>{const f=T0.fields.find(z=>z.n===t.v.toUpperCase());if(!f)fail(L,`${low(tn)}에 ${t.v}라는 필드가 없습니다.${near(t.v.toUpperCase(),T0.fields.map(z=>z.n))}`);return f});
+        let map;const ty={c:'글자',n:'숫자 글자',i:'숫자',d:'날짜'};
+        if(row.k!=='s')map=null;
+        else if(corr){map=fs.filter(f=>row.fields.some(z=>z.n===f.n)).map(f=>[f.n,f.n]);if(!map.length)fail(L,`${rn}에 이름이 같은 필드가 하나도 없습니다.`)}
+        else{if(all&&sig(row)!==sig(T0))fail(L,`${rn}과 DB Table ${tn}의 필드가 다릅니다. *로 모든 필드를 가져오려면 두 모양이 같아야 합니다.`);
+          if(fs.length>row.fields.length)fail(L,`SELECT에 쓴 필드는 ${fs.length}개인데, ${rn}에는 필드가 ${row.fields.length}개뿐입니다.`);
+          map=fs.map((f,j)=>{const z=row.fields[j];if(z.t.k!==f.t.k)fail(L,`SELECT의 ${j+1}번째 필드 ${low(f.n)}(${ty[f.t.k]})가 ${rn}의 ${j+1}번째 필드 ${low(z.n)}(${ty[z.t.k]||'여러 줄'})에 들어갑니다. INTO TABLE은 이름이 아니라 순서대로 넣습니다.`);return [f.n,z.n]})}
+        return {d,T0:tn,one,c,by,map,row,fs,add:m}},
       SORT(s,L,lp){const w=W(s);if(w[1]==='BY')fail(L,'SORT 뒤에 정렬할 Internal Table의 이름이 없습니다. 예: SORT gt_flight BY seatsocc.');const d=itabOf(s[1],L,'SORT');if(lp.some(n=>n===d.name))fail(L,`${d.name}에서 한 줄씩 꺼내는 LOOP 안에서는 ${d.name}를 SORT할 수 없습니다. SORT는 LOOP 앞에 씁니다.`);let by=[],i=2,all=1;if(/^(ASCENDING|DESCENDING)$/.test(w[i])){all=w[i][0]==='D'?-1:1;i++}if(i<s.length){if(w[i]!=='BY')fail(L,`${d.name} 뒤에는 BY와 정렬할 필드를 씁니다. 예: SORT gt_flight BY seatsocc.`);i++;if(i>=s.length)fail(L,'BY 뒤에 정렬할 필드가 없습니다.');
           for(;i<s.length;i++){if(/^(ASCENDING|DESCENDING)$/.test(w[i])){if(!by.length)fail(L,`${w[i]} 앞에 정렬할 필드가 없습니다.`);by[by.length-1].d=w[i][0]==='D'?-1:1;continue}const f=d.t.row.fields&&d.t.row.fields.find(z=>z.n===w[i]);if(!f)fail(L,`${d.name}에 ${low(s[i].v)}라는 필드가 없습니다.${near(w[i],(d.t.row.fields||[]).map(z=>z.n))}`);by.push({n:f.n,d:all})}}
         else by=(d.t.row.fields||[]).filter(f=>f.t.k!=='i'&&f.t.k!=='t').map(f=>({n:f.n,d:all}));return {d,by}}};
@@ -1114,7 +1182,7 @@ const ABAP=(()=>{
         if(h==='IF'){const c=cond(s.slice(1),L);open.push({k:'IF',L,js:[],last:prog.length});put('IF',{c});continue}
         if(h==='ELSEIF'||h==='ELSE'){const o=open[open.length-1];if(!o||o.k!=='IF')fail(L,`${h}는 있는데, 앞에 IF가 없습니다.`);o.js.push(prog.length);put('JMP',{});if(o.last!==null)prog[o.last].no=prog.length;if(h==='ELSE'){if(s.length>1)fail(L,'ELSE 뒤에는 조건을 쓰지 않습니다. 조건이 있으면 ELSEIF를 씁니다.');o.last=null}else{const c=cond(s.slice(1),L);o.last=prog.length;put('IF',{c})}continue}
         if(h==='ENDIF'){if(s.length>1)fail(L,'ENDIF 뒤에는 마침표(.)를 씁니다.');const o=open.pop();if(!o)fail(L,'ENDIF는 있는데, 짝이 되는 IF가 없습니다.');if(o.k!=='IF')fail(o.L,'LOOP는 있는데, 짝이 되는 ENDLOOP가 없습니다.');if(o.last!==null)prog[o.last].no=prog.length;o.js.forEach(j=>{prog[j].to=prog.length});put('NOP',{});continue}
-        if(h==='READ'||h==='MODIFY'||h==='DELETE'||h==='DESCRIBE'||h==='SORT'){put(h,F[h](s,L,lp()));count[low(h)]++;continue}
+        if(h==='READ'||h==='MODIFY'||h==='DELETE'||h==='DESCRIBE'||h==='SORT'||(h==='SELECT'&&typeof DB!=='undefined')){put(h,F[h](s,L,lp()));count[low(h)]++;continue}
         if(h==='CONTINUE'||h==='EXIT'){if(s.length>1)fail(L,`${h} 뒤에는 마침표(.)를 씁니다.`);if(!lp().length)fail(L,`${h}는 LOOP와 ENDLOOP 사이에 씁니다.`);put(h,{});continue}
         if(h==='CHECK'){if(!lp().length)fail(L,'CHECK는 LOOP와 ENDLOOP 사이에 씁니다.');put('CHECK',{c:cond(s.slice(1),L)});continue}
         if(/^CL_\w*=>/.test(h)){if(!h.startsWith('CL_DEMO_OUTPUT=>'))fail(L,`${s[0].v.split('=>')[0]}라는 이름을 찾을 수 없습니다. cl_demo_output의 철자를 확인하세요.`);put('OUT',{s});continue}
@@ -1137,9 +1205,9 @@ const ABAP=(()=>{
         if(V[h.split('-')[0]])fail(L,s.length===1?`${s[0].v} 뒤에 = 과 넣을 값이 없습니다.`:`${s[0].v} 뒤에 =이 없습니다.`);
         if(h==='START')fail(L,'START-OF-SELECTION은 하이픈(-)으로 이어서 씁니다.');
         if(/^CL_DEMO_OUTPUT-/.test(h))fail(L,'cl_demo_output 뒤에는 =>를 씁니다. 예: cl_demo_output=>display( )');
-        if(h==='WHERE'||h==='WITH'||h==='INTO')fail(L,`${h} 앞의 문장이 마침표(.)로 끝났습니다. 마침표는 문장의 맨 끝에 한 번만 씁니다.`);
+        if(h==='WHERE'||h==='WITH'||h==='INTO'||h==='FROM')fail(L,`${h} 앞의 문장이 마침표(.)로 끝났습니다. 마침표는 문장의 맨 끝에 한 번만 씁니다.`);
         if(h==='END'&&/^(LOOP|IF)$/i.test((s[1]||{}).v||''))fail(L,`END와 ${s[1].v}를 붙여서 END${s[1].v.toUpperCase()}라고 씁니다.`);
-        const kw=near(h,['APPEND','CLEAR','DATA','TYPES','REFRESH','LOOP','ENDLOOP','ENDIF','ELSE','READ','MODIFY','DELETE','DESCRIBE','SORT']);
+        const kw=near(h,['APPEND','CLEAR','DATA','TYPES','REFRESH','LOOP','ENDLOOP','ENDIF','ELSE','READ','MODIFY','DELETE','DESCRIBE','SORT',...(typeof DB!=='undefined'?['SELECT']:[])]);
         fail(L,kw?`${s[0].v}라는 문장은 없습니다.${kw.replace(/([a-z]+)/,m=>m.toUpperCase())}`:'이 페이지에서는 실행할 수 없는 문장입니다.')}
       if(stack.length)fail(stack[0].line,`BEGIN OF ${low(stack[0].n)}는 있는데, 짝이 되는 END OF가 없습니다.`);
       if(open.length){const o=open[open.length-1];fail(o.L,o.k==='LOOP'?'LOOP는 있는데, 짝이 되는 ENDLOOP가 없습니다.':'IF는 있는데, 짝이 되는 ENDIF가 없습니다.')}
@@ -1165,6 +1233,10 @@ const ABAP=(()=>{
           case 'CLEAR':if(o.d.t.k==='t'){o.d.get().length=0}else o.d.set(init(o.d.t));break;
           case 'DESCRIBE':o.x.set(o.d.get().length);break;
           case 'SORT':{const ar=o.d.get(),ix=ar.map((r,i)=>[r,i]);ix.sort((a,b)=>{for(const k of o.by){const x=a[0][k.n],y=b[0][k.n];if(x<y)return -k.d;if(x>y)return k.d}return a[1]-b[1]});ix.forEach(([r],i)=>{ar[i]=r});break}
+          case 'SELECT':{let R=DB[o.T0].filter(r=>!o.c||o.c(r));if(o.by.length)R=R.map((r,i)=>[r,i]).sort((a,b)=>{for(const k of o.by){const x=a[0][k.n],y=b[0][k.n];if(x<y)return -k.d;if(x>y)return k.d}return a[1]-b[1]}).map(x=>x[0]);
+            const mk=r=>{if(!o.map)return copy(r[o.fs[0].n]);const v=init(o.row);o.map.forEach(([a,b])=>{const z=o.row.fields.find(f=>f.n===b).t;v[b]=z.k==='c'?r[a].slice(0,z.len):r[a]});return v};sy('SUBRC',R.length?0:4);
+            if(o.one){if(R.length){const v=mk(R[0]);if(o.map&&o.map.length<o.row.fields.length){const p=copy(o.d.get());o.map.forEach(([,b])=>{p[b]=v[b]});o.d.set(p)}else o.d.set(v)}sy('DBCNT',R.length?1:0);break}
+            const ar=o.d.get();if(!o.add)ar.length=0;R.forEach(r=>ar.push(mk(r)));sy('DBCNT',R.length);break}
           case 'READ':{const ar=o.d.get();let i=-1;if(o.ix){const k=o.ix();if(k>=1&&k<=ar.length)i=k-1}
             else{const ks=o.key.map(k=>[k.n,k.v()]);if(o.key.bin){let a=0,b=ar.length;const cmp=r=>{for(const [f,v] of ks){if(r[f]<v)return -1;if(r[f]>v)return 1}return 0};while(a<b){const m=(a+b)>>1;if(cmp(ar[m])<0)a=m+1;else b=m}if(a<ar.length&&cmp(ar[a])===0)i=a;else{sy('SUBRC',a<ar.length?4:8);sy('TABIX',a+1);break}}else i=ar.findIndex(r=>ks.every(([f,v])=>eq(r[f],v)))}
             if(i>=0){if(!o.x.none)o.x.set(copy(ar[i]));sy('SUBRC',0);sy('TABIX',i+1)}else{sy('SUBRC',4);sy('TABIX',0)}break}
@@ -1192,7 +1264,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smo
 
 /* ---------- 소스 ---------- */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const KW=new Set('REPORT DATA TYPES BEGIN OF END TYPE LIKE TABLE LOOP AT INTO ENDLOOP WHERE APPEND TO CLEAR DESCRIBE LINES START-OF-SELECTION READ INDEX WITH KEY IF ELSE ELSEIF ENDIF AND OR NOT IS INITIAL MODIFY FROM TRANSPORTING DELETE ADJACENT DUPLICATES COMPARING SORT BY ASCENDING DESCENDING BINARY SEARCH CONTINUE EXIT CHECK'.split(' '));
+const KW=new Set('REPORT DATA TYPES BEGIN OF END TYPE LIKE TABLE LOOP AT INTO ENDLOOP WHERE APPEND TO CLEAR DESCRIBE LINES START-OF-SELECTION READ INDEX WITH KEY IF ELSE ELSEIF ENDIF AND OR NOT IS INITIAL MODIFY FROM TRANSPORTING DELETE ADJACENT DUPLICATES COMPARING SORT BY ASCENDING DESCENDING BINARY SEARCH CONTINUE EXIT CHECK SELECT SINGLE CORRESPONDING FIELDS APPENDING ORDER'.split(' '));
 // ABAP 문장 한 줄에 색 넣기: 키워드, 글자 값, 숫자, 주석 (첫걸음 교재와 같은 색)
 function abap(t){if(t[0]==='*')return `<i class="tk-cmt">${esc(t)}</i>`;let h='',m;const re=/(".*$)|('[^']*')|([A-Za-z_][\w#~]*(?:-[\w#]+)*)|(\d+)|([\s\S])/g;
   while((m=re.exec(t))){const [x,c,s,w,n]=m;h+=c?`<i class="tk-cmt">${esc(x)}</i>`:s?`<b class="tk-str">${esc(x)}</b>`:w?(KW.has(x)?`<b class="tk-kw">${x}</b>`:esc(x)):n?`<b class="tk-num">${x}</b>`:esc(x)}
@@ -1219,9 +1291,10 @@ const mv=t=>`<div class="mv">${t||'&nbsp;'}</div>`;
 const UP=n=>mv(`↑ ${n}번째 줄을 gs_flight로 복사`);
 const DOWN=n=>mv(`↓ gs_flight의 값으로 ${n}번째 줄을 바꿈`);
 // 필드가 다른 Internal Table과 Work Area 그림. cols = [[필드, 우리말, 너비(px), 숫자인가, 휴대폰에서의 너비]], id = 그림을 찾을 때 쓰는 이름
+// db = DB Table(줄 번호가 없음). rows에 숫자를 쓰면 그만큼의 줄을 생략한 표시. pick = 고른 줄의 번호들
 // one = 한 줄짜리(Work Area). hl = {줄: {필드 번호: 'set' | 'cmp' | 'wr' | 'left'}}, 한 줄짜리는 줄 번호 1
-const tb=(id,name,cols,rows,o={})=>{const one=o.one,W=cols.reduce((a,c)=>a+c[2],34);
-  return `<div class="vt six tb ${one?'gs':'gt'} ${id}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${rows.length}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup><col style="--c:34px;--n:26px">${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':'<th class="no">줄</th>'}${cols.map(c=>`<th class="${c[3]?'num':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map((r,i)=>{const n=i+1,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''} ${(o.dim||[]).includes(n)?'dimr':''} ${(o.out||[]).includes(n)?'outr':''} ${o.newRow===n?'new':''}">${one?'<td class="sp"></td>':`<td class="no">${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
+const tb=(id,name,cols,rows,o={})=>{const one=o.one,db=o.db,W=cols.reduce((a,c)=>a+c[2],db?0:34),CN=rows.reduce((a,r)=>a+(typeof r==='number'?r:1),0);let k=0;
+  return `<div class="vt six tb ${one?'gs':db?'db':'gt'} ${id} ${o.cls||''}"><div class="vt-h"><b>${name}</b><span>${one?'Work Area':db?'DB Table':'Internal Table'}</span>${o.note?`<em>${o.note}</em>`:''}${one?'':`<i class="cnt">${CN}줄</i>`}</div><div class="figscroll"><table class="it fx" style="--w:${W}px"><colgroup>${db?'':'<col style="--c:34px;--n:26px">'}${cols.map(c=>`<col style="--c:${c[2]}px;--n:${c[4]||c[2]}px">`).join('')}</colgroup><tr>${one?'<th class="sp"></th>':db?'':'<th class="no">줄</th>'}${cols.map((c,j)=>`<th class="${c[3]?'num':''} ${(o.ck||[]).includes(j)?'ck':''}">${c[0]}<small>${c[1]}</small></th>`).join('')}</tr>${rows.map(r=>{if(typeof r==='number'){k+=r;return `<tr class="gap">${db?'':'<td class="no">⋮</td>'}<td colspan="${cols.length}">⋮ ${r}줄 생략</td></tr>`}const n=++k,h=(o.hl||{})[n]||{};return `<tr class="${!one&&o.cur===n?'cur':''} ${!one&&o.hit===n?'hit':''} ${(o.dim||[]).includes(n)?'dimr':''} ${(o.out||[]).includes(n)?'outr':''} ${o.newRow===n?'new':''} ${(o.pick||[]).includes(n)?'pickd':''}">${one?'<td class="sp"></td>':db?'':`<td class="no">${n}</td>`}${r.map((v,j)=>`<td class="${cols[j][3]?'num ':''}${h[j]||(o.ini?'ini':'')}">${esc(v)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`};
 const vb=(n,v,cls='')=>`<div class="varbox ${cls}"><div class="nm">${n}</div><div class="vv">${v}</div></div>`;
 // sy-subrc 그림. 0 = 찾음, 4 = 못 찾음(노란색), 그 밖 = 아직 모름
 const subrc=v=>vb('sy-subrc',v===0||v===4?v:v||'&nbsp;',v===4?'nf':v===0?'on':'');
@@ -1230,11 +1303,13 @@ const now=t=>`<div class="now">${t||'&nbsp;'}</div>`;
 /* ---------- 문장 ---------- */
 const VN=n=>`<span class="vn">${n}</span>`;
 const M=t=>`<span class="mono">${t}</span>`;
-const q=t=>`<div class="q">${t}</div>`;
-const todo=t=>`<div class="todo">${t}</div>`;
-const say=t=>`<div class="say">${t}</div>`;
-const notice=t=>`<div class="notice">${t}</div>`;
-const plain=t=>`<div class="plain-t">${t}</div>`;
+// sy-subrc 같은 이름이 줄 끝에서 둘로 나뉘지 않게 함
+const NB=t=>t.replace(/sy-(subrc|dbcnt|tabix)/g,'<span class="nb">$&</span>');
+const q=t=>`<div class="q">${NB(t)}</div>`;
+const todo=t=>`<div class="todo">${NB(t)}</div>`;
+const say=t=>`<div class="say">${NB(t)}</div>`;
+const notice=t=>`<div class="notice">${NB(t)}</div>`;
+const plain=t=>`<div class="plain-t">${NB(t)}</div>`;
 const fnote=t=>`<div class="fnote">${t}</div>`;
 const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const more=(t,h)=>`<details class="more-d"><summary>${t}</summary><div>${h}</div></details>`;
@@ -1283,8 +1358,8 @@ function loopStep(n,render,o={}){return{fit:true,mount(box,done){let k=0,fin=fal
   const end=()=>{if(k===n&&!wait()&&!fin){fin=true;done()}};
   // 줄과 변수가 바뀌어도 화면이 움직이지 않게 가장 큰 모습의 높이를 미리 잡아 둠
   const size=()=>{[view,vars].forEach(e=>{e.style.minHeight=''});let a=0,b=0;for(let j=0;j<=n;j++){put(j,true);a=Math.max(a,view.offsetHeight);b=Math.max(b,vars.offsetHeight)}view.style.minHeight=a+'px';if(b)vars.style.minHeight=b+'px'};
-  size();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(w.isConnected){size();draw()}});
-  const go=j=>{k=j;slot.innerHTML='';draw();if(wait())ask();else end();if(k<n||wait())keepView(w,o.cls==='tw'&&wide(w)?view:wait()?slot:$('.rs-ctl',w),o.cls==='tw'&&wide(w))};
+  size();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(w.isConnected){size();draw();$$('.blk',slot).forEach(x=>x._re&&x._re())}});
+  const go=j=>{k=j;slot.innerHTML='';draw();if(wait())ask();else end();if(k<n||wait())keepView(w,o.cls==='tw'&&wide(w)?view:wait()?slot:o.cls==='dbt'?vars:$('.rs-ctl',w),o.cls==='tw'&&wide(w))};
   nb.addEventListener('click',()=>{if(k<n&&!wait())go(k+1)});jp.addEventListener('click',()=>go(far()));
   bk.addEventListener('click',()=>{if(k){k--;slot.innerHTML='';draw();if(wait())ask()}});draw();if(wait())ask()}}}
 // 오른쪽에 그림을 두고 질문을 차례로 고르기
@@ -1297,6 +1372,13 @@ function pickCells(S,question,row,cols,hint,right,sel='.vt.gt'){return{mount(b,d
       td.classList.remove('clk');td.classList.add('left');td.removeAttribute('tabindex');got.add(c);fb.className='fb info';fb.textContent=`${got.size} / ${cols.length}`;
       if(got.size===cols.length){$$('td.clk',fig).forEach(t=>{t.classList.remove('clk','no-x');t.removeAttribute('tabindex');t.removeAttribute('role')});fb.className='fb good';fb.textContent=right;done()}};
     td.addEventListener('click',hit);td.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})})}}}
+// fig()로 그린 gt_flight에서 줄을 누른다. want(줄 번호, 지금까지 누른 줄들) → '' 또는 잘못 눌렀을 때의 말. cls = 고른 줄의 모습
+function pickRows(question,N,fig,want,right,onEach,cls='outr'){return{mount(b,done){b.innerHTML=`${question?q(question):''}<div class="fb info" aria-live="polite">0 / ${N}</div>`;const fb=$('.fb',b),got=[];
+  const wire=()=>{const t=fig();$$('tr',t).slice(1).forEach((tr,i)=>{const n=i+1;if(got.includes(n)&&!onEach){tr.classList.add(cls);return}const w=want(n,got),tds=$$('td:not(.no)',tr);if(w===null)return;tds.forEach(td=>{td.classList.add('clk');td._ok=!w});tr.classList.add('rowb');tr.tabIndex=0;tr.setAttribute('role','button');
+    const hit=()=>{if(!tr.classList.contains('rowb')||b.dataset.done)return;const m=want(n,got);if(m){tds.forEach(td=>td.classList.add('no-x'));fb.className='fb bad';fb.textContent=m;return}
+      got.push(n);$$('.rowb',t).forEach(x=>{x.classList.remove('rowb');x.removeAttribute('tabindex');x.removeAttribute('role');$$('td',x).forEach(td=>td.classList.remove('clk','no-x'))});
+      if(onEach)onEach(got);else tr.classList.add(cls);fb.className='fb info';fb.textContent=`${got.length} / ${N}`;if(got.length===N){b.dataset.done='1';fb.className='fb good';fb.textContent=right;done()}else wire()};
+    tr.addEventListener('click',hit);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})})};wire();b._re=()=>{if(!b.dataset.done)wire()}}}}   // _re: 글꼴이 늦게 와서 그림을 다시 그렸을 때
 // 문장을 실행할 순서대로 누르기. p = [{t:문장, n:순서(0 = 쓰지 않는 문장), h:잘못 눌렀을 때의 말}], labels = 순서마다 할 일, render(k) = k개를 실행한 뒤의 그림
 function orderBox(p,labels,render,cls=''){return{fit:true,mount(box,done){const N=labels.length;let k=0;
   const w=el('<div class="ct auto '+cls+'"><div class="ct-l"><div class="os"></div><div class="opts col"></div><div class="fb" aria-live="polite"></div></div><div class="ct-r"></div></div>'),fb=$('.fb',w),R=$('.ct-r',w);box.append(w);
@@ -1323,7 +1405,9 @@ const answerOf=T=>T.lines.map(l=>lineText(l,x=>x.a)).join('\n');
 const outRows=r=>r.wins.flat();
 const oneVal=b=>b.kind==='text'?b.text:b.rows.length===1&&b.cols.length===1?showVal(b.rows[0][0]):b.name;
 const showVal=v=>v===''?'빈 값':String(v);
-function resultBox(blocks){return `<div class="win"><div class="win-t">프로그램 실행 결과</div>${blocks.map(b=>b.kind==='text'?`<div class="ob"><p class="ot">${esc(b.text)}</p></div>`:`<div class="ob"><div class="ob-t"><code>${b.name}</code></div>${b.cols.length===1&&!b.table?`<p class="ot">${esc(showVal(b.rows[0][0]))}</p>`:`<div class="figscroll"><table class="plain"><tr>${b.cols.map((c,i)=>`<th class="${b.num[i]?'num':''}">${c}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${b.num[i]?'num':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}</div>`).join('')}</div>`}
+// skip = 그림에서 생략할 필드의 이름들
+function resultBox(blocks,skip){if(skip)blocks=blocks.map(b=>{if(b.kind==='text')return b;const k=b.cols.map((c,i)=>skip.includes(c)?-1:i).filter(i=>i>-1);return {...b,cols:k.map(i=>b.cols[i]),num:k.map(i=>b.num[i]),rows:b.rows.map(r=>k.map(i=>r[i]))}});
+  return `<div class="win"><div class="win-t">프로그램 실행 결과${skip?` <small>${skip.join(', ')} 필드는 생략</small>`:''}</div>${blocks.map(b=>b.kind==='text'?`<div class="ob"><p class="ot">${esc(b.text)}</p></div>`:`<div class="ob"><div class="ob-t"><code>${b.name}</code></div>${b.cols.length===1&&!b.table?`<p class="ot">${esc(showVal(b.rows[0][0]))}</p>`:`<div class="figscroll"><table class="plain"><tr>${b.cols.map((c,i)=>`<th class="${b.num[i]?'num':''}">${c}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${b.num[i]?'num':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}</div>`).join('')}</div>`}
 const winText=t=>resultBox(t===undefined||t===null?[]:[{kind:'text',text:t}]);
 // 나와야 할 결과와 지금 나온 결과의 첫 번째 차이
 function diffOut(goal,mine){const tag=(i,n)=>n>1?`${i+1}번째 결과 `:'';
@@ -1335,7 +1419,7 @@ function diffOut(goal,mine){const tag=(i,n)=>n>1?`${i+1}번째 결과 `:'';
     for(let r=0;r<g.rows.length;r++)for(let c=0;c<g.cols.length;c++)if(String(g.rows[r][c])!==String(m.rows[r][c]))return `${T}${g.table?`${r+1}번째 줄의 `:''}${g.cols[c]?g.cols[c]+' ':''}나와야 할 값: ${showVal(g.rows[r][c])} / 지금 나온 값: ${showVal(m.rows[r][c])}`}
   return ''}
 function codeTask(T){return{fit:true,mount(box,done){const goalRun=ABAP.run(answerOf(T)),goal=outRows(goalRun);let tries=0,hint=0,fin=false;const key=T.key,mem=(key&&ANS.get(key))||{};
-  const w=el(`<div class="ct"><div class="ct-l"><div class="ed" role="group" aria-label="소스"></div><div class="ctrl"><button type="button" class="btn run">▶ 실행</button><button type="button" class="btn ghost hb">힌트</button><button type="button" class="btn ghost anb" disabled>정답 보기</button></div><div class="fb" aria-live="polite"></div><ol class="hints" hidden></ol><div class="ansbox" hidden></div></div><div class="ct-r">${resultBox(goal)}<div class="ct-d">${T.data||''}</div></div></div>`);
+  const w=el(`<div class="ct"><div class="ct-l"><div class="ed" role="group" aria-label="소스"></div><div class="ctrl"><button type="button" class="btn run">▶ 실행</button><button type="button" class="btn ghost hb">힌트</button><button type="button" class="btn ghost anb" disabled>정답 보기</button></div><div class="fb" aria-live="polite"></div><ol class="hints" hidden></ol><div class="ansbox" hidden></div></div><div class="ct-r">${resultBox(goal,T.skip)}<div class="ct-d">${T.data||''}</div></div></div>`);
   box.append(w);const ed=$('.ed',w),fb=$('.fb',w),F=[];let no=0;const rows=[];
   const keep=()=>{if(key)ANS.set(key,F.map(f=>f.value))};
   T.lines.forEach(l=>{const row=el('<div class="ln"><span class="n" aria-hidden="true"></span><div class="c"></div></div>'),c=$('.c',row),r={l,row,c};rows.push(r);
@@ -1416,7 +1500,7 @@ function drawRail(){const rail=$('#rail');let h='';
   const all=real(),n=all.filter(c=>DONE.has(c.id)).length;$('#progtxt').textContent=`${n} / ${all.length} 장면`;$('#progbar').style.width=(n/all.length*100)+'%';
   const cur=$('button.go[aria-current]',rail);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
 function show(i,keepScroll){CUR=i;const c=SCENES[i],stage=STAGES.find(s=>s.no===c.stage),main=$('#main');
-  main.innerHTML=`<article class="card"><header class="card-h"><div class="stg">${stage.name}</div><div class="ttl"><span class="no">${c.id}</span><h2>${c.t}</h2></div></header><div class="screen-in std" id="scene"></div><footer class="card-f"><button type="button" class="btn ghost pv" ${i?'':'disabled'}>← 이전 장면</button><span class="msg" aria-live="polite"></span><button type="button" class="btn nx">다음 장면 →</button></footer></article>`;
+  main.innerHTML=`<article class="card"><header class="card-h"><div class="stg">${stage.name}</div><div class="ttl"><span class="no">${c.id}</span><h2>${NB(c.t)}</h2></div></header><div class="screen-in std" id="scene"></div><footer class="card-f"><button type="button" class="btn ghost pv" ${i?'':'disabled'}>← 이전 장면</button><span class="msg" aria-live="polite"></span><button type="button" class="btn nx">다음 장면 →</button></footer></article>`;
   const host=$('#scene'),msg=$('.card-f .msg'),nx=$('.card-f .nx'),last=i===SCENES.length-1;if(last){nx.hidden=true;const n=NEXT_STAGE;if(n)nx.insertAdjacentHTML('afterend',`<a class="btn" href="${n.url}">${n.name} →</a>`)}else if(SCENES[i+1].sum)nx.textContent='정리 보기 →';
   const ready=()=>{msg.className='msg ok';msg.textContent=last?'':c.fin||'이 장면을 끝냈습니다.'};
   if(DONE.has(c.id)&&!c.sum)msg.textContent='전에 끝낸 장면입니다. 다시 해 볼 수 있습니다.';
