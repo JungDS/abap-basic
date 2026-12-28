@@ -550,20 +550,17 @@ table.it.fx td.cmp{background:var(--hl);font-weight:700}
 .calc{display:flex;gap:4px;align-items:flex-start;font-family:var(--mono);font-size:19px;line-height:28px}
 .calc span{display:flex;flex-direction:column;padding:2px 5px;border-radius:6px}
 .calc small{font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.3}
-/* 3-2, 3-3: write한 값과 프로그램 실행 결과 */
-.wl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:8px;border:2px solid #d5dbe3;border-radius:8px;padding:6px 12px;background:#fff;min-height:40px}
-.wl b{font-size:14px;color:var(--muted)}
-.wl span{display:flex;flex-wrap:wrap;gap:2px 12px}
-.wl i{font-family:var(--mono);font-style:normal;font-size:16px}
-.wl.end{border-color:var(--accent)}
-.wl.end b{color:var(--ink)}
+/* 3-3: 프로그램 실행 결과 */
+.wl{display:flex;gap:12px;align-items:baseline;border:2px solid var(--accent);border-radius:8px;padding:6px 12px;background:#fff}
+.wl b{font-size:14px}
+.wl i{font-family:var(--mono);font-style:normal;font-size:19px}
 .calc .cmp{background:var(--hl)}
 .calc i{font-style:normal;padding-top:2px}
 
 /* 3-3: ENDLOOP에서 LOOP로 돌아가는 선 */
 .src.arc{position:relative}
-.src.arc::before{content:"";position:absolute;right:26px;top:24px;width:26px;height:56px;border:3px solid #d5dbe3;border-left:0;border-radius:0 12px 12px 0}
-.src.arc::after{content:"";position:absolute;right:52px;top:18px;border:8px solid transparent;border-right:11px solid #d5dbe3;border-left:0}
+.src.arc::before{content:"";position:absolute;right:16px;top:80px;width:22px;height:84px;border:3px solid #d5dbe3;border-left:0;border-radius:0 12px 12px 0}
+.src.arc::after{content:"";position:absolute;right:38px;top:74px;border:8px solid transparent;border-right:11px solid #d5dbe3;border-left:0}
 .src.arc.on::before{border-color:var(--accent)}
 .src.arc.on::after{border-right-color:var(--accent)}
 
@@ -579,12 +576,33 @@ table.it.fld td.can:hover{background:var(--accent-soft)}
 table.it.fld tr.on td{background:var(--accent-soft)}
 .pickf .src{padding:8px 0}
 
-/* 3-2: APPEND와 LOOP의 방향 */
+/* 두 소스를 나란히 비교하기 */
 .dirs{display:grid;gap:12px 24px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .dirs>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dirs span{font-family:var(--mono)}
 .dirs>div>span{color:var(--accent);font-weight:700}
 
+/* 3-2, 3-3: gt_flight의 줄 옆에 남기는 실행 결과, 문장의 실행 순서 */
+.std .tb.w4 table.it.fx{width:var(--w);max-width:none}
+@container scene (max-width:480px){.std .tb.w4 table.it.fx{width:100%}.vt.tb.w4{width:100%}.vt.tb.gs.w4{width:calc(100% - 62px)}.runs td.rx span{display:none}.runs table.it.fx th.rx{white-space:normal;word-break:keep-all}}
+.runs table.it.fx td.gp{border:0;background:none!important;padding:0}
+.runs table.it.fx th.rx{background:none;border-style:dashed;font-family:var(--sans);font-size:14px;line-height:1.35;color:var(--ink)}
+.runs table.it.fx td.rx{border-style:dashed;background:none;white-space:nowrap}
+.runs table.it.fx tr.cur td.rx{background:#e3effb}
+.runs td.rx span{color:var(--muted)}
+.seq{display:flex;flex-wrap:wrap;gap:8px 32px}
+.seq>div{display:flex;align-items:center;gap:10px;border:1px solid var(--sapline);border-radius:8px;padding:8px 14px}
+.seq b{font-size:16px}
+.seq span{font-size:19px;font-weight:700;color:var(--accent)}
+.seq i{font-style:normal;color:var(--muted)}
+.popb{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-weight:700;font-size:16px;border-radius:8px;padding:7px 14px;cursor:pointer;text-align:left}
+.popb:hover{background:var(--accent-soft)}
+.hints .popb{font-size:14px;padding:2px 9px;border-radius:6px}
+dialog.pop{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;border:0;border-radius:12px;padding:22px 24px;background:var(--surface);color:var(--ink);box-shadow:0 12px 44px rgba(20,32,50,.32)}
+dialog.pop::backdrop{background:rgba(20,32,50,.45)}
+.pop h3{margin:0 0 12px;font-size:19px}
+.pop>div{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pop p{margin:0;font-size:16px;line-height:1.65;max-width:none;word-break:keep-all}
 .more-d{border:1px solid var(--line);border-radius:8px;padding:8px 14px}
 .more-d summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .more-d>div{display:flex;flex-direction:column;gap:8px;padding:8px 0 4px}
@@ -1397,6 +1415,12 @@ const plain=t=>`<div class="plain-t">${NB(t)}</div>`;
 const fnote=t=>`<div class="fnote">${t}</div>`;
 const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const more=(t,h)=>`<details class="more-d"><summary>${t}</summary><div>${h}</div></details>`;
+// 본문에서 벗어나는 내용을 여는 팝업. POP(이름, 단추 글자)
+const POPS={lines:{t:'LOOP 없이 줄 수를 확인하는 문장',h:()=>src(['DATA gv_lines TYPE i.','','DESCRIBE TABLE gt_flight','         LINES gv_lines.'])+`<p>gt_flight의 줄 수를 세어 gv_lines에 넣습니다. gt_flight가 6줄이면 gv_lines는 6이 됩니다. DESCRIBE(디스크라이브)는 "설명한다", LINES는 "줄 수"라는 뜻입니다.</p>`+src(['gv_lines = lines( gt_flight ).'])+`<p>이렇게 써도 결과가 같습니다. lines와 여는 괄호는 붙여 쓰고, 괄호 안쪽 양옆은 한 칸 이상 띄웁니다.</p><p>두 문장 모두 실행하는 순간의 줄 수를 셉니다. 나중에 줄을 추가하거나 삭제해도 gv_lines는 바뀌지 않으므로, 필요하면 다시 실행합니다.</p>`}};
+const POP=(k,t)=>`<button type="button" class="popb" data-pop="${k}">${t||POPS[k].t}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(!b)return;const p=POPS[b.dataset.pop];
+  const d=el(`<dialog class="pop" aria-labelledby="popt"><h3 id="popt">${p.t}</h3><div>${p.h()}</div><button type="button" class="btn">닫기</button></dialog>`);document.body.append(d);
+  d.addEventListener('click',x=>{if(x.target===d||x.target.closest('.btn'))d.close()});d.addEventListener('close',()=>{d.remove();b.focus({preventScroll:true})});d.showModal()});
 const goals=(t,a)=>`<div class="goals"><b>${t}</b><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
 
 /* ---------- 내 번호: ##을 자기 번호로 바꿔 보여 줌. 첫걸음 교재와 같은 이름(abap-no)으로 저장 ---------- */
@@ -1744,7 +1768,7 @@ const p8=(decl,fill,body)=>[D_F,D_C,...decl,'','START-OF-SELECTION.',...fill,'',
 add('8','8-7','안쪽 Internal Table의 줄 수를 셉니다',S=>[
   todo('gs_carr로 꺼낸 LH의 비행 일정이 몇 줄인지 세어 gv_lines에 넣으세요. 2가 나오면 맞습니다.'),
   codeTask({key:'cnt',data:gsC(C5[3],[LH1,LH2],{note:'4번째 줄을 꺼낸 모습',nw:84,slim:true}),lines:p8(['DATA gv_lines TYPE i.'],[F_F,F_C,F_A],['  READ TABLE gt_carr INTO gs_carr INDEX 4.',['  DESCRIBE TABLE ',{a:'gs_carr-t_flight'}],'           LINES gv_lines.','','  cl_demo_output=>display( gv_lines ).']),
-    hints:['DESCRIBE TABLE 뒤에는 줄 수를 셀 Internal Table을 씁니다. '+XL('3-7','3-7 다시 보기'),'gs_carr 안의 T_FLIGHT 필드가 Internal Table입니다. 이름을 하이픈(-)으로 이어서 씁니다.'+GO(['8-6'])],right:'맞았습니다. gs_carr-t_flight도 Internal Table이라서 줄 수를 셀 수 있습니다.'}),
+    hints:['DESCRIBE TABLE 뒤에는 줄 수를 셀 Internal Table을 씁니다. '+POP('lines','줄 수를 확인하는 문장 보기'),'gs_carr 안의 T_FLIGHT 필드가 Internal Table입니다. 이름을 하이픈(-)으로 이어서 씁니다.'+GO(['8-6'])],right:'맞았습니다. gs_carr-t_flight도 Internal Table이라서 줄 수를 셀 수 있습니다.'}),
   plain('맞힌 뒤에 gs_carr-t_flight를 gt_flight로 바꿔서 실행해 보세요. 전체 비행 일정의 줄 수 6이 나옵니다.')
 ]);
 
