@@ -793,6 +793,10 @@ section.step{scroll-margin-top:400px}
 .saybox{display:grid}
 .saybox>.say{grid-area:1/1}
 .saybox>.size{visibility:hidden}
+/* 예측을 고르기 전 */
+.plock:is(button),.plock button{opacity:.45;cursor:not-allowed}
+.predict.need{animation:need .9s}
+@keyframes need{0%,60%{box-shadow:0 0 0 4px #f0d98a}to{box-shadow:0 0 0 4px transparent}}
 </style>
 </head>
 <body>
@@ -1187,7 +1191,7 @@ section.step{scroll-margin-top:400px}
         <div class="opts" id="e-opts"></div>
         <p class="predres" id="e-pres"></p>
       </div>
-      <p class="guide">두 장면을 하나씩 고르고 ▶ 실행을 누르세요. SFLIGHT에서 조건에 맞는 줄이 노랗게 표시되고, 그 줄이 gt_flight에 들어갑니다.</p>
+      <p class="guide">예측을 고른 뒤, 두 장면을 하나씩 고르고 ▶ 실행을 누르세요. SFLIGHT에서 조건에 맞는 줄이 노랗게 표시되고, 그 줄이 gt_flight에 들어갑니다.</p>
       <div class="scen" id="e-scen" role="group" aria-label="장면 고르기"></div>
       <div class="stage">
         <div class="etop">
@@ -1414,7 +1418,7 @@ section.step{scroll-margin-top:400px}
         <div class="opts" id="l-opts"></div>
         <p class="predres" id="l-pres"></p>
       </div>
-      <p class="guide">스위치를 끄면 그 줄이 소스에서 빠지고 ALV Grid가 바로 바뀝니다. <b>다섯 스위치를 모두 한 번씩 꺼 보세요.</b></p>
+      <p class="guide">예측을 고른 뒤 스위치를 눌러 보세요. 끄면 그 줄이 소스에서 빠지고 ALV Grid가 바로 바뀝니다. <b>다섯 스위치를 모두 한 번씩 꺼 보세요.</b></p>
       <div class="lswbox">
         <div class="lsw" id="l-sw" role="group" aria-label="Layout 스위치"></div>
         <pre class="code" id="l-code"></pre>
@@ -1469,7 +1473,7 @@ section.step{scroll-margin-top:400px}
         <div class="opts" id="t-opts"></div>
         <p class="predres" id="t-pres"></p>
       </div>
-      <p class="guide">① <b>예측 문제 조건 넣기</b>를 누르고 ▶ 실행으로 확인합니다. ② <b>다른 조건</b>을 직접 APPEND해서 한 번 더 실행합니다.</p>
+      <p class="guide">① 예측을 고른 뒤 <b>예측 문제 조건 넣기</b>를 누르고 ▶ 실행으로 확인합니다. ② <b>다른 조건</b>을 직접 APPEND해서 한 번 더 실행합니다.</p>
       <div class="sortctl">
         <div><b>필드</b><div class="opts" id="t-fld"></div></div>
         <div><b>방향</b><div class="opts" id="t-dir"></div></div>
@@ -1606,7 +1610,7 @@ section.step{scroll-margin-top:400px}
         <div class="opts" id="v-opts"></div>
         <p class="predres" id="v-pres"></p>
       </div>
-      <p class="guide">Parameter를 바꾼 뒤 <b>ALV Grid 툴바의 Layout 버튼</b>을 눌러 메뉴와 저장 창을 확인하세요. <b>i_save 값 네 가지를 모두</b> 골라 보고, <b>is_variant도 한 번</b> 빼 보세요.</p>
+      <p class="guide">예측을 고른 뒤 Parameter를 바꾸고, <b>ALV Grid 툴바의 Layout 버튼</b>을 눌러 메뉴와 저장 창을 확인하세요. <b>i_save 값 네 가지를 모두</b> 골라 보고, <b>is_variant도 한 번</b> 빼 보세요.</p>
       <div class="lswbox">
         <div>
           <div class="lsw" id="v-sw"></div>
@@ -1854,10 +1858,15 @@ function codeLines(el,src,cur=-1,past=[]){el.innerHTML=src.split('\n').map((l,i)
 
 function openRest(rest,gate,msg){if(!$(rest).hidden)return;$(rest).hidden=false;$(gate).hidden=true;TABS.forEach(t=>t.mark());toast(msg);}
 function showKey(n){$('c'+n+'box').hidden=false;$('s'+n+'gate2').hidden=true;unlock('c'+n);toast('핵심 문장이 나타났습니다.');}
-function predictBox(optsEl,resEl,opts,right,expl){
-  let pick=-1,shown=false;
+/* 예측 문제: 보기를 고르기 전에는 lock의 버튼이 눌리지 않음 */
+function predictBox(optsEl,resEl,opts,right,expl,{lock=[],onPick}={}){
+  let pick=-1,shown=false;const box=optsEl.closest('.predict');resEl.setAttribute('role','status');
   optsEl.innerHTML=opts.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${t}</button>`).join('');
-  optsEl.onclick=e=>{const b=e.target.closest('button');if(!b||shown)return;pick=+b.dataset.i;[...optsEl.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));resEl.textContent='골랐습니다. 아래에서 실행해 보면 답이 나옵니다.';};
+  lock.forEach(el=>{el.classList.add('plock');el.setAttribute('aria-disabled','true');el.addEventListener('click',e=>{if(pick>=0)return;e.stopImmediatePropagation();e.preventDefault();
+    resEl.textContent='먼저 위 보기 중 하나를 골라 주세요.';box.classList.remove('need');void box.offsetWidth;box.classList.add('need');
+    const r=optsEl.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)box.scrollIntoView({block:'center'});},true);});
+  optsEl.onclick=e=>{const b=e.target.closest('button');if(!b||shown)return;pick=+b.dataset.i;[...optsEl.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));resEl.textContent='골랐습니다. 아래에서 실행해 보면 답이 나옵니다.';
+    box.classList.remove('need');lock.forEach(el=>{el.classList.remove('plock');el.removeAttribute('aria-disabled');});if(onPick)onPick();};
   return ()=>{if(shown)return;shown=true;[...optsEl.children].forEach((x,i)=>x.classList.toggle('right',i===right));
     resEl.innerHTML=(pick===right?'<b>정답입니다!</b><br>':`<b>정답: ${opts[right]}</b><br>`)+expl;};
 }
@@ -2170,7 +2179,7 @@ const A_SAY=[
  'set_table_for_first_display에 gt_flight를 지정하면 gt_flight의 데이터가 ALV Grid에 표시됩니다.'];
 const aCodeDraw=n=>{$('aCode').innerHTML=A_CODE.map((s,i)=>`<span class="ln${i===n-1?' cur':i<n-1?' past':''}">${hl(s)}</span>`).join('\n');};
 let aN=0,aRun=0;const aSleep=sleepIn(2);
-const aPred=predictBox($('pOpts'),$('pRes'),['빈 ALV 표','아무것도 보이지 않는 빈 화면','런타임 오류(DUMP)'],1,'Custom Control 영역은 자리만 정해 둔 것입니다. CREATE OBJECT로 Container와 ALV Grid를 만들기 전까지는 화면에 아무것도 나타나지 않고, 오류도 나지 않습니다.');
+const aPred=predictBox($('pOpts'),$('pRes'),['아무것도 보이지 않는 빈 화면','빈 ALV 표','런타임 오류(DUMP)'],0,'Custom Control 영역은 자리만 정해 둔 것입니다. CREATE OBJECT로 Container와 ALV Grid를 만들기 전까지는 화면에 아무것도 나타나지 않고, 오류도 나지 않습니다.',{lock:[$('aNext')]});
 const aItabDraw=k=>{$('aItab').innerHTML=LH.map((r,i)=>`<div class="r${i<k?' fly':''}">${r.carrid} ${r.connid} ${r.fldate.slice(2)}</div>`).join('');};
 const A_SAY0='다음 ▶을 누르면 첫 번째 소스가 실행됩니다.';
 /* 가장 긴 설명에 맞춰 높이를 잡아 두어 넘길 때 그림이 움직이지 않게 함 */
@@ -2284,7 +2293,7 @@ const rVars=ok=>{$('r-v1').innerHTML=`ok_code = <b>'${esc(ok)}'</b>`;},rFlash=id
 const rLog=(t,res)=>{const li=document.createElement('li');li.textContent=t;if(res)li.className='res';$('r-log').appendChild(li);};
 const rView=(cls,h)=>{$('r-view').className='scrview'+cls;$('r-view').innerHTML=h;};
 const R_HOME='Screen 0100<br><small>ALV Grid는 6 · 7단계에서 만듭니다</small>';
-const rPred=predictBox($('r-opts'),$('r-pres'),['PAI만 실행되고 끝남','PAI 실행 → PBO 다시 실행 → 같은 화면이 다시 나타남','Screen 0100이 닫힘'],1,'화면을 닫는 문장이 실행되지 않으면 같은 Screen의 PBO가 다시 실행되고, 화면이 다시 나타납니다.');
+const rPred=predictBox($('r-opts'),$('r-pres'),['PAI만 실행되고 끝남','Screen 0100이 닫힘','PAI 실행 → PBO 다시 실행 → 같은 화면이 다시 나타남'],2,'화면을 닫는 문장이 실행되지 않으면 같은 Screen의 PBO가 다시 실행되고, 화면이 다시 나타납니다.',{lock:[$('r-btns')]});
 async function rRun(code){
   if(rBusy)return;rBusy=true;[...$('r-btns').children].forEach(b=>b.disabled=true);
   $('r-log').innerHTML='';const past=[],hit=async(i,ms=650)=>{codeLines($('r-code'),R_SRC,i,past);past.push(i);await rSleep(ms);};
@@ -2317,7 +2326,7 @@ codeLines($('r-code'),R_SRC);rView('',R_HOME);
 incTabs($('e-src'),srcOf(5));
 const E_SC=[{t:'장면 1 · Airline = LH',v:'LH'},{t:'장면 2 · Airline 비워 두기',v:''}];
 let eIdx=0,eBusy=false;const eSeen=new Set(),eSleep=sleepIn(5);
-const ePred=predictBox($('e-opts'),$('e-pres'),['0줄','SFLIGHT의 모든 줄','런타임 오류(DUMP)'],1,'SELECT-OPTIONS를 비워 두면 조건이 없는 것과 같아서 모든 줄을 읽습니다. 실제 SFLIGHT는 줄이 많으므로, 연습할 때는 Airline을 입력하고 실행하는 것이 좋습니다.');
+const ePred=predictBox($('e-opts'),$('e-pres'),['0줄','SFLIGHT의 모든 줄','런타임 오류(DUMP)'],1,'SELECT-OPTIONS를 비워 두면 조건이 없는 것과 같아서 모든 줄을 읽습니다. 실제 SFLIGHT는 줄이 많으므로, 연습할 때는 Airline을 입력하고 실행하는 것이 좋습니다.',{lock:[$('e-play')]});
 const eScen=()=>{$('e-scen').innerHTML=E_SC.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===eIdx}" class="${eSeen.has(i)?'seen':''}">${s.t}</button>`).join('');};
 const E_SRC='SELECT * FROM sflight\n  INTO TABLE gt_flight\n  WHERE carrid IN so_car.',eCode=on=>{$('e-code').innerHTML=E_SRC.split('\n').map(l=>lineHtml(l,on?' cur':'')).join('\n');};
 function eLoad(i){eIdx=i;eCode();eScen();$('e-in').textContent=E_SC[i].v;$('e-db').innerHTML=tFlight(DATA);$('e-itab').innerHTML=tFlight([]);$('e-cnt').textContent='0줄';$('e-say').className='say';$('e-say').textContent='▶ 실행을 누르세요.';}
@@ -2380,7 +2389,7 @@ const M_STEPS=[
  {p:'PAI',f:'LEAVE TO SCREEN 0.',scr:'alv',say:'Screen 0100을 닫고 CALL SCREEN 0100 다음 줄로 돌아갑니다.'},
  {f:null,scr:'sel2',say:'START-OF-SELECTION이 끝나서 Selection Screen이 다시 나타납니다.'}];
 let mN=0,mBusy=false;const mSleep=sleepIn(7);
-const mPred=predictBox($('m-opts'),$('m-pres'),['set_table_for_first_display를 실행하는 즉시','PBO의 MODULE이 모두 끝난 뒤','사용자가 버튼을 누른 뒤'],1,'PBO는 화면을 준비하는 곳입니다. PBO의 MODULE이 모두 끝나면 준비된 화면이 한 번에 나타납니다.');
+const mPred=predictBox($('m-opts'),$('m-pres'),['set_table_for_first_display를 실행하는 즉시','사용자가 버튼을 누른 뒤','PBO의 MODULE이 모두 끝난 뒤'],2,'PBO는 화면을 준비하는 곳입니다. PBO의 MODULE이 모두 끝나면 준비된 화면이 한 번에 나타납니다.',{lock:[$('m-play'),$('m-next')]});
 function mScr(k){
   $('m-title').innerHTML=k==='alv'||k==='wait'?'비행 현황<small>Screen 0100</small>':'비행 현황 조회<small>Selection Screen</small>';
   $('m-scr').innerHTML=k==='alv'?alvX(LH,{hide:['planetype','seatsmax','seatsocc']})+PARTCOL:k==='wait'?'<div class="scrview">PBO 실행 중<br><small>Screen 0100은 아직 나타나지 않음</small></div>':'<div class="selrow"><b>Airline</b><i>LH</i><em>to</em><i></i></div>';}
@@ -2463,7 +2472,7 @@ const L9_OPTS=[
  {k:'zebra',t:"gs_layout-zebra      = 'X'.",n:'줄무늬'},{k:'cwidth',t:"gs_layout-cwidth_opt = 'X'.",n:'컬럼 폭 자동 맞춤'},
  {k:'title',t:"gs_layout-grid_title = '비행 현황'.",n:'제목'},{k:'sel',t:"gs_layout-sel_mode   = 'D'.",n:'셀 단위 선택'},{k:'isl',t:'is_layout = gs_layout',n:'Layout 지정'}];
 const L9={zebra:1,cwidth:1,title:1,sel:1,isl:1},l9Off=new Set(),l9Pick=new Set(),l9Cells=new Set();let l9Last=null;
-const lPred=predictBox($('l-opts'),$('l-pres'),['줄무늬 · 제목 등이 모두 적용됨','기본 모양 그대로','문법 오류'],1,'gs_layout에 값을 넣어도 is_layout으로 지정하지 않으면 ALV Grid는 그 값을 쓰지 않습니다. 문법 오류도 나지 않아서 빠뜨리기 쉬운 줄입니다.');
+const lPred=predictBox($('l-opts'),$('l-pres'),['기본 모양 그대로','줄무늬 · 제목 등이 모두 적용됨','문법 오류'],0,'gs_layout에 값을 넣어도 is_layout으로 지정하지 않으면 ALV Grid는 그 값을 쓰지 않습니다. 문법 오류도 나지 않아서 빠뜨리기 쉬운 줄입니다.',{lock:[$('l-sw')]});
 function l9Draw(){
   $('l-sw').innerHTML=L9_OPTS.map(o=>`<button type="button" role="switch" data-k="${o.k}" aria-checked="${!!L9[o.k]}" class="${l9Off.has(o.k)?'tried':''}"><span class="knob"></span><span><code>${esc(o.t)}</code><small>${o.n}</small></span></button>`).join('');
   const ln=(k,t)=>({t,cls:(L9[k]?'add':'off')+(l9Last===k?' cur':'')});
@@ -2503,7 +2512,7 @@ incTabs($('t-src'),srcOf(10));
 const T_F=[['CARRID','carrid'],['CONNID','connid'],['FLDATE','fldate'],['PRICE','price'],['SEATSOCC','seatsocc']];
 const T_PRE='CARRID-up|FLDATE-down';
 let tSort=[],tF='CARRID',tD='up',tShown=null,tPredDone=false;const tRuns=new Set();
-const tPred=predictBox($('t-opts'),$('t-pres'),['AA · 17 · 2026.12.06','AA · 64 · 2026.12.08','LH · 400 · 2027.02.11'],1,'1번 조건이 CARRID 오름차순이라 AA가 맨 위에 옵니다. AA 두 줄은 2번 조건 FLDATE 내림차순에 따라, 날짜가 늦은 2026.12.08이 먼저 나옵니다.');
+const tPred=predictBox($('t-opts'),$('t-pres'),['AA · 17 · 2026.12.06','AA · 64 · 2026.12.08','LH · 400 · 2027.02.11'],1,'1번 조건이 CARRID 오름차순이라 AA가 맨 위에 옵니다. AA 두 줄은 2번 조건 FLDATE 내림차순에 따라, 날짜가 늦은 2026.12.08이 먼저 나옵니다.',{lock:[$('t-run')]});
 const tSig=()=>tSort.map(s=>s.f+'-'+s.dir).join('|');
 function tDraw(){
   $('t-fld').innerHTML=T_F.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${tF===f[0]}">${f[0]}</button>`).join('');
@@ -2553,7 +2562,7 @@ function ccDraw(){
   $('cc-tried').textContent=`만들어 본 색 코드: ${ccTried.size}가지`;cCheck();}
 [['x',v=>ccX=v],['y',v=>ccY=v],['z',v=>ccZ=v]].forEach(([k,set])=>{$('cc-'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);ccDraw();refocus('cc-'+k,`[data-v="${b.dataset.v}"]`);};});
 /* 체험 ② LOOP */
-const cPred=predictBox($('c-opts'),$('c-pres'),["'1' (빨강)","'2' (노랑)","'3' (초록)"],0,"SEATSOCC 475가 SEATSMAX 475 이상이라 첫 번째 IF 조건이 참입니다. LIGHT에 '1'이 들어가고 빨간 신호등이 표시됩니다.");
+const cPred=predictBox($('c-opts'),$('c-pres'),["'1' (빨강)","'2' (노랑)","'3' (초록)"],0,"SEATSOCC 475가 SEATSMAX 475 이상이라 첫 번째 IF 조건이 참입니다. LIGHT에 '1'이 들어가고 빨간 신호등이 표시됩니다.",{lock:[$('c-play')]});
 let cRows=[],cBusy=false;const cSleep=sleepIn(11);
 const cItab=(at=-1)=>{$('c-itab').innerHTML=`<table class="t"><thead><tr><th>CARRID</th><th>CONNID</th><th class="r">SEATSMAX</th><th class="r">SEATSOCC</th><th class="r">PRICE</th><th>LIGHT</th><th>COLOR</th></tr></thead><tbody>${cRows.map((r,i)=>`<tr class="${i===at?'hit':''}"><td>${r.carrid}</td><td>${r.connid}</td><td class="r">${r.seatsmax}</td><td class="r">${r.seatsocc}</td><td class="r">${r.price.toFixed(2)}</td><td class="${r.lnew?'setv':''}">${r.light}</td><td class="${r.cnew?'setv':''}">${r.color}</td></tr>`).join('')}</tbody></table>`;};
 function cReset(){cRows=DATA.map(r=>({...r,light:'',color:''}));cItab();codeLines($('c-code'),C_LOOP);$('c-cnt').textContent=`0 / ${cRows.length}줄 처리`;
@@ -2584,7 +2593,7 @@ ccDraw();cReset();
    ===================================================== */
 incTabs($('v-src'),srcOf(12));
 let vIsv=1,vSave='A',vDef='X',vMenu=false,vDlg=false,vIsvOff=false,vLast=null;const vSaves=new Set(['A']);
-const vPred=predictBox($('v-opts'),$('v-pres'),['저장할 수 있음','저장할 수 없음','문법 오류'],1,'is_variant가 없으면 어느 프로그램의 Layout인지 알 수 없어서 저장할 수 없습니다. 문법 오류는 나지 않습니다.');
+const vPred=predictBox($('v-opts'),$('v-pres'),['저장할 수 있음','문법 오류','저장할 수 없음'],2,'is_variant가 없으면 어느 프로그램의 Layout인지 알 수 없어서 저장할 수 없습니다. 문법 오류는 나지 않습니다.',{lock:[$('v-sw'),$('v-save'),$('v-def')]});
 const V_SAVE=[[' ',"' ' 저장 안 됨"],['U',"'U' 사용자별만"],['X',"'X' 공용만"],['A',"'A' 둘 다"]];
 function vDraw(){
   $('v-sw').innerHTML=`<button type="button" role="switch" data-k="isv" aria-checked="${!!vIsv}" class="${vIsvOff?'tried':''}"><span class="knob"></span><span><code>is_variant = gs_variant</code><small>gs_variant-report = sy-repid 포함</small></span></button>`;
