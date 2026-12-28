@@ -790,6 +790,9 @@ section.step{scroll-margin-top:400px}
 .sortbuild .box h4{margin-bottom:6px}
 .sortbuild .box .t td{padding-top:2px;padding-bottom:2px}
 .btns .cnt{font-size:13px;color:var(--muted)}
+.saybox{display:grid}
+.saybox>.say{grid-area:1/1}
+.saybox>.size{visibility:hidden}
 </style>
 </head>
 <body>
@@ -921,9 +924,16 @@ section.step{scroll-margin-top:400px}
         <div class="opts" id="pOpts"></div>
         <p class="predres" id="pRes"></p>
       </div>
-      <p class="guide">예측을 고른 뒤 ▶ 재생을 누르세요. 소스가 한 줄씩 실행되면서 그림이 함께 바뀝니다.</p>
+      <p class="guide">예측을 고른 뒤 <b>다음 ▶</b>을 눌러 한 단계씩 넘겨 보세요. 누를 때마다 소스가 실행되고 그림이 함께 바뀝니다.</p>
       <div class="stagegrid">
         <div class="stage">
+          <div class="ctrl">
+            <button class="btn" id="aPrev">◀ 이전</button>
+            <button class="btn pri" id="aNext">다음 ▶</button>
+            <button class="btn" id="aReset">↺ 처음으로</button>
+            <span class="cnt" id="aCnt">0 / 5</span>
+          </div>
+          <div class="saybox" id="aSayBox"><div class="say" id="aSay" aria-live="polite"></div></div>
           <div class="prog">
             <div class="itab"><h4>Internal Table <code>gt_flight</code></h4><div id="aItab"></div></div>
             <div class="scr" id="aScr">
@@ -937,13 +947,6 @@ section.step{scroll-margin-top:400px}
               </div>
             </div>
           </div>
-          <div class="say" id="aSay" aria-live="polite">예측을 고른 뒤 ▶ 재생을 누르세요.</div>
-          <div class="ctrl">
-            <button class="btn pri" id="aPlay">▶ 재생</button>
-            <button class="btn" id="aNext">한 단계씩</button>
-            <button class="btn" id="aReset">↺ 처음으로</button>
-            <span class="cnt" id="aCnt">0 / 5</span>
-          </div>
         </div>
         <pre class="code" id="aCode"></pre>
       </div>
@@ -951,7 +954,7 @@ section.step{scroll-margin-top:400px}
       <div style="margin-top:12px"><div class="chiprow"><button type="button" class="tipchip" data-tip="stage2">화면 보는 법</button><button type="button" class="tipchip" data-tip="object">Class와 객체(Object)는 무엇인가요?</button><button type="button" class="tipchip" data-tip="refto">TYPE REF TO는 무엇인가요?</button></div>
       </div>
     </div>
-    <p class="gatenote" id="s2gate">1번을 끝까지 재생하면 2번이 나타납니다.</p>
+    <p class="gatenote" id="s2gate">1번을 끝까지 넘겨 보면 2번이 나타납니다.</p>
     <div id="s2rest" hidden>
       <div class="panel">
       <h3 class="ptitle"><i>2</i><span>구조 한눈에 보기</span></h3>
@@ -2166,23 +2169,26 @@ const A_SAY=[
  'ALV Grid 객체 go_alv_grid를 만들고, i_parent로 go_container 안에 놓습니다. 아직 데이터는 지정하지 않았습니다.',
  'set_table_for_first_display에 gt_flight를 지정하면 gt_flight의 데이터가 ALV Grid에 표시됩니다.'];
 const aCodeDraw=n=>{$('aCode').innerHTML=A_CODE.map((s,i)=>`<span class="ln${i===n-1?' cur':i<n-1?' past':''}">${hl(s)}</span>`).join('\n');};
-let aN=0,aBusy=false;const aSleep=sleepIn(2);
+let aN=0,aRun=0;const aSleep=sleepIn(2);
 const aPred=predictBox($('pOpts'),$('pRes'),['빈 ALV 표','아무것도 보이지 않는 빈 화면','런타임 오류(DUMP)'],1,'Custom Control 영역은 자리만 정해 둔 것입니다. CREATE OBJECT로 Container와 ALV Grid를 만들기 전까지는 화면에 아무것도 나타나지 않고, 오류도 나지 않습니다.');
 const aItabDraw=k=>{$('aItab').innerHTML=LH.map((r,i)=>`<div class="r${i<k?' fly':''}">${r.carrid} ${r.connid} ${r.fldate.slice(2)}</div>`).join('');};
+const A_SAY0='다음 ▶을 누르면 첫 번째 소스가 실행됩니다.';
+/* 가장 긴 설명에 맞춰 높이를 잡아 두어 넘길 때 그림이 움직이지 않게 함 */
+$('aSayBox').insertAdjacentHTML('beforeend',[A_SAY0,...A_SAY].map(t=>`<div class="say size" aria-hidden="true">${esc(t)}</div>`).join(''));
 async function aApply(n){
-  aN=n;$('aCnt').textContent=`${n} / 5`;aCodeDraw(n);
+  const run=++aRun;aN=n;$('aCnt').textContent=`${n} / 5`;aCodeDraw(n);
   $('aScr').classList.toggle('on',n>=1);$('aCc').classList.toggle('on',n>=2);$('aCt').classList.toggle('on',n>=3);$('aGr').classList.toggle('on',n>=4);
-  $('aSay').textContent=n?A_SAY[n-1]:'예측을 고른 뒤 ▶ 재생을 누르세요.';$('aSay').classList.toggle('green',n===5);$('aNext').disabled=n===5;
-  if(n===2)aPred();
+  $('aSay').textContent=n?A_SAY[n-1]:A_SAY0;$('aSay').classList.toggle('green',n===5);
+  $('aPrev').disabled=$('aReset').disabled=n===0;$('aNext').disabled=n===5;
+  if(n===2){const y=$('aNext').getBoundingClientRect().top;aPred();const d=$('aNext').getBoundingClientRect().top-y;if(d)scrollBy({top:d,behavior:'instant'});} /* 답이 위에 나와도 버튼은 제자리 */
   $('aRows').innerHTML='';aItabDraw(0);
   if(n<5)return;
-  for(let i=0;i<LH.length;i++){aItabDraw(i+1);const r=LH[i],d=document.createElement('div');d.innerHTML=`<span>${r.carrid}</span><span>${+r.connid}</span><span>${r.fldate.slice(2)}</span><span>${r.price.toFixed(2)}</span>`;$('aRows').appendChild(d);await aSleep(260);}
   openRest('s2rest','s2gate','2번 구조 그림이 나타났습니다.');
+  for(let i=0;i<LH.length&&run===aRun;i++){aItabDraw(i+1);const r=LH[i],d=document.createElement('div');d.innerHTML=`<span>${r.carrid}</span><span>${+r.connid}</span><span>${r.fldate.slice(2)}</span><span>${r.price.toFixed(2)}</span>`;$('aRows').appendChild(d);await aSleep(260);}
 }
-async function aStep(){if(aBusy||aN>=5)return;aBusy=true;await aApply(aN+1);aBusy=false;}
-$('aNext').onclick=aStep;
-$('aPlay').onclick=async()=>{if(aBusy||$('aPlay').disabled)return;$('aPlay').disabled=true;if(aN>=5)await aApply(0);while(aN<5){await aStep();if(aN<5)await aSleep(2400);}$('aPlay').disabled=false;};
-$('aReset').onclick=()=>{if(aBusy||$('aPlay').disabled)return;aApply(0);};
+$('aNext').onclick=()=>{if(aN<5)aApply(aN+1);};
+$('aPrev').onclick=()=>{if(aN>0)aApply(aN-1);};
+$('aReset').onclick=()=>aApply(0);
 aApply(0);incTabs($('aFull'),mkSrc(8));
 /* 만드는 곳 고르기 */
 const K_ITEMS=[
