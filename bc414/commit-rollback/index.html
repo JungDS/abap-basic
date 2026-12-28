@@ -924,7 +924,7 @@ section.step{scroll-margin-top:400px}
 .runs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .runs label{display:flex;gap:12px;align-items:center;cursor:pointer}
 .runs input{width:22px;height:22px;flex:none;accent-color:var(--good)}
-.runs .tx b{display:block;font-size:14.5px}.runs .tx small{font-size:13px;color:var(--muted)}
+.runs .tx b{display:block;font-size:14.5px}.runs .tx small{font-size:13px;color:var(--muted)}.runs .tx small i{display:inline-block;margin-right:10px;font-style:normal;white-space:nowrap}
 .runs .rs{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 12px;border-radius:8px;background:#f4f7fb;font-size:13.5px}
 .runs .rs em{flex-basis:100%;display:flex;gap:6px;align-items:center;font-style:normal}
 .runs li:has(input:checked){border-color:#9fd1b4;background:var(--good-soft)}
@@ -1212,7 +1212,7 @@ section.step{scroll-margin-top:400px}
   <!-- ======================= STEP 08 ======================= -->
   <section class="step" id="step8" aria-labelledby="t8" hidden>
     <span class="tag">STEP 08</span>
-    <h2 id="t8"><span class="h2p">SAP에서 실행하기 ·</span> <span class="h2p">네 번 실행해 확인하기</span></h2>
+    <h2 id="t8"><span class="h2p">SAP에서 실행하기 ·</span> <span class="h2p">다섯 번 실행해 확인하기</span></h2>
     <p class="lead">완성한 프로그램을 내 SAP에 만들고, 입력값을 바꿔 가며 결과를 확인합니다.</p>
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>프로그램 만들기</span></h3>
@@ -1761,10 +1761,11 @@ const T8=[
  ['입력값을 그대로 두고 실행',[D1,D2],'9','29','38','예약을 옮겼습니다.',1],
  ['두 날짜를 서로 바꿔 실행 (원래대로 되돌리기)',[D2,D1],'12','26','38','예약을 옮겼습니다.',1],
  [`옮길 날짜를 ${dt(X2)}로 바꿔 실행`,[D1,X2],'12','26','38','예약을 옮기지 못했습니다.',0],
- [`지금 날짜를 ${dt(X1)}으로 바꿔 실행`,[X1,D2],'12','26','38','예약을 옮기지 못했습니다.',0]];
+ [`지금 날짜를 ${dt(X1)}으로 바꿔 실행`,[X1,D2],'12','26','38','예약을 옮기지 못했습니다.',0],
+ [`옮길 좌석 수를 예약된 ${BASE[D1]}석보다 많은 20으로 바꿔 실행`,[D1,D2,20],'12','26','38','예약을 옮기지 못했습니다.',0]];
 const t8=new Set();
-$('runs8').innerHTML=T8.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"><span class="tx"><b>${x[0]}</b><small><code>PA_FLD1</code> ${dt(x[1][0])} · <code>PA_FLD2</code> ${dt(x[1][1])}</small></span></label><span class="rs"><code>${dt(D1)} → ${x[2]}</code><code>${dt(D2)} → ${x[3]}</code><code>합계 → ${x[4]}</code><em><span class="ic ${x[6]?'s':'e'}">${x[6]?'✓':'!'}</span>${x[5]}</em></span></li>`).join('');
-$('runs8').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?t8.add(i):t8.delete(i);const n=t8.size;$('t8f').className='fb '+(n===4?'ok':'no');$('t8f').innerHTML=n===4?'네 번 모두 확인했습니다! 이 단계를 완료했습니다. <a class="ext" href="#step9">9단계로 →</a>':`확인한 것 ${n} / 4`;if(n===4)setDone(8);};
+$('runs8').innerHTML=T8.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"><span class="tx"><b>${x[0]}</b><small><i><code>PA_FLD1</code> ${dt(x[1][0])}</i> <i><code>PA_FLD2</code> ${dt(x[1][1])}</i> <i><code>PA_CNT</code> ${x[1][2]||3}</i></small></span></label><span class="rs"><code>${dt(D1)} → ${x[2]}</code><code>${dt(D2)} → ${x[3]}</code><code>합계 → ${x[4]}</code><em><span class="ic ${x[6]?'s':'e'}">${x[6]?'✓':'!'}</span>${x[5]}</em></span></li>`).join('');
+$('runs8').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?t8.add(i):t8.delete(i);const n=t8.size;$('t8f').className='fb '+(n===T8.length?'ok':'no');$('t8f').innerHTML=n===T8.length?'다섯 번 모두 확인했습니다! 이 단계를 완료했습니다. <a class="ext" href="#step9">9단계로 →</a>':`확인한 것 ${n} / ${T8.length}`;if(n===T8.length)setDone(8);};
 
 /* 9 · 확인 문제 */
 const QZ=[
