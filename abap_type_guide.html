@@ -170,7 +170,7 @@
     .fieldrow.f6.head{grid-template-columns:repeat(6,auto)}.fieldrow.head>div{display:block;border-bottom:0;border-right:1px solid #ddd0ef}.fieldrow.head>div:last-child{border-right:0}
     .empty-itab p{margin:0;padding:10px 12px;border:2px dashed #b9a0dc;border-top:0;border-radius:0 0 9px 9px;font-size:14px;color:#33475b}
     .fieldrow .diff b{background:#ffe9a8;color:#6b4a00}
-    .mini p{font-size:14px;color:#33475b}.same{margin:14px 0 0;text-align:center;font-size:15px;font-weight:700;color:#5a3a8a}
+    .mini p{font-size:14px;color:#33475b}p.same{margin:14px 0 0;text-align:center;font-size:15px;font-weight:700;color:#5a3a8a}
     /* 05 DEFAULT KEY */
     .auto{display:grid;grid-template-columns:minmax(0,4fr) auto minmax(0,5fr);gap:14px;align-items:center;background:#fffaf0;border:2px solid #f0cf73;border-radius:14px;padding:18px}
     .auto .code{margin-top:6px;font-size:14px}
@@ -218,7 +218,19 @@
     .more-t{font-size:18px;font-weight:700;line-height:1.5}.more-t b{display:inline-block;margin-right:8px;padding:2px 12px;border-radius:999px;background:#306dcc;color:#fff;font-size:15px}
     .more-d{grid-column:1;font-size:15px;line-height:1.6;color:#33475b}
     .more-b{grid-row:1/3;grid-column:2;font-size:15px;font-weight:700;color:#1b5ea8;white-space:nowrap}.more-b::after{content:"펼치기 ↓"}.more[open] .more-b::after{content:"접기 ↑"}
-    .more-in>.section-label:first-child{margin-top:28px}
+    .topic-guide{margin:18px 0 10px;font-size:15px;font-weight:700;color:#33506d}
+    .topic-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+    .topic-list button{width:100%;display:flex;align-items:center;gap:14px;padding:15px 20px;border:1px solid #c5d6e8;border-radius:12px;background:#fff;color:#17304d;font:700 17px/1.5 var(--sans);text-align:left;cursor:pointer}
+    .topic-list button::after{content:"→";margin-left:auto;color:#1b5ea8}
+    .topic-list button:hover{border-color:#306dcc;background:#f4f9ff}.topic-list button:focus-visible{outline:3px solid #9cc3ea;outline-offset:2px}
+    .topic{display:none}
+    @media screen{
+      .topic-open{overflow:hidden}
+      .topic.on{display:block;position:fixed;inset:0;z-index:90;overflow:auto;overscroll-behavior:contain;padding:28px 20px;background:rgba(16,30,48,.55)}
+      .topic.on>.detail{max-width:1054px;margin:0 auto;overflow:visible;box-shadow:0 26px 90px rgba(0,0,0,.25)}
+      .topic .topic-x{position:sticky;top:12px;right:auto;float:right;z-index:2;width:40px;height:40px;margin:14px 14px 0 8px;border:1px solid #c5d6e8;font-size:24px;color:#17304d;cursor:pointer}
+    }
+    @media screen and (max-width:740px){.topic.on{padding:10px 8px}.topic-list button{padding:13px 14px;font-size:16px;gap:11px}}
     @media(max-width:740px){.more summary{grid-template-columns:minmax(0,1fr);padding:16px}.more-t b{display:table;margin-bottom:6px}.more-b{grid-row:3;grid-column:1;margin-top:4px}}
     /* 07 질문과 답 */
     .qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -290,10 +302,11 @@
       .scenario-table td,.scenario-table th{padding:5px 7px;font-size:10px}.scenario-table code,.callout code,.scenario-table small{font-size:9px}
       .find~.code,.detail .code{line-height:1.5}.key-question{padding:10px 14px;margin-top:8px}
       .cells{--cw:8px}.cells span{height:14px;font-size:8px;line-height:12px}.cells b{font-size:9px;line-height:12px}.cells.open{height:14px;width:100px}.shape.first{margin-top:8px}.vars{gap:5px}.vars>div{grid-template-columns:62px minmax(0,1fr)}.vars dt{font-size:9.5px}.vars small,.empty-itab p{font-size:9px}.empty-itab{margin-top:8px;padding:8px 10px}.empty-itab p{padding:5px 8px}.fieldrow em{padding:3px 5px 5px}
-      .mini-grid,.empty-itab{break-inside:avoid}.same{font-size:11px;margin-top:7px}.mini p{font-size:10px}
+      .mini-grid,.empty-itab{break-inside:avoid}p.same{font-size:11px;margin-top:7px}.mini p{font-size:10px}
       .picture.states{height:auto;gap:5px}.state{gap:3px}.state .micro-label{font-size:8px}.when{font-size:9px;padding:0 6px}.state-arrow{font-size:12px}.vars .cap{font-size:9.5px}.struct span{padding:2px 6px}.struct span:nth-child(even){min-height:18px}.single{height:32px}.tiny-row span{padding:4px 3px}.tiny-none{padding:5px;font-size:10px}
       .fieldrow .etc em{font-size:9.5px}.cells.int{height:14px;width:50px;font-size:8px;line-height:12px}
       .more:not([open]),.more-b,.tip-q{display:none}.more summary{padding:10px 14px;break-after:avoid}.more-t{font-size:14px}.more-t b{font-size:11px}.more-d{font-size:10px}
+      .topic-guide,.topic-list,.topic-x{display:none}.topic{display:block}.more-in{margin-top:10px}
       .key-question{padding:12px 15px;margin-top:12px;break-inside:avoid}.key-question h3{font-size:14px}.key-items span{font-size:9px;padding:5px 8px}
       footer{font-size:9px;padding:9px 0}
       .modal-backdrop{display:none!important}
@@ -501,9 +514,15 @@
       <summary><span class="more-t"><b>더 알아보기</b> Internal Table에서 중복 제거하기 · 한 행 찾기</span><span class="more-b" aria-hidden="true"></span>
         <span class="more-d">변수를 선언하는 방법은 05번까지입니다. 여기에는 선언한 Internal Table을 사용하는 방법이 있습니다.</span></summary>
       <div class="more-in">
-    <div class="section-label"><h2>중복 제거와 Key Field</h2><span>Key Field를 비교하는 문장은 선언에 따라 결과가 다릅니다.</span></div>
-
-    <section class="detail" aria-labelledby="keys3-title">
+        <p class="topic-guide">제목을 누르면 그 내용만 열립니다.</p>
+        <ol class="topic-list">
+          <li><button type="button" data-topic="topic-06" aria-haspopup="dialog"><span class="num">06</span><span>같은 문장, 다른 결과 → Key 선언에 따라 달라집니다</span></button></li>
+          <li><button type="button" data-topic="topic-07" aria-haspopup="dialog"><span class="num">07</span><span>Key Field는 있으면 좋은가요? EMPTY KEY는 왜 있나요?</span></button></li>
+          <li><button type="button" data-topic="topic-08" aria-haspopup="dialog"><span class="num">08</span><span>STANDARD TABLE → WITH KEY … BINARY SEARCH</span></button></li>
+          <li><button type="button" data-topic="topic-09" aria-haspopup="dialog"><span class="num">09</span><span>WITH TABLE KEY → SORTED TABLE에서 효과가 있습니다</span></button></li>
+        </ol>
+    <div class="topic" id="topic-06"><section class="detail" role="dialog" aria-modal="true" aria-labelledby="keys3-title">
+      <button class="close topic-x" type="button" aria-label="06번 닫기">×</button>
       <div class="detail-header"><span class="num">06</span><div><h3 id="keys3-title">같은 문장, 다른 결과 → Key 선언에 따라 달라집니다</h3><p>예약 좌석 수를 저장한 LT_SEAT에서 중복 행을 삭제합니다. 필드를 쓰지 않은 문장은 Key Field를 비교합니다.</p></div></div>
       <div class="body">
         <div class="before">
@@ -561,9 +580,10 @@
           <p class="tip-r"><b>중복 데이터가 제거됩니다.</b> CARRID와 CONNID가 똑같은 AA · 0017은 2행 중 1행만 남습니다. Key를 ①, ②, ③ 중 무엇으로 선언했어도 결과는 같습니다.</p>
         </div>
       </div>
-    </section>
+    </section></div>
 
-    <section class="detail" aria-labelledby="why-title">
+    <div class="topic" id="topic-07"><section class="detail" role="dialog" aria-modal="true" aria-labelledby="why-title">
+      <button class="close topic-x" type="button" aria-label="07번 닫기">×</button>
       <div class="detail-header"><span class="num">07</span><div><h3 id="why-title">Key Field는 있으면 좋은가요? EMPTY KEY는 왜 있나요?</h3><p>Key를 사용하는 문장이 있는지에 따라 답이 달라집니다.</p></div></div>
       <div class="body">
         <div class="qa">
@@ -595,11 +615,10 @@
         </table>
         <p class="fine">[ ] 안의 필드는 필요할 때만 씁니다. [ ] 기호는 소스에 쓰지 않습니다.</p>
       </div>
-    </section>
+    </section></div>
 
-    <div class="section-label" id="search"><h2>Internal Table에서 한 행 찾기</h2><span>READ TABLE의 검색 방식은 Internal Table 종류에 따라 다릅니다.</span></div>
-
-    <section class="detail" aria-labelledby="search-title">
+    <div class="topic" id="topic-08"><section class="detail" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <button class="close topic-x" type="button" aria-label="08번 닫기">×</button>
       <div class="detail-header"><span class="num">08</span><div><h3 id="search-title">STANDARD TABLE → WITH KEY … BINARY SEARCH</h3><p>STANDARD TABLE은 첫 행부터 하나씩 비교합니다. 정렬한 뒤 BINARY SEARCH를 쓰면 비교 횟수가 크게 줄어듭니다.</p></div></div>
       <div class="body">
         <div class="find">
@@ -636,9 +655,10 @@
           <div class="miss"><ol class="rows"><li class="lost"><b>UA</b><em>찾는 행인데 비교하지 않음</em></li><li class="v"><b>AA</b><i>1</i><em>가운데. UA는 더 뒤</em></li><li class="v"><b>LH</b><i>2</i><em>UA는 더 뒤, 남은 행 없음</em></li></ol>
           <p>정렬하지 않은 Internal Table에서 UA를 찾은 결과입니다. 데이터가 있어도 찾지 못하고, <b>오류도 나지 않습니다.</b> sy-subrc만 0이 아닙니다.</p></div></div>
       </div>
-    </section>
+    </section></div>
 
-    <section class="detail" aria-labelledby="table-key-title">
+    <div class="topic" id="topic-09"><section class="detail" role="dialog" aria-modal="true" aria-labelledby="table-key-title">
+      <button class="close topic-x" type="button" aria-label="09번 닫기">×</button>
       <div class="detail-header"><span class="num">09</span><div><h3 id="table-key-title">WITH TABLE KEY → SORTED TABLE에서 효과가 있습니다</h3><p><button class="term" data-term="sortedtable">SORTED TABLE</button>은 항상 Key Field 순서로 정렬되어 있으므로, SORT와 BINARY SEARCH를 쓰지 않아도 Binary Search로 찾습니다.</p></div></div>
       <div class="body">
         <pre class="code"><span class="kw">DATA</span> lt_carriers_by_id
@@ -661,7 +681,7 @@
         </table>
         <div class="callout"><span class="bulb">ⓘ</span><div>WITH TABLE KEY에는 <b>Key Field를 모두</b> 써야 합니다. <code>TYPE TABLE OF scarr</code>로 선언하면 DEFAULT KEY의 필드가 5개이므로, carrid만 쓰면 Syntax 오류가 납니다. STANDARD TABLE에서는 원하는 필드만 쓸 수 있는 <b>WITH KEY</b>를 사용합니다.</div></div>
       </div>
-    </section>
+    </section></div>
       </div>
     </details>
 
@@ -737,6 +757,30 @@
       overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');close.focus();
     }));
     close.addEventListener('click',hide);
+    let topic = null, topicBtn = null;
+    const root = document.documentElement;
+    function hideTopic(){
+      if(!topic) return;
+      topic.classList.remove('on');topic = null;
+      root.classList.remove('topic-open');document.body.style.paddingRight = '';topicBtn.focus();
+    }
+    document.querySelectorAll('[data-topic]').forEach(btn => btn.addEventListener('click', () => {
+      topic = document.getElementById(btn.dataset.topic);topicBtn = btn;
+      document.body.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
+      root.classList.add('topic-open');topic.classList.add('on');topic.scrollTop = 0;
+      topic.querySelector('.topic-x').focus();
+    }));
+    document.querySelectorAll('.topic').forEach(t => t.addEventListener('click', e => {
+      if(e.target === t || e.target.closest('.topic-x')) hideTopic();
+    }));
+    document.addEventListener('keydown', e => {
+      if(!topic || overlay.classList.contains('open')) return;
+      if(e.key === 'Escape') hideTopic();
+      else if(e.key === 'Tab'){
+        const all = [...topic.querySelectorAll('button')], end = e.shiftKey ? all[0] : all[all.length - 1];
+        if(document.activeElement === end){e.preventDefault();(e.shiftKey ? all[all.length - 1] : all[0]).focus();}
+      }
+    }, true);
     overlay.addEventListener('click',e=>{if(e.target===overlay)hide();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))hide();});
   })();
