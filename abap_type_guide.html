@@ -202,6 +202,19 @@
     .tip-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:18px;color:#14503a}
     .pick{flex:none;padding:4px 12px;border-radius:999px;background:#1f7a54;color:#fff;font-size:14px;font-weight:700}
     .tip p{margin:8px 0 0}.tip .code{margin:12px 0 0}.tip-r b{color:#14503a}
+    .tip .tip-q{margin-top:12px}.tip-q .term{font-weight:700;color:#156abc}
+    .sorts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sorts>div>b{color:#17304d}
+    .modal .sorts p{margin-top:8px}.why .sorts .seat td{background:#fff;font-weight:400;border-bottom:0;width:auto}.why .sorts .seat .del td{background:#f1f3f5}
+    /* 더 알아보기: 05번 다음 내용은 접어 둠 */
+    .more{margin-top:26px}
+    .more summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:18px 24px;border:2px solid #306dcc;border-radius:15px;background:#fff;color:#17304d;cursor:pointer;list-style:none}
+    .more summary::-webkit-details-marker{display:none}
+    .more summary:hover{background:#f4f9ff}.more summary:focus-visible{outline:3px solid #9cc3ea;outline-offset:2px}
+    .more-t{font-size:18px;font-weight:700;line-height:1.5}.more-t b{display:inline-block;margin-right:8px;padding:2px 12px;border-radius:999px;background:#306dcc;color:#fff;font-size:15px}
+    .more-d{grid-column:1;font-size:15px;line-height:1.6;color:#33475b}
+    .more-b{grid-row:1/3;grid-column:2;font-size:15px;font-weight:700;color:#1b5ea8;white-space:nowrap}.more-b::after{content:"펼치기 ↓"}.more[open] .more-b::after{content:"접기 ↑"}
+    .more-in>.section-label:first-child{margin-top:28px}
+    @media(max-width:740px){.more summary{grid-template-columns:minmax(0,1fr);padding:16px}.more-t b{display:table;margin-bottom:6px}.more-b{grid-row:3;grid-column:1;margin-top:4px}}
     /* 07 질문과 답 */
     .qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .qa-card{border:1px solid #cfdae4;border-radius:13px;padding:17px 18px;min-width:0}
@@ -275,6 +288,7 @@
       .mini-grid,.empty-itab{break-inside:avoid}.same{font-size:11px;margin-top:7px}.mini p{font-size:10px}
       .picture.states{height:auto;gap:5px}.state{gap:3px}.state .micro-label{font-size:8px}.when{font-size:9px;padding:0 6px}.state-arrow{font-size:12px}.vars .cap{font-size:9.5px}.struct span{padding:2px 6px}.struct span:nth-child(even){min-height:18px}.single{height:32px}.tiny-row span{padding:4px 3px}.tiny-none{padding:5px;font-size:10px}
       .fieldrow .etc em{font-size:9.5px}.cells.int{height:14px;width:50px;font-size:8px;line-height:12px}
+      .more:not([open]),.more-b,.tip-q{display:none}.more summary{padding:10px 14px;break-after:avoid}.more-t{font-size:14px}.more-t b{font-size:11px}.more-d{font-size:10px}
       .key-question{padding:12px 15px;margin-top:12px;break-inside:avoid}.key-question h3{font-size:14px}.key-items span{font-size:9px;padding:5px 8px}
       footer{font-size:9px;padding:9px 0}
       .modal-backdrop{display:none!important}
@@ -476,6 +490,14 @@
       </div>
     </section>
 
+    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 필드</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
+
+    <details class="more" id="more">
+      <summary><span class="more-t"><b>더 알아보기</b> Internal Table에서 중복 제거하기 · 한 행 찾기</span><span class="more-b" aria-hidden="true"></span>
+        <span class="more-d">변수를 선언하는 방법은 05번까지입니다. 여기에는 선언한 Internal Table을 사용하는 방법이 있습니다.</span></summary>
+      <div class="more-in">
+    <div class="section-label"><h2>중복 제거와 Key Field</h2><span>Key Field를 비교하는 문장은 선언에 따라 결과가 다릅니다.</span></div>
+
     <section class="detail" aria-labelledby="keys3-title">
       <div class="detail-header"><span class="num">06</span><div><h3 id="keys3-title">같은 문장, 다른 결과 → Key 선언에 따라 달라집니다</h3><p>예약 좌석 수를 저장한 LT_SEAT에서 중복 행을 삭제합니다. 필드를 쓰지 않은 문장은 Key Field를 비교합니다.</p></div></div>
       <div class="body">
@@ -524,6 +546,7 @@
         <div class="tip">
           <div class="tip-h"><span class="pick">실무 · 추천</span><b>중복을 제거할 때는 COMPARING에 비교할 필드를 직접 씁니다.</b></div>
           <p>실무에서는 Internal Table의 Key Field를 거의 활용하지 않으므로, COMPARING을 거의 필수로 사용합니다.</p>
+          <p class="tip-q"><button class="term" data-term="sortneed">SORT는 꼭 필요한가요?</button></p>
           <pre class="code"><span class="comment">* 1. 같은 값이 이어지도록 정렬합니다.</span>
 <span class="kw">SORT</span> lt_seat <span class="kw">BY</span> carrid connid.
 
@@ -568,7 +591,7 @@
       </div>
     </section>
 
-    <div class="section-label" id="search"><h2>04 · Internal Table에서 한 행 찾기</h2><span>READ TABLE의 검색 방식은 Internal Table 종류에 따라 다릅니다.</span></div>
+    <div class="section-label" id="search"><h2>Internal Table에서 한 행 찾기</h2><span>READ TABLE의 검색 방식은 Internal Table 종류에 따라 다릅니다.</span></div>
 
     <section class="detail" aria-labelledby="search-title">
       <div class="detail-header"><span class="num">08</span><div><h3 id="search-title">STANDARD TABLE → WITH KEY … BINARY SEARCH</h3><p>STANDARD TABLE은 첫 행부터 하나씩 비교합니다. 정렬한 뒤 BINARY SEARCH를 쓰면 비교 횟수가 크게 줄어듭니다.</p></div></div>
@@ -633,12 +656,19 @@
         <div class="callout"><span class="bulb">ⓘ</span><div>WITH TABLE KEY에는 <b>Key Field를 모두</b> 써야 합니다. <code>TYPE TABLE OF scarr</code>로 선언하면 DEFAULT KEY의 필드가 5개이므로, carrid만 쓰면 Syntax 오류가 납니다. STANDARD TABLE에서는 원하는 필드만 쓸 수 있는 <b>WITH KEY</b>를 사용합니다.</div></div>
       </div>
     </section>
-
-    <section class="key-question" aria-label="핵심 정리"><div><h3>결국, TYPE을 보면 변수의 모양이 보입니다.</h3><p>코드를 읽을 때 먼저 TYPE 뒤에 무엇이 오는지 확인해 보세요.</p></div><div class="key-items"><span>기본형 / Data Element <strong>→ 필드</strong></span><span>Structure Type / Transparent Table / View <strong>→ Structure</strong></span><span>TABLE OF / Table Type <strong>→ Internal Table</strong></span></div></section>
+      </div>
+    </details>
 
     <footer><div>ABAP 학습 자료 · 배포자 정훈영</div><div>참고: <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keyword/data-type-abap-type">SAP Keyword Documentation</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keywords-standard-abap/ddic-data-elements">DDIC Data Elements</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keywords/types-key">Internal Table Keys</a> · <a target="_blank" rel="noopener noreferrer" href="https://help.sap.com/docs/abap-cloud/abap-keyword/standard-key">Standard Key</a></div></footer>
   </main>
 
+  <template id="more-sortneed"><div class="why">
+    <div class="sorts">
+      <div><b>SORT를 쓰지 않으면</b><table class="seat"><tbody><tr><td>AA</td><td>0017</td></tr><tr><td>LH</td><td>0400</td></tr><tr><td>AA</td><td>0017</td></tr></tbody></table><p>AA · 0017이 떨어져 있어 <b>중복이 남습니다.</b></p></div>
+      <div><b>SORT를 쓰면</b><table class="seat"><tbody><tr><td>AA</td><td>0017</td></tr><tr class="del"><td>AA</td><td>0017</td></tr><tr><td>LH</td><td>0400</td></tr></tbody></table><p>AA · 0017이 이어져서 <b>중복이 제거됩니다.</b></p></div>
+    </div>
+    <p>그래서 중복을 제거할 때는 SORT를 함께 씁니다. 이미 같은 필드로 정렬된 데이터라면 생략할 수 있습니다.</p>
+  </div></template>
   <template id="more-packlen"><div class="why">
     <div class="bytes pack"><div class="byte"><span class="cells"><span>1</span><span>2</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>3</span><span>4</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>5</span><span>6</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>7</span><span>8</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>9</span><span>10</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>11</span><span>12</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>13</span><span>14</span></span><span>1바이트</span></div><div class="byte"><span class="cells"><span>15</span><span class="sign">±</span></span><span>1바이트</span></div></div>
     <p>1부터 15까지는 숫자가 들어가는 자리의 번호이고, <b>±</b>는 부호(양수 · 음수)를 저장하는 자리입니다.</p>
@@ -684,6 +714,7 @@
       dbkey: ['DB Table의 Key', 'DB Table에서 한 행을 구분하는 필드들입니다. SE11에서 Key에 체크된 필드입니다. Internal Table의 DEFAULT KEY와는 관계가 없습니다.'],
       intrange: ['TYPE I는 왜 약 ±21억까지인가요?', 'TYPE I는 정수를 4바이트에 저장합니다. 1바이트는 8비트이므로 모두 32비트입니다. 비트 하나에는 0 또는 1만 저장할 수 있습니다.'],
       packlen: ['TYPE P는 왜 LENGTH 8이 15자리인가요?', 'LENGTH 8은 숫자의 자릿수가 아니라 저장 공간의 크기인 8바이트입니다. TYPE P는 1바이트를 둘로 나누어 숫자를 2자리씩 저장합니다.'],
+      sortneed: ['SORT는 꼭 필요한가요?', '문법으로는 선택입니다. SORT를 쓰지 않아도 오류가 나지 않습니다. 하지만 DELETE ADJACENT DUPLICATES는 이어진 행끼리만 비교하므로, 떨어져 있는 중복은 제거하지 못합니다.'],
       sortedtable: ['SORTED TABLE', '행을 항상 Key Field 순서로 정렬해 저장하는 Internal Table입니다. WITH UNIQUE KEY를 쓰면 Key가 같은 행을 두 번 저장할 수 없습니다.']
     };
     const overlay = document.getElementById('dialog');
