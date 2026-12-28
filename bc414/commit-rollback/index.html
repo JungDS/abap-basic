@@ -985,7 +985,7 @@ section.step{scroll-margin-top:400px}
       <h3 class="ptitle"><i>2</i><span>프로그램 소스</span></h3>
       <p class="guide">프로그램은 INCLUDE로 나누어 작성했습니다. <b>실행 순서</b> 버튼을 누르면 그 소스가 있는 곳이 열립니다. UPDATE 두 문장은 F01의 FORM modify_data에 있습니다.</p>
       <div id="s0src"></div>
-      <div style="margin-top:12px"><div class="chiprow"><button type="button" class="tipchip" data-tip="noscr"><span>PBO · PAI INCLUDE는 왜 없나요?</span></button><button type="button" class="tipchip" data-tip="pay"><span>PAYMENTSUM은 바꾸지 않나요?</span></button></div>
+      <div style="margin-top:12px"><div class="chiprow"><button type="button" class="tipchip" data-tip="gecnt"><span>AND seatsocc GE pa_cnt는 왜 쓰나요?</span></button><button type="button" class="tipchip" data-tip="noscr"><span>PBO · PAI INCLUDE는 왜 없나요?</span></button><button type="button" class="tipchip" data-tip="pay"><span>PAYMENTSUM은 바꾸지 않나요?</span></button></div>
       <a class="ext" target="_blank" rel="noopener" href="https://jungds.github.io/abap-basic/bc405/program-template/">ABAP 프로그램 템플릿 구조 ↗</a></div>
       <div class="btns"><button class="btn pri big" id="s0go">1단계 시작하기 →</button></div>
     </div>
@@ -1115,7 +1115,7 @@ section.step{scroll-margin-top:400px}
     <p class="lead">sy-subrc는 다음 UPDATE를 실행하면 새 결과로 바뀝니다. 마지막 결과만 확인하면 앞의 실패를 놓칩니다.</p>
     <div class="panel">
       <h3 class="ptitle"><i>1</i><span>첫 번째 UPDATE가 실패하면</span></h3>
-      <div class="predict"><p>이번에는 <b>지금 날짜</b>에 비행일정이 없는 2027.05.16을 입력했습니다. 첫 번째 UPDATE는 실패하고 두 번째 UPDATE는 성공합니다. 어떤 결과가 나올까요?</p><div class="opts" id="q5o"></div><p class="predres" id="q5f"></p></div>
+      <div class="predict"><p>이번에는 <b>옮길 좌석 수</b>에 20을 입력했습니다. 2027.05.15의 예약은 12석이라 첫 번째 UPDATE는 <code>seatsocc GE pa_cnt</code>에 맞지 않아 실패하고, 두 번째 UPDATE는 성공합니다. 어떤 결과가 나올까요?</p><div class="opts" id="q5o"></div><p class="predres" id="q5f"></p></div>
       <div id="r5"></div>
     </div>
     <p class="gatenote" id="s5gate">끝까지 실행하면 2번이 나타납니다.</p>
@@ -1125,7 +1125,7 @@ section.step{scroll-margin-top:400px}
       <p class="ask">UPDATE를 실행할 때마다 sy-subrc를 lv_subrc에 더합니다. <b>모두 성공했을 때만 lv_subrc가 0</b>입니다. 빈칸을 채워 보세요. <button type="button" class="tipchip" data-tip="addwhy"><span>왜 더하나요?</span></button></p>
       <pre class="code fillcode" id="f5"></pre>
       <div class="btns"><button type="button" class="btn pri" id="f5b">채점하기</button></div><p class="fb" id="f5f" role="status"></p>
-      <div class="later" id="r5bw" hidden><p class="ask" style="margin-top:16px"><b>같은 입력값으로 실행해 보세요.</b> 지금 날짜는 2027.05.16입니다.</p><div id="r5b"></div></div>
+      <div class="later" id="r5bw" hidden><p class="ask" style="margin-top:16px"><b>같은 입력값으로 실행해 보세요.</b> 옮길 좌석 수는 20입니다.</p><div id="r5b"></div></div>
     </div>
     <p class="gatenote" id="s5gate2">빈칸을 채우고 끝까지 실행하면 핵심 문장이 나타납니다.</p>
       <div class="concept" id="c5box" hidden>
@@ -1416,7 +1416,8 @@ const UP1=`* 1. 지금 날짜의 예약 좌석 수를 줄입니다.
      SET seatsocc = seatsocc - pa_cnt
    WHERE carrid = pa_car
      AND connid = pa_con
-     AND fldate = pa_fld1.
+     AND fldate = pa_fld1
+     AND seatsocc GE pa_cnt.
 `;
 const UP2=`
 * 2. 옮길 날짜의 예약 좌석 수를 늘립니다.
@@ -1476,35 +1477,38 @@ const BASE={[D1]:12,[D2]:26};
 const dt=d=>`${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}`;
 const sumOf=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const pad=(s,n)=>String(s).padStart(n);
+const iga=v=>v+('013678'.includes(String(v).slice(-1))?'이':'가'),ro=v=>v+('036'.includes(String(v).slice(-1))?'으로':'로');
 
-/* k: mkSrc 종류 · f1 f2: 입력한 날짜 → 장면 목록 */
-function makeFrames(k,f1,f2){
+/* k: mkSrc 종류 · f1 f2: 입력한 날짜 · qt: 옮길 좌석 수 → 장면 목록 */
+function makeFrames(k,f1,f2,qt=3){
   const P=incParts(mkSrc(k)),F=[],simple=k==='none',sum=k==='sum';
   let c={...BASE},n={...BASE},rc='',cnt='',tot=sum?'':null;
   const at=(tab,text,nth=0)=>{const L=P.find(p=>p.k===tab).src.split('\n');let i=-1;
     for(let t=0;t<=nth;t++)i=L.findIndex((l,j)=>j>i&&l.trim().startsWith(text));
     const r=[i];while(!/\.\s*("|$)/.test(L[r[r.length-1]]))r.push(r[r.length-1]+1);return {tab,cur:r};};
-  const push=(tag,pos,say,o={})=>F.push({tag,...pos,say,cls:o.cls||'',c:{...c},n:{...n},rc,cnt,tot,win:o.win||'busy',miss:o.miss||'',hit:o.hit||'',f1,f2,msg:o.msg});
-  const bad=f1===X1?'pa_fld1':f2===X2?'pa_fld2':'';
+  const push=(tag,pos,say,o={})=>F.push({tag,...pos,say,cls:o.cls||'',c:{...c},n:{...n},rc,cnt,tot,win:o.win||'busy',miss:o.miss||'',hit:o.hit||'',f1,f2,qt,msg:o.msg});
+  const bad=f1===X1?'pa_fld1':f2===X2?'pa_fld2':qt>BASE[f1]?'pa_cnt':'';
   push('start',{tab:'SCR',cur:bad?[P.find(p=>p.k==='SCR').src.split('\n').findIndex(l=>l.includes(bad))]:[]},
     bad==='pa_fld1'?`지금 날짜(PA_FLD1)를 비행일정이 없는 ${dt(X1)}으로 잘못 입력했습니다. 실행을 누르세요.`:
     bad==='pa_fld2'?`옮길 날짜(PA_FLD2)를 비행일정이 없는 ${dt(X2)}로 잘못 입력했습니다. 실행을 누르세요.`:
+    bad==='pa_cnt'?`옮길 좌석 수(PA_CNT)에 지금 예약된 ${BASE[f1]}석보다 많은 ${qt}을 입력했습니다. 실행을 누르세요.`:
     `${dt(D1)}의 예약 3석을 ${dt(D2)}으로 옮깁니다. 실행을 누르세요.`,{win:'sel'});
   const main=P[0].src.split('\n').findIndex(l=>l.startsWith('START-OF-SELECTION'));
   if(sum)tot=0;
   push('go',{tab:'Main',cur:[main,main+1]},'START-OF-SELECTION에서 FORM modify_data를 실행합니다.');
   const upd=(no,d,sign)=>{
-    const ok=d in BASE;let say;
-    if(ok){const b=n[d];n[d]+=sign*3;rc=0;cnt=1;
-      say=`${dt(d)}의 예약 좌석 수가 ${b}에서 ${n[d]}로 바뀌었습니다.`+(simple?'':` 확정된 값은 아직 ${c[d]}입니다.`);}
+    const less=d in BASE&&sign<0&&n[d]<qt,ok=d in BASE&&!less;let say;
+    if(ok){const b=n[d];n[d]+=sign*qt;rc=0;cnt=1;
+      say=`${dt(d)}의 예약 좌석 수가 ${b}에서 ${ro(n[d])} 바뀌었습니다.`+(simple?'':` 확정된 값은 아직 ${c[d]}입니다.`);}
+    else if(less){rc=4;cnt=0;say=`예약이 ${n[d]}석이라 seatsocc GE pa_cnt에 맞지 않습니다. 바뀐 줄이 없고 sy-subrc는 4입니다.`;}
     else{rc=4;cnt=0;say=`${dt(d)}에는 비행일정이 없습니다. 바뀐 줄이 없고 sy-subrc는 4입니다.`;}
-    push('up'+no,at('F01','UPDATE',no-1),say,{cls:ok?'':'warn',hit:ok?d:'',miss:ok?'':d});
+    push('up'+no,at('F01','UPDATE',no-1),say,{cls:ok?'':'warn',hit:ok?d:'',miss:ok?'':less?`${n[d]}석 < ${qt}석`:dt(d)});
     if(sum){const b=tot;tot+=rc;push('add'+no,at('F01','ADD sy-subrc',no-1),`lv_subrc에 sy-subrc를 더합니다. ${b} + ${rc} = ${tot}`,{cls:rc?'warn':''});}
   };
   const commit=(nth,mid)=>{const ch=Object.keys(n).filter(d=>n[d]!==c[d]);c={...n};rc=0;
     push(mid?'mid':'commit',at('F01','COMMIT WORK.',nth),
       mid?`COMMIT WORK가 실행되어 ${dt(D1)}의 9가 확정되었습니다. 두 번째 UPDATE는 아직 실행하지 않았습니다.`
-      :`COMMIT WORK가 실행되어 ${ch.map(d=>`${dt(d)}의 ${n[d]}`).join(', ')}가 확정되었습니다.`,{cls:mid||sumOf(n)!==38?'warn':'green'});};
+      :`COMMIT WORK가 실행되어 ${ch.map((d,i)=>`${dt(d)}의 ${i===ch.length-1?iga(n[d]):n[d]}`).join(', ')} 확정되었습니다.`,{cls:mid||sumOf(n)!==38?'warn':'green'});};
   upd(1,f1,-1);
   if(k==='mid')commit(0,true);
   upd(2,f2,1);
@@ -1526,7 +1530,7 @@ function makeFrames(k,f1,f2){
   push('end',{tab:'F01',cur:Array.from({length:b-a+1},(x,i)=>a+i)},
     s===38?`프로그램이 끝나고 목록이 출력되었습니다. 합계는 38 그대로입니다.`
     :s<38?`프로그램이 끝나고 목록이 출력되었습니다. 합계가 38에서 ${s}로 줄었습니다. 3석이 사라졌습니다.`
-    :`프로그램이 끝나고 목록이 출력되었습니다. 합계가 38에서 ${s}로 늘었습니다. 없던 3석이 생겼습니다.`,{win:'list',cls:s===38?'green':'warn'});
+    :`프로그램이 끝나고 목록이 출력되었습니다. 합계가 38에서 ${s}로 늘었습니다. 없던 ${s-38}석이 생겼습니다.`,{win:'list',cls:s===38?'green':'warn'});
   F.simple=simple;F.src=mkSrc(k);return F;
 }
 
@@ -1536,11 +1540,11 @@ function dbHtml(f,simple){
   const a=simple?38:sumOf(f.c),b=sumOf(f.n);
   return `<table class="t dbt"><thead><tr><th>비행일자</th><th class="r">${simple?'실행 전':'확정된 값'}</th><th class="r">지금 값</th>${simple?'':'<th>상태</th>'}</tr></thead>
    <tbody>${row(D1)}${row(D2)}<tr class="sumr${b!==38?' off':''}"><td>합계</td><td class="r">${a}</td><td class="r">${b}</td>${simple?'':'<td></td>'}</tr></tbody></table>
-   <p class="missn">${f.miss?`WHERE 조건에 맞는 줄 없음 · ${dt(f.miss)}`:''}</p>`;
+   <p class="missn">${f.miss?`WHERE 조건에 맞는 줄 없음 · ${f.miss}`:''}</p>`;
 }
 function winHtml(f,F){
-  if(f.win==='sel'){const r=(l,v,x)=>`<div class="selrow"><b>${l}</b><i${x?' class="badv"':''}>${v}</i>${x?'<em>비행일정이 없는 날짜</em>':''}</div>`;
-    return `<div class="sapwin"><div class="bar">Selection Screen</div><div class="body">${r('PA_CAR','AA')}${r('PA_CON','0017')}${r('PA_FLD1',dt(f.f1),!(f.f1 in BASE))}${r('PA_FLD2',dt(f.f2),!(f.f2 in BASE))}${r('PA_CNT','3')}</div><div class="status"></div></div>`;}
+  if(f.win==='sel'){const r=(l,v,x)=>`<div class="selrow"><b>${l}</b><i${x?' class="badv"':''}>${v}</i>${x?`<em>${x}</em>`:''}</div>`,nd=d=>d in BASE?'':'비행일정이 없는 날짜';
+    return `<div class="sapwin"><div class="bar">Selection Screen</div><div class="body">${r('PA_CAR','AA')}${r('PA_CON','0017')}${r('PA_FLD1',dt(f.f1),nd(f.f1))}${r('PA_FLD2',dt(f.f2),nd(f.f2))}${r('PA_CNT',f.qt,f.qt>BASE[f.f1]?`지금 예약은 ${BASE[f.f1]}석`:'')}</div><div class="status"></div></div>`;}
   if(f.win==='list'){const m=F.good===undefined?'':F.good?'<span class="ic s">✓</span>예약을 옮겼습니다.':'<span class="ic e">!</span>예약을 옮기지 못했습니다.';
     return `<div class="sapwin"><div class="bar">목록 화면</div><div class="body"><pre class="writelist">${[D1,D2].map(d=>dt(d)+pad(f.n[d],12)).join('\n')}\n합계${pad(sumOf(f.n),18)}</pre></div><div class="status">${m}</div></div>`;}
   return `<div class="sapwin busy"><div class="bar">실행 중</div><div class="body"><p>프로그램이 실행되고 있습니다.</p></div><div class="status"></div></div>`;
@@ -1651,8 +1655,8 @@ $('gap').onclick=e=>{const b=e.target.closest('button');if(!b||gapPick==='c')ret
 gapDraw();NOFN.push(gapDraw);
 
 /* 5 · sy-subrc */
-{const r=runner($('r5'),makeFrames('last',X1,D2),{commit(){show();},end(){openRest('s5rest','s5gate','2번이 나타났습니다.');}});
- const show=predictBox($('q5o'),$('q5f'),['ROLLBACK WORK를 실행하고, 합계는 38입니다.','ROLLBACK WORK를 실행하고, 합계는 41입니다.','COMMIT WORK를 실행하고, 합계는 41입니다.'],2,'IF가 확인한 것은 두 번째 UPDATE의 sy-subrc입니다. 첫 번째 UPDATE의 4는 이미 0으로 바뀌었습니다.',{lock:[r.next]});}
+{const r=runner($('r5'),makeFrames('last',D1,D2,20),{commit(){show();},end(){openRest('s5rest','s5gate','2번이 나타났습니다.');}});
+ const show=predictBox($('q5o'),$('q5f'),['ROLLBACK WORK를 실행하고, 합계는 38입니다.','ROLLBACK WORK를 실행하고, 합계는 58입니다.','COMMIT WORK를 실행하고, 합계는 58입니다.'],2,'IF가 확인한 것은 두 번째 UPDATE의 sy-subrc입니다. 첫 번째 UPDATE의 4는 이미 0으로 바뀌었습니다.',{lock:[r.next]});}
 makeFill($('f5'),`  DATA lv_subrc TYPE sy-subrc.
 
 * 1. 첫 번째 UPDATE
@@ -1665,7 +1669,7 @@ makeFill($('f5'),`  DATA lv_subrc TYPE sy-subrc.
 
 * 3. 결과에 따라 확정하거나 취소합니다.
   IF [[lv_subrc]] = 0.`,$('f5b'),$('f5f'),'정답입니다! 아래에서 같은 입력값으로 실행해 보세요.',()=>{$('r5bw').hidden=false;TABS.forEach(t=>t.mark());});
-runner($('r5b'),makeFrames('sum',X1,D2),{end(){showKey(5);}});
+runner($('r5b'),makeFrames('sum',D1,D2,20),{end(){showKey(5);}});
 
 /* 6 · 자동 확정, 메시지 순서 */
 choose($('g6'),[
@@ -1784,6 +1788,7 @@ qzDraw();
 const TPL='https://jungds.github.io/abap-basic/bc405/program-template/';
 const TIPS={
  zflight:['ZFLIGHTG##는 어떤 Table인가요?','<p>수업에서 SFLIGHT를 복사해 만든 내 Table입니다. SAP 원본인 SFLIGHT는 바꾸지 않습니다.</p><p>예약 좌석 수는 <code>SEATSOCC</code> 필드에 있습니다.</p>'],
+ gecnt:['AND seatsocc GE pa_cnt는 왜 쓰나요?','<p>예약된 좌석 수(<code>seatsocc</code>)가 옮길 좌석 수(<code>pa_cnt</code>)보다 크거나 같을 때만 좌석 수를 줄입니다. GE는 <code>&gt;=</code>와 같습니다.</p><p>예약이 12석인데 20석을 옮기려고 하면 이렇게 됩니다.</p><table class="mini"><tr><th>조건 없음</th><td>12 − 20 = <b>−8</b>이 저장되고 sy-subrc는 0입니다.</td></tr><tr><th>조건 있음</th><td>맞는 줄이 없어 <b>12 그대로</b>이고 sy-subrc는 4입니다.</td></tr></table>'],
  noscr:['PBO · PAI INCLUDE는 왜 없나요?','<p>이 프로그램은 Selection Screen과 목록만 사용하고 Screen을 만들지 않습니다. 그래서 TOP · SCR · F01만 만들었습니다.</p><p>Screen을 만들면 PBO와 PAI를 추가합니다.</p>'],
  pay:['PAYMENTSUM은 바꾸지 않나요?','<p>실제 업무에서는 예약을 옮기면 결제 금액 합계(<code>PAYMENTSUM</code>)도 함께 바뀌어야 합니다.</p><p>이 예제는 확정과 취소에 집중하도록 예약 좌석 수만 바꿉니다.</p>'],
  nowval:['두 값은 어떻게 다른가요?','<table class="mini"><tr><th>확정된 값</th><td>COMMIT WORK로 확정한 값입니다. ROLLBACK WORK를 실행하면 이 값으로 돌아갑니다.</td></tr><tr><th>지금 값</th><td>UPDATE로 바꾼 값입니다. 확정하거나 취소할 수 있습니다.</td></tr></table><p>DB Table에 필드가 두 개 있는 것은 아닙니다. 확정 여부를 구분하려고 나누어 그렸습니다.</p>'],
