@@ -524,9 +524,13 @@
         <div class="tip">
           <div class="tip-h"><span class="pick">실무 · 추천</span><b>중복을 제거할 때는 COMPARING에 비교할 필드를 직접 씁니다.</b></div>
           <p>실무에서는 Internal Table의 Key Field를 거의 활용하지 않으므로, COMPARING을 거의 필수로 사용합니다.</p>
-          <pre class="code"><span class="kw">DELETE ADJACENT DUPLICATES FROM</span> lt_seat
+          <pre class="code"><span class="comment">* 1. 같은 값이 이어지도록 정렬합니다.</span>
+<span class="kw">SORT</span> lt_seat <span class="kw">BY</span> carrid connid.
+
+<span class="comment">* 2. 이어진 행을 비교해 중복을 제거합니다.</span>
+<span class="kw">DELETE ADJACENT DUPLICATES FROM</span> lt_seat
   <mark>COMPARING carrid connid</mark>.</pre>
-          <p class="tip-r"><b>①, ②, ③ 어느 선언이든 결과는 똑같이 3행입니다.</b> Key와 상관없이 내가 쓴 필드 CARRID, CONNID만 비교합니다.</p>
+          <p class="tip-r"><b>중복 데이터가 제거됩니다.</b> CARRID와 CONNID가 똑같은 AA · 0017은 2행 중 1행만 남습니다. Key를 ①, ②, ③ 중 무엇으로 선언했어도 결과는 같습니다.</p>
         </div>
       </div>
     </section>
