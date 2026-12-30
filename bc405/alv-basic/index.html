@@ -42,6 +42,9 @@ button{cursor:pointer}
 .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{height:38px;padding:0 9px;border-radius:10px;background:var(--sap);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+a.logo{flex:none;text-decoration:none}
+a.logo:hover{filter:brightness(1.3)}
+a.logo:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
 .brand h1{margin:0;font-size:17px;line-height:1.25}
 .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
 .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -733,7 +736,9 @@ section.step{scroll-margin-top:400px}
 @media (max-width:1240px){.rail h2{display:none}.rail{padding:10px 12px}}
 @media (max-width:700px){
   .topbar{flex-wrap:nowrap;gap:8px}
-  .logo,.brand p{display:none}
+  .brand p{display:none}
+  .brand{gap:8px}
+  .logo{height:32px;padding:0 7px;font-size:12px}
   .brand h1{font-size:15px;white-space:nowrap}
   .topbar .tools{gap:8px;flex-wrap:nowrap}
   .no{font-size:12px;white-space:nowrap}
@@ -802,7 +807,7 @@ section.step{scroll-margin-top:400px}
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="logo">ALV</div>
+    <a class="logo" href="../../materials/" title="교육자료 모음으로 가기" aria-label="ALV · 교육자료 모음으로 가기">ALV</a>
     <div>
       <h1>ALV 기초 랩 · BC405</h1>
       <p>CL_GUI_ALV_GRID · CL_GUI_CUSTOM_CONTAINER · 14단계</p>
