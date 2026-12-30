@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMMIT WORK · ROLLBACK WORK</title>
+<meta name="description" content="DB Table의 변경을 확정하는 COMMIT WORK와 취소하는 ROLLBACK WORK를 한 줄씩 실행하며 배우는 자습 랩입니다. LUW, COMMIT WORK의 위치, sy-subrc 확인, 메시지 순서까지 다룹니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 기초 랩 · Open SQL 랩과 같은 차분한 자습 랩. 합니다체.
+IDEA: 한 줄씩 실행하며 '지금 값'과 '확정된 값'이 갈라지고 합쳐지는 것을 봄.
+COLOUR and TYPE: 랩 변수 그대로(남색 #1b4f8a, 초록 #156e43). IBM Plex Sans KR + D2Coding.
+LAYOUT: 왼쪽 단계 목록, 오른쪽 단계 카드(소스 | 변수 · DB Table · 화면). 다크 모드 없음.
+*/
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2Coding.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url(../../fonts/D2CodingBold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  color-scheme:light;
+  --mono:"D2Coding","Nanum Gothic Coding",Consolas,ui-monospace,monospace;
+  --bg:#f5f4ef;--rail:#eeece5;--surface:#fff;--subtle:#f0eee8;
+  --ink:#161a20;--muted:#555e6b;--line:#dcd8ce;
+  --accent:#1b4f8a;--accent-soft:#e6eef7;
+  --bad:#b5381f;--bad-soft:#fbeae5;--good:#156e43;--good-soft:#e2f3ea;
+  --warn:#8a5c00;--warn-soft:#fdf2d4;--hl:#fff0a8;
+  --kw:#1b4f8a;--str:#a43e1b;--com:#5d6c50;--num:#743a99;
+  --sap:#244266;--sapline:#9fb2c9;--saphead:#dfe7f0;--sapzebra:#f3f6fa;--sapsel:#bcd4ef;
+  --shadow:0 2px 10px rgba(22,26,32,.05);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:38px;padding:0 9px;border-radius:10px;background:var(--sap);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+.brand h1{margin:0;font-size:17px;line-height:1.25}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.no{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.no input{width:56px;height:36px;border:1px solid var(--line);border-radius:8px;text-align:center;font-family:var(--mono);font-size:16px}
+.badge small{font-size:inherit}
+.badge{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+
+.shell{max-width:1320px;margin:0 auto;padding:28px 28px 80px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:30px;align-items:start}
+.rail{position:sticky;top:82px;background:var(--rail);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.rail h2{margin:0 0 10px 8px;font-size:12.5px;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.rail .grp{margin:8px 8px 2px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.rail button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:6px 9px;font-size:13.5px;color:var(--ink)}
+.rail button .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--subtle);border-radius:6px;padding:1px 6px}
+.rail button:disabled{color:#9a9f97;cursor:default}
+.rail button:disabled .n{opacity:.6}
+.rail button small{margin-left:auto;font-size:11px;color:#a2a69d;white-space:nowrap;flex:none}
+.rail button[aria-current=true]{background:var(--surface);border-color:var(--accent);font-weight:700;color:var(--accent)}
+.rail .done::after{content:"✓";margin-left:auto;color:var(--good);font-weight:700}
+.rail p{margin:12px 6px 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+.step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 34px 34px;box-shadow:var(--shadow)}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.step h2{margin:10px 0 6px;font-size:clamp(22px,2.6vw,28px);line-height:1.25;text-wrap:balance}
+.lead{margin:0 0 22px;color:var(--muted)}
+.panel{background:var(--subtle);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:22px}
+.ptitle{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15.5px;flex-wrap:wrap}
+.ptitle i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--sap);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.ask{margin:0 0 12px}
+.guide{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--accent);border-radius:8px;background:#eef3f9;font-size:14px}
+.testbtn{margin-left:auto;min-height:34px;padding:4px 12px;border:2px dashed #b5541f;border-radius:8px;background:#fff;color:#b5541f;font-size:12.5px;font-weight:700}
+.gatenote{margin:22px 0 0;padding:16px 18px;border:2px dashed #c9c3b4;border-radius:14px;color:var(--muted);font-weight:600;text-align:center;background:var(--subtle)}
+
+.code{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.75;margin:0;white-space:pre}
+.k{color:var(--kw);font-weight:700}.s{color:var(--str)}.c{color:var(--com)}.d{color:var(--num)}
+.code .ln{display:inline-block;width:100%;border-radius:4px;transition:background .25s}
+.code .ln.cur{background:#ffd84d}
+.code .ln.past{background:#eef4ea}
+
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{min-height:40px;padding:7px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover:not(:disabled){color:#fff;filter:brightness(1.08)}
+.btn.big{min-height:50px;font-size:15.5px;padding:10px 22px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fb{margin:10px 0 0;padding:10px 14px;border-radius:9px;font-size:14px}
+.fb:empty{display:none}
+.fb.ok{background:var(--good-soft);color:var(--good);font-weight:600}
+.fb.no{background:var(--warn-soft);color:var(--warn)}
+
+.concept{background:var(--surface);border-radius:12px;padding:16px 18px;margin-top:22px;border:1px solid var(--line);border-left:4px solid var(--accent)}
+.concept h3{margin:0 0 10px;font-size:15px}
+.target{font-family:var(--mono);font-size:15.5px;background:var(--subtle);border:1px dashed #b9b4a6;border-radius:10px;padding:12px 14px;line-height:1.8;user-select:none;-webkit-user-select:none}
+.typer{display:flex;gap:8px;margin-top:10px}
+.typer input{flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-family:var(--mono);font-size:16px;background:#fffef7}
+.typer input:disabled{background:var(--subtle);cursor:not-allowed}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);gap:10px;flex-wrap:wrap}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161a20;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+/* 팝업 · 탭 · 펼치기 */
+.tipchip{display:inline-flex;align-items:center;gap:6px;margin:0 6px 8px 0;padding:3px 11px 3px 4px;border:1px solid #c5d3e3;border-radius:999px;background:#f4f8fc;color:var(--accent);font-size:13px;font-weight:600;line-height:1.5}
+.tipchip::before{content:"?";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+.tipchip:hover{background:var(--accent-soft)}
+.qm{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:5px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;font:700 12px/1 "IBM Plex Sans KR",sans-serif;vertical-align:1px}
+.chiprow{display:flex;flex-wrap:wrap;align-items:center;margin:2px 0 4px}
+.pop{position:absolute;z-index:60;width:min(420px,calc(100vw - 24px));padding:14px 16px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(22,26,32,.18);font-size:14px;line-height:1.7}
+.pop h5{margin:0 0 6px;font-size:14.5px;color:var(--accent);padding-right:30px}
+.pop p{margin:4px 0}.pop ol,.pop ul{margin:4px 0;padding-left:20px}
+.pop.wide{width:min(600px,calc(100vw - 24px))}
+.pop pre.code{margin:8px 0;padding:10px 12px;font-size:12.5px;line-height:1.6;overflow-x:auto}
+.pop table.mini{margin:8px 0;font-size:13px}
+.popflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:12.5px}
+.popflow span{padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
+.popcmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;font-size:13px}
+.popcmp b{display:block;margin-bottom:4px}
+.popcmp small{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.popcmp .t td{height:28px}
+@media (max-width:560px){.popcmp{grid-template-columns:minmax(0,1fr)}}
+.pop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:var(--subtle);color:var(--muted);font-size:15px}
+.htabs{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.htabs .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
+.htabs .hrow > b{margin-right:4px;font-size:14px;color:var(--accent)}
+.htabs .hrow button{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--subtle);font-size:13px;font-weight:600;color:var(--ink)}
+.htabs .hrow button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.htabs .hrow small{margin-left:auto;color:var(--muted);font-size:12.5px}
+.htabs .hbody{padding:0 16px 14px;font-size:14px;border-top:1px solid var(--line)}
+.htabs .hbody h6{margin:12px 0 4px;font-size:14px}
+.ctabs .crow{display:flex;gap:6px;margin-bottom:-1px;flex-wrap:wrap}
+.ctabs .crow button{padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--subtle);font-size:13.5px;font-weight:600;color:var(--muted)}
+.ctabs .crow button[aria-selected="true"]{background:#fff;color:var(--ink)}
+.ctabs .cbody{padding:14px;border:1px solid var(--line);border-radius:0 10px 10px 10px;background:#fff}
+.ctabs .cbody p{margin:10px 0 0;font-size:14px}
+details.why{margin-top:10px;font-size:14px}
+details.why summary{cursor:pointer;color:var(--accent);font-weight:700;list-style:none}
+details.why summary::before{content:"▸ "}
+details.why[open] summary::before{content:"▾ "}
+details.why > div{margin-top:8px}
+table.mini{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--surface)}
+.mini th,.mini td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.mini th{background:var(--subtle);font-size:13px}
+
+/* SAP 창 */
+.sapwin{border:1px solid var(--sapline);border-radius:10px;overflow:hidden;background:#fdfdf8;box-shadow:0 4px 14px rgba(36,66,102,.08)}
+.sapwin .bar{background:var(--sap);color:#fff;padding:6px 12px;font-weight:600;font-size:13.5px;display:flex;gap:10px;align-items:center}
+.sapwin .bar small{margin-left:auto;font-weight:500;opacity:.8;font-family:var(--mono);font-size:12px}
+.sapwin .fkeys{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#e6ecf4;border-bottom:1px solid var(--sapline);font-size:12.5px}
+.sapwin .fkeys span{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--sapline);border-radius:5px;padding:1px 8px;font-weight:600;transition:all .2s}
+.sapwin .fkeys span.press{background:var(--sap);color:#fff}
+.sapwin .body{padding:12px}
+.sapwin .status{border-top:1px solid var(--sapline);background:#e6ecf4;padding:6px 12px;font-size:13px;min-height:34px;display:flex;align-items:center;gap:8px}
+.selrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px;padding:6px 4px}
+.selrow b{width:90px;font-weight:600}
+.selrow i{display:inline-block;min-width:70px;height:26px;border:1px solid var(--sapline);background:#fffef0;border-radius:3px;font-style:normal;font-family:var(--mono);padding:0 6px;line-height:24px}
+.selrow em{font-style:normal;color:var(--muted)}
+
+/* ALV 표 */
+.alv{border:1px solid var(--sapline);background:#fff;font-size:13px}
+.alv .gtitle{padding:5px 10px;background:#eef2f7;border-bottom:1px solid var(--sapline);font-weight:700;font-size:13.5px}
+.alv .tbar{display:flex;gap:4px;flex-wrap:wrap;padding:5px 6px;background:#f4f6f9;border-bottom:1px solid var(--sapline)}
+.alv .tbar button{min-width:36px;height:34px;padding:0 8px;border:1px solid #c3cfdd;border-radius:5px;background:#fff;color:var(--sap);display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:600}
+.alv .tbar button:hover{background:#e8f0fa;border-color:var(--accent)}
+.alv .tbar button svg{width:17px;height:17px}
+.alv .tbar .sep{width:1px;background:#c3cfdd;margin:3px 4px}
+.alv .tbar .lbl{font-size:12px}
+.alv .gwrap,.box .gwrap{overflow-x:auto}
+.alv table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13px}
+.alv th{background:var(--saphead);border-right:1px solid #c3cfdd;border-bottom:1px solid var(--sapline);padding:5px 8px;text-align:left;font-family:"IBM Plex Sans KR",sans-serif;font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1.3;color:#1f2c3b}
+.alv th small{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;color:#6b7a8c}
+.alv th.r,.alv td.r{text-align:right}
+.alv th.pick{cursor:pointer}
+.alv th.pick:hover{background:#cfdcea}
+.alv th.sel,.alv td.sel{background:var(--sapsel)!important}
+.alv th .sorti{margin-left:4px;color:var(--accent)}
+.alv th .filti{margin-left:3px}
+.alv td{border-right:1px solid #e3e8ef;border-bottom:1px solid #e3e8ef;padding:4px 8px;white-space:nowrap;height:30px}
+.alv.zebra tbody tr:nth-child(even) td{background:var(--sapzebra)}
+.alv tr.tot td{background:#fff3b8!important;font-weight:700;border-top:2px solid #e2c86a}
+.alv td.lt{text-align:center;width:44px}
+.lamp{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.lamp.g{background:#2f9a4d}.lamp.y{background:#e5b300}.lamp.r{background:#d2412a}
+.alv .empty td{text-align:center;color:var(--muted);font-family:"IBM Plex Sans KR",sans-serif;height:60px}
+.alvwrap{position:relative}
+.alvdlg{position:absolute;z-index:6;left:50%;top:44px;transform:translateX(-50%);width:min(340px,calc(100% - 20px));background:#fff;border:1px solid var(--sapline);border-radius:8px;box-shadow:0 14px 36px rgba(0,0,0,.25);font-size:13.5px}
+.alvdlg h4{margin:0;padding:7px 12px;background:var(--sap);color:#fff;font-size:13.5px;border-radius:8px 8px 0 0}
+.alvdlg .dbody{padding:10px 12px;display:grid;gap:4px;max-height:260px;overflow:auto}
+.alvdlg label{display:flex;gap:8px;align-items:center;min-height:32px;font-family:var(--mono)}
+.alvdlg label input{width:18px;height:18px}
+.alvdlg .dfoot{display:flex;gap:8px;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--line)}
+.alvdlg .dnote{font-size:12px;color:var(--muted);font-family:"IBM Plex Sans KR",sans-serif}
+.missions{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.missions li{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
+.missions li::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #b9b4a6;background:#fff}
+.missions li.ok{border-color:#9fd1b4;background:var(--good-soft)}
+.missions li.ok::before{background:var(--good) no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");border-color:var(--good)}
+.missions li b{font-family:var(--mono)}
+.statusmsg{display:flex;align-items:center;gap:8px}
+.ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-weight:700;font-size:11px;color:#fff;flex:none}
+.ic.s{background:var(--good)}.ic.w{background:#d9a400}
+.writelist{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre;overflow-x:auto;margin:0;background:#fdfdf8;padding:10px 12px;border:1px solid var(--sapline)}
+
+/* 0단계 슬라이드 */
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none;border-radius:12px}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.slide .cap{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--sap);color:#fff;font-weight:600;font-size:14.5px}
+.slide .cap b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:6px;background:#fff;color:var(--sap);font-size:12.5px}
+.slidenav{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#c9c3b4}
+.dots i.on{background:var(--accent)}
+.dots i.seen:not(.on){background:#8fb0d8}
+.anno{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.anno span{font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.road div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.road b{display:block;color:var(--c);font-size:14px;margin-bottom:2px}
+.road ol{margin:4px 0 0;padding-left:18px}
+.road small{color:var(--muted)}
+.next-note{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* 2단계 조립 무대 */
+.stagegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.stage{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.prog{display:flex;gap:10px;align-items:stretch}
+.itab{flex:none;width:150px;border:1px solid var(--line);border-radius:10px;background:#fbfaf6;padding:8px;font-size:12px}
+.itab h4{margin:0 0 6px;font-size:12.5px}
+.itab h4 code{font-size:12.5px}
+.itab .r{font-family:var(--mono);font-size:11.5px;padding:2px 6px;border-radius:4px;background:#fff;border:1px solid #e6e2d8;margin-bottom:3px;white-space:nowrap;overflow:hidden;transition:transform .5s,opacity .5s}
+.itab .r.fly{background:#fff0a8;border-color:#e2c86a}
+.scr{flex:1;border:2px solid var(--sapline);border-radius:10px;background:#fdfdf8;min-height:250px;display:flex;flex-direction:column;opacity:.18;transition:opacity .4s}
+.scr.on{opacity:1}
+.scr .bar{background:var(--sap);color:#fff;padding:5px 10px;font-size:12.5px;font-weight:600;border-radius:7px 7px 0 0}
+.scr .inner{flex:1;padding:12px;display:flex}
+.cc{flex:1;position:relative;border:2px dashed transparent;border-radius:6px;display:flex;transition:all .4s}
+.cc.on{border-color:#b5541f;background:repeating-linear-gradient(135deg,#fff 0 8px,#fbf1e6 8px 16px)}
+.cc > .lab{position:absolute;top:-11px;left:10px;padding:0 6px;background:#fdfdf8;font-size:11.5px;font-weight:700;color:#b5541f;opacity:0;transition:opacity .3s;white-space:nowrap}
+.cc.on > .lab{opacity:1}
+.ct{flex:1;position:relative;margin:6px;border:2px solid transparent;border-radius:6px;display:flex;transition:all .4s;opacity:0}
+.ct.on{opacity:1;border-color:#743a99;background:#f6f0fa}
+.ct > .lab{position:absolute;bottom:-11px;right:10px;padding:0 6px;background:#f6f0fa;font-size:11.5px;font-weight:700;color:#743a99;white-space:nowrap}
+.gr{flex:1;margin:8px;border:1px solid var(--sapline);background:#fff;opacity:0;transform:scale(.96);transition:all .4s;display:flex;flex-direction:column;font-size:11px}
+.gr.on{opacity:1;transform:none}
+.gr .gt{height:18px;background:#f4f6f9;border-bottom:1px solid var(--sapline);display:flex;gap:3px;padding:3px 4px}
+.gr .gt i{width:14px;height:11px;border-radius:2px;background:#c3cfdd}
+.gr .gh{display:grid;grid-template-columns:repeat(4,1fr);background:var(--saphead);border-bottom:1px solid var(--sapline);font-family:var(--mono);font-size:10.5px;padding:2px 4px}
+.gr .gb{flex:1;font-family:var(--mono);font-size:10.5px}
+.gr .gb div{display:grid;grid-template-columns:repeat(4,1fr);padding:1px 4px;border-bottom:1px solid #eef1f5;animation:pop .4s}
+.gr .gb div:nth-child(even){background:var(--sapzebra)}
+.gr .lab2{align-self:flex-end;margin:2px 6px;font-size:11px;font-weight:700;color:var(--accent);font-family:"IBM Plex Sans KR",sans-serif}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.say{min-height:52px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--sap);color:#fff;font-weight:600;font-size:14.5px}
+.say.green{background:var(--good)}
+.say.warn{background:var(--warn)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrl .cnt{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.predict{border:2px solid #e2c86a;background:#fffdf3;border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.predict p{margin:0 0 8px;font-weight:700}
+.predict p::before{content:"예측 · ";color:var(--warn)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--subtle);font-size:13.5px;color:var(--ink)}
+.opts button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.opts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
+.predres{margin:8px 0 0;font-size:14px}
+.predres:empty{display:none}
+
+/* 부품 지도 */
+.nest{border:2px solid var(--sapline);border-radius:12px;padding:10px;background:#fdfdf8}
+.nest button{display:block;width:100%;text-align:left;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700;background:#fff;color:var(--ink)}
+.nest .n1{border:2px solid var(--sap)}
+.nest .n2{border:2px dashed #b5541f;margin-top:8px;background:#fff8f1;color:#8a3d10}
+.nest .n3{border:2px solid #743a99;margin-top:8px;background:#f6f0fa;color:#5a2a7a}
+.nest .n4{border:1px solid var(--sapline);margin-top:8px;background:#fff;color:var(--accent)}
+.nest .n5{border:1px solid var(--line);margin-top:8px;background:#fbfaf6}
+.nest small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.nest .wrapbox{padding:4px 0 2px 16px}
+.nest button::after{content:"?";float:right;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center;margin-top:2px}
+
+/* 분류 · 순서 */
+.sort2{display:grid;gap:8px}
+.sort2 .it{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.sort2 .it > span{flex:1 1 220px;font-size:14px}
+.sort2 .it > span code{font-size:13.5px}
+.sort2 .seg{display:flex;gap:6px}
+.sort2 .seg button{min-height:38px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--subtle);font-size:13px;font-weight:600;color:var(--ink)}
+.sort2 .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sort2 .it.okit{border-color:#9fd1b4;background:var(--good-soft)}
+.sort2 .it.badit{border-color:#e7b9a9;background:#fdf1ee}
+.order-slots{display:grid;gap:8px;counter-reset:o;margin-bottom:12px}
+.oslot{display:flex;gap:10px;align-items:stretch;min-height:48px}
+.oslot::before{counter-increment:o;content:counter(o);flex:none;width:30px;border-radius:8px;background:var(--sap);color:#fff;display:grid;place-items:center;font-weight:700}
+.oslot .empty-s{flex:1;border:2px dashed #c9c3b4;border-radius:10px;display:flex;align-items:center;padding:0 12px;color:#676c64;font-size:13px}
+.order-pool{display:grid;gap:8px}
+.ocard{flex:1;text-align:left;border:1px solid #c9c3b4;background:var(--surface);border-radius:10px;padding:8px 12px;box-shadow:0 2px 0 #d8d2c3;color:var(--ink);font-size:14px}
+.ocard small{display:block;color:var(--muted);font-size:12.5px}
+
+/* 3단계 · Screen Painter */
+.edline{font-family:var(--mono);font-size:14px;padding:12px 14px;background:#fff;border:1px solid var(--sapline);border-radius:6px}
+.edline .dbl{background:#ffd84d;border-radius:3px;padding:0 2px;box-shadow:0 0 0 2px #e2b400}
+.sapdlg{max-width:440px;margin:18px auto;border:1px solid var(--sapline);border-radius:8px;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.18);font-size:13.5px}
+.sapdlg h4{margin:0;padding:6px 12px;background:var(--sap);color:#fff;font-size:13px;border-radius:8px 8px 0 0}
+.sapdlg p{margin:0;padding:14px 14px 6px}
+.sapdlg .dfoot{display:flex;gap:8px;justify-content:flex-end;padding:8px 12px 12px}
+.sapdlg .dfoot span{border:1px solid var(--sapline);border-radius:5px;padding:2px 14px;font-weight:600}
+.sapdlg .dfoot span.press{background:var(--sap);color:#fff}
+.sptabs{display:flex;gap:4px;padding:6px 10px 0;background:#e6ecf4;border-bottom:1px solid var(--sapline);font-size:12.5px;flex-wrap:wrap}
+.sptabs span{padding:3px 12px;border:1px solid var(--sapline);border-bottom:0;border-radius:6px 6px 0 0;background:#f4f6f9}
+.sptabs span.on{background:#fff;font-weight:700}
+.sptabs em{margin-left:auto;font-style:normal;align-self:center;padding:2px 10px;border:1px solid var(--sapline);border-radius:5px;background:#fff;font-weight:600;margin-bottom:4px}
+.sptabs em.press{background:var(--sap);color:#fff}
+.attr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:13.5px;padding:14px}
+.attr i{font-style:normal;font-family:var(--mono);border:1px solid var(--sapline);background:#fffef0;border-radius:3px;padding:1px 8px;justify-self:start}
+.attr i.hlt{background:#fff0a8;box-shadow:0 0 0 2px #e2c86a}
+.lay{display:grid;grid-template-columns:130px minmax(0,1fr);min-height:230px}
+.lay .tools{display:grid;align-content:start;gap:4px;padding:8px;background:#f4f6f9;border-right:1px solid var(--sapline)}
+.lay .tools span,.lay .tools button{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 8px;border:1px solid #c3cfdd;border-radius:5px;background:#fff;font-size:12px;font-weight:600;color:var(--ink);text-align:left}
+.lay .tools .on,.lay .tools button[aria-pressed=true]{background:#fbf1e6;border-color:#b5541f;color:#8a3d10;box-shadow:0 0 0 2px #f2c9a4}
+.lay .canvasw{display:grid;grid-template-rows:auto 1fr}
+.lay .nameb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid var(--sapline);background:#fdfdf8;font-size:12.5px}
+.lay .nameb b{font-weight:600}
+.lay .nameb i{font-style:normal;font-family:var(--mono);min-width:150px;border:1px solid var(--sapline);background:#fffef0;padding:1px 8px;border-radius:3px}
+.lay .nameb i.hlt{background:#fff0a8;box-shadow:0 0 0 2px #e2c86a}
+.lay .nameb input{font-family:var(--mono);font-size:16px;height:34px;width:200px;border:2px solid #d9a400;border-radius:5px;background:#fffef0;padding:0 8px;text-transform:uppercase}
+.grid-bg{position:relative;background-color:#fff;background-image:radial-gradient(#cfd8e3 1px,transparent 1px);background-size:12px 12px;min-height:210px;touch-action:none;user-select:none;-webkit-user-select:none}
+.grid-bg.draw{cursor:crosshair}
+.ccbox{position:absolute;border:2px dashed #b5541f;background:repeating-linear-gradient(135deg,rgba(255,255,255,.7) 0 8px,rgba(251,241,230,.9) 8px 16px);display:grid;place-items:center;font:700 12px var(--mono);color:#8a3d10;overflow:hidden}
+.ccbox.static{inset:10% 6% 12% 6%}
+.ellist{width:100%;border-collapse:collapse;font-size:13px}
+.ellist th,.ellist td{border:1px solid #d6dde7;padding:5px 8px;text-align:left;font-family:var(--mono)}
+.ellist th{background:var(--saphead);font-family:"IBM Plex Sans KR",sans-serif;font-size:12.5px}
+.ellist td.hlt{background:#fff0a8;font-weight:700}
+.qbox{font-size:16.5px;font-weight:600;line-height:1.8;background:#fffbe3;border:2px solid #e2c86a;border-radius:12px;padding:14px 16px;user-select:none;-webkit-user-select:none}
+.qbox .ok{color:var(--good);background:var(--good-soft);border-radius:3px}
+.qbox.done{border-color:var(--good);background:var(--surface)}
+.qbox.done::after{content:"  ✓ 읽기 완료";color:var(--good);font-size:13px;font-weight:700}
+.pairs{display:grid;gap:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pair .side{border-radius:8px;padding:6px 10px;font-size:13px;background:#fbfaf6;border:1px solid var(--line)}
+.pair .side small{display:block;color:var(--muted);font-size:11.5px}
+.pair .side code{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.pair .seg{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.pair .seg button{min-height:38px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--subtle);font-size:13px;font-weight:600;color:var(--ink)}
+.pair .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pair.okit{border-color:#9fd1b4;background:var(--good-soft)}
+.pair.badit{border-color:#e7b9a9;background:#fdf1ee}
+.pair .why2{grid-column:1/-1;margin:0;font-size:13.5px}
+.lesson{margin:12px 0 0;padding:12px 16px;border-radius:10px;background:var(--sap);color:#fff;font-weight:600;font-size:14.5px}
+
+/* 4단계 */
+.anat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.anat div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.anat code{color:var(--c);font-weight:700;font-size:13.5px}
+.anat b{display:block;margin-top:2px}
+.anat span{color:var(--muted);font-size:12.5px}
+.mp{border:1px solid var(--sapline);border-radius:10px;overflow:hidden;background:#fdfdf8}
+.mp .bar{background:var(--sap);color:#fff;padding:6px 12px;font-weight:600;font-size:13.5px}
+.mp .row1{padding:8px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--sapline);background:#e6ecf4}
+.mp .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px}
+.mp .key{display:grid;justify-items:center;gap:4px;font-size:11.5px;color:var(--muted);text-align:center}
+.mp .key .icon{width:34px;height:30px;border:1px solid #c3cfdd;border-radius:6px;background:#fff;display:grid;place-items:center;font-weight:700;color:var(--sap)}
+.mp .key .icon.g{color:#2f8a45}.mp .key .icon.y{color:#b78600}.mp .key .icon.r{color:#c2412a}
+.mp .key input{width:100%;max-width:96px;height:34px;border:2px solid #d9a400;border-radius:5px;background:#fffef0;font:700 14px var(--mono);text-align:center;text-transform:uppercase}
+.mp .key input.okin{border-color:var(--good);background:var(--good-soft)}
+.mp .key input.badin{border-color:var(--bad);background:#fdebe6}
+.mp .key .fixed{height:34px;display:grid;place-items:center;font-family:var(--mono);color:#9aa3ad}
+.runbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.vars span{font-family:var(--mono);font-size:13px;background:var(--subtle);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.vars b{color:var(--accent)}
+.vars span.flash{animation:flash 1s}
+@keyframes flash{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 4px #ffd84d}}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btnrow button{min-height:40px;padding:4px 12px;border:1px solid var(--sapline);border-radius:6px;background:#fff;font-size:13px;font-weight:700;color:var(--sap)}
+.btnrow button:hover:not(:disabled){background:#e8f0fa}
+.btnrow button.tried{border-color:var(--good);box-shadow:inset 0 -3px 0 var(--good)}
+.btnrow button:disabled{opacity:.5;cursor:wait}
+.scrview{min-height:110px;display:grid;place-items:center;border:1px dashed var(--sapline);border-radius:8px;margin-top:10px;background:#fff;font-size:13.5px;text-align:center;padding:10px;transition:background .3s}
+.scrview.sel{background:#eef2f7}
+.scrview.end{background:#2a2f36;color:#e9edf2}
+.logl{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px}
+.logl li{padding:4px 10px;border-radius:6px;background:var(--subtle);animation:pop .3s}
+.logl li.warnl{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.logl li.res{background:var(--good-soft);color:var(--good);font-weight:700}
+.tried-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* 5 ~ 8단계 */
+.anat.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.code.big{font-size:15.5px;background:#fffbe3}
+.u1{border-bottom:3px solid var(--accent)}.u2{border-bottom:3px solid #743a99}.u3{border-bottom:3px solid #b5541f}
+.scen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.scen button{min-height:42px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink)}
+.scen button[aria-pressed=true]{background:var(--sap);border-color:var(--sap);color:#fff}
+.scen button.seen::after{content:" ✓";color:var(--good)}
+.scen button[aria-pressed=true].seen::after{color:#bfe8cf}
+.scen button.trap{color:var(--warn)}
+.scen button.trap[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;background:#fbfaf6}
+.box h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.box h4 code{font-size:13.5px}
+.box h4 small{font-weight:500;color:var(--muted)}
+.box.db{background:#f4f7fb;border-color:#c9d5e4}
+table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12.5px;background:#fff}
+.t th{font-family:"IBM Plex Sans KR",sans-serif;text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--line);background:var(--subtle);white-space:nowrap}
+.t td{padding:4px 8px;border-bottom:1px solid #ece9e1;white-space:nowrap;transition:background .25s}
+.t td.r,.t th.r{text-align:right}
+.t tr.hit td{background:#fff0a8}
+.t tr.new td{background:var(--good-soft);animation:pop .4s}
+.t tr.emptyrow td{text-align:center;color:var(--muted);font-family:"IBM Plex Sans KR",sans-serif;height:40px}
+.objgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.var{display:flex;flex-direction:column;gap:2px;padding:6px 8px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px}
+.var code{font-weight:700;font-size:13px}
+.var small{color:var(--muted);font-size:11.5px}
+.var b{font-size:12px;color:var(--muted)}
+.var.set b{color:var(--good)}
+.var.flash{animation:flash 1s}
+.memarea{display:grid;gap:8px;min-height:90px}
+.memarea:empty::before{content:"아직 만든 객체가 없습니다";color:#9a9f97;font-size:12.5px}
+.obj{padding:8px 10px;border-radius:10px;border:2px solid var(--c);background:#fff;font-size:12.5px;animation:pop .4s}
+.obj b{display:block;color:var(--c);font-family:var(--mono);font-size:12.5px}
+.obj small{color:var(--muted)}
+.miniscr{position:relative;height:130px;border:2px solid var(--sapline);border-radius:8px;background:#fdfdf8;padding:12px 10px 10px}
+.mcc{position:relative;height:100%;border:2px dashed #b5541f;border-radius:6px;display:flex;background:repeating-linear-gradient(135deg,#fff 0 8px,#fbf1e6 8px 16px)}
+.mcc > span{position:absolute;top:-10px;left:8px;padding:0 4px;background:#fdfdf8;font-size:10.5px;font-weight:700;color:#b5541f}
+.mct{flex:1;margin:5px;border:2px solid transparent;border-radius:5px;display:flex;opacity:0;transition:all .4s}
+.mct.on{opacity:1;border-color:#743a99;background:#f6f0fa}
+.mgr{flex:1;margin:6px;border:1px solid var(--sapline);background:#fff repeating-linear-gradient(#fff 0 13px,#eef2f7 13px 14px);opacity:0;transition:all .4s}
+.mgr.on{opacity:1}
+.mgr.data{background:#fff repeating-linear-gradient(#dfe7f0 0 14px,#fff 14px 15px,#fff 15px 28px,#f3f6fa 28px 29px)}
+.fillcode input.blank{font:inherit;font-weight:700;color:var(--kw);border:0;border-bottom:2px solid var(--accent);background:#fff8d6;padding:1px 0;margin:0;box-sizing:border-box;border-radius:3px 3px 0 0;text-transform:uppercase}
+.fillcode input.blank.raw{text-transform:none}
+.fillcode input.blank.bad{border-bottom-color:var(--bad);background:#fdebe6}
+.fillcode .okfill{background:var(--good-soft);border-radius:3px}
+.tiles,.answer{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:10px}
+.answer{background:var(--surface);border:2px dashed #b9b4a6;margin-bottom:10px}
+.answer:empty::before{content:"누른 조각이 여기에 순서대로 들어옵니다";color:#9a9f97;font-size:13px;align-self:center;padding-left:6px}
+.tile{font-family:var(--mono);font-size:14.5px;font-weight:700;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #c9c3b4;background:var(--surface);color:var(--ink);box-shadow:0 2px 0 #d8d2c3;transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}
+.ocard code{display:block;font-size:13.5px;white-space:pre-wrap;color:var(--ink)}
+.scrollcode{max-height:520px;overflow:auto;font-size:13px;line-height:1.6}
+.after:empty{display:none}
+.after{margin-top:12px}
+.kalv{font-size:12.5px}
+.kalv .gtitle{font-size:12.5px}
+.kalv td{height:26px}
+.kbadge{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--warn);color:#fff}
+.kbadge.ok{background:var(--good)}
+.stale{position:relative}
+.stale::after{content:"화면은 예전 데이터";position:absolute;right:8px;top:6px;padding:1px 8px;border-radius:6px;background:var(--warn);color:#fff;font-size:11.5px;font-weight:700}
+
+@media (max-width:1240px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:18px 14px 60px;gap:16px}
+  .rail{position:static}
+  .rail ol{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail li{flex:none}
+  .rail .grp{display:none}
+  .rail button{white-space:nowrap}
+  .rail p{display:none}
+}
+@media (max-width:1000px){
+  .stagegrid{grid-template-columns:minmax(0,1fr)}
+  .runbox{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .step{padding:20px 16px 24px;border-radius:14px}
+  .panel{padding:16px 14px}
+  .road{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lay{grid-template-columns:minmax(0,1fr)}
+  .lay .tools{grid-template-columns:repeat(2,minmax(0,1fr));border-right:0;border-bottom:1px solid var(--sapline)}
+  .mp .keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .anat,.anat.three,.pair,.objgrid{grid-template-columns:minmax(0,1fr)}
+  .attr{grid-template-columns:minmax(0,1fr)}
+  .topbar{padding:10px 14px}
+  .prog{flex-direction:column}
+  .itab{width:auto}
+  .alv .tbar .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+/* ---------- 9 ~ 12단계 ---------- */
+.code.live .ln{padding-left:8px}
+/* INCLUDE별 소스: 한 덩어리 소스의 이름 줄 · 탭 */
+.code .ln.band{margin:8px 0 2px;padding:1px 8px;border-radius:6px;background:#e9eef4;color:var(--sap);font-size:.88em;white-space:normal}
+.code .ln.band:first-child{margin-top:0}
+.code .ln.band i{margin-left:8px;font-style:normal;color:var(--muted);font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.inc .incgo{display:flex;flex-wrap:wrap;gap:5px 4px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.inc .incgo b{margin-right:4px;color:var(--accent)}
+.inc .incgo button{padding:3px 10px;border:1px solid #c5d3e3;border-radius:999px;background:#f4f8fc;color:var(--accent);font-size:12.5px;font-weight:600}
+.inc .incgo button:hover{background:var(--accent-soft)}
+.inc .incgo button[aria-pressed=true]{background:#ffd84d;border-color:#e0b400;color:var(--ink)}
+.inc .crow{display:flex;gap:4px;margin-bottom:-1px;flex-wrap:wrap}
+.inc .crow button{padding:7px 13px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--subtle);font-size:13px;font-weight:700;color:var(--muted);font-family:var(--mono)}
+.inc .crow button[aria-selected=true]{background:#fff;color:var(--ink)}
+.inc .crow button.has::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--accent);vertical-align:1px}
+.inc .cbody{padding:8px 12px 12px;border:1px solid var(--line);border-radius:0 10px 10px 10px;background:#fff}
+.inc .incname{display:flex;flex-wrap:wrap;gap:2px 10px;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.inc .incname code{font-weight:700;color:var(--sap)}
+.inc pre.code{border:0;border-radius:0;padding:2px 0;max-height:520px;overflow:auto;font-size:13.5px;line-height:1.7}
+.inc.play pre.code{min-height:430px}
+@media (max-width:560px){.inc .crow{gap:3px}.inc .crow button{padding:6px 7px;font-size:12px}.inc .crow button.has::after{width:5px;height:5px;margin-left:3px}.inc pre.code{font-size:12.5px}.inc.play pre.code{min-height:0}}
+.ocard .oinc{display:inline-block;margin:0 0 3px;padding:0 8px;border-radius:999px;background:#e9eef4;color:var(--sap);font-size:11.5px;font-weight:700}
+.code .ln.add{background:#eaf1fb;box-shadow:inset 3px 0 0 var(--accent)}
+.code .ln.off{color:#6a7178;text-decoration:line-through;background:#f4f3ef}
+.code .ln.cur{background:#ffd84d}
+.code .ln.add.cur{background:#ffd84d}
+.anat.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.predict p.predres::before{content:none}
+.predict p.predres{font-weight:400}
+.lswbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.lsw{display:grid;gap:8px}
+.lsw button{display:flex;gap:12px;align-items:center;text-align:left;min-height:48px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.lsw button code{display:block;font-size:13px;font-weight:700}
+.lsw button small{display:block;color:var(--muted);font-size:12px}
+.lsw .knob{flex:none;position:relative;width:40px;height:22px;border-radius:999px;background:#c9c6bd;transition:background .2s}
+.lsw .knob::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.lsw button[aria-checked=true] .knob{background:var(--accent)}
+.lsw button[aria-checked=true] .knob::after{left:21px}
+.lsw button[aria-checked=false]{background:var(--subtle)}
+.lsw button[aria-checked=false] code{color:#8a9097;text-decoration:line-through}
+.lsw button.tried small::after{content:" · 꺼 봄 ✓";color:var(--good)}
+.alv.opt table{width:auto}
+.alv.fixw th,.alv.fixw td{min-width:118px}
+.alv th.selb,.alv td.selb{width:24px;min-width:24px;padding:0;background:#e9eef4}
+.alv td.selb button{display:block;width:100%;height:29px;border:0;border-right:1px solid #c3cfdd;background:#e9eef4}
+.alv td.selb button:hover{background:#d5e2f1}
+.alv td.selb button[aria-pressed=true]{background:var(--accent)}
+.alv tr.picked td{background:var(--sapsel)!important}
+.alv td[data-cell]{cursor:cell;user-select:none;-webkit-user-select:none}
+.alv td.csel{background:var(--sapsel)!important}
+.alv td.mg{vertical-align:top;background:#fbfcfe}
+.alv th .sorti sup{font-size:9px;margin-left:1px}
+.sortbuild,.colorbuild{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.itabx table.t{border-collapse:separate;border-spacing:0}
+.itabx .t th,.itabx .t td{padding:4px}
+.itabx .t th{font-size:10.5px}
+.itabx .t td{font-size:12px}
+/* 좁은 화면에서도 LIGHT · COLOR는 항상 보이도록 오른쪽에 고정 */
+.itabx .t tr>:nth-last-child(-n+2){position:sticky;right:0;z-index:1}
+.itabx .t td:nth-last-child(-n+2){background:#fff}
+.itabx .t tr.hit td:nth-last-child(-n+2){background:#fff0a8}
+.itabx .t tr td.setv:nth-last-child(-n+2){background:var(--good-soft)}
+.itabx .t tr>:last-child{min-width:44px;width:44px;box-sizing:border-box}
+.itabx .t tr>:nth-last-child(2){right:44px;border-left:1px solid var(--line)}
+.t td.setv{background:var(--good-soft);font-weight:700;animation:pop .4s}
+.ccode{padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:#fffbe3}
+.ccode code{font-size:15px;font-weight:700}
+.ccode code b{padding:0 2px;border-radius:3px}
+.ccode code b.x{background:#e6eef7}.ccode code b.y{background:#efe6f6}.ccode code b.z{background:#fbebdd}
+.ccode small{display:block;margin-top:4px;color:var(--muted);font-size:12.5px}
+.opts button .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.opts button.seen::after{content:" ✓";color:var(--good)}
+.alv .tbar .laybtn{border-color:var(--accent)}
+.laymenu{position:absolute;z-index:5;left:205px;top:54px;display:grid;min-width:230px;background:#fff;border:1px solid var(--sapline);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.2);overflow:hidden}
+@media (max-width:600px){.laymenu{left:12px}}
+.laymenu button{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:38px;padding:4px 12px;border:0;border-bottom:1px solid #eef1f5;background:#fff;text-align:left;font-size:13.5px;color:var(--ink)}
+.laymenu button:hover:not(:disabled){background:#e8f0fa}
+.laymenu button:disabled{color:#a3a8ae;cursor:not-allowed}
+.laymenu button small{font-size:11.5px;color:#a3a8ae}
+.alvdlg .dlgin{flex:1;height:30px;border:1px solid var(--sapline);border-radius:4px;padding:0 6px;font-family:var(--mono);font-size:13px;background:#fffef0}
+.alvdlg label small{color:var(--muted);font-family:"IBM Plex Sans KR",sans-serif;font-size:11.5px}
+@media (max-width:1000px){
+  .lswbox,.sortbuild,.colorbuild{grid-template-columns:minmax(0,1fr)}
+  .anat.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){.anat.four{grid-template-columns:minmax(0,1fr)}}
+/* ---------- 나레이션 팝업 (8단계) ---------- */
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes fadeout{to{opacity:0}}
+.narr{position:fixed;inset:0;z-index:120;background:rgba(14,18,24,.45);display:grid;place-items:center;padding:16px;animation:fadein .2s}
+.narr.out{animation:fadeout .25s forwards}
+.narrcard{width:min(640px,100%);background:var(--surface);border-radius:16px;padding:20px 24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:6px solid #244266}
+.narrcard.warn{border-top-color:var(--warn)}.narrcard.green{border-top-color:var(--good)}
+.narrhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.narrhead b{font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 12px;white-space:nowrap}
+.narrcard.warn .narrhead b{color:var(--warn);background:var(--warn-soft)}
+.narrcard.green .narrhead b{color:var(--good);background:var(--good-soft)}
+.narrhead small{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.narrhead small{display:none}}
+.narrtext{margin:0;font-size:clamp(18px,2.2vw,22px);line-height:1.75;font-weight:600;color:var(--ink);cursor:pointer;min-height:3.5em;word-break:keep-all}
+.narrtext span{transition:opacity .12s linear}
+.narrfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;min-height:42px;flex-wrap:wrap}
+.narrhint{font-size:12.5px;color:var(--muted)}
+#narr-go{position:relative;overflow:hidden;margin-left:auto}
+#narr-go i{position:absolute;left:0;bottom:0;height:4px;width:0;background:rgba(255,255,255,.75)}
+/* ---------- 13단계 ---------- */
+.panel > .gwrap{overflow-x:auto}
+.sumt{width:100%;font-size:13.5px}
+.sumt tbody tr{cursor:pointer}
+.sumt tbody tr:hover td{background:#f4f8fc}
+.sumt tbody tr.on td{background:var(--accent-soft)}
+.sumt td:first-child,.sumt td:last-child{white-space:nowrap;text-align:center}
+#z-pick{margin-top:10px}
+.clinic{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.clinhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.clinhead b{font-size:14px;color:var(--accent)}
+.clinhead .dots{display:flex;gap:6px}
+.clinhead .dots i{width:12px;height:12px;border-radius:50%;background:#d9d5ca}
+.clinhead .dots i.ok{background:var(--good)}
+.clinhead .dots i.cur{box-shadow:0 0 0 2px var(--accent)}
+.symptom{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:var(--warn-soft)}
+.symptom span{flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--warn);border-radius:999px;padding:1px 10px;margin-top:2px}
+.symptom p{margin:0;font-weight:600;font-size:14.5px}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opts button:disabled{cursor:default}
+.code.codehead{padding:6px 16px;background:var(--subtle);font-size:14px}
+.codearea{display:block;width:100%;min-height:330px;margin:6px 0;padding:12px 16px;border:2px solid var(--accent);border-radius:10px;background:#fffef7;font:14px/1.7 var(--mono);color:var(--ink);resize:vertical;tab-size:2}
+.codearea[readonly]{border-color:var(--good);background:var(--good-soft)}
+.checkl{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:ck}
+.checkl li{counter-increment:ck;padding:5px 10px 5px 36px;position:relative;border-radius:8px;background:var(--subtle);font-size:13px}
+.checkl li::before{content:counter(ck);position:absolute;left:10px;top:5px;width:18px;text-align:center;font-weight:700;color:var(--muted)}
+.checkl li.ok{background:var(--good-soft)}.checkl li.ok::before{content:"✓";color:var(--good)}
+.checkl li.no{background:var(--bad-soft)}.checkl li.no::before{content:"✗";color:var(--bad)}
+.checkl li small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.alv td.chg{background:#fff0a8!important;font-weight:700}
+/* ---------- 더한 모양 ---------- */
+main{word-break:keep-all;overflow-wrap:break-word}
+.jump,.ext{display:inline-block;padding:0 9px;border:1px solid #c5d3e3;border-radius:999px;background:#fff;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.jump:hover,.ext:hover{background:var(--accent-soft)}
+.jump::before{content:"↪ "}
+.jump.mini-j{font-size:12px;padding:0 7px;margin:2px 3px 2px 0}.jump.mini-j::before{content:none}
+.lead .jump,.anat .jump{vertical-align:1px}
+.backbtn{position:fixed;right:20px;bottom:20px;z-index:50;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--sap);color:#fff;font-weight:700;font-size:14.5px;box-shadow:0 8px 24px rgba(22,26,32,.28)}
+.backbtn:hover{background:#1b3350}
+.ask.small{font-size:14px;color:var(--muted)}
+.missions li>span{flex:1}
+.missions li b{font-family:inherit}
+.anno{align-items:center;margin-top:12px}
+.anno b{font-size:13px;margin-right:4px;color:var(--muted)}
+.sapwin.flat{border-radius:0 0 10px 10px;border-top:0}
+.alv + .sapwin.flat{margin-top:0}
+.sapwin .bar small{margin-left:8px}
+.alv td.keyc,.alv.zebra tbody tr:nth-child(even) td.keyc,.alv td.mg.keyc{background:#a9dfee}
+.alv.nocw table{width:auto}
+.alv.nocw th{overflow:hidden;text-overflow:clip}
+.alv .sig{margin-left:4px;color:var(--accent);font-weight:700}
+.alv th .filti svg{width:12px;height:12px;vertical-align:-1px}
+.alv th.lt{width:44px}
+.alv td.selb span{display:block;height:29px;background:#e9eef4}
+.partcol{margin:6px 0 0;font-size:12px;color:var(--muted);text-align:right}
+.selin{width:80px;height:34px;border:1px solid var(--sapline);background:#fffef0;border-radius:3px;font-family:var(--mono);font-size:16px;padding:0 6px;text-transform:uppercase}
+.fkeys .btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.fix0{min-height:316px}
+.fix0 .scrview{min-height:200px;gap:10px}
+.fix7{min-height:290px}
+.fix8{min-height:306px}
+.scrview small{font-size:12.5px;color:var(--muted)}
+.scrview.end small{color:#c5ccd5}
+.alvdlg.wide2{width:min(520px,calc(100% - 16px));top:54px}
+.alvdlg .flab{min-width:80px;font-family:"IBM Plex Sans KR",sans-serif}
+.alvdlg .dnote.pad{padding:0 12px 10px;margin:0}
+.alvdlg .dfoot .btn{min-width:52px}
+.dual{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:12px}
+.dl b{display:block;margin-bottom:4px;font-size:12.5px}
+.dls{height:226px;overflow:auto;border:1px solid var(--sapline);background:#fff}
+.dls button{display:block;width:100%;min-height:28px;padding:2px 8px;border:0;border-bottom:1px solid #eef1f5;background:#fff;text-align:left;font-size:13px;color:var(--ink)}
+.dls button:hover{background:#eef3f9}
+.dls button[aria-pressed=true]{background:#ffe9a6}
+.dls em{display:block;padding:8px;color:var(--muted);font-style:normal;font-size:12.5px}
+.mv{display:grid;gap:8px;align-content:center}
+.mv button{width:42px;height:42px;border:1px solid var(--sapline);border-radius:6px;background:#f4f6f9;color:var(--sap);font-size:13px}
+.mv button:hover{background:#e8f0fa}
+#mWrap{min-height:360px}
+.incname{align-items:center}
+.inc pre.code{position:relative}
+.copyb{margin-left:auto;min-height:32px;padding:2px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--accent);font-size:12.5px;font-weight:600}
+.copyb:hover{background:var(--accent-soft)}
+.anat b.in{display:inline;font-size:inherit}
+.anat code{overflow-wrap:anywhere}
+.road li{overflow-wrap:anywhere}
+.mini code{overflow-wrap:normal}
+.stagegrid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.stagegrid pre.code{font-size:13px}
+.slides{align-items:flex-start;transition:height .25s}
+.slide .cap{margin:0 0 10px}
+.slidenav{margin:0 0 12px}
+.qbox.done{margin-bottom:14px}
+.predict p.predres{margin:10px 0 0}
+.predict p.predres:empty{display:none}
+.runbox pre.code,.lswbox pre.code,.sortbuild pre.code{font-size:13px}
+.lswbox{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr)}
+.stage>*+*{margin-top:12px}
+#k-log{margin-top:10px}
+#k-scr .stale::after{top:8px}
+.sumt td.jl{white-space:normal;min-width:120px}
+.sumt tr[data-i]{cursor:pointer}
+.sumt tr:focus-visible{outline-offset:-3px}
+.rules{margin:0 0 10px;padding:0 0 0 20px;font-size:14px;display:grid;gap:2px}
+.pop .jump{margin-top:2px}
+.pop .mini td{vertical-align:top}
+.pop .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.12);vertical-align:-2px}
+.fb .jump{margin-left:6px}
+@media (max-width:1000px){
+  .stagegrid,.lswbox,.sortbuild{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .copyb{margin-left:0}
+  .backbtn{right:12px;bottom:12px}
+  .fix0{min-height:330px}
+  #mWrap{min-height:400px}
+  .dual{gap:6px;padding:10px}
+}
+.cp>p:first-child{margin-top:0}
+.cbody{padding-top:14px}
+.qbox.done::after{white-space:nowrap}
+section.step{scroll-margin-top:400px}
+.nb{white-space:nowrap}
+.anat code .nb{font-size:inherit;color:inherit;display:inline}
+.etop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.etop pre.code{margin:0;padding:8px 12px;font-size:13px}
+.etabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.etabs .t th,.etabs .t td{padding-left:6px;padding-right:6px}
+.orderbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.orderbox .order-pool{margin-top:0}
+.runbox .inc .crow button{padding-left:8px;padding-right:8px;font-size:12px}
+@media (max-width:1000px){.orderbox{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.etop,.etabs{grid-template-columns:minmax(0,1fr)}}
+.itabx .t th,.itabx .t td{padding:4px 3px}
+.runbox pre#c-code{font-size:12.5px;padding-left:10px;padding-right:8px}
+.fillcode{line-height:2}
+@media (max-width:700px){.fillcode{font-size:16px}}
+.fillcode input.blank{height:1.75em;line-height:1.5;vertical-align:baseline}
+.h2p{display:inline-block}
+.ptitle{flex-wrap:nowrap}
+.tipchip{text-align:left}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.foot a:last-child{text-align:right}
+@media (max-width:1240px){.rail h2{display:none}.rail{padding:10px 12px}}
+@media (max-width:700px){
+  .topbar{flex-wrap:nowrap;gap:8px}
+  .logo,.brand p{display:none}
+  .brand h1{font-size:15px;white-space:nowrap}
+  .topbar .tools{gap:8px;flex-wrap:nowrap}
+  .no{font-size:12px;white-space:nowrap}
+  .no input{width:44px;height:34px}
+  #prog{padding:4px 9px;font-size:12px;white-space:nowrap}
+  #prog small{display:none}
+  .testbtn{font-size:0;padding:4px 8px}
+  .testbtn::after{content:"검토";font-size:12px}
+  .selrow b{width:60px}
+  .opts button{text-align:left;border-radius:20px}
+  .copyb{margin-left:auto}
+  .fillcode{padding:12px 8px}
+  .sumt thead{display:none}
+  .sumt,.sumt tbody{display:block}
+  .sumt tbody tr{display:grid;grid-template-columns:34px minmax(0,1fr);border-bottom:1px solid var(--line);padding:6px 0}
+  .sumt tbody td{border:0;padding:1px 8px;white-space:normal;background:none}
+  .sumt tbody td:first-child{grid-row:1/4;align-self:start}
+  .sumt td:last-child{text-align:left}
+  .sumt tbody tr.on{background:var(--accent-soft)}
+}
+@media (max-width:560px){.inc .crow button{padding:6px 5px;font-size:11.5px}.inc .crow button.has::after{margin-left:2px}}
+.htabs .hrow button{text-align:left}
+@media (max-width:700px){
+  #mAlv th{width:auto!important;min-width:0!important}
+  #mAlv.nocw table{width:100%}
+  .typer input{min-width:0;padding:0 10px;font-size:16px}
+  .mini th,.mini td{padding-left:7px;padding-right:7px}
+}
+.inc pre.code{max-height:580px}
+.orderbox:has(.order-pool:empty){grid-template-columns:minmax(0,1fr)}
+.stagegrid .itab{width:128px}
+.stagegrid .itab .r{font-size:11px;padding:2px 5px}
+.stagegrid .scr .inner{padding:12px 6px 14px}
+.stagegrid .ct{margin:5px 4px}
+.stagegrid .ct > .lab{right:4px;padding:0 4px;font-size:10.5px}
+.stagegrid .gr{margin:6px 5px 10px}
+.stagegrid .gr .gh,.stagegrid .gr .gb div{grid-template-columns:.7fr .8fr 1.5fr 1.2fr}
+.stagegrid .gr .gh span:last-child,.stagegrid .gr .gb span:last-child{text-align:right}
+@media (max-width:700px){.stagegrid .itab{width:auto}}
+.sortctl{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0}
+.sortctl>div{display:flex;align-items:center;gap:8px}
+.sortctl>div>b{flex:none;font-size:13.5px;color:var(--muted)}
+.sortctl .opts{margin:0}
+.sortctl .opts button{padding:6px 11px}
+.sortbuild{margin-top:10px}
+.sortbuild .sapwin{margin-top:10px}
+.sapwin.tight .body{padding:8px}
+.sapwin.tight .alv td{height:26px;padding-top:2px;padding-bottom:2px}
+.sapwin.tight .alv td.selb span{height:25px}
+.sapwin.tight .alv th,.sapwin.tight .alv td{padding-left:6px;padding-right:6px}
+.sapwin.tight .alv td.selb,.sapwin.tight .alv th.selb{padding:0}
+.sapwin.tight .scrview{min-height:300px;margin:0}
+@media (min-width:1001px){.sortbuild{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}}
+.sortbuild pre#t-code{font-size:12.5px}
+.sortbuild .box{padding:8px 12px 10px}
+.sortbuild .box h4{margin-bottom:6px}
+.sortbuild .box .t td{padding-top:2px;padding-bottom:2px}
+.btns .cnt{font-size:13px;color:var(--muted)}
+.saybox{display:grid}
+.saybox>.say{grid-area:1/1}
+.saybox>.size{visibility:hidden}
+/* 예측을 고르기 전 */
+.plock:is(button),.plock button{opacity:.45;cursor:not-allowed}
+.predict.need{animation:need .9s}
+@keyframes need{0%,60%{box-shadow:0 0 0 4px #f0d98a}to{box-shadow:0 0 0 4px transparent}}
+/* ---------- COMMIT · ROLLBACK 랩 ---------- */
+.shell{max-width:1500px;grid-template-columns:244px minmax(0,1fr);gap:22px;padding:22px 20px 80px}
+.step{padding:26px 28px 30px}
+.panel{padding:18px 20px}
+@media (max-width:1240px){.shell{grid-template-columns:minmax(0,1fr);padding:16px 14px 60px;gap:14px}}
+@media (max-width:700px){.step{padding:18px 14px 22px}.panel{padding:14px 12px}}
+.ic.e{background:var(--bad)}
+.runner{margin-top:14px}
+.rctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rctl .nx{min-width:128px}
+.rctl .cnt{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.runner>.say{margin:10px 0 12px;min-height:64px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+.inc.play.srcp pre.code{height:458px;min-height:0;max-height:none;font-size:13px;line-height:1.62}
+.rside{display:grid;gap:10px}
+.rside .vars{margin:0}
+.box.db{padding:8px 12px 6px}
+.box.db h4{margin-bottom:6px}
+.dbt{font-size:14px!important}
+.dbt td,.dbt th{padding:5px 10px!important}
+.dbt td.now{font-weight:700}
+.dbt td.pend{background:#fff0a8}
+.dbt tr.hit td:first-child{box-shadow:inset 4px 0 0 #e2a400}
+.t tr.hit td{background:#fff}
+.t.dbt tr.hit td.now{background:#fff0a8}
+.dbt .st{width:92px}
+.pd,.cm{display:inline-block;padding:0 9px;border-radius:999px;font:700 12px/1.8 "IBM Plex Sans KR",sans-serif}
+.pd{background:var(--warn-soft);color:var(--warn)}.cm{background:var(--good-soft);color:var(--good)}
+.dbt .sumr td{font-weight:700;background:var(--subtle);border-bottom:0}
+.dbt .sumr.off td:nth-child(3){background:var(--warn);color:#fff}
+.missn{margin:4px 2px 0;min-height:22px;font-size:12.5px;font-weight:600;color:var(--warn)}
+.winw .sapwin .body{height:172px;padding:8px 12px;overflow:hidden}
+.winw .selrow{padding:3px 4px;flex-wrap:nowrap}
+.winw .selrow b{width:84px;font-family:var(--mono);font-size:13px}
+.winw .selrow i{min-width:104px}
+.winw .selrow i.badv{background:#fff0a8;box-shadow:0 0 0 2px #e2c86a}
+.winw .selrow em{font-size:12.5px;color:var(--warn);font-weight:600;white-space:nowrap}
+.winw .busy .body p{margin:62px 0 0;text-align:center;color:var(--muted);font-size:13.5px}
+.winw .writelist{border:0;padding:6px 4px;font-size:14px;line-height:1.8}
+/* 0단계 */
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg2 button{min-height:42px;padding:6px 18px;border:0;background:#fff;font-weight:600;font-size:14px;color:var(--ink)}
+.seg2 button[aria-pressed=true]{background:var(--accent);color:#fff}
+.mvfig{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:center;margin:14px 0;max-width:820px}
+.mvc,.mvs{padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.mvc.ch{border-color:var(--accent);background:var(--accent-soft)}
+.mvs{border-style:dashed;background:var(--good-soft);border-color:#9fd1b4}
+.mvfig small{display:block;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.mvs small{font-family:inherit}
+.mvfig b{font:700 30px/1.3 var(--mono)}.mvfig i{font-style:normal;margin-left:4px;color:var(--muted)}
+.mva{position:relative;height:44px;opacity:.25;transition:opacity .3s;text-align:center;font-weight:700;color:var(--accent);font-size:14px}
+.mva.on{opacity:1}
+.mva::before{content:"";position:absolute;left:0;right:10px;bottom:12px;height:3px;background:var(--accent)}
+.mva::after{content:"";position:absolute;right:0;bottom:6px;border-left:12px solid var(--accent);border-top:8px solid transparent;border-bottom:8px solid transparent}
+@media (max-width:700px){.mvfig{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:8px}.mvs{grid-column:1/-1}.mvc{padding:10px}}
+/* 1단계 */
+.luwfig{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center;max-width:820px;margin-bottom:14px}
+.lbox{padding:12px 14px 14px;border:3px solid var(--accent);border-radius:14px;background:#fff}
+.lbox>small{display:inline-block;margin-bottom:8px;font-weight:700;color:var(--accent)}
+.lbox>div{display:flex;gap:10px}
+.lbox span{flex:1;padding:12px 10px;border-radius:9px;background:var(--accent-soft);font:700 14px var(--mono);text-align:center}
+.larr{display:grid;gap:8px}
+.larr p{margin:0;padding:8px 14px;border-radius:10px;font-weight:700}
+.larr p b{display:inline-block;margin-right:8px;padding-right:10px;border-right:2px solid currentColor;font-weight:600}
+.larr .g{background:var(--good-soft);color:var(--good)}.larr .b{background:var(--warn-soft);color:var(--warn)}
+@media (max-width:700px){.luwfig{grid-template-columns:minmax(0,1fr)}.lbox div{flex-direction:column}}
+.sort2 .why3{flex-basis:100%;margin:0;font-size:13.5px;color:var(--muted)}
+.sort2 .okit .why3{color:var(--good);font-weight:600}
+.sort2 .seg button[aria-pressed=true]:focus{outline-offset:2px}
+.code.big{margin-bottom:12px;font-size:18px}
+.code.big+.guide{margin-top:0}
+.guide .tipchip,.ask .tipchip,.lead .tipchip{margin:0 0 0 4px;vertical-align:1px}
+/* 3단계 */
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.labgrid .say{margin-bottom:10px;min-height:76px}
+.labbtn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.labbtn .btn{padding:7px 8px;min-height:46px;font-size:13.5px}
+.labbtn .btn:last-child{grid-column:1/-1}
+.logh{margin:14px 0 6px;font-size:13px;color:var(--muted)}
+.lablog{margin:0;padding:8px 12px 8px 34px;min-height:112px;border:1px solid var(--line);border-radius:10px;background:#fff;font:14px/1.7 var(--mono)}
+.lablog .none{list-style:none;margin-left:-20px;font-family:"IBM Plex Sans KR",sans-serif;color:var(--muted);font-size:13.5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0 10px}
+.two>div{padding:10px 14px;border:1px solid var(--line);border-left:4px solid #9aa3ae;border-radius:10px;background:#fff}
+.two>.g{border-left-color:var(--good)}
+.two p{margin:2px 0 0;font-size:14px}
+@media (max-width:900px){.labgrid,.two{grid-template-columns:minmax(0,1fr)}}
+/* 4단계 */
+.gapcode{font-size:14px;line-height:1.9}
+.gapl button{display:block;width:min(420px,100%);min-height:38px;margin:4px 0;padding:4px 14px;border:2px dashed #8fb0d8;border-radius:8px;background:#f4f8fc;color:var(--accent);font:600 13.5px "IBM Plex Sans KR",sans-serif;text-align:left}
+.gapl button:hover{background:var(--accent-soft)}
+.gapl button.g{border:2px solid var(--good);background:var(--good-soft);color:var(--good);font-family:var(--mono);font-weight:700}
+.gapl button.b{border:2px solid var(--warn);background:var(--warn-soft);color:var(--warn);font-family:var(--mono);font-weight:700}
+/* 6단계 */
+.iwe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.iwc{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.iwc h4{margin:0;font-size:16px}
+.iwc h4 small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.iwc pre.code{padding:8px 6px;font-size:13px;line-height:1.65}
+.code .ln.look{background:#d6e8fb}
+.inc .incgo button[aria-pressed=true]{background:#d6e8fb;border-color:var(--accent);color:var(--sap)}
+.code .ln.skip{color:#8b9198;text-decoration:line-through;background:#f4f3ef}
+.code .ln.skip *{color:inherit}
+.iwdb{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #c9d5e4;border-radius:8px;background:#f4f7fb;font-family:var(--mono);font-size:13.5px}
+.iwdb b{padding:0 10px;border-radius:5px;font-size:15px}.iwdb b.pend{background:#fff0a8}
+.iwdb em{margin-left:auto;font-style:normal}
+.iww{height:88px;padding:8px;border:1px solid var(--sapline);border-radius:8px;background:#fdfdf8;font-size:13px}
+.iww p{margin:0}
+.stopm{padding-top:22px;text-align:center;color:var(--muted)}
+.bar2{display:flex;gap:6px;align-items:center;padding:3px 8px;border-radius:5px;background:#e6ecf4}
+.bar2+.stopm{padding-top:8px;font-weight:700;color:var(--ink)}
+.ipop{border:1px solid var(--sapline);border-radius:6px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18);overflow:hidden}
+.ipop b{display:block;padding:3px 10px;background:var(--sap);color:#fff;font-size:12.5px}
+.ipop p{padding:8px 10px}
+.iwc .say{min-height:112px;align-items:flex-start;font-size:14px;line-height:1.6}
+@media (max-width:900px){.iwe{grid-template-columns:minmax(0,1fr)}.iwc .say{min-height:0}}
+.redbox{margin-top:14px;padding:12px 16px;border:2px solid var(--bad);border-radius:12px;background:var(--bad-soft)}
+.redbox p{margin:0;color:var(--bad)}
+.redbox p:first-child{font-size:16.5px}
+/* 7단계 */
+#w7{min-height:220px}
+/* 8단계 */
+.runs{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
+.runs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.runs label{display:flex;gap:12px;align-items:center;cursor:pointer}
+.runs input{width:22px;height:22px;flex:none;accent-color:var(--good)}
+.runs .tx b{display:block;font-size:14.5px}.runs .tx small{font-size:13px;color:var(--muted)}.runs .tx small i{display:inline-block;margin-right:10px;font-style:normal;white-space:nowrap}
+.runs .rs{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 12px;border-radius:8px;background:#f4f7fb;font-size:13.5px}
+.runs .rs em{flex-basis:100%;display:flex;gap:6px;align-items:center;font-style:normal}
+.runs li:has(input:checked){border-color:#9fd1b4;background:var(--good-soft)}
+@media (max-width:800px){.runs li{grid-template-columns:minmax(0,1fr)}}
+/* 9단계 */
+.qq{margin:0 0 12px;font-weight:600;font-size:16px}
+.qzo{display:grid;gap:8px}
+.qzo button{text-align:left;border-radius:12px;font-size:14.5px;min-height:46px}
+.sum9 td{padding:9px 12px;font-size:14.5px}.sum9 td:last-child{white-space:nowrap}
+.sum9 code{font-weight:700;color:var(--accent)}
+@media (max-width:1000px){.rgrid{grid-template-columns:minmax(0,1fr)}.rside{order:-1}.inc.play.srcp pre.code{height:300px}}
+@media (max-width:700px){
+  .sum9 thead{display:none}.sum9,.sum9 tbody{display:block}.sum9 tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.sum9 td{display:block;border:0;padding:2px 4px}
+  .runner>.say{min-height:92px}.dbt .st{width:auto}.rctl .nx{min-width:112px}.rctl .btn{padding:7px 12px}
+}
+.predict p.predres{display:grid;min-height:0}
+.predict p.predres>span{grid-area:1/1}
+.predict p.predres>.sz{visibility:hidden}
+/* 휴대폰: 제목 두 줄, 내 번호와 겹치지 않게 */
+@media (max-width:480px){.brand{min-width:0}.brand h1{white-space:normal;font-size:14px;line-height:1.3;max-width:9em;word-break:keep-all}}
+/* 고르는 문제 안의 그림: 실행 전 값 · 실행하는 문장 */
+.pfacts{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;margin:2px 0 12px;max-width:860px}
+.pfacts>div{padding:10px 14px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pfacts h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.pfacts dl,.pfacts ol{margin:0;padding:0;list-style:none}
+.pfacts dl div{display:flex;justify-content:space-between;padding:3px 0;font:600 14.5px/1.6 var(--mono)}
+.pfacts dt,.pfacts dd{margin:0}
+.pfacts dl .tot{margin-top:3px;padding-top:5px;border-top:1px solid var(--line);font-weight:700}
+.pfacts li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:4px 0;font-size:14.5px;line-height:1.6}
+.pfacts li:has(em){grid-template-columns:118px auto minmax(0,1fr)}
+.pfacts li code{font-size:14px;font-weight:700;white-space:nowrap}
+.pfacts li em{justify-self:start;padding:0 10px;border-radius:999px;background:var(--subtle);color:var(--muted);font:700 12.5px/1.9 "IBM Plex Sans KR",sans-serif}
+.pfacts li em.w{background:var(--warn-soft);color:var(--warn)}.pfacts li em.g{background:var(--good-soft);color:var(--good)}
+.runner>.rguide{margin:0 0 12px}
+@media (max-width:900px){.pfacts li,.pfacts li:has(em){grid-template-columns:auto minmax(0,1fr);gap:1px 10px;padding:5px 0}.pfacts li+li{border-top:1px solid var(--line)}.pfacts li span{grid-row:2;grid-column:1/-1}}
+@media (max-width:700px){.pfacts{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">SQL</div>
+    <div>
+      <h1>COMMIT WORK · ROLLBACK WORK</h1>
+      <p>BC414 · DB Table의 변경을 확정하고 취소하기 · 10단계</p>
+    </div>
+  </div>
+  <div class="tools">
+    <label class="no" for="myNo">내 번호 <input id="myNo" inputmode="numeric" maxlength="2" placeholder="##"></label>
+    <span class="badge" id="prog">0 / 10<small> 완료</small></span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="단계 목록">
+    <h2>10단계</h2>
+    <ol id="rail"></ol>
+    <p>원하는 단계를 자유롭게 고를 수 있습니다. 단계 끝의 핵심 문장을 직접 입력하면 완료(✓) 표시가 켜집니다.</p>
+  </nav>
+
+  <main>
+  <!-- ======================= STEP 00 ======================= -->
+  <section class="step" id="step0" aria-labelledby="t0" hidden>
+    <span class="tag">STEP 00</span>
+    <h2 id="t0"><span class="h2p">시작 ·</span> <span class="h2p">예약 3석을 다른 날짜로 옮기기</span></h2>
+    <p class="lead">항공편 AA 0017의 예약 3석을 2027.05.15에서 2027.06.16으로 옮깁니다. DB Table은 <button type="button" class="tipchip" data-tip="zflight"><span><span class="nm">ZFLIGHTG##</span></span></button>를 사용합니다. 위쪽 '내 번호'에 번호를 입력하면 ##이 내 번호로 바뀝니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>예약을 옮기면 두 줄이 바뀝니다</span></h3>
+      <div class="seg2" id="mv-seg"><button type="button" data-v="0">옮기기 전</button><button type="button" data-v="1">옮긴 뒤</button></div>
+      <div class="mvfig" id="mv-fig"></div>
+      <p class="ask">한 날짜에서 3석을 빼고 다른 날짜에 3석을 더하므로, <b>합계 38은 그대로</b>여야 합니다.</p>
+    </div>
+    <p class="gatenote" id="s0gate">'옮긴 뒤'를 누르면 2번이 나타납니다.</p>
+    <div id="s0rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>프로그램 소스</span></h3>
+      <p class="guide">프로그램은 INCLUDE로 나누어 작성했습니다. <b>실행 순서</b> 버튼을 누르면 그 소스가 있는 곳이 열립니다. UPDATE 두 문장은 F01의 FORM modify_data에 있습니다.</p>
+      <div id="s0src"></div>
+      <div style="margin-top:12px"><div class="chiprow"><button type="button" class="tipchip" data-tip="gecnt"><span>AND seatsocc GE pa_cnt는 왜 쓰나요?</span></button><button type="button" class="tipchip" data-tip="noscr"><span>PBO · PAI INCLUDE는 왜 없나요?</span></button><button type="button" class="tipchip" data-tip="pay"><span>PAYMENTSUM은 바꾸지 않나요?</span></button></div>
+      <a class="ext" target="_blank" rel="noopener" href="https://jungds.github.io/abap-basic/bc405/program-template/">ABAP 프로그램 템플릿 구조 ↗</a></div>
+      <div class="btns"><button class="btn pri big" id="s0go">1단계 시작하기 →</button></div>
+    </div>
+    
+    </div>
+    <div class="foot"><i></i><span>0 / 9</span><a href="#step1">1단계 왜 필요한가&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 01 ======================= -->
+  <section class="step" id="step1" aria-labelledby="t1" hidden>
+    <span class="tag">STEP 01</span>
+    <h2 id="t1"><span class="h2p">왜 필요한가 ·</span> <span class="h2p">한쪽만 바뀐 DB Table</span></h2>
+    <p class="lead">UPDATE 두 문장 중 하나만 성공하면 어떻게 될까요? 옮길 날짜를 잘못 입력하고 실행해 봅니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>잘못된 날짜로 실행하기</span></h3>
+      <div class="predict"><p>옮길 날짜에 2027.06.17을 잘못 입력했습니다. 프로그램이 끝나면 합계는 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span></li><li><code>UPDATE ②</code><span>2027.06.17에 3석을 더합니다.</span><em class="w">비행일정이 없는 날짜</em></li></ol></div></div><div class="opts" id="q1o"></div><p class="predres" id="q1f"></p></div>
+      <div id="r1"></div>
+    </div>
+    <p class="gatenote" id="s1gate">끝까지 실행하면 2번이 나타납니다.</p>
+    <div id="s1rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>한 묶음의 변경 · LUW</span></h3>
+      <div class="luwfig"><div class="lbox"><small>LUW 하나</small><div><span>UPDATE ① −3석</span><span>UPDATE ② +3석</span></div></div><div class="larr"><p class="g"><b>모두 성공</b>확정</p><p class="b"><b>하나라도 실패</b>모두 취소</p></div></div>
+      <p class="ask">두 UPDATE는 둘 다 성공하거나 둘 다 취소되어야 합니다. 이런 변경의 묶음을 <b>LUW</b>(Logical Unit of Work)라고 합니다.</p>
+      <p class="ask small">아래의 두 작업은 한 묶음일까요, 따로 처리해도 될까요?</p>
+      <div class="sort2" id="g1"></div>
+    </div>
+    <p class="gatenote" id="s1gate2">세 가지를 모두 맞히면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c1box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c1t">함께 성공하거나 함께 취소되어야 하는 변경의 묶음을 LUW라고 합니다.</div>
+        <div class="typer"><input id="c1i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c1b">확인</button></div>
+        <p class="fb" id="c1f" role="status"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step0">← 0단계 시작 · 예제 살펴보기</a><span>1 / 9</span><a href="#step2">2단계 COMMIT WORK&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 02 ======================= -->
+  <section class="step" id="step2" aria-labelledby="t2" hidden>
+    <span class="tag">STEP 02</span>
+    <h2 id="t2"><span class="h2p">COMMIT WORK ·</span> <span class="h2p">변경을 확정하기</span></h2>
+    <p class="lead"><b>COMMIT WORK</b>는 지금까지의 변경을 DB Table에 확정합니다. 확정한 변경은 되돌릴 수 없습니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>확정된 값과 지금 값</span></h3>
+      <pre class="code big"><span class="k">COMMIT WORK</span>.</pre>
+      <p class="guide">이제 DB Table을 <b>확정된 값</b>과 <b>지금 값</b>으로 나누어 봅니다. 두 값이 다르면 아직 확정 전입니다. <button type="button" class="tipchip" data-tip="nowval"><span>두 값은 어떻게 다른가요?</span></button></p>
+      <div class="predict"><p>두 UPDATE를 실행했고, COMMIT WORK는 아직 실행하지 않았습니다. 2027.05.15의 '확정된 값'은 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span><em class="g">성공</em></li><li><code>UPDATE ②</code><span>2027.06.16에 3석을 더합니다.</span><em class="g">성공</em></li><li><code>COMMIT WORK</code><span>지금까지의 변경을 확정합니다.</span><em class="">아직 실행 전</em></li></ol></div></div><div class="opts" id="q2o"></div><p class="predres" id="q2f"></p></div>
+      <div id="r2"></div>
+    </div>
+    <p class="gatenote" id="s2gate2">끝까지 실행하면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c2box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c2t">COMMIT WORK를 실행하면 지금까지의 변경이 확정됩니다.</div>
+        <div class="typer"><input id="c2i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c2b">확인</button></div>
+        <p class="fb" id="c2f" role="status"></p>
+      </div>
+    <div class="foot"><a href="#step1">← 1단계 왜 필요한가</a><span>2 / 9</span><a href="#step3">3단계 ROLLBACK WORK&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 03 ======================= -->
+  <section class="step" id="step3" aria-labelledby="t3" hidden>
+    <span class="tag">STEP 03</span>
+    <h2 id="t3"><span class="h2p">ROLLBACK WORK ·</span> <span class="h2p">변경을 취소하기</span></h2>
+    <p class="lead"><b>ROLLBACK WORK</b>는 마지막 확정 뒤의 변경을 모두 취소합니다. UPDATE가 실패하면 앞에서 성공한 UPDATE도 함께 취소합니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>실패하면 모두 취소하기</span></h3>
+      <pre class="code big"><span class="k">ROLLBACK WORK</span>.</pre>
+      <div class="predict"><p>1단계처럼 옮길 날짜에 2027.06.17을 잘못 입력했습니다. ROLLBACK WORK까지 실행하면 2027.05.15의 값은 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span><em class="g">성공</em></li><li><code>UPDATE ②</code><span>2027.06.17에 3석을 더합니다.</span><em class="w">비행일정이 없는 날짜 · 실패</em></li><li><code>ROLLBACK WORK</code><span>UPDATE ②가 실패해서 실행합니다.</span></li></ol></div></div><div class="opts" id="q3o"></div><p class="predres" id="q3f"></p></div>
+      <div id="r3"></div>
+    </div>
+    <p class="gatenote" id="s3gate">끝까지 실행하면 2번이 나타납니다.</p>
+    <div id="s3rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>미션 · 문장을 직접 골라 실행하기</span></h3>
+      <ul class="missions" id="lab-ms"></ul>
+      <div class="labgrid"><div><div class="labbtn" id="lab-btn"></div><h4 class="logh">실행한 문장</h4><ol class="lablog" id="lab-log"></ol></div>
+      <div><div class="say" id="lab-say" role="status"></div><div class="box db"><h4>DB Table <code class="nm">ZFLIGHTG##</code><small>AA 0017</small></h4><div id="lab-db"></div></div></div></div>
+      <div class="two"><div class="g"><b>취소되는 것</b><p>마지막 확정 뒤에 바꾼 DB Table의 값</p></div><div><b>취소되지 않는 것</b><p>이미 확정한 변경, 변수와 Internal Table의 값</p></div></div>
+      <div class="chiprow"><button type="button" class="tipchip" data-tip="selnow"><span>확정하기 전에 SELECT하면 어떤 값이 나오나요?</span></button></div>
+      
+    </div>
+    <p class="gatenote" id="s3gate2">미션 세 개를 모두 끝내면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c3box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c3t">ROLLBACK WORK를 실행하면 마지막 확정 뒤의 변경이 모두 취소됩니다.</div>
+        <div class="typer"><input id="c3i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c3b">확인</button></div>
+        <p class="fb" id="c3f" role="status"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step2">← 2단계 COMMIT WORK</a><span>3 / 9</span><a href="#step4">4단계 COMMIT WORK 위치&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 04 ======================= -->
+  <section class="step" id="step4" aria-labelledby="t4" hidden>
+    <span class="tag">STEP 04</span>
+    <h2 id="t4"><span class="h2p">COMMIT WORK의 위치 ·</span> <span class="h2p">묶음 중간에 쓰지 않기</span></h2>
+    <p class="lead">UPDATE마다 COMMIT WORK를 쓰면 ROLLBACK WORK로 되돌릴 수 없는 변경이 생깁니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>첫 번째 UPDATE 뒤에 확정하면</span></h3>
+      <div class="predict"><p>첫 번째 UPDATE 바로 다음에 COMMIT WORK를 하나 더 썼습니다. ROLLBACK WORK까지 실행하면 2027.05.15의 값은 얼마일까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 3석을 뺍니다.</span><em class="g">성공</em></li><li><code>COMMIT WORK</code><span>지금까지의 변경을 확정합니다.</span></li><li><code>UPDATE ②</code><span>2027.06.17에 3석을 더합니다.</span><em class="w">비행일정이 없는 날짜 · 실패</em></li><li><code>ROLLBACK WORK</code><span>UPDATE ②가 실패해서 실행합니다.</span></li></ol></div></div><div class="opts" id="q4o"></div><p class="predres" id="q4f"></p></div>
+      <div id="r4"></div>
+    </div>
+    <p class="gatenote" id="s4gate">끝까지 실행하면 2번이 나타납니다.</p>
+    <div id="s4rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>COMMIT WORK를 넣을 위치 고르기</span></h3>
+      <p class="ask">COMMIT WORK를 <b>한 번만</b> 씁니다. 두 UPDATE가 함께 확정되거나 함께 취소되도록 알맞은 위치를 고르세요.</p>
+      <pre class="code live gapcode" id="gap"></pre><p class="fb" id="gapf" role="status"></p><div class="chiprow"><button type="button" class="tipchip" data-tip="loop"><span>여러 줄을 LOOP로 바꿀 때는?</span></button></div>
+      
+    </div>
+    <p class="gatenote" id="s4gate2">알맞은 위치를 고르면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c4box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c4t">COMMIT WORK는 변경이 모두 끝나고 결과를 확인한 뒤에 한 번 씁니다.</div>
+        <div class="typer"><input id="c4i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c4b">확인</button></div>
+        <p class="fb" id="c4f" role="status"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step3">← 3단계 ROLLBACK WORK</a><span>4 / 9</span><a href="#step5">5단계 sy-subrc 모두 확인&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 05 ======================= -->
+  <section class="step" id="step5" aria-labelledby="t5" hidden>
+    <span class="tag">STEP 05</span>
+    <h2 id="t5"><span class="h2p">sy-subrc 모두 확인하기 ·</span> <span class="h2p">lv_subrc에 더하기</span></h2>
+    <p class="lead">sy-subrc는 다음 UPDATE를 실행하면 새 결과로 바뀝니다. 마지막 결과만 확인하면 앞의 실패를 놓칩니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>첫 번째 UPDATE가 실패하면</span></h3>
+      <div class="predict"><p>이번에는 옮길 좌석 수에 20을 입력했습니다. 어떤 결과가 나올까요?</p><div class="pfacts"><div><h4>실행 전 예약 좌석 수</h4><dl><div><dt>2027.05.15</dt><dd>12석</dd></div><div><dt>2027.06.16</dt><dd>26석</dd></div><div class="tot"><dt>합계</dt><dd>38석</dd></div></dl></div><div><h4>실행하는 문장</h4><ol><li><code>UPDATE ①</code><span>2027.05.15에서 20석을 뺍니다.</span><em class="w">예약 12석보다 많음 · 실패</em></li><li><code>UPDATE ②</code><span>2027.06.16에 20석을 더합니다.</span><em class="g">성공</em></li><li><code>IF sy-subrc = 0</code><span>맞으면 COMMIT WORK, 아니면 ROLLBACK WORK를 실행합니다.</span></li></ol></div></div><div class="opts" id="q5o"></div><p class="predres" id="q5f"></p></div>
+      <div id="r5"></div>
+    </div>
+    <p class="gatenote" id="s5gate">끝까지 실행하면 2번이 나타납니다.</p>
+    <div id="s5rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>결과를 모두 더해 확인하기</span></h3>
+      <p class="ask">UPDATE를 실행할 때마다 sy-subrc를 lv_subrc에 더합니다. <b>모두 성공했을 때만 lv_subrc가 0</b>입니다. 빈칸을 채워 보세요. <button type="button" class="tipchip" data-tip="addwhy"><span>왜 더하나요?</span></button></p>
+      <pre class="code fillcode" id="f5"></pre>
+      <div class="btns"><button type="button" class="btn pri" id="f5b">채점하기</button></div><p class="fb" id="f5f" role="status"></p>
+      <div class="later" id="r5bw" hidden><p class="ask" style="margin-top:16px"><b>같은 입력값으로 실행해 보세요.</b> 옮길 좌석 수는 20입니다.</p><div id="r5b"></div></div>
+    </div>
+    <p class="gatenote" id="s5gate2">빈칸을 채우고 끝까지 실행하면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c5box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c5t">UPDATE마다 sy-subrc를 lv_subrc에 더하고, 0일 때만 확정합니다.</div>
+        <div class="typer"><input id="c5i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c5b">확인</button></div>
+        <p class="fb" id="c5f" role="status"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step4">← 4단계 COMMIT WORK 위치</a><span>5 / 9</span><a href="#step6">6단계 자동 확정 · 메시지 순서&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 06 ======================= -->
+  <section class="step" id="step6" aria-labelledby="t6" hidden>
+    <span class="tag">STEP 06</span>
+    <h2 id="t6"><span class="h2p">자동 확정 ·</span> <span class="h2p">메시지보다 ROLLBACK WORK 먼저</span></h2>
+    <p class="lead">COMMIT WORK를 쓰지 않아도 변경이 확정되는 때가 있습니다. 메시지를 먼저 쓰면 ROLLBACK WORK로 되돌리지 못합니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>자동으로 확정되는 때와 취소되는 때</span></h3>
+      <p class="ask">COMMIT WORK도 ROLLBACK WORK도 실행하지 않았습니다. 확정하지 않은 변경은 어떻게 될까요?</p>
+      <div class="sort2" id="g6"></div>
+    </div>
+    <p class="gatenote" id="s6gate">세 가지를 모두 맞히면 2번이 나타납니다.</p>
+    <div id="s6rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>메시지를 ROLLBACK WORK보다 먼저 쓰면</span></h3>
+      <p class="ask">두 번째 UPDATE가 실패해 ELSE로 왔습니다. START-OF-SELECTION에서 실행한 FORM 안입니다.</p>
+      <div class="predict"><p>2027.05.15의 값을 12로 되돌리는 프로그램은 어느 것일까요?</p><div class="opts" id="q6o"></div><p class="predres" id="q6f"></p></div>
+      <div class="iwe" id="iwe"><div class="iwc" id="iw0"></div><div class="iwc" id="iw1"></div><div class="iwc" id="iw2"></div></div>
+      <p class="ask small" id="iw-left" style="margin-top:10px"></p>
+      <div class="redbox"><p><b>ROLLBACK WORK를 먼저 쓰고, 메시지는 그 다음에 씁니다.</b></p><p>'E'는 에러 메시지이지만 변경을 취소하지 않고 확정합니다.</p></div>
+      <div class="later" id="iw-after" hidden><p class="ask" style="margin-top:14px"><b>이렇게 고칩니다.</b> TYPE 'S'는 프로그램을 멈추지 않으므로 목록까지 출력됩니다.</p>
+      <pre class="code"><span class="k">ROLLBACK WORK</span>.
+<span class="k">MESSAGE</span> <span class="s">'예약을 옮기지 못했습니다.'</span> <span class="k">TYPE</span> <span class="s">'S'</span>
+        <span class="k">DISPLAY LIKE</span> <span class="s">'E'</span>.</pre></div>
+    </div>
+    <p class="gatenote" id="s6gate2">TYPE 'I' · 'W' · 'E'를 모두 끝까지 실행하면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c6box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c6t">ROLLBACK WORK를 먼저 쓰고, 메시지는 그 다음에 씁니다.</div>
+        <div class="typer"><input id="c6i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c6b">확인</button></div>
+        <p class="fb" id="c6f" role="status"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step5">← 5단계 sy-subrc 모두 확인</a><span>6 / 9</span><a href="#step7">7단계 직접 완성하기&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 07 ======================= -->
+  <section class="step" id="step7" aria-labelledby="t7" hidden>
+    <span class="tag">STEP 07</span>
+    <h2 id="t7"><span class="h2p">직접 완성하기 ·</span> <span class="h2p">확정과 취소</span></h2>
+    <p class="lead">두 UPDATE의 결과가 lv_subrc에 모두 더해져 있습니다. FORM modify_data의 마지막 부분을 완성합니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>순서 맞추기</span></h3>
+      <p class="ask small">카드를 눌러 위에서부터 순서대로 넣으세요. 잘못 넣은 카드는 다시 누르면 빠집니다.</p>
+          <div class="orderbox"><div class="order-slots" id="o7s"></div>
+          <div class="order-pool" id="o7p"></div></div>
+          <p class="fb" id="o7f" role="status"></p>
+    </div>
+    <p class="gatenote" id="s7gate">순서를 맞히면 2번이 나타납니다.</p>
+    <div id="s7rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>직접 쓰기</span></h3>
+      <p class="ask">IF부터 ENDIF까지 직접 써 보세요.</p>
+      <ul class="rules"><li>모두 성공하면 확정하고 <b>'예약을 옮겼습니다.'</b> 메시지를 출력합니다.</li><li>하나라도 실패하면 취소하고 <b>'예약을 옮기지 못했습니다.'</b> 메시지를 출력합니다.</li><li>메시지가 나온 뒤에도 목록이 출력되어야 합니다.</li></ul>
+      <pre class="code codehead">FORM modify_data.  …  <span class="c">* lv_subrc: 두 UPDATE의 sy-subrc를 더한 값</span></pre>
+      <textarea class="codearea" id="w7" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="소스 입력" placeholder="IF lv_subrc …"></textarea>
+      <div class="btns"><button type="button" class="btn pri" id="w7b">채점하기</button></div><p class="fb" id="w7f" role="status"></p>
+    </div>
+    <p class="gatenote" id="s7gate2">정답을 쓰면 핵심 문장이 나타납니다.</p>
+      <div class="concept" id="c7box" hidden>
+        <h3>핵심 문장 직접 입력</h3>
+        <div class="target" id="c7t">모두 성공하면 COMMIT WORK, 하나라도 실패하면 ROLLBACK WORK를 실행합니다.</div>
+        <div class="typer"><input id="c7i" autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요" aria-label="핵심 문장 입력"><button class="btn pri" id="c7b">확인</button></div>
+        <p class="fb" id="c7f" role="status"></p>
+      </div>
+    </div>
+    <div class="foot"><a href="#step6">← 6단계 자동 확정 · 메시지 순서</a><span>7 / 9</span><a href="#step8">8단계 SAP에서 실행하기&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 08 ======================= -->
+  <section class="step" id="step8" aria-labelledby="t8" hidden>
+    <span class="tag">STEP 08</span>
+    <h2 id="t8"><span class="h2p">SAP에서 실행하기 ·</span> <span class="h2p">다섯 번 실행해 확인하기</span></h2>
+    <p class="lead">완성한 프로그램을 내 SAP에 만들고, 입력값을 바꿔 가며 결과를 확인합니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>프로그램 만들기</span></h3>
+      <p class="guide">위쪽 '내 번호'를 먼저 입력하세요. Main을 만든 뒤 INCLUDE마다 소스를 붙여 넣고, <b>모두 활성화</b>합니다.</p>
+      <div id="s8src"></div>
+      <div style="margin-top:12px"><div class="chiprow"><button type="button" class="tipchip" data-tip="incmake"><span>INCLUDE는 어떻게 만드나요?</span></button><button type="button" class="tipchip" data-tip="nodata"><span><span class="nm">ZFLIGHTG##</span>에 데이터가 없다면?</span></button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>위에서부터 순서대로 실행하기</span></h3>
+      <p class="ask">결과가 같으면 체크하세요. 내 Table의 값이 다르면 숫자도 다릅니다. 그때는 <b>실행 전과 후의 합계가 같은지</b> 확인합니다.</p>
+      <ol class="runs" id="runs8"></ol><p class="fb" id="t8f" role="status"></p>
+    </div>
+    
+    <div class="foot"><a href="#step7">← 7단계 직접 완성하기</a><span>8 / 9</span><a href="#step9">9단계 확인 문제 · 정리&nbsp;→</a></div>
+  </section>
+
+  <!-- ======================= STEP 09 ======================= -->
+  <section class="step" id="step9" aria-labelledby="t9" hidden>
+    <span class="tag">STEP 09</span>
+    <h2 id="t9"><span class="h2p">확인 문제 ·</span> <span class="h2p">한 장 정리</span></h2>
+    <p class="lead">여섯 문제를 풀고, 배운 내용을 한 장으로 정리합니다.</p>
+    <div class="panel">
+      <h3 class="ptitle"><i>1</i><span>확인 문제</span></h3>
+      <div class="clinic" id="qz"></div>
+    </div>
+    <p class="gatenote" id="s9gate">여섯 문제를 모두 맞히면 한 장 정리가 나타납니다.</p>
+    <div id="s9rest" hidden>
+      <div class="panel">
+      <h3 class="ptitle"><i>2</i><span>한 장 정리</span></h3>
+      <div class="gwrap"><table class="mini sum9"><thead><tr><th>상황</th><th>쓰는 문장</th><th>기억할 점</th><th>다시 보기</th></tr></thead><tbody><tr><td><b>묶음의 변경이 모두 성공</b></td><td><code>COMMIT WORK.</code></td><td>확정합니다. 다시 되돌릴 수 없습니다.</td><td><a class="jump" href="#step2">2단계</a></td></tr><tr><td><b>하나라도 실패</b></td><td><code>ROLLBACK WORK.</code></td><td>마지막 확정 뒤의 변경을 모두 취소합니다.</td><td><a class="jump" href="#step3">3단계</a></td></tr><tr><td><b>COMMIT WORK의 위치</b></td><td><code>맨 마지막에 한 번</code></td><td>묶음 중간에 쓰면 앞의 변경을 되돌릴 수 없습니다.</td><td><a class="jump" href="#step4">4단계</a></td></tr><tr><td><b>결과 확인</b></td><td><code>ADD sy-subrc TO lv_subrc.</code></td><td>UPDATE마다 더하고, 0일 때만 확정합니다.</td><td><a class="jump" href="#step5">5단계</a></td></tr><tr><td><b>실패를 알릴 때</b></td><td><code>ROLLBACK WORK. → MESSAGE …</code></td><td>취소가 먼저, 메시지는 그 다음입니다.</td><td><a class="jump" href="#step6">6단계</a></td></tr></tbody></table></div>
+    </div>
+    
+    </div>
+    <div class="foot"><a href="#step8">← 8단계 SAP에서 실행하기</a><span>9 / 9</span><a href="#step0">처음으로 →</a></div>
+  </section>
+
+  </main>
+</div>
+<button type="button" class="backbtn" id="backbtn" hidden></button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KW=new Set('DATA TYPES TYPE TABLE OF START-OF-SELECTION SELECT FROM INTO WHERE IF IS NOT INITIAL ENDIF REPORT OR AND ELSE MESSAGE PERFORM FORM ENDFORM INCLUDE SORT BY LOOP AT ENDLOOP UPDATE SET COMMIT WORK ROLLBACK ADD TO WRITE PARAMETERS DEFAULT DISPLAY LIKE INSERT CLEAR'.split(' '));
+/* cur: 지금 보고 있는 단계 · TABS: 소스 탭 전체 · NOFN: 내 번호가 바뀌면 다시 그릴 것 */
+let cur=0;const TABS=[],NOFN=[];
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,60):ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
+
+/* ---------- 내 번호 ---------- */
+let NO='##';
+try{const v=localStorage.getItem('abap-no');if(/^\d{2}$/.test(v||''))NO=v;}catch(e){}
+const nm=s=>s.replace(/##/g,NO);
+
+
+function hl(src){
+  return nm(src).split('\n').map(line=>{
+    let out='',i=0;
+    const re=/("[^\n]*$)|('[^']*')|([A-Za-z_][\w\-]*(?:->[\w]+)?)|(\d+)/g;let m;
+    while((m=re.exec(line))){
+      out+=esc(line.slice(i,m.index));
+      if(m[1])out+=`<span class="c">${esc(m[1])}</span>`;
+      else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+      else if(m[3]){const w=m[3];const up=w.toUpperCase();
+        if(KW.has(up)&&w===up)out+=`<span class="k">${w}</span>`;else out+=esc(w);}
+      else out+=`<span class="d">${m[4]}</span>`;
+      i=re.lastIndex;
+    }
+    return out+esc(line.slice(i));
+  }).join('\n');
+}
+
+
+const incKey=f=>/^Screen/.test(f)?'Flow Logic':(/_(TOP|SCR|PBO|PAI|F01)$/.exec(f)||[0,'Main'])[1];
+const incParts=src=>src.split(/^@@ /m).slice(1).map(p=>{const i=p.indexOf('\n');const [f,d]=p.slice(0,i).split(' | ');return {f,d,k:incKey(f),src:p.slice(i+1).replace(/\n+$/,'')};});
+const bandHtml=l=>{const [f,d]=l.slice(3).split(' | ');return `<span class="ln band"><b>${esc(nm(f))}</b>${d?`<i>${esc(d)}</i>`:''}</span>`;};
+const lineHtml=(l,cls)=>l.startsWith('@@ ')?bandHtml(l):`<span class="ln${cls}">${/^\s*\*/.test(l)?`<span class="c">${esc(nm(l))}</span>`:hl(l)}</span>`;
+const INC_GO=[['START-OF-SELECTION','Main','START-OF-SELECTION.'],['modify_data','F01','FORM modify_data.'],['display_data','F01','FORM display_data.']];
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('복사했습니다.');}catch(e){
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();toast(ok?'복사했습니다.':'복사하지 못했습니다. 소스를 직접 선택해서 복사해 주세요.');}}
+function incTabs(el,src,o={}){
+  const P=incParts(src),plus=P.map(p=>/^\+/m.test(p.src));let t=o.tab?P.findIndex(p=>p.k===o.tab):Math.max(0,plus.indexOf(true)),hot=-1,go=-1,past=[];
+  const G=o.play?[]:(o.go||INC_GO).filter(g=>P.some(p=>p.k===g[1]&&(!g[2]||p.src.includes(g[2]))));
+  el.classList.add('inc');if(o.play)el.classList.add('play');
+  const find=(k,text)=>P.find(p=>p.k===k).src.split('\n').findIndex(l=>l.replace(/^\+/,'').trim().startsWith(text));
+  const draw=()=>{const p=P[t];
+    el.innerHTML=(G.length?`<div class="incgo"><b>실행 순서</b>${G.map((g,i)=>`${i?'<span>→</span>':''}<button type="button" data-g="${i}" aria-pressed="${i===go}">${g[0]}</button>`).join('')}</div>`:'')+
+      `<div class="crow" role="tablist" aria-label="소스가 있는 곳">${P.map((x,i)=>`<button type="button" role="tab" data-t="${i}" aria-selected="${i===t}"${plus[i]?' class="has"':''}>${x.k}</button>`).join('')}</div>`+
+      `<div class="cbody"><p class="incname"><code>${esc(nm(p.f))}</code><span>${esc(p.d)}</span><button type="button" class="copyb" data-c="${t}">소스 복사</button></p><pre class="code live">${p.src.split('\n').map((l,i)=>{const add=l.startsWith('+'),off=l.startsWith('-');if(off)return `<span class="ln off">${esc(nm(l.slice(1)))}</span>`;return lineHtml(add?l.slice(1):l,(add?' add':'')+(i===hot?' look':past.includes(p.k+'|'+i)?' past':''));}).join('\n')}</pre></div>`;
+    mark();};
+  /* 새로 넣은 줄이 아래쪽에 있으면 보이는 곳까지 이동 */
+  const mark=()=>{const c=el.querySelector('.ln.look')||el.querySelector('.ln.off,.ln.add');if(!c)return;const b=c.closest('pre');if(!b.clientHeight)return;
+    if(c.classList.contains('look')||(!b.scrollTop&&c.offsetTop>b.clientHeight-60))b.scrollTop=Math.max(0,c.offsetTop-b.clientHeight/3);};
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.c){copyText(nm(P[+b.dataset.c].src.split('\n').filter(l=>!l.startsWith('-')).map(l=>l.replace(/^\+/,'')).join('\n')));return;}
+    if(b.dataset.t){t=+b.dataset.t;if(!o.play){hot=-1;go=-1;}else hot=-1;draw();}
+    if(b.dataset.g){go=+b.dataset.g;const g=G[go];t=P.findIndex(p=>p.k===g[1]);hot=g[2]?find(g[1],g[2]):-1;draw();}};
+  draw();
+  const api={draw,mark,find,show:(k,i,ps)=>{past=ps||[];if(k)t=P.findIndex(p=>p.k===k);hot=i;draw();}};TABS.push(api);return api;
+}
+
+const noSp=s=>s.replace(/[\s.,·!?()'"]/g,'').toLowerCase();
+function typeGate(box,inp,btn,fb,onDone){
+  let target,chars,opened=false;
+  const sync=()=>{target=nm(box.dataset.raw);chars=[...target];};sync();box.textContent=target;
+  const paint=()=>{const a=noSp(inp.value),b=noSp(target);let m=0;while(m<a.length&&a[m]===b[m])m++;
+    let k=0;box.innerHTML=chars.map(ch=>{if(/[\s.,·!?()'"]/.test(ch))return esc(ch);return (k++<m)?`<span class="ok">${esc(ch)}</span>`:esc(ch);}).join('');};
+  box.refresh=()=>{sync();if(opened)box.textContent=target;else paint();};
+  const open=()=>{if(opened)return;opened=true;box.textContent=target;box.classList.add('done');fb.textContent='';onDone();};
+  box.forceOpen=open;
+  const check=fromBtn=>{if(opened)return;paint();
+    if(noSp(inp.value)===noSp(target)){open();return;}
+    if(fromBtn){const a=noSp(inp.value),b=noSp(target);let k=0;while(k<a.length&&a[k]===b[k])k++;
+      fb.className='fb no';fb.textContent=a.length?`앞에서 ${k}번째 글자까지 맞습니다. 초록색이 끝난 곳부터 다시 확인해 보세요. (띄어쓰기, 문장 부호, 영문 대소문자는 상관없습니다)`:'문제를 직접 입력해 주세요.';}};
+  inp.addEventListener('input',()=>{fb.textContent='';check(false);});
+  inp.addEventListener('paste',e=>{e.preventDefault();toast('붙여넣기는 막혀 있습니다. 직접 입력해 주세요.');});
+  inp.addEventListener('drop',e=>e.preventDefault());
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check(true);});
+  btn.onclick=()=>check(true);
+}
+
+
+function makeOrder(slots,pool,fb,items,mix,okMsg,onSolve,inc){
+  let ans=[],ok=false;
+  const card=(i,attr)=>`<button type="button" class="ocard" ${attr}>${inc?`<span class="oinc">${inc[i]}</span>`:''}<code>${brkH(hl(items[i]))}</code></button>`;
+  const draw=()=>{
+    slots.innerHTML=items.map((x,i)=>`<div class="oslot">${ans[i]!==undefined?card(ans[i],`data-out="${i}"`):'<span class="empty-s">카드를 누르세요</span>'}</div>`).join('');
+    pool.innerHTML=mix.filter(i=>!ans.includes(i)).map(i=>card(i,`data-in="${i}"`)).join('');
+  };
+  const solve=()=>{ok=true;ans=items.map((x,i)=>i);draw();fb.className='fb ok';fb.textContent=okMsg;onSolve();};
+  slots.onclick=e=>{const b=e.target.closest('[data-out]');if(!b||ok)return;ans.splice(+b.dataset.out,1);draw();fb.textContent='';};
+  pool.onclick=e=>{const b=e.target.closest('[data-in]');if(!b||ok)return;ans.push(+b.dataset.in);draw();
+    if(ans.length===items.length){if(ans.every((v,i)=>items[v]===items[i]))solve();
+      else{const k=ans.findIndex((v,i)=>items[v]!==items[i]);fb.className='fb no';fb.textContent=`${k+1}번째 줄부터 순서가 다릅니다. 잘못 넣은 카드를 눌러 빼고 다시 넣어 보세요.`;}}};
+  draw();return {draw,solve:()=>{if(!ok)solve();}};
+}
+/* upMsg를 주면 작은따옴표 안의 빈칸은 대문자만 정답 */
+const brkH=h=>h.replace(/-&gt;/g,'<span class="nb">-&gt;</span><wbr>'),brk=t=>brkH(esc(t));
+const hlc=t=>t.split('\n').map(l=>l[0]==='*'?`<span class="c">${esc(nm(l))}</span>`:hl(l)).join('\n');
+function makeFill(pre,tpl,btn,fb,okMsg,onSolve,upMsg){
+  const ans=[],up=[],wd=[];let ok=false;
+  const draw=()=>{const old=[...pre.querySelectorAll('input.blank')].map(x=>x.value);let k=0;pre.innerHTML=hlc(tpl.replace(/\[\[(.+?)\]\]/g,(m,a,at)=>{ans[k]=a;up[k]=!!upMsg&&tpl[at-1]==="'";const sp=/^ */.exec(tpl.slice(at+m.length))[0].length,eq=tpl[at+m.length+1]==='=',L=sp>1?Math.max(6,a.length+1):sp===1&&eq?a.length+.6:Math.max(3,a.length+1);wd[k]=`width:${L}ch;margin-right:${sp>1?-Math.min(L-a.length,sp-.5):sp===1&&eq?-.6:0}ch`;return `¤zq${String.fromCharCode(97+k++)}¤`;})).replace(/¤zq([a-z])¤/g,(m,c)=>{const i=c.charCodeAt(0)-97;return ok?`<span class="okfill">${esc(ans[i])}</span>`:`<input class="blank${up[i]?' raw':''}" data-i="${i}" style="${wd[i]}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="빈칸 ${i+1}">`;});pre.querySelectorAll('input.blank').forEach((x,i)=>{x.value=old[i]||'';});};
+  NOFN.push(draw);
+  const solve=()=>{ok=true;draw();btn.disabled=true;fb.className='fb ok';fb.textContent=okMsg;onSolve();};
+  btn.onclick=()=>{if(ok)return;let bad=0,low=0;pre.querySelectorAll('input.blank').forEach(el=>{const i=+el.dataset.i,v=el.value.trim(),same=v.toUpperCase()===ans[i].toUpperCase(),g=up[i]?v===ans[i]:same;el.classList.toggle('bad',!g);if(!g){bad++;if(same)low++;}});
+    if(bad){fb.className='fb no';fb.textContent=`${bad}곳이 다릅니다. 빨간 빈칸을 다시 확인해 보세요.${low?' '+upMsg:''}`;return;}solve();};
+  draw();return {solve:()=>{if(!ok)solve();}};
+}
+const lineOf=(lines,text,from=0)=>{for(let i=from;i<lines.length;i++)if(lines[i].trim().startsWith(text))return i;return -1;};
+function codeLines(el,src,cur=-1,past=[]){el.innerHTML=src.split('\n').map((l,i)=>lineHtml(l,i===cur?' cur':past.includes(i)?' past':'')).join('\n');
+  const c=el.querySelector('.ln.cur');if(c&&el.classList.contains('scrollcode'))el.scrollTop=Math.max(0,c.offsetTop-el.clientHeight/2);}
+
+function openRest(rest,gate,msg){if(!$(rest).hidden)return;$(rest).hidden=false;$(gate).hidden=true;TABS.forEach(t=>t.mark());toast(msg);}
+function showKey(n){$('c'+n+'box').hidden=false;$('s'+n+'gate2').hidden=true;unlock('c'+n);toast('핵심 문장이 나타났습니다.');}
+/* 예측 문제: 보기를 고르기 전에는 lock의 버튼이 눌리지 않음 */
+function predictBox(optsEl,resEl,opts,right,expl,{lock=[],onPick}={}){
+  let pick=-1,shown=false;const box=optsEl.closest('.predict');
+  /* 답이 나타나도 아래 버튼이 움직이지 않게 자리를 미리 잡아 둠 */
+  const host=resEl;host.innerHTML=`<span class="sz" aria-hidden="true"><b>정답: ${opts[right]}</b><br>${expl}</span><span role="status"></span>`;resEl=host.lastChild;
+  optsEl.innerHTML=opts.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${t}</button>`).join('');
+  lock.forEach(el=>{el.classList.add('plock');el.setAttribute('aria-disabled','true');el.addEventListener('click',e=>{if(pick>=0)return;e.stopImmediatePropagation();e.preventDefault();
+    resEl.textContent='먼저 위 보기 중 하나를 골라 주세요.';box.classList.remove('need');void box.offsetWidth;box.classList.add('need');
+    const r=optsEl.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)box.scrollIntoView({block:'center'});},true);});
+  optsEl.onclick=e=>{const b=e.target.closest('button');if(!b||shown)return;pick=+b.dataset.i;[...optsEl.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));resEl.textContent='골랐습니다. 아래에서 실행해 보면 답이 나옵니다.';
+    box.classList.remove('need');lock.forEach(el=>{el.classList.remove('plock');el.removeAttribute('aria-disabled');});if(onPick)onPick();};
+  return ()=>{if(shown)return;shown=true;[...optsEl.children].forEach((x,i)=>x.classList.toggle('right',i===right));
+    resEl.innerHTML=(pick===right?'<b>정답입니다!</b><br>':`<b>정답: ${opts[right]}</b><br>`)+expl;};
+}
+
+/* =====================================================
+   소스: @@ 이름 | 설명 으로 INCLUDE를 나눔
+   ===================================================== */
+const HEAD=`@@ YG##_LUW01 | Main 프로그램
+REPORT yg##_luw01.
+
+INCLUDE yg##_luw01_top.   " 전역 변수 선언
+INCLUDE yg##_luw01_scr.   " Selection Screen
+INCLUDE yg##_luw01_f01.   " Subroutines
+
+START-OF-SELECTION.
+  PERFORM modify_data.
+  PERFORM display_data.
+@@ YG##_LUW01_TOP | 전역 변수 선언
+DATA: gt_flight TYPE TABLE OF zflightg##,
+      gs_flight TYPE zflightg##.
+@@ YG##_LUW01_SCR | Selection Screen
+PARAMETERS:
+  pa_car  TYPE zflightg##-carrid   DEFAULT 'AA',
+  pa_con  TYPE zflightg##-connid   DEFAULT '0017',
+  pa_fld1 TYPE zflightg##-fldate   DEFAULT '20270515',
+  pa_fld2 TYPE zflightg##-fldate   DEFAULT '20270616',
+  pa_cnt  TYPE zflightg##-seatsocc DEFAULT 3.
+@@ YG##_LUW01_F01 | Subroutines
+FORM modify_data.
+`;
+const UP1=`* 1. 지금 날짜의 예약 좌석 수를 줄입니다.
+  UPDATE zflightg##
+     SET seatsocc = seatsocc - pa_cnt
+   WHERE carrid = pa_car
+     AND connid = pa_con
+     AND fldate = pa_fld1
+     AND seatsocc GE pa_cnt.
+`;
+const UP2=`
+* 2. 옮길 날짜의 예약 좌석 수를 늘립니다.
+  UPDATE zflightg##
+     SET seatsocc = seatsocc + pa_cnt
+   WHERE carrid = pa_car
+     AND connid = pa_con
+     AND fldate = pa_fld2.
+`;
+const TAIL=`ENDFORM.
+
+FORM display_data.
+  DATA lv_sum TYPE i.
+
+* 2027.05.01부터의 비행일정을 읽습니다.
+  SELECT * FROM zflightg##
+    INTO TABLE gt_flight
+   WHERE carrid = pa_car
+     AND connid = pa_con
+     AND fldate >= '20270501'.
+  SORT gt_flight BY fldate.
+
+  LOOP AT gt_flight INTO gs_flight.
+    WRITE: / gs_flight-fldate, gs_flight-seatsocc.
+    ADD gs_flight-seatsocc TO lv_sum.
+  ENDLOOP.
+  WRITE: / '합계', lv_sum.
+ENDFORM.`;
+const JUDGE=v=>`
+* 3. 결과에 따라 확정하거나 취소합니다.
+  IF ${v} = 0.
+    COMMIT WORK.
+    MESSAGE '예약을 옮겼습니다.' TYPE 'S'.
+  ELSE.
+    ROLLBACK WORK.
+    MESSAGE '예약을 옮기지 못했습니다.' TYPE 'S'
+            DISPLAY LIKE 'E'.
+  ENDIF.
+`;
+const ADDL='  ADD sy-subrc TO lv_subrc.\n';
+/* none: 확정·취소 없음 · commit: COMMIT만 · last: 마지막 sy-subrc만 확인 · mid: 중간 COMMIT · sum: 모두 확인(완성) */
+function mkSrc(k){
+  const f={
+    none:UP1+UP2,
+    commit:UP1+UP2+'\n* 3. 지금까지의 변경을 확정합니다.\n  COMMIT WORK.\n',
+    last:UP1+UP2+JUDGE('sy-subrc'),
+    mid:UP1+'  COMMIT WORK.\n'+UP2+JUDGE('sy-subrc'),
+    sum:'  DATA lv_subrc TYPE sy-subrc.\n\n'+UP1+ADDL+UP2+ADDL+JUDGE('lv_subrc')}[k];
+  return HEAD+f+TAIL;
+}
+
+/* =====================================================
+   한 줄씩 실행: 왼쪽 소스, 오른쪽 변수 · DB Table · 화면
+   ===================================================== */
+const D1='20270515',D2='20270616',X1='20270516',X2='20270617';
+const BASE={[D1]:12,[D2]:26};
+const dt=d=>`${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}`;
+const sumOf=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const pad=(s,n)=>String(s).padStart(n);
+const iga=v=>v+('013678'.includes(String(v).slice(-1))?'이':'가'),ro=v=>v+('036'.includes(String(v).slice(-1))?'으로':'로');
+
+/* k: mkSrc 종류 · f1 f2: 입력한 날짜 · qt: 옮길 좌석 수 → 장면 목록
+   장면마다 cur = 그 장면에서 실행한 문장. 화면의 노란 줄은 SAP Debugger처럼 이제 실행할 문장이므로 다음 장면의 cur를 씀(runner) */
+function makeFrames(k,f1,f2,qt=3){
+  const P=incParts(mkSrc(k)),F=[],simple=k==='none',sum=k==='sum';
+  let c={...BASE},n={...BASE},rc='',cnt='',tot=sum?'':null;
+  const at=(tab,text,nth=0)=>{const L=P.find(p=>p.k===tab).src.split('\n');let i=-1;
+    for(let t=0;t<=nth;t++)i=L.findIndex((l,j)=>j>i&&l.trim().startsWith(text));
+    const r=[i];while(!/\.\s*("|$)/.test(L[r[r.length-1]]))r.push(r[r.length-1]+1);return {tab,cur:r};};
+  const push=(tag,pos,say,o={})=>F.push({tag,...pos,say,cls:o.cls||'',c:{...c},n:{...n},rc,cnt,tot,win:o.win||'busy',miss:o.miss||'',hit:o.hit||'',f1,f2,qt,msg:o.msg});
+  const bad=f1===X1?'pa_fld1':f2===X2?'pa_fld2':qt>BASE[f1]?'pa_cnt':'';
+  push('start',{tab:'SCR',cur:bad?[P.find(p=>p.k==='SCR').src.split('\n').findIndex(l=>l.includes(bad))]:[]},
+    bad==='pa_fld1'?`지금 날짜(PA_FLD1)를 비행일정이 없는 ${dt(X1)}으로 잘못 입력했습니다. 실행을 누르세요.`:
+    bad==='pa_fld2'?`옮길 날짜(PA_FLD2)를 비행일정이 없는 ${dt(X2)}로 잘못 입력했습니다. 실행을 누르세요.`:
+    bad==='pa_cnt'?`옮길 좌석 수(PA_CNT)에 지금 예약된 ${BASE[f1]}석보다 많은 ${qt}을 입력했습니다. 실행을 누르세요.`:
+    `${dt(D1)}의 예약 3석을 ${dt(D2)}으로 옮깁니다. 실행을 누르세요.`,{win:'sel'});
+  const main=P[0].src.split('\n').findIndex(l=>l.startsWith('START-OF-SELECTION'));
+  if(sum)tot=0;
+  push('go',{tab:'Main',cur:[main]},'START-OF-SELECTION이 시작되었습니다. 노란 줄은 이제 실행할 문장입니다.');
+  push('in',{tab:'Main',cur:[main+1]},'FORM modify_data가 시작되었습니다. 첫 번째 UPDATE를 실행할 차례입니다.');
+  const upd=(no,d,sign)=>{
+    const less=d in BASE&&sign<0&&n[d]<qt,ok=d in BASE&&!less;let say;
+    if(ok){const b=n[d];n[d]+=sign*qt;rc=0;cnt=1;
+      say=`${dt(d)}의 예약 좌석 수가 ${b}에서 ${ro(n[d])} 바뀌었습니다.`+(simple?'':` 확정된 값은 아직 ${c[d]}입니다.`);}
+    else if(less){rc=4;cnt=0;say=`예약이 ${n[d]}석이라 seatsocc GE pa_cnt에 맞지 않습니다. 바뀐 줄이 없고 sy-subrc는 4입니다.`;}
+    else{rc=4;cnt=0;say=`${dt(d)}에는 비행일정이 없습니다. 바뀐 줄이 없고 sy-subrc는 4입니다.`;}
+    push('up'+no,at('F01','UPDATE',no-1),say,{cls:ok?'':'warn',hit:ok?d:'',miss:ok?'':less?`${n[d]}석 < ${qt}석`:dt(d)});
+    if(sum){const b=tot;tot+=rc;push('add'+no,at('F01','ADD sy-subrc',no-1),`lv_subrc에 sy-subrc를 더했습니다. ${b} + ${rc} = ${tot}`,{cls:rc?'warn':''});}
+  };
+  const commit=(nth,mid)=>{const ch=Object.keys(n).filter(d=>n[d]!==c[d]);c={...n};rc=0;
+    push(mid?'mid':'commit',at('F01','COMMIT WORK.',nth),
+      mid?`COMMIT WORK가 실행되어 ${dt(D1)}의 9가 확정되었습니다. 두 번째 UPDATE는 아직 실행하지 않았습니다.`
+      :`COMMIT WORK가 실행되어 ${ch.map((d,i)=>`${dt(d)}의 ${i===ch.length-1?iga(n[d]):n[d]}`).join(', ')} 확정되었습니다.`,{cls:mid||sumOf(n)!==38?'warn':'green'});};
+  upd(1,f1,-1);
+  if(k==='mid')commit(0,true);
+  upd(2,f2,1);
+  if(k==='commit')commit(0);
+  if(k==='last'||k==='mid'||sum){
+    const v=sum?tot:rc,nm2=sum?'lv_subrc':'sy-subrc',good=v===0;
+    push('if',at('F01',`IF ${nm2}`),good?`${nm2}가 0이므로 IF 바로 아래로 갑니다.`:`${nm2}가 ${v}이므로 ELSE 아래로 갑니다.`);
+    if(good)commit(k==='mid'?1:0);
+    else{const back=Object.keys(n).filter(d=>n[d]!==c[d]);n={...c};rc=0;
+      push('rollback',at('F01','ROLLBACK WORK.'),back.length?`ROLLBACK WORK가 실행되어 확정하지 않은 변경이 모두 취소되었습니다. ${back.map(d=>`${dt(d)}${d===D1?'는':'은'} 다시 ${c[d]}입니다.`).join(' ')}`
+        :`ROLLBACK WORK가 실행되었습니다. 하지만 ${dt(D1)}의 9는 이미 확정되어 되돌아가지 않습니다.`,{cls:back.length?'green':'warn'});}
+    push('msg',at('F01','MESSAGE',good?0:1),'메시지는 다음에 나타나는 화면의 상태 표시줄에 표시됩니다.',{msg:good});
+    F.good=good;
+  }
+  rc=0;cnt=2;c={...n};
+  const L=P.find(p=>p.k==='F01').src.split('\n'),a=L.findIndex(l=>l.trim().startsWith('SELECT *')),b=L.findIndex(l=>l.includes("'합계'"));
+  const s=sumOf(n);
+  push('end',{tab:'Main',cur:[main+2],inF01:Array.from({length:b-a+1},(x,i)=>a+i).filter(i=>L[i].trim())},
+    s===38?`FORM display_data가 목록을 출력하고 프로그램이 끝났습니다. 합계는 38 그대로입니다.`
+    :s<38?`FORM display_data가 목록을 출력하고 프로그램이 끝났습니다. 합계가 38에서 ${s}로 줄었습니다. 3석이 사라졌습니다.`
+    :`FORM display_data가 목록을 출력하고 프로그램이 끝났습니다. 합계가 38에서 ${s}로 늘었습니다. 없던 ${s-38}석이 생겼습니다.`,{win:'list',cls:s===38?'green':'warn'});
+  F.simple=simple;F.src=mkSrc(k);return F;
+}
+
+function dbHtml(f,simple){
+  const row=d=>{const ch=f.n[d]!==f.c[d],old=simple?BASE[d]:f.c[d],diff=f.n[d]!==old;
+    return `<tr class="${f.hit===d?'hit':''}"><td>${dt(d)}</td><td class="r">${old}</td><td class="r now${diff?' pend':''}">${f.n[d]}</td>${simple?'':`<td class="st">${ch?'<span class="pd">확정 전</span>':'<span class="cm">확정</span>'}</td>`}</tr>`;};
+  const a=simple?38:sumOf(f.c),b=sumOf(f.n);
+  return `<table class="t dbt"><thead><tr><th>비행일자</th><th class="r">${simple?'실행 전':'확정된 값'}</th><th class="r">지금 값</th>${simple?'':'<th>상태</th>'}</tr></thead>
+   <tbody>${row(D1)}${row(D2)}<tr class="sumr${b!==38?' off':''}"><td>합계</td><td class="r">${a}</td><td class="r">${b}</td>${simple?'':'<td></td>'}</tr></tbody></table>
+   <p class="missn">${f.miss?`WHERE 조건에 맞는 줄 없음 · ${f.miss}`:''}</p>`;
+}
+function winHtml(f,F){
+  if(f.win==='sel'){const r=(l,v,x)=>`<div class="selrow"><b>${l}</b><i${x?' class="badv"':''}>${v}</i>${x?`<em>${x}</em>`:''}</div>`,nd=d=>d in BASE?'':'비행일정이 없는 날짜';
+    return `<div class="sapwin"><div class="bar">Selection Screen</div><div class="body">${r('PA_CAR','AA')}${r('PA_CON','0017')}${r('PA_FLD1',dt(f.f1),nd(f.f1))}${r('PA_FLD2',dt(f.f2),nd(f.f2))}${r('PA_CNT',f.qt,f.qt>BASE[f.f1]?`지금 예약은 ${BASE[f.f1]}석`:'')}</div><div class="status"></div></div>`;}
+  if(f.win==='list'){const m=F.good===undefined?'':F.good?'<span class="ic s">✓</span>예약을 옮겼습니다.':'<span class="ic e">!</span>예약을 옮기지 못했습니다.';
+    return `<div class="sapwin"><div class="bar">목록 화면</div><div class="body"><pre class="writelist">${[D1,D2].map(d=>dt(d)+pad(f.n[d],12)).join('\n')}\n합계${pad(sumOf(f.n),18)}</pre></div><div class="status">${m}</div></div>`;}
+  return `<div class="sapwin busy"><div class="bar">실행 중</div><div class="body"><p>프로그램이 실행되고 있습니다.</p></div><div class="status"></div></div>`;
+}
+/* box 안에 실행 화면을 만들고 {next} 버튼을 돌려줌. onTag: 장면 이름별 콜백 */
+function runner(box,F,onTag={}){
+  let i=0;const P=incParts(F.src),seen=new Set();
+  box.className='runner';
+  box.innerHTML=`<div class="rctl"><button type="button" class="btn pri nx"></button><button type="button" class="btn pv">◀ 이전</button><button type="button" class="btn ag">처음으로</button><span class="cnt"></span></div>
+   <div class="say" role="status"></div>
+   <div class="rgrid"><div class="inc play srcp"><div class="crow" role="tablist" aria-label="소스가 있는 곳"></div><div class="cbody"><p class="incname"></p><pre class="code live"></pre></div></div>
+   <div class="rside"><div class="vars"></div><div class="box db"><h4>DB Table <code></code><small>AA 0017</small></h4><div class="dbw"></div></div><div class="winw"></div></div></div>`;
+  const q=s=>box.querySelector(s);let tab=null;
+  /* 노란 줄 = 다음 장면에서 실행할 문장. 첫 장면은 잘못 입력한 줄(파란색), 마지막 장면은 노란 줄 없음 */
+  const src=()=>{const f=i&&F[i+1]||F[i],mk=i===0?' look':i<F.length-1?' cur':'',p=P.find(x=>x.k===(tab||f.tab));
+    q('.crow').innerHTML=P.map(x=>`<button type="button" role="tab" data-k="${x.k}" aria-selected="${x===p}">${x.k}</button>`).join('');
+    q('.incname').innerHTML=`<code>${esc(nm(p.f))}</code><span>${esc(p.d)}</span>`;
+    const here=p.k===f.tab,pre=q('pre.code'),past=new Set(F.slice(1,i+1).flatMap(x=>x.tab===p.k?x.cur:p.k==='F01'&&x.inF01||[]));
+    pre.innerHTML=p.src.split('\n').map((l,j)=>lineHtml(l,mk&&here&&f.cur.includes(j)?mk:past.has(j)?' past':'')).join('\n');
+    const c=pre.querySelectorAll('.ln.cur,.ln.look');if(c.length){const t=c[0].offsetTop,b=c[c.length-1].offsetTop+c[c.length-1].offsetHeight;pre.scrollTop=Math.max(0,(t+b)/2-pre.clientHeight/2);}else pre.scrollTop=0;};
+  const draw=()=>{const f=F[i],last=i===F.length-1;
+    q('.nx').textContent=i===0?'▶ 실행 (F8)':last?'끝났습니다':'다음 줄 ▶';q('.nx').disabled=last;q('.pv').disabled=q('.ag').disabled=i===0;
+    q('.cnt').textContent=`${i+1} / ${F.length}`;
+    q('.say').className='say '+f.cls;q('.say').textContent=f.say;
+    q('.vars').innerHTML=[['sy-subrc',f.rc],['sy-dbcnt',f.cnt]].concat(f.tot===null?[]:[['lv_subrc',f.tot]]).map(([a,b])=>`<span>${a} <b>${b===''?'-':b}</b></span>`).join('');
+    q('.db h4 code').textContent=nm('ZFLIGHTG##');q('.dbw').innerHTML=dbHtml(f,F.simple);q('.winw').innerHTML=winHtml(f,F);
+    tab=null;src();
+    if(!seen.has(f.tag)){seen.add(f.tag);if(onTag[f.tag])onTag[f.tag]();}};
+  q('.nx').onclick=()=>{if(i<F.length-1){i++;draw();}};
+  q('.pv').onclick=()=>{if(i){i--;draw();}};
+  q('.ag').onclick=()=>{i=0;draw();};
+  q('.crow').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;src();}};
+  draw();NOFN.push(draw);TABS.push({draw(){},mark:src});
+  return {next:q('.nx'),end(){i=F.length-1;draw();}};
+}
+
+/* =====================================================
+   0 ~ 9단계
+   ===================================================== */
+/* 0 · 예제 */
+let s0on=false;
+function s0draw(){
+  const v=s0on?[9,29]:[12,26];
+  $('mv-fig').innerHTML=`<div class="mvc${s0on?' ch':''}"><small>${dt(D1)}</small><b>${v[0]}</b><i>석</i></div><div class="mva${s0on?' on':''}"><span>3석</span></div><div class="mvc${s0on?' ch':''}"><small>${dt(D2)}</small><b>${v[1]}</b><i>석</i></div><div class="mvs"><small>합계</small><b>38</b><i>석</i></div>`;
+  [...$('mv-seg').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===s0on)));
+}
+$('mv-seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;s0on=b.dataset.v==='1';s0draw();if(s0on)openRest('s0rest','s0gate',"2번이 나타났습니다.");};
+s0draw();
+incTabs($('s0src'),mkSrc('none'),{tab:'Main'});
+
+/* 1 · 왜 필요한가 */
+{const r=runner($('r1'),makeFrames('none',D1,X2),{end(){show();openRest('s1rest','s1gate','2번이 나타났습니다.');}});
+ $('r1').querySelector('.say').insertAdjacentHTML('afterend',`<p class="guide rguide">소스의 노란 줄은 <b>이제 실행할 문장</b>입니다. SAP Debugger의 노란 화살표와 뜻이 같습니다. '다음 줄'을 누르면 노란 줄을 실행합니다.</p>`);
+ const show=predictBox($('q1o'),$('q1f'),['35','38','41'],0,'첫 번째 UPDATE만 성공해서 12 − 3 = 9가 되었고, 두 번째 UPDATE는 바꿀 줄이 없었습니다. 9 + 26 = 35입니다.',{lock:[r.next]});}
+const GROUPS=[
+ ['계좌 A에서 10만 원을 빼고, 계좌 B에 10만 원을 더합니다.',1,'한쪽만 되면 10만 원이 사라지거나 생깁니다.'],
+ ['항공사 AA의 홈페이지 주소를 고치고, 고객 한 명의 전화번호를 고칩니다.',0,'서로 관계가 없습니다. 한쪽이 실패해도 다른 쪽은 그대로 두면 됩니다.'],
+ ['주문 Header 1줄과 주문 Item 3줄을 새로 넣습니다.',1,'Header 없는 Item이나 Item 없는 Header가 남으면 안 됩니다.']];
+function choose(host,items,labels,onAll){
+  const ok=new Set();
+  host.innerHTML=items.map((x,i)=>`<div class="it" data-i="${i}"><span>${x[0]}</span><div class="seg">${labels.map((l,k)=>`<button type="button" data-v="${labels.length-1-k}">${l}</button>`).join('')}</div><p class="why3" hidden></p></div>`).join('');
+  host.onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=b.closest('.it'),i=+it.dataset.i,x=items[i];if(ok.has(i))return;
+    it.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)));const good=+b.dataset.v===x[1],w=it.querySelector('.why3');
+    it.classList.toggle('okit',good);it.classList.toggle('badit',!good);w.hidden=false;w.textContent=good?x[2]:'다시 생각해 보세요.';
+    if(good){ok.add(i);if(ok.size===items.length)onAll();}};
+}
+choose($('g1'),GROUPS,['한 묶음','따로'],()=>showKey(1));
+
+/* 2 · COMMIT WORK */
+{const r=runner($('r2'),makeFrames('commit',D1,D2),{commit(){show();},end(){showKey(2);}});
+ const show=predictBox($('q2o'),$('q2f'),['0','9','12'],2,'UPDATE가 바꾼 것은 지금 값입니다. 확정된 값은 COMMIT WORK가 실행될 때 9로 바뀝니다.',{lock:[r.next]});}
+
+/* 3 · ROLLBACK WORK */
+{const r=runner($('r3'),makeFrames('last',D1,X2),{rollback(){show();},end(){openRest('s3rest','s3gate','2번이 나타났습니다.');}});
+ const show=predictBox($('q3o'),$('q3f'),['9 · 첫 번째 UPDATE는 성공했으므로 그대로','12 · 첫 번째 UPDATE까지 함께 취소','0 · 두 UPDATE가 모두 실패'],1,'ROLLBACK WORK는 확정하지 않은 변경을 모두 취소합니다. 성공한 첫 번째 UPDATE도 취소됩니다.',{lock:[r.next]});}
+/* 직접 실행해 보기 */
+const LAB_CMD=[['1',`UPDATE ① · ${dt(D1)} −3`],['2',`UPDATE ② · ${dt(D2)} +3`],['C','COMMIT WORK'],['R','ROLLBACK WORK']];
+const LAB_M=[
+ {t:'두 UPDATE를 실행한 뒤 <b>ROLLBACK WORK</b>를 실행하세요.',ok:s=>/^(12|21)R$/.test(s),say:'두 변경이 모두 취소되어 12 · 26으로 돌아왔습니다.'},
+ {t:'두 UPDATE와 <b>COMMIT WORK</b>를 실행한 뒤 <b>ROLLBACK WORK</b>를 실행하세요.',ok:s=>/^(12|21)CR$/.test(s),say:'이미 확정되어 되돌릴 변경이 없습니다. 9 · 29 그대로입니다.'},
+ {t:'UPDATE ① → <b>COMMIT WORK</b> → UPDATE ② → <b>ROLLBACK WORK</b> 순서로 실행하세요.',ok:s=>s==='1C2R',say:'확정한 UPDATE ①은 남고, 확정하지 않은 UPDATE ②만 취소되었습니다. 합계가 35가 되었습니다.'}];
+let lb={};const labOk=new Set();
+function labReset(){lb={c:{...BASE},n:{...BASE},seq:'',hit:'',say:'버튼을 눌러 문장을 하나씩 실행해 보세요.',cls:''};labDraw();}
+function labDraw(){
+  $('lab-btn').innerHTML=LAB_CMD.map(([k,t])=>`<button type="button" class="btn${k==='C'||k==='R'?' pri':''}" data-k="${k}" ${lb.end||(k==='1'||k==='2')&&lb.seq.includes(k)?'disabled':''}>${t}</button>`).join('')+`<button type="button" class="btn${lb.end&&labOk.size<3?' pri':''}" data-k="0">처음부터</button>`;
+  $('lab-db').innerHTML=dbHtml({...lb},false);$('lab-say').className='say '+lb.cls;$('lab-say').textContent=lb.say;
+  $('lab-log').innerHTML=lb.seq?[...lb.seq].map(k=>`<li>${esc(k==='1'?'UPDATE ①':k==='2'?'UPDATE ②':k==='C'?'COMMIT WORK.':'ROLLBACK WORK.')}</li>`).join(''):'<li class="none">아직 실행한 문장이 없습니다.</li>';
+  $('lab-ms').innerHTML=LAB_M.map((m,i)=>`<li class="${labOk.has(i)?'ok':''}"><span>${m.t}</span></li>`).join('');
+}
+$('lab-btn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='0'){labReset();return;}
+  lb.seq+=k;lb.hit='';lb.cls='';
+  if(k==='1'||k==='2'){const d=k==='1'?D1:D2;lb.n[d]+=k==='1'?-3:3;lb.hit=d;lb.say=`${dt(d)}의 지금 값이 ${lb.n[d]}로 바뀌었습니다. 아직 확정 전입니다.`;}
+  else{const p=[D1,D2].some(d=>lb.n[d]!==lb.c[d]);
+    if(k==='C'){lb.say=p?'확정 전 변경이 확정되었습니다.':'확정할 변경이 없습니다.';lb.c={...lb.n};if(p)lb.cls='green';}
+    else{lb.say=p?'확정 전 변경이 모두 취소되었습니다.':'취소할 변경이 없습니다.';lb.n={...lb.c};}
+    if(k==='R'){const i=LAB_M.findIndex(m=>m.ok(lb.seq));lb.end=true;
+      if(i>=0){lb.say=LAB_M[i].say;lb.cls=i===2?'warn':'green';if(!labOk.has(i)){labOk.add(i);if(labOk.size===3)showKey(3);}}
+      lb.say+=labOk.size<3?" '처음부터'를 누르고 다음 미션을 해 보세요.":'';}}
+  labDraw();};
+labReset();
+
+/* 4 · COMMIT WORK의 위치 */
+{const r=runner($('r4'),makeFrames('mid',D1,X2),{rollback(){show();},end(){openRest('s4rest','s4gate','2번이 나타났습니다.');}});
+ const show=predictBox($('q4o'),$('q4f'),['9 · 이미 확정되어 취소되지 않음','12 · ROLLBACK WORK가 모두 취소','런타임 오류(DUMP)로 중단'],0,'ROLLBACK WORK는 마지막 확정 뒤의 변경만 취소합니다. 중간의 COMMIT WORK 때문에 첫 번째 UPDATE가 남았습니다.',{lock:[r.next]});}
+const GAP=[['*',"* 1. 2027.05.15의 예약을 3석 줄입니다."],['','  UPDATE zflightg## … .'],['gap','a'],['*','* 2. 2027.06.16의 예약을 3석 늘립니다.'],['','  UPDATE zflightg## … .'],['gap','b'],['*','* 3. 결과를 확인합니다.'],['','  IF sy-subrc = 0.'],['gap','c'],['','  ELSE.'],['','    ROLLBACK WORK.'],['','  ENDIF.']];
+const GAPM={a:'두 번째 UPDATE를 실행하기 전에 확정됩니다. 두 번째 UPDATE가 실패하면 반쪽만 남습니다.',b:'결과를 확인하기 전에 확정됩니다. 두 번째 UPDATE가 실패해도 ROLLBACK WORK가 되돌릴 변경이 없습니다.',c:'맞습니다. 두 변경이 모두 끝나고 결과를 확인한 뒤에 한 번만 확정합니다.'};
+let gapPick='';
+function gapDraw(){$('gap').innerHTML=GAP.map(([t,x])=>t==='gap'?`<span class="ln gapl"><button type="button" data-g="${x}" aria-pressed="${gapPick===x}" class="${gapPick===x?(x==='c'?'g':'b'):''}">${gapPick===x?'COMMIT WORK.':'여기에 넣기'}</button></span>`:lineHtml(x,'')).join('\n');}
+$('gap').onclick=e=>{const b=e.target.closest('button');if(!b||gapPick==='c')return;gapPick=b.dataset.g;gapDraw();const ok=gapPick==='c';$('gapf').className='fb '+(ok?'ok':'no');$('gapf').textContent=GAPM[gapPick];if(ok)showKey(4);};
+gapDraw();NOFN.push(gapDraw);
+
+/* 5 · sy-subrc */
+{const r=runner($('r5'),makeFrames('last',D1,D2,20),{commit(){show();},end(){openRest('s5rest','s5gate','2번이 나타났습니다.');}});
+ const show=predictBox($('q5o'),$('q5f'),['ROLLBACK WORK를 실행하고, 합계는 38입니다.','ROLLBACK WORK를 실행하고, 합계는 58입니다.','COMMIT WORK를 실행하고, 합계는 58입니다.'],2,'IF가 확인한 것은 두 번째 UPDATE의 sy-subrc입니다. 첫 번째 UPDATE의 4는 이미 0으로 바뀌었습니다.',{lock:[r.next]});}
+makeFill($('f5'),`  DATA lv_subrc TYPE sy-subrc.
+
+* 1. 첫 번째 UPDATE
+  UPDATE zflightg## … .
+  ADD [[sy-subrc]] TO [[lv_subrc]].
+
+* 2. 두 번째 UPDATE
+  UPDATE zflightg## … .
+  ADD [[sy-subrc]] TO [[lv_subrc]].
+
+* 3. 결과에 따라 확정하거나 취소합니다.
+  IF [[lv_subrc]] = 0.`,$('f5b'),$('f5f'),'정답입니다! 아래에서 같은 입력값으로 실행해 보세요.',()=>{$('r5bw').hidden=false;TABS.forEach(t=>t.mark());});
+runner($('r5b'),makeFrames('sum',D1,D2,20),{end(){showKey(5);}});
+
+/* 6 · 자동 확정, 메시지 순서 */
+choose($('g6'),[
+ ['프로그램이 정상으로 끝나고 결과 화면이 나타났습니다.',1,'1단계에서 COMMIT WORK가 없어도 35가 남은 이유입니다.'],
+ ['프로그램이 런타임 오류(DUMP)로 중단되었습니다.',0,'마지막 확정 뒤의 변경이 모두 취소됩니다.'],
+ ['화면이나 팝업이 나타나 사용자의 입력을 기다립니다.',1,'두 UPDATE 사이에 화면을 띄우면 첫 번째 UPDATE가 먼저 확정됩니다.']],['자동으로 확정','자동으로 취소'],()=>openRest('s6rest','s6gate','2번이 나타났습니다.'));
+const IWE=[
+ {k:'I',n:'Information',sub:'팝업으로 알리고 계속 실행',f:[
+  ['팝업이 나타났습니다. 화면이 입력을 기다리는 이때 9가 확정됩니다.','m'],
+  ['팝업을 닫은 뒤 ROLLBACK WORK가 실행되었습니다. 이미 확정되어 되돌릴 변경이 없습니다.','r']]},
+ {k:'W',n:'Warning',sub:'START-OF-SELECTION에서는 에러처럼 멈춤',f:[
+  ['메시지가 나오고 프로그램이 여기서 멈춥니다. 9가 확정됩니다.','m'],
+  ['ROLLBACK WORK는 실행되지 않습니다. 9가 남습니다.','x']]},
+ {k:'E',n:'Error',sub:'START-OF-SELECTION에서는 멈춤',f:[
+  ['에러 메시지가 나오고 프로그램이 여기서 멈춥니다. 9가 확정됩니다.','m'],
+  ['ROLLBACK WORK는 실행되지 않습니다. 9가 남습니다.','x']]}];
+const iw=[0,0,0];
+function iwDraw(j){const t=IWE[j],i=iw[j],s=i?t.f[i-1]:['두 번째 UPDATE가 실패했습니다. 첫 번째 UPDATE의 9는 아직 확정 전입니다.',''],L=['ELSE.','  MESSAGE',"    '옮기지 못했습니다.'",`    TYPE '${t.k}'.`,'  ROLLBACK WORK.','ENDIF.'];
+  const stop=t.k!=='I'&&i>0,cur=i===0?[1,2,3]:i===1&&!stop?[4]:[],past=i===0?[0]:i===1||stop?[0,1,2,3]:[0,1,2,3,4];
+  $('iw'+j).innerHTML=`<h4><code>TYPE '${t.k}'</code><small>${t.n} · ${t.sub}</small></h4>
+   <pre class="code live">${L.map((l,k)=>lineHtml(l,cur.includes(k)?' cur':stop&&k>3?' skip':past.includes(k)?' past':'')).join('\n')}</pre>
+   <div class="iwdb"><span>${dt(D1)}</span><b class="${i?'':'pend'}">9</b>${i?'<em class="cm">확정</em>':'<em class="pd">확정 전</em>'}</div>
+   <div class="iww">${i===1&&t.k==='I'?'<div class="ipop"><b>Information</b><p>옮기지 못했습니다.</p></div>':i&&t.k!=='I'?`<p class="bar2"><span class="ic ${t.k==='E'?'e':'w'}">!</span>옮기지 못했습니다.</p><p class="stopm">프로그램 종료</p>`:i===2?'<p class="stopm">팝업을 닫았습니다</p>':'<p class="stopm">실행 중</p>'}</div>
+   <div class="say ${i?'warn':''}" role="status">${s[0]}</div>
+   <button type="button" class="btn pri" data-j="${j}">${i===0?'다음 줄 ▶':i===1?(t.k==='I'?'팝업 닫기 ✓':'결과 확인 ▶'):'다시 보기'}</button>`;}
+[0,1,2].forEach(iwDraw);
+const iwSeen=new Set();
+$('iwe').onclick=e=>{const b=e.target.closest('button[data-j]');if(!b||b.classList.contains('plock'))return;const j=+b.dataset.j;iw[j]=(iw[j]+1)%3;iwDraw(j);$('iw'+j).querySelector('button').focus({preventScroll:true});
+  if(iw[j]===2){iwSeen.add(j);if(iwSeen.size===3){iwShow();$('iw-left').textContent='';$('iw-after').hidden=false;showKey(6);}else if($('iw-after').hidden)$('iw-left').textContent=`다른 TYPE도 끝까지 실행해 보세요. (${iwSeen.size} / 3)`;}};
+const iwShow=predictBox($('q6o'),$('q6f'),["TYPE 'I'","TYPE 'W'","TYPE 'E'",'하나도 없음'],3,'세 경우 모두 메시지가 나올 때 9가 확정됩니다.',{lock:[...$('iwe').querySelectorAll('button')]});
+
+/* 7 · 직접 완성하기 */
+const ORD=['  IF lv_subrc = 0.','    COMMIT WORK.',"    MESSAGE '예약을 옮겼습니다.' TYPE 'S'.",'  ELSE.','    ROLLBACK WORK.',"    MESSAGE '예약을 옮기지 못했습니다.' TYPE 'S' DISPLAY LIKE 'E'.",'  ENDIF.'];
+makeOrder($('o7s'),$('o7p'),$('o7f'),ORD,[5,1,3,6,0,4,2],'정답입니다! 이제 같은 내용을 보지 않고 직접 써 보세요.',()=>openRest('s7rest','s7gate','2번이 나타났습니다.'));
+/* 작성한 소스를 문장으로 나눠 두 경우(lv_subrc 0 / 4)로 실행해 봄 */
+function grade7(txt){
+  const src=txt.split('\n').map(l=>l[0]==='*'?'':l).join('\n');
+  const st=[];let buf='',q=false;
+  let cm=false;
+  for(const ch of src){
+    if(cm){if(ch==='\n'){cm=false;buf+=' ';}continue;}
+    if(ch==='"'&&!q){cm=true;continue;}
+    if(ch==="'")q=!q;
+    if(ch==='.'&&!q){st.push(buf.replace(/\s+/g,' ').trim());buf='';}else buf+=ch;}
+  buf=buf.replace(/\s+/g,' ').trim();
+  if(!st.length&&!buf)return '소스를 입력해 주세요.';
+  if(q)return "작은따옴표(')가 닫히지 않았습니다.";
+  if(buf)return `문장 끝에 마침표가 없습니다: ${buf.slice(0,40)}`;
+  const cond=c=>{c=c.toUpperCase();if(/^LV_SUBRC (=|EQ) 0$|^LV_SUBRC IS INITIAL$|^0 (=|EQ) LV_SUBRC$/.test(c))return v=>v===0;
+    if(/^LV_SUBRC (<>|NE|>|GT) 0$|^LV_SUBRC IS NOT INITIAL$|^NOT LV_SUBRC (=|EQ) 0$/.test(c))return v=>v!==0;return null;};
+  const run=v=>{const out=[];let stack=[];
+    for(const s of st){const u=s.toUpperCase(),live=stack.every(x=>x.on);let m;
+      if(m=/^IF (.+)$/i.exec(s)){const f=cond(m[1]);if(!f)return {err:/SY-SUBRC/i.test(m[1])?'sy-subrc에는 마지막 UPDATE의 결과만 있습니다. lv_subrc를 확인하세요.':`IF의 조건을 확인해 보세요: ${m[1]}`};const h=f(v);stack.push({on:h,hit:h,el:false});continue;}
+      if(m=/^ELSEIF (.+)$/i.exec(s)){const t=stack[stack.length-1],f=cond(m[1]);if(!t||t.el)return {err:'ELSEIF 앞에 IF가 없습니다.'};if(!f)return {err:`ELSEIF의 조건을 확인해 보세요: ${m[1]}`};t.on=!t.hit&&f(v);t.hit=t.hit||t.on;continue;}
+      if(u==='ELSE'){const t=stack[stack.length-1];if(!t||t.el)return {err:'ELSE 앞에 IF가 없습니다.'};t.on=!t.hit;t.hit=true;t.el=true;continue;}
+      if(u==='ENDIF'){if(!stack.length)return {err:'ENDIF 앞에 IF가 없습니다.'};stack.pop();continue;}
+      if(/^COMMIT WORK( AND WAIT)?$/.test(u)){if(live)out.push('C');continue;}
+      if(u==='ROLLBACK WORK'){if(live)out.push('R');continue;}
+      if(/^MESSAGE\b/.test(u)){const x=/^MESSAGE '[^']+' TYPE '([A-Z])'( DISPLAY LIKE '[A-Z]')?$/i.exec(s);if(!x)return {err:"MESSAGE 문장의 모양을 확인해 보세요. 예) MESSAGE '글자' TYPE 'S'."};if(live)out.push('M'+x[1].toUpperCase());continue;}
+      return {err:`알 수 없는 문장입니다: ${s.slice(0,40)}`};}
+    if(stack.length)return {err:'IF를 닫는 ENDIF가 없습니다.'};return {out};};
+  const a=run(0),b=run(4);if(a.err||b.err)return a.err||b.err;
+  const has=(o,x)=>o.out.includes(x),msg=o=>o.out.findIndex(x=>x[0]==='M');
+  if(!has(a,'C'))return '두 UPDATE가 모두 성공했을 때(lv_subrc = 0) COMMIT WORK가 실행되지 않습니다.';
+  if(has(a,'R'))return '두 UPDATE가 모두 성공했을 때(lv_subrc = 0) ROLLBACK WORK도 실행됩니다.';
+  if(has(b,'C')&&(!has(b,'R')||b.out.indexOf('C')<b.out.indexOf('R')))return '하나라도 실패했을 때 COMMIT WORK가 실행됩니다.';
+  if(!has(b,'R'))return '하나라도 실패했을 때 ROLLBACK WORK가 실행되지 않습니다.';
+  if(has(b,'C'))return '실패했을 때는 ROLLBACK WORK만 있으면 됩니다. COMMIT WORK의 위치를 확인하세요.';
+  if(msg(b)>=0&&msg(b)<b.out.indexOf('R'))return 'ROLLBACK WORK보다 MESSAGE가 먼저 실행됩니다. 순서를 바꾸세요.';
+  if(msg(a)>=0&&msg(a)<a.out.indexOf('C'))return 'COMMIT WORK보다 MESSAGE가 먼저 실행됩니다. 확정한 뒤에 알리세요.';
+  if(msg(a)<0)return '성공했을 때 알리는 MESSAGE가 없습니다.';
+  if(msg(b)<0)return '실패했을 때 알리는 MESSAGE가 없습니다.';
+  if(!a.out.includes('MS')||!b.out.includes('MS'))return "이 프로그램은 메시지를 알린 뒤 목록도 출력해야 합니다. MESSAGE의 TYPE을 'S'로 쓰세요.";
+  return '';
+}
+let w7ok=false;
+$('w7b').onclick=()=>{const m=grade7($('w7').value);$('w7f').className='fb '+(m?'no':'ok');$('w7f').textContent=m||'정답입니다! 성공하면 확정하고, 실패하면 취소한 뒤에 알립니다.';if(!m&&!w7ok){w7ok=true;showKey(7);}};
+$('w7').addEventListener('paste',e=>{e.preventDefault();toast('붙여넣기는 막혀 있습니다. 직접 입력해 주세요.');});
+$('w7').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end');}if(e.key==='Escape')$('w7b').focus();});
+
+/* 8 · SAP에서 실행 */
+incTabs($('s8src'),mkSrc('sum'),{tab:'Main'});
+const T8=[
+ ['입력값을 그대로 두고 실행',[D1,D2],'9','29','38','예약을 옮겼습니다.',1],
+ ['두 날짜를 서로 바꿔 실행 (원래대로 되돌리기)',[D2,D1],'12','26','38','예약을 옮겼습니다.',1],
+ [`옮길 날짜를 ${dt(X2)}로 바꿔 실행`,[D1,X2],'12','26','38','예약을 옮기지 못했습니다.',0],
+ [`지금 날짜를 ${dt(X1)}으로 바꿔 실행`,[X1,D2],'12','26','38','예약을 옮기지 못했습니다.',0],
+ [`옮길 좌석 수를 예약된 ${BASE[D1]}석보다 많은 20으로 바꿔 실행`,[D1,D2,20],'12','26','38','예약을 옮기지 못했습니다.',0]];
+const t8=new Set();
+$('runs8').innerHTML=T8.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"><span class="tx"><b>${x[0]}</b><small><i><code>PA_FLD1</code> ${dt(x[1][0])}</i> <i><code>PA_FLD2</code> ${dt(x[1][1])}</i> <i><code>PA_CNT</code> ${x[1][2]||3}</i></small></span></label><span class="rs"><code>${dt(D1)} → ${x[2]}</code><code>${dt(D2)} → ${x[3]}</code><code>합계 → ${x[4]}</code><em><span class="ic ${x[6]?'s':'e'}">${x[6]?'✓':'!'}</span>${x[5]}</em></span></li>`).join('');
+$('runs8').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?t8.add(i):t8.delete(i);const n=t8.size;$('t8f').className='fb '+(n===T8.length?'ok':'no');$('t8f').innerHTML=n===T8.length?'다섯 번 모두 확인했습니다! 이 단계를 완료했습니다. <a class="ext" href="#step9">9단계로 →</a>':`확인한 것 ${n} / ${T8.length}`;if(n===T8.length)setDone(8);};
+
+/* 9 · 확인 문제 */
+const QZ=[
+ {q:'UPDATE를 두 번 실행했고 COMMIT WORK는 아직 실행하지 않았습니다. 이때 ROLLBACK WORK를 실행하면 어떻게 될까요?',o:['마지막 UPDATE만 취소됩니다.','아무것도 취소되지 않습니다.','두 UPDATE가 모두 취소됩니다.'],a:2,w:'마지막 확정 뒤의 변경을 모두 취소합니다.',s:3},
+ {q:'COMMIT WORK를 실행한 바로 다음에 ROLLBACK WORK를 실행했습니다. DB Table은 어떻게 될까요?',o:['확정된 값 그대로입니다.','COMMIT WORK 전의 값으로 돌아갑니다.','런타임 오류(DUMP)가 발생합니다.'],a:0,w:'확정한 변경은 ROLLBACK WORK로 되돌릴 수 없습니다.',s:3},
+ {q:'INSERT로 Header 1줄, 이어서 INSERT로 Item 여러 줄을 넣습니다. COMMIT WORK는 언제 실행해야 할까요?',o:['INSERT 문장마다 바로 다음에','두 INSERT의 결과를 모두 확인한 뒤 한 번','프로그램의 첫 줄에서 한 번'],a:1,w:'한 묶음의 변경이 모두 끝나고 결과를 확인한 뒤에 한 번 실행합니다.',s:4},
+ {q:'첫 번째 UPDATE의 sy-subrc는 4, 두 번째 UPDATE의 sy-subrc는 0입니다. 이어서 IF sy-subrc = 0.을 실행하면 어디로 갈까요?',o:['ELSE로 갑니다.','IF 바로 아래로 갑니다.','IF 문장 전체를 건너뜁니다.'],a:1,w:'sy-subrc에는 두 번째 UPDATE의 0만 남아 있습니다. 그래서 lv_subrc에 더해 두고 확인합니다.',s:5},
+ {q:'변경을 취소하고 사용자에게 실패를 알리려고 합니다. 올바른 순서는 무엇일까요?',o:["MESSAGE … TYPE 'I'. 다음에 ROLLBACK WORK.","MESSAGE … TYPE 'E'. 다음에 ROLLBACK WORK.","ROLLBACK WORK. 다음에 MESSAGE … TYPE 'S' DISPLAY LIKE 'E'."],a:2,w:'먼저 취소하고, 메시지는 그 다음에 씁니다.',s:6},
+ {q:'Internal Table gt_flight의 값을 바꾸고 DB Table도 UPDATE했습니다. ROLLBACK WORK를 실행하면 gt_flight는 어떻게 될까요?',o:['바꾼 값 그대로 있습니다.','바꾸기 전 값으로 돌아갑니다.','모든 줄이 삭제됩니다.'],a:0,w:'ROLLBACK WORK는 DB Table의 변경만 취소합니다. 변수와 Internal Table은 그대로입니다.',s:3}];
+let qi=0;const qok=new Set();
+function qzDraw(){const q=QZ[qi],ok=qok.has(qi);
+  $('qz').innerHTML=`<div class="clinhead"><b>문제 ${qi+1} / ${QZ.length}</b><span class="dots">${QZ.map((x,i)=>`<i class="${qok.has(i)?'ok':''}${i===qi?' cur':''}"></i>`).join('')}</span></div><p class="qq">${esc(q.q)}</p>
+  <div class="opts qzo">${q.o.map((t,i)=>`<button type="button" data-i="${i}" class="${ok&&i===q.a?'right':''}" ${ok?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+  <p class="fb ${ok?'ok':''}" id="qzf" role="status">${ok?`정답입니다! ${q.w}`:''}</p>
+  <div class="btns"><button type="button" class="btn" data-n="-1" ${qi?'':'disabled'}>◀ 이전 문제</button><button type="button" class="btn pri" data-n="1" ${ok&&qi<QZ.length-1?'':'disabled'}>다음 문제 ▶</button></div>`;}
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.n){qi+=+b.dataset.n;qzDraw();return;}
+  const i=+b.dataset.i,q=QZ[qi];
+  if(i===q.a){qok.add(qi);qzDraw();if(qok.size===QZ.length){openRest('s9rest','s9gate','한 장 정리가 나타났습니다.');setDone(9);}}
+  else{b.classList.add('wrong');$('qzf').className='fb no';$('qzf').innerHTML=`다시 생각해 보세요. <a class="jump" href="#step${q.s}">${q.s}단계 다시 보기</a>`;}};
+qzDraw();
+
+/* =====================================================
+   ? 팝업 설명
+   ===================================================== */
+const TPL='https://jungds.github.io/abap-basic/bc405/program-template/';
+const TIPS={
+ zflight:['ZFLIGHTG##는 어떤 Table인가요?','<p>수업에서 SFLIGHT를 복사해 만든 내 Table입니다. SAP 원본인 SFLIGHT는 바꾸지 않습니다.</p><p>예약 좌석 수는 <code>SEATSOCC</code> 필드에 있습니다.</p>'],
+ gecnt:['AND seatsocc GE pa_cnt는 왜 쓰나요?','<p>예약된 좌석 수(<code>seatsocc</code>)가 옮길 좌석 수(<code>pa_cnt</code>)보다 크거나 같을 때만 좌석 수를 줄입니다. GE는 <code>&gt;=</code>와 같습니다.</p><p>예약이 12석인데 20석을 옮기려고 하면 이렇게 됩니다.</p><table class="mini"><tr><th>조건 없음</th><td>12 − 20 = <b>−8</b>이 저장되고 sy-subrc는 0입니다.</td></tr><tr><th>조건 있음</th><td>맞는 줄이 없어 <b>12 그대로</b>이고 sy-subrc는 4입니다.</td></tr></table>'],
+ noscr:['PBO · PAI INCLUDE는 왜 없나요?','<p>이 프로그램은 Selection Screen과 목록만 사용하고 Screen을 만들지 않습니다. 그래서 TOP · SCR · F01만 만들었습니다.</p><p>Screen을 만들면 PBO와 PAI를 추가합니다.</p>'],
+ pay:['PAYMENTSUM은 바꾸지 않나요?','<p>실제 업무에서는 예약을 옮기면 결제 금액 합계(<code>PAYMENTSUM</code>)도 함께 바뀌어야 합니다.</p><p>이 예제는 확정과 취소에 집중하도록 예약 좌석 수만 바꿉니다.</p>'],
+ nowval:['두 값은 어떻게 다른가요?','<table class="mini"><tr><th>확정된 값</th><td>COMMIT WORK로 확정한 값입니다. ROLLBACK WORK를 실행하면 이 값으로 돌아갑니다.</td></tr><tr><th>지금 값</th><td>UPDATE로 바꾼 값입니다. 확정하거나 취소할 수 있습니다.</td></tr></table><p>DB Table에 필드가 두 개 있는 것은 아닙니다. 확정 여부를 구분하려고 나누어 그렸습니다.</p>'],
+ selnow:['확정하기 전에 SELECT하면 어떤 값이 나오나요?','<p>같은 프로그램에서 읽으면 확정 전의 <b>바뀐 값</b>이 나옵니다.</p><p>그래서 화면에 바뀐 값이 보여도 확정된 것은 아닙니다. 확정하려면 COMMIT WORK를 실행해야 합니다.</p>'],
+ loop:['여러 줄을 LOOP로 바꿀 때는?','<p>모든 줄이 한 묶음이면 LOOP 안에서 COMMIT WORK를 쓰지 않습니다. <code>ENDLOOP</code> 다음에 결과를 확인하고 한 번 확정합니다.</p><p>LOOP 안에서 확정하면, 중간에 실패했을 때 앞줄의 변경을 되돌릴 수 없습니다.</p>'],
+ addwhy:['왜 더하나요?','<p>UPDATE가 성공하면 sy-subrc는 0, 바꿀 줄이 없으면 4입니다.</p><table class="mini"><tr><th>첫 번째</th><th>두 번째</th><th>lv_subrc</th></tr><tr><td>0</td><td>0</td><td><b>0</b></td></tr><tr><td>4</td><td>0</td><td>4</td></tr><tr><td>0</td><td>4</td><td>4</td></tr><tr><td>4</td><td>4</td><td>8</td></tr></table>'],
+ incmake:['INCLUDE는 어떻게 만드나요?',()=>`<ol><li>Main에 <code>INCLUDE yg##_luw01_top.</code>처럼 INCLUDE 문장을 먼저 씁니다.</li><li>INCLUDE 이름을 더블클릭합니다.</li><li>INCLUDE를 만들지 묻는 창에서 Yes를 누릅니다.</li></ol><p><a class="ext" target="_blank" rel="noopener" href="${TPL}">ABAP 프로그램 템플릿 구조 ↗</a></p>`],
+ nodata:['ZFLIGHTG##에 데이터가 없다면?','<p>SE16에서 내 Table을 조회했을 때 데이터가 없으면, 수업에서 만든 <code>ZBC430S_FILL_CLUSTER_TAB_G##</code>을 실행합니다.</p><p>이 프로그램은 내가 만든 <code>ZCARRG##</code> · <code>ZPFLIG##</code> · <code>ZFLIGHTG##</code>의 데이터를 모두 지우고 다시 채웁니다. 이미 데이터가 있으면 실행하지 않아도 됩니다.</p>']
+};
+
+let popEl=null,popBtn=null;
+function closePop(){if(popEl){popEl.remove();popEl=null;}if(popBtn){popBtn.setAttribute('aria-expanded','false');popBtn=null;}}
+function openPop(btn){
+  const t=TIPS[btn.dataset.tip];if(!t)return;
+  if(popBtn===btn){closePop();return;}
+  closePop();
+  const d=document.createElement('div');d.className='pop'+(t[2]?' '+t[2]:'');d.setAttribute('role','dialog');d.setAttribute('aria-label',nm(t[0]));
+  d.innerHTML=`<button type="button" class="x" aria-label="닫기">✕</button><h5>${nm(t[0])}</h5>${nm(typeof t[1]==='function'?t[1]():t[1])}`;
+  document.body.appendChild(d);
+  const r=btn.getBoundingClientRect(),w=d.offsetWidth,vw=document.documentElement.clientWidth;
+  let left=r.left+window.scrollX;if(left+w>window.scrollX+vw-12)left=window.scrollX+vw-12-w;if(left<window.scrollX+12)left=window.scrollX+12;
+  d.style.left=left+'px';d.style.top=(r.bottom+window.scrollY+8)+'px';
+  d.querySelector('.x').onclick=()=>{closePop();btn.focus({preventScroll:true});};
+  /* 화면 아래로 넘치면 버튼이 가려지지 않는 만큼만 올림 */
+  const over=d.getBoundingClientRect().bottom+12-innerHeight;if(over>0)scrollBy({top:Math.min(over,r.top-90),behavior:RM?'auto':'smooth'});
+  popEl=d;popBtn=btn;btn.setAttribute('aria-expanded','true');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tip]');
+  if(b){e.preventDefault();openPop(b);return;}
+  if(popEl&&!popEl.contains(e.target))closePop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=popBtn;closePop();if(b)b.focus({preventScroll:true});}});
+window.addEventListener('resize',closePop);
+
+document.querySelectorAll('.htabs').forEach(box=>{
+  const ps=[...box.querySelectorAll('.hp')];
+  const row=document.createElement('div');row.className='hrow';row.setAttribute('role','tablist');row.innerHTML='<b>더 보기</b>';
+  const body=document.createElement('div');body.className='hbody';body.hidden=true;
+  const names=['①','②','③','④'];
+  ps.forEach((p,i)=>{p.hidden=true;body.appendChild(p);});
+  const btns=ps.map((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.textContent=names[i]+' '+p.dataset.t;row.appendChild(b);return b;});
+  box.append(row,body);
+  btns.forEach((b,i)=>b.onclick=()=>{
+    const open=b.getAttribute('aria-selected')==='true';
+    btns.forEach((x,k)=>{x.setAttribute('aria-selected','false');ps[k].hidden=true;});
+    if(open){body.hidden=true;return;}
+    b.setAttribute('aria-selected','true');ps[i].hidden=false;body.hidden=false;
+  });
+});
+document.querySelectorAll('.ctabs').forEach(box=>{
+  const ps=[...box.querySelectorAll('.cp')];
+  const row=document.createElement('div');row.className='crow';row.setAttribute('role','tablist');
+  const body=document.createElement('div');body.className='cbody';
+  ps.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=p.dataset.t;row.appendChild(b);
+    b.onclick=()=>{ps.forEach((q,k)=>{q.hidden=k!==i;row.children[k].setAttribute('aria-selected',String(k===i));});};
+    body.appendChild(p);});
+  box.prepend(row);box.appendChild(body);row.children[0].click();
+});
+
+/* =====================================================
+   핵심 문장 · 단계 이동 · 번호
+   ===================================================== */
+const STEPS=["시작 · 예제 살펴보기", "왜 필요한가", "COMMIT WORK", "ROLLBACK WORK", "COMMIT WORK 위치", "sy-subrc 모두 확인", "자동 확정 · 메시지 순서", "직접 완성하기", "SAP에서 실행하기", "확인 문제 · 정리"];
+const GRP={0:'시작',2:'확정과 취소',4:'함정 피하기',7:'직접 해 보기'};
+const LAST=STEPS.length-1;
+const DKEY='abap-luw-done';
+const done=new Set();
+try{(JSON.parse(localStorage.getItem(DKEY))||[]).forEach(n=>{if(Number.isInteger(n)&&n>=0&&n<=LAST)done.add(n);});}catch(e){}
+function setDone(n){done.add(n);try{localStorage.setItem(DKEY,JSON.stringify([...done]));}catch(e){}railDraw();}
+const norm=s=>s.replace(/[\s.,·!?()→]/g,'').toLowerCase();
+function concept(key,n){
+  const inp=$(key+'i'),btn=$(key+'b'),fb=$(key+'f'),target=$(key+'t').textContent;
+  inp.addEventListener('paste',e=>{e.preventDefault();toast('붙여넣기는 막혀 있습니다. 직접 입력해 주세요.');});
+  inp.addEventListener('drop',e=>e.preventDefault());
+  const check=()=>{const a=norm(inp.value),b=norm(target);
+    if(a===b){fb.className='fb ok';fb.innerHTML=n<LAST?`잘했습니다! 이 단계를 완료했습니다. <a class="ext" href="#step${n+1}">${n+1}단계로 →</a>`:'잘했습니다! 마지막 단계까지 완료했습니다.';setDone(n);if(n===LAST&&nextStep())fb.innerHTML+=` <a class="ext" href="#step${nextStep()}">남은 ${nextStep()}단계로 →</a>`;return;}
+    let k=0;while(k<a.length&&a[k]===b[k])k++;
+    fb.className='fb no';fb.textContent=a.length?`앞에서 ${k}번째 글자까지 맞습니다. 그 다음 글자부터 다시 확인해 보세요. (띄어쓰기, 문장 부호, 영문 대소문자는 상관없습니다)`:'문장을 직접 입력해 주세요.';};
+  btn.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  inp.disabled=true;btn.disabled=true;inp.placeholder='앞의 연습을 끝내면 입력할 수 있습니다';
+}
+function unlock(key){const i=$(key+'i'),b=$(key+'b');i.disabled=false;b.disabled=false;i.placeholder='위 문장을 그대로 입력하세요';}
+for(let n=1;n<=LAST;n++)if($('c'+n+'t'))concept('c'+n,n);
+/* 이어서 할 단계: 아직 끝내지 않은 첫 단계 */
+const nextStep=()=>{for(let n=1;n<=LAST;n++)if(!done.has(n))return n;return 0;};
+/* 끝낸 단계는 다시 열었을 때 숨긴 곳 없이 모두 보임 */
+function openAll(n){const s=$('step'+n);
+  s.querySelectorAll('.gatenote').forEach(x=>{x.hidden=true;});
+  s.querySelectorAll('[id$="rest"],.later,.concept').forEach(x=>{x.hidden=false;});
+  if($('c'+n+'i'))unlock('c'+n);TABS.forEach(t=>t.mark());}
+function railDraw(){
+  $('rail').innerHTML=STEPS.map((t,n)=>`${GRP[n]?`<li class="grp">${GRP[n]}</li>`:''}<li><button type="button" data-n="${n}" class="${done.has(n)?'done':''}" aria-current="${n===cur}"><span class="n">${String(n).padStart(2,'0')}</span>${esc(t)}</button></li>`).join('');
+  $('prog').innerHTML=`${done.size} / ${STEPS.length}<small> 완료</small>`;
+  const nx=nextStep();$('s0go').textContent=done.size>(done.has(0)?1:0)?(nx?`이어서 하기 · ${nx}단계 →`:'9단계 한 장 정리 다시 보기 →'):'1단계 시작하기 →';
+  const b=$('rail').querySelector('[aria-current=true]');if(b&&$('rail').scrollWidth>$('rail').clientWidth)$('rail').scrollLeft=b.parentElement.offsetLeft-$('rail').offsetLeft-44;
+}
+$('rail').onclick=e=>{const b=e.target.closest('button');if(b)location.hash='step'+b.dataset.n;};
+/* 다시 보기 링크로 다른 단계에 다녀오면 보던 자리로 돌아감 */
+let backTo=null,keepY=null;
+document.addEventListener('click',e=>{const a=e.target.closest('a.jump');if(!a)return;backTo={n:cur,y:scrollY};});
+$('backbtn').onclick=()=>{if(!backTo)return;keepY=backTo.y;const n=backTo.n;backTo=null;location.hash='step'+n;};
+function route(){
+  const m=/^#step(\d+)$/.exec(location.hash);let n=m?+m[1]:0;if(!(n<=LAST))n=0;cur=n;
+  document.querySelectorAll('section.step').forEach(s=>{s.hidden=s.id!=='step'+n;});railDraw();
+  TABS.forEach(t=>t.mark());
+  if(backTo&&backTo.n===n)backTo=null;
+  $('backbtn').hidden=!backTo;if(backTo)$('backbtn').textContent=`↩ ${backTo.n}단계로 돌아가기`;
+}
+addEventListener('hashchange',()=>{closePop();route();scrollTo(0,keepY||0);keepY=null;});
+function applyNo(){
+  document.querySelectorAll('.nm').forEach(el=>{el.dataset.raw=el.dataset.raw||el.textContent;el.textContent=nm(el.dataset.raw);});
+  TABS.forEach(t=>t.draw());NOFN.forEach(f=>f());
+}
+const noIn=$('myNo');if(NO!=='##')noIn.value=NO;
+noIn.addEventListener('change',()=>{const v=noIn.value.trim();
+  if(/^\d{1,2}$/.test(v)){NO=v.padStart(2,'0');noIn.value=NO;try{localStorage.setItem('abap-no',NO);}catch(e){}}
+  else{NO='##';noIn.value='';try{localStorage.removeItem('abap-no');}catch(e){}}
+  applyNo();});
+$('s0go').onclick=()=>{const n=nextStep()||LAST;setDone(0);location.hash='step'+n;};
+applyNo();done.forEach(openAll);route();
+
+}
+</script>
+</body>
+</html>

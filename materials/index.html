@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교육자료 모음 · CODE 2기 부산반</title>
+<meta name="description" content="CODE 2기 부산반 ABAP 수업에서 쓰는 교재와 랩 페이지를 과정 순서대로 모은 목록입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 학생용 교육자료 목록. 다크 모드 없음. 빨강은 쓰지 않는다. */
+:root{
+  color-scheme:light;
+  --bg:#f5f4ef;--surface:#fff;--subtle:#f0eee8;
+  --ink:#161a20;--muted:#555e6b;--line:#dcd8ce;
+  --accent:#1b4f8a;--accent-soft:#e6eef7;
+  --sap:#244266;
+  --t-book:#1b4f8a;--t-book-bg:#e6eef7;
+  --t-lab:#156e43;--t-lab-bg:#e2f3ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px}
+.topbar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{height:38px;padding:0 9px;border-radius:10px;background:var(--sap);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+.brand h1{margin:0;font-size:17px;line-height:1.25}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.home{font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--surface)}
+.home:hover{border-color:var(--accent)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 72px}
+.lead{margin:0 0 6px;font-size:16px}
+.lead-sub{margin:0 0 18px;font-size:13.5px;color:var(--muted)}
+
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;padding:0;list-style:none}
+.jump a{display:inline-block;text-decoration:none;font-size:13.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 14px}
+.jump a:hover{background:#d6e3f2}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-14px 0 28px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+section{margin:0 0 34px;scroll-margin-top:16px}
+section h2{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;font-size:19px}
+section h2 .code{font-size:12px;font-weight:700;color:var(--muted);background:var(--subtle);border-radius:6px;padding:1px 8px}
+section > p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.card{display:flex;flex-direction:column;gap:6px;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 15px;box-shadow:0 2px 10px rgba(22,26,32,.05);transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(27,79,138,.12);transform:translateY(-1px)}
+.card .top{display:flex;align-items:center;gap:8px}
+.card .ico{font-size:18px;line-height:1}
+.card h3{margin:0;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.card p{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.card .go{margin-top:auto;padding-top:4px;font-size:12.5px;font-weight:600;color:var(--accent)}
+
+.tag{flex:none;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px}
+.tag.book{color:var(--t-book);background:var(--t-book-bg)}
+.tag.lab{color:var(--t-lab);background:var(--t-lab-bg)}
+
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
+
+@media (max-width:560px){
+  .brand h1{font-size:16px}
+  .grid{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .jump,.home{display:none}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">ABAP</div>
+      <div>
+        <h1>교육자료 모음</h1>
+        <p>CODE 2기 부산반 · 수업에서 쓰는 학습 페이지</p>
+      </div>
+    </div>
+    <a class="home" href="../">ABAP 첫걸음 교재로 →</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lead">수업에서 쓰는 교재와 랩 페이지를 과정 순서대로 모았습니다.</p>
+  <p class="lead-sub">카드를 누르면 해당 페이지로 이동합니다. 새 자료가 나오면 이 목록에 추가됩니다.</p>
+
+  <ul class="jump" aria-label="과정 바로 가기">
+    <li><a href="#basic">ABAP 기초</a></li>
+    <li><a href="#template">프로그램 기본 틀</a></li>
+    <li><a href="#itab">Internal Table 특별 세션</a></li>
+    <li><a href="#bc405">BC405</a></li>
+    <li><a href="#bc410">BC410</a></li>
+    <li><a href="#bc414">BC414</a></li>
+  </ul>
+
+  <div class="legend" aria-label="자료 종류">
+    <span><b class="tag book">교재</b> 읽으며 따라 하는 책</span>
+    <span><b class="tag lab">랩</b> 직접 눌러 보며 익히는 페이지</span>
+  </div>
+
+  <section id="basic" aria-labelledby="h-basic">
+    <h2 id="h-basic">ABAP 기초</h2>
+    <p>처음 배울 때와 복습할 때 보는 자료입니다.</p>
+    <ul class="grid">
+      <li><a class="card" href="../">
+        <div class="top"><span class="ico" aria-hidden="true">📘</span><span class="tag book">교재</span></div>
+        <h3>ABAP 첫걸음 교재</h3>
+        <p>SAP GUI 로그인부터 Open SQL, 모듈화, ALV, 종합 실습까지 0~12장으로 나눈 입문 교재입니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../abap-lab.html">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>ABAP 프로그래밍 기초 랩</h3>
+        <p>변수와 PARAMETERS부터 IF, DO 반복문까지 13단계로 한 줄씩 실행해 보는 복습 랩입니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../abap_type_guide.html">
+        <div class="top"><span class="ico" aria-hidden="true">🧩</span><span class="tag book">교재</span></div>
+        <h3>ABAP TYPE 한눈에 이해하기</h3>
+        <p>TYPE 뒤에 무엇을 적느냐에 따라 단일 값을 저장하는 변수, Structure, Internal Table이 만들어지는 모습을 그림으로 정리했습니다. Key Field와 Binary Search도 다룹니다.</p>
+        <span class="go">열기 →</span></a></li>
+    </ul>
+  </section>
+
+  <section id="template" aria-labelledby="h-template">
+    <h2 id="h-template">프로그램 기본 틀 <span class="code">모든 과정 공통</span></h2>
+    <p>앞으로 만드는 프로그램은 항상 INCLUDE로 나누어 작성합니다. 어느 과정에서든 이 구조로 시작합니다.</p>
+    <ul class="grid">
+      <li><a class="card" href="../bc405/program-template/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>ABAP 프로그램 템플릿 구조</h3>
+        <p>INCLUDE 5개와 ABAP Event 4개로 이루어진 프로그램 기본 틀을 5단계로 익힙니다.</p>
+        <span class="go">열기 →</span></a></li>
+    </ul>
+  </section>
+
+  <section id="itab" aria-labelledby="h-itab">
+    <h2 id="h-itab">Internal Table 특별 세션</h2>
+    <p>ABAP 두 번째 발걸음. Internal Table을 장면마다 직접 눌러 보며 익힙니다.</p>
+    <ul class="grid">
+      <li><a class="card" href="../step2/itab/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 0~1단계</h3>
+        <p>Internal Table이 무엇인지 확인하고, 선언하는 방법을 12개 장면으로 익힙니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-2/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 2단계</h3>
+        <p>Work Area에 값을 넣어 Internal Table에 한 줄씩 추가하는 과정을 13개 장면으로 확인합니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-3/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 3단계</h3>
+        <p>LOOP로 한 줄씩 꺼내 합계와 줄 수를 구하고, 소스를 직접 써서 실행해 봅니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-4/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 4단계</h3>
+        <p>READ TABLE로 원하는 한 줄을 찾고, 찾았는지 sy-subrc로 확인하는 소스를 직접 써서 실행해 봅니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-5/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 5단계</h3>
+        <p>꺼내고, 고치고, MODIFY로 되돌려 넣습니다. LOOP 안에서 INDEX를 생략할 수 있는 이유도 확인합니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-6/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 6단계</h3>
+        <p>DELETE로 줄 번호나 조건에 맞는 줄을 삭제하고, CLEAR와 무엇이 다른지 확인합니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-7/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 7단계</h3>
+        <p>LOOP로 꺼낸 줄의 값으로 다른 Internal Table에서 한 줄을 찾아, 찾은 값을 넣습니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-8/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 8단계</h3>
+        <p>필드 하나에 Internal Table이 들어 있는 Deep Structure를 그림으로 보고, 안쪽에 줄을 추가하고 꺼내고 고칩니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-9/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 9단계</h3>
+        <p>SORT로 줄을 정렬하고, 중복된 줄을 삭제하고, BINARY SEARCH로 빠르게 찾습니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-10/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 10단계</h3>
+        <p>SELECT … INTO TABLE로 DB Table의 줄을 Internal Table에 한 번에 가져오고, 필요한 줄과 필드만 골라서 가져옵니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-11/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 11단계</h3>
+        <p>앞에서 배운 문장으로 비행 일정 목록과 항공사별 요약을 한 단계씩 만들어 보는 종합 실습입니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-12/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 12단계</h3>
+        <p>Standard, Sorted, Hashed Table이 줄을 넣고 찾는 방법을 비교하고, 상황에 맞는 종류를 골라 쓰는 연습을 합니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../step2/itab-13/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>Internal Table 특별 세션 · 13단계</h3>
+        <p>COLLECT로 항공사마다 합계를 만들고, FOR ALL ENTRIES로 필요한 줄만 DB Table에서 가져오는 연습을 합니다.</p>
+        <span class="go">열기 →</span></a></li>
+    </ul>
+  </section>
+
+  <section id="bc405" aria-labelledby="h-bc405">
+    <h2 id="h-bc405">BC405</h2>
+    <p>Report 프로그램과 ALV를 배우는 과정의 자습 페이지입니다.</p>
+    <ul class="grid">
+      <li><a class="card" href="../bc405/unit1-write/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>WRITE 복습 랩</h3>
+        <p>WRITE 문장을 하나씩 실행하며 목록 화면의 출력 위치와 Type별 출력 모양을 예측해 봅니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../bc405/alv-basic/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>ALV 기초 랩</h3>
+        <p>CL_GUI_ALV_GRID로 ALV Grid를 처음부터 만듭니다. Screen과 Custom Control, PBO · PAI부터 Layout 저장까지 다룹니다.</p>
+        <span class="go">열기 →</span></a></li>
+    </ul>
+  </section>
+
+  <section id="bc410" aria-labelledby="h-bc410">
+    <h2 id="h-bc410">BC410</h2>
+    <p>Screen 프로그래밍 실습에서 쓰는 테이블을 미리 봅니다.</p>
+    <ul class="grid">
+      <li><a class="card" href="../bc410/tables/">
+        <div class="top"><span class="ico" aria-hidden="true">🗂️</span><span class="tag book">교재</span></div>
+        <h3>BC410 실습 테이블 구조 · Flight Data Model</h3>
+        <p>SCARR · SPFLI · SFLIGHT · SBOOK 등 항공 예제 테이블마다 1줄이 무엇인지와 Key 필드를 그림으로 정리했습니다.</p>
+        <span class="go">열기 →</span></a></li>
+    </ul>
+  </section>
+
+  <section id="bc414" aria-labelledby="h-bc414">
+    <h2 id="h-bc414">BC414</h2>
+    <p>DB Table의 데이터를 바꾸고, 변경을 확정하거나 취소하는 방법을 연습합니다.</p>
+    <ul class="grid">
+      <li><a class="card" href="../bc414/open-sql/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>BC414 Open SQL 실습</h3>
+        <p>도서 표로 INSERT · UPDATE · MODIFY · DELETE와 SELECT를 실행해 보고, 실행 전후 DB Table을 그림으로 비교합니다.</p>
+        <span class="go">열기 →</span></a></li>
+      <li><a class="card" href="../bc414/commit-rollback/">
+        <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
+        <h3>COMMIT WORK · ROLLBACK WORK</h3>
+        <p>예약을 옮기는 프로그램으로 변경을 확정하고 취소합니다. 놓치기 쉬운 함정을 확인하고 소스를 직접 완성합니다.</p>
+        <span class="go">열기 →</span></a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>CODE 2기 부산반 · 교육자료 모음</footer>
+</body>
+</html>

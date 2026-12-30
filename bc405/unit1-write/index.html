@@ -311,7 +311,7 @@ table.info{border-collapse:collapse;width:100%;font-size:13.5px;background:var(-
   <nav class="rail" aria-label="단계 목록">
     <h2>단계</h2>
     <ol id="rail"></ol>
-    <p>앞 단계를 끝내면 다음 단계가 열립니다.</p>
+    <p>보고 싶은 단계를 바로 고를 수 있습니다. 끝낸 단계에는 ✓가 표시됩니다.</p>
   </nav>
 
   <main>
@@ -369,7 +369,7 @@ table.info{border-collapse:collapse;width:100%;font-size:13.5px;background:var(-
         </div>
         <button class="btn pri nextbtn" data-go="2" type="button">2단계 · 표준 타입으로 ▶</button>
       </div>
-      <p class="gatenote" id="gate1">11개 문장을 모두 실행하면 핵심 정리와 2단계 버튼이 나타납니다.</p>
+      <p class="gatenote" id="gate1">11개 문장을 모두 실행하면 핵심 정리가 나타납니다.</p>
     </section>
 
     <!-- 2단계 -->
@@ -473,21 +473,21 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ---------- 단계 목록 ---------- */
 const STEPS = ['WRITE 위치','표준 타입','변수와 문자 리터럴','출력 모양','TYPE과 LIKE','CURRENCY','C · N 변환','SELECT SINGLE INTO','마무리'];
 const done = {};
-let open = 1, cur = 1;
+let cur = 1;
 function rail(){
   $('#rail').innerHTML = STEPS.map((t,i)=>{
-    const n=i+1, dis = n>open, cls = done[n]?'done':'';
-    return `<li><button type="button" data-step="${n}" class="${cls}" ${dis?'disabled':''} aria-current="${n===cur}"><span class="n">${n}</span>${esc(t)}</button></li>`;
+    const n=i+1, cls = done[n]?'done':'';
+    return `<li><button type="button" data-step="${n}" class="${cls}" aria-current="${n===cur}"><span class="n">${n}</span>${esc(t)}</button></li>`;
   }).join('');
 }
 function go(n){
-  if(n>9||n>open) return;
+  if(n>9) return;
   cur=n; for(let i=1;i<=9;i++){const el=document.getElementById('s'+i); if(el) el.hidden=i!==n;}
   if(n===9){done[9]=true;} rail();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('button[data-step]'); if(b) go(+b.dataset.step);});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){open=Math.max(open,+b.dataset.go); go(+b.dataset.go);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) go(+b.dataset.go);});
 
 /* ---------- ? 팝업 ---------- */
 const TIPS = {
@@ -610,7 +610,7 @@ function exec(s){
 function finish(){
   L1.done=true; phase='end'; draw1(); src1();
   $('#next1').disabled=true; $('#next1').textContent='실행 끝';
-  $('#sum1').hidden=false; $('#gate1').hidden=true; done[1]=true; open=Math.max(open,2); rail();
+  $('#sum1').hidden=false; $('#gate1').hidden=true; done[1]=true; rail();
 }
 function advance(){
   const s=S1[idx]; if(!s){finish(); return;}
@@ -762,7 +762,7 @@ document.querySelector('.explore').addEventListener('click',e=>{
 $('#pchk').addEventListener('click',()=>{
   const v=$('#pans').value.trim(), fb=$('#pfb');
   if(v==='7'){ fb.className='fb ok'; fb.textContent='정답입니다! 5 Byte → 숫자 5 × 2 − 1 = 9자리, 소수 2자리를 빼면 정수 7자리입니다. 가장 큰 값은 9,999,999.99입니다.';
-    $('#sum2').hidden=false; done[2]=true; open=Math.max(open,3); rail(); }
+    $('#sum2').hidden=false; done[2]=true; rail(); }
   else if(v==='5'){ fb.className='fb no'; fb.textContent='LENGTH 5를 정수 5자리로 읽었습니다. LENGTH는 Byte 수입니다. 위 공식으로 다시 계산해 보세요.'; }
   else if(v==='9'){ fb.className='fb no'; fb.textContent='9자리는 숫자 전체 자리 수입니다. 그중 소수 2자리를 빼 보세요.'; }
   else { fb.className='fb no'; fb.textContent='다시 계산해 보세요. 숫자 자리 수 = LENGTH × 2 − 1, 정수 자리 수 = 숫자 자리 수 − DECIMALS 입니다.'; }
@@ -1225,7 +1225,7 @@ function buildStep(n){
   let h=`<section class="step" id="s${n}" hidden><span class="tag">${n}단계 · ${esc(d.tag)}</span><h2>${esc(d.h)}</h2><p class="lead">${esc(d.lead)}</p>`;
   h+=`<div class="panel"><h3 class="ptitle"><i>1</i>소스 읽기</h3><pre class="code">${abap(d.src)}</pre>${d.extra?'<div style="margin-top:12px">'+d.extra()+'</div>':''}</div>`;
   h+=`<div class="panel"><h3 class="ptitle"><i>2</i>예측하고 확인하기</h3><div class="guide"><p>질문을 읽고 답을 고르거나 입력하세요. 맞히면 실행 결과와 설명이 나타나고, 다음 질문이 이어집니다. 두 번 틀리면 <b>정답 보기</b>를 누를 수 있습니다.</p></div><div id="ql${n}"></div></div>`;
-  h+=`<p class="gatenote" id="gate${n}">질문 ${d.items.length}개를 모두 풀면 핵심 정리와 다음 단계 버튼이 나타납니다.</p>`;
+  h+=`<p class="gatenote" id="gate${n}">질문 ${d.items.length}개를 모두 풀면 핵심 정리가 나타납니다.</p>`;
   h+=`<div id="sum${n}" hidden><div class="concept"><h3>핵심 정리 · ${esc(d.tag)}</h3><table>${d.concept.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div><button class="btn pri nextbtn" data-go="${n+1}" type="button">${n+1}단계 · ${esc(STEPS[n])}로 ▶</button></div></section>`;
   return h;
 }
@@ -1257,7 +1257,7 @@ function revealItem(n,i,right){
   if(it.anim){ it.anim(el); }
   const list=document.getElementById('ql'+n);
   if(i+1<SD[n].items.length){ list.insertAdjacentHTML('beforeend',itemHtml(n,i+1)); }
-  else { document.getElementById('sum'+n).hidden=false; document.getElementById('gate'+n).hidden=true; done[n]=true; open=Math.max(open,n+1); rail(); }
+  else { document.getElementById('sum'+n).hidden=false; document.getElementById('gate'+n).hidden=true; done[n]=true; rail(); }
 }
 function buildFinal(){
   return `<section class="step" id="s9" hidden><span class="tag">9단계 · 마무리</span><h2>YG00_022 전체 소스와 실행 결과</h2><p class="lead">지금까지 한 문장씩 본 소스를 실행 순서대로 모았습니다. 탭을 눌러 전체 소스, 실행 결과, 핵심 문장을 확인하세요.</p>
@@ -1266,7 +1266,7 @@ function buildFinal(){
    <div class="cbody" data-cb="a"><div class="copyrow"><button class="btn" type="button" id="copysrc">소스 복사</button></div><pre class="code fullsrc">${abap(FULLSRC)}</pre></div>
    <div class="cbody" data-cb="b" hidden>${listBox(FULLOUT,{ruler:true,note:'날짜 · 시간은 예시 값(2026.12.01 09:11:22)입니다. 실제로는 실행한 날짜와 시간이 출력되고, 모양은 사용자 설정을 따릅니다. SELECT 결과는 출력하지 않으므로 화면에 나타나지 않습니다.'})}</div>
    <div class="cbody" data-cb="c" hidden><div class="concept" style="margin:0"><table>${SUMROWS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div></div>
-  </div><p class="gatenote">모든 단계를 끝냈습니다. 수고했습니다!</p></section>`;
+  </div><p class="gatenote">마지막 단계입니다. 다시 보고 싶은 단계는 단계 목록에서 고르세요.</p></section>`;
 }
 document.querySelector('main').insertAdjacentHTML('beforeend',[3,4,5,6,7,8].map(buildStep).join('')+buildFinal());
 [3,4,5,6,7,8].forEach(n=>document.getElementById('ql'+n).innerHTML=itemHtml(n,0));
