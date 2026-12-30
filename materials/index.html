@@ -56,6 +56,10 @@ section > p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
 .card .top{display:flex;align-items:center;gap:8px}
 .card .ico{font-size:18px;line-height:1}
 .card h3{margin:0;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.kw{display:grid;gap:6px;margin:2px 0 3px}
+.kw>span{display:flex;flex-wrap:wrap;gap:5px}
+.kw b{justify-self:start;padding:2px 10px;border-radius:7px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:700;line-height:1.6}
+.kw i{padding:1px 8px;border:1px solid #b9d3f2;border-radius:7px;background:#f1f6fd;color:var(--accent);font:700 12.5px/1.7 'D2Coding',Consolas,monospace}
 .card p{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted)}
 .card .go{margin-top:auto;padding-top:4px;font-size:12.5px;font-weight:600;color:var(--accent)}
 
@@ -149,66 +153,79 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <li><a class="card" href="../step2/itab/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 0~1단계</h3>
+        <span class="kw"><b>선언하기</b><span><i>BEGIN OF</i><i>TABLE OF</i><i>TYPES</i><i>Work Area</i></span></span>
         <p>Internal Table이 무엇인지 확인하고, 선언하는 방법을 12개 장면으로 익힙니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-2/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 2단계</h3>
+        <span class="kw"><b>한 줄씩 추가하기</b><span><i>APPEND</i><i>CLEAR</i><i>Work Area</i></span></span>
         <p>Work Area에 값을 넣어 Internal Table에 한 줄씩 추가하는 과정을 13개 장면으로 확인합니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-3/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 3단계</h3>
+        <span class="kw"><b>한 줄씩 꺼내기</b><span><i>LOOP</i><i>WHERE</i><i>sy-tabix</i><i>합계</i></span></span>
         <p>LOOP로 한 줄씩 꺼내 합계와 줄 수를 구하고, 소스를 직접 써서 실행해 봅니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-4/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 4단계</h3>
+        <span class="kw"><b>한 줄 찾기</b><span><i>READ TABLE</i><i>INDEX</i><i>WITH KEY</i><i>sy-subrc</i></span></span>
         <p>READ TABLE로 원하는 한 줄을 찾고, 찾았는지 sy-subrc로 확인하는 소스를 직접 써서 실행해 봅니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-5/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 5단계</h3>
+        <span class="kw"><b>줄 고치기</b><span><i>MODIFY</i><i>INDEX</i><i>TRANSPORTING</i><i>WHERE</i></span></span>
         <p>꺼내고, 고치고, MODIFY로 되돌려 넣습니다. LOOP 안에서 INDEX를 생략할 수 있는 이유도 확인합니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-6/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 6단계</h3>
+        <span class="kw"><b>줄 삭제하기</b><span><i>DELETE</i><i>INDEX</i><i>WHERE</i><i>CLEAR</i></span></span>
         <p>DELETE로 줄 번호나 조건에 맞는 줄을 삭제하고, CLEAR와 무엇이 다른지 확인합니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-7/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 7단계</h3>
+        <span class="kw"><b>LOOP 안에서 다른 Internal Table 찾기</b><span><i>LOOP</i><i>READ TABLE</i><i>MODIFY</i></span></span>
         <p>LOOP로 꺼낸 줄의 값으로 다른 Internal Table에서 한 줄을 찾아, 찾은 값을 넣습니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-8/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 8단계</h3>
+        <span class="kw"><b>한 줄 안에 Internal Table 넣기</b><span><i>Deep Structure</i><i>APPEND</i><i>LOOP</i></span></span>
         <p>필드 하나에 Internal Table이 들어 있는 Deep Structure를 그림으로 보고, 안쪽에 줄을 추가하고 꺼내고 고칩니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-9/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 9단계</h3>
+        <span class="kw"><b>정렬 · 중복 삭제 · 빠르게 찾기</b><span><i>SORT</i><i>DELETE ADJACENT DUPLICATES</i><i>COMPARING</i><i>BINARY SEARCH</i></span></span>
         <p>SORT로 줄을 정렬하고, 중복된 줄을 삭제하고, BINARY SEARCH로 빠르게 찾습니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-10/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 10단계</h3>
+        <span class="kw"><b>DB Table에서 가져오기</b><span><i>SELECT</i><i>INTO TABLE</i><i>WHERE</i><i>CORRESPONDING FIELDS</i></span></span>
         <p>SELECT … INTO TABLE로 DB Table의 줄을 Internal Table에 한 번에 가져오고, 필요한 줄과 필드만 골라서 가져옵니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-11/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 11단계</h3>
+        <span class="kw"><b>종합 실습</b><span><i>SELECT</i><i>LOOP</i><i>READ TABLE</i><i>SORT</i></span></span>
         <p>앞에서 배운 문장으로 비행 일정 목록과 항공사별 요약을 한 단계씩 만들어 보는 종합 실습입니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-12/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 12단계</h3>
+        <span class="kw"><b>Internal Table의 종류</b><span><i>Standard</i><i>Sorted</i><i>Hashed</i><i>INSERT</i></span></span>
         <p>Standard, Sorted, Hashed Table이 줄을 넣고 찾는 방법을 비교하고, 상황에 맞는 종류를 골라 쓰는 연습을 합니다.</p>
         <span class="go">열기 →</span></a></li>
       <li><a class="card" href="../step2/itab-13/">
         <div class="top"><span class="ico" aria-hidden="true">🧪</span><span class="tag lab">랩</span></div>
         <h3>Internal Table 특별 세션 · 13단계</h3>
+        <span class="kw"><b>항공사별 합계 · 필요한 줄만 가져오기</b><span><i>COLLECT</i><i>FOR ALL ENTRIES</i></span></span>
         <p>COLLECT로 항공사마다 합계를 만들고, FOR ALL ENTRIES로 필요한 줄만 DB Table에서 가져오는 연습을 합니다.</p>
         <span class="go">열기 →</span></a></li>
     </ul>

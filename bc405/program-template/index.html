@@ -80,6 +80,19 @@ p code,li code,td code{font-size:.95em;background:var(--subtle);border-radius:4p
 .code .ln.zev.evname{background:#cfe8d8;font-weight:700}
 .copybtn{position:absolute;top:8px;right:8px;min-height:32px;padding:3px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:var(--accent)}
 .codewrap{position:relative}
+/* 내 프로그램 이름 · 한 줄 설명 */
+.myform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px 16px;margin:0 0 14px;padding:14px 16px;border:2px solid #b9d3f2;border-radius:12px;background:#f5f9ff}
+.myform>p{grid-column:1/-1;margin:0;font-size:14.5px}
+.myform label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.myform input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px;font-weight:400;color:var(--ink)}
+.myform input[data-my=name]{font-family:var(--mono);text-transform:uppercase}
+.myform input::placeholder{color:#7a8494;opacity:1}
+.myform input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.myform .mynote{min-height:32px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}
+.myform .mynote.bad span{color:var(--bad);font-weight:700}
+.myform .mynote .tipchip{margin:0}
+@media (max-width:700px){.myform{grid-template-columns:minmax(0,1fr);padding:12px 14px}}
+.code .my{font-weight:inherit;border-radius:3px;background:#d8e7fb;box-shadow:0 0 0 2px #d8e7fb}
 
 .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .btn{min-height:40px;padding:7px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
@@ -342,10 +355,11 @@ table.mini{border-collapse:collapse;font-size:13.5px;width:100%;background:var(-
 
     <div class="panel">
       <h3 class="ptitle"><i>1</i>템플릿 전체 소스</h3>
-      <p class="guide">오른쪽의 두 버튼을 하나씩 눌러 보세요. 누른 영역이 소스에서 색으로 표시되고, 그 영역의 역할이 나타납니다. 두 영역을 모두 보면 2번이 나타납니다.</p>
+      <div class="myform"></div>
       <div class="two">
         <div class="codewrap"><pre class="code" id="tplSrc"></pre><button type="button" class="copybtn" data-copy="tpl">소스 복사</button></div>
         <div>
+          <p class="guide">아래 두 버튼을 하나씩 눌러 보세요. 누른 영역이 소스에서 색으로 표시되고, 그 영역의 역할이 나타납니다. 두 영역을 모두 보면 2번이 나타납니다.</p>
           <div class="btns" style="margin:0 0 10px">
             <button type="button" class="btn" id="zIn" aria-pressed="false">① INCLUDE 영역</button>
             <button type="button" class="btn" id="zEv" aria-pressed="false">② ABAP Event 영역</button>
@@ -497,7 +511,7 @@ table.mini{border-collapse:collapse;font-size:13.5px;width:100%;background:var(-
         <div class="sim">
           <div>
             <div class="sapwin" id="sWin">
-              <div class="bar">항공편 조회 <small>ZBC405_G00_EX07_ALV</small></div>
+              <div class="bar">항공편 조회 <small data-pg="">ZBC405_G00_EX07_ALV</small></div>
               <div class="fkeys"><button type="button" id="sEnter">✓ Enter</button><button type="button" id="sF8">▶ Execute (F8)</button></div>
               <div class="body" id="sBody"></div>
               <div class="status" id="sStatus">프로그램을 실행하기 전입니다</div>
@@ -597,7 +611,8 @@ table.mini{border-collapse:collapse;font-size:13.5px;width:100%;background:var(-
             <table class="mini"><thead><tr><th>Event</th><th>언제 · 몇 번 · 주로 하는 일</th></tr></thead><tbody id="sumEv"></tbody></table>
           </div>
         </div>
-        <div class="codewrap" style="margin-top:14px"><pre class="code" id="tplSrc2"></pre><button type="button" class="copybtn" data-copy="tpl">소스 복사</button></div>
+        <div class="myform" style="margin-top:16px"></div>
+        <div class="codewrap"><pre class="code" id="tplSrc2"></pre><button type="button" class="copybtn" data-copy="tpl">소스 복사</button></div>
         <p class="fb ok" style="margin-top:14px">5단계를 모두 마쳤습니다. 템플릿 소스는 오른쪽 위의 '소스 복사' 버튼으로 복사할 수 있습니다.</p>
       </div>
     </div>
@@ -617,18 +632,23 @@ let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400);}
 
 /* ---------- 템플릿 소스 (강사 소스 · 오타와 띄어쓰기만 고침) ---------- */
-const TPL=`*&---------------------------------------------------------------------*
-*& Report ZBC405_G00_EX07_ALV
+/* 내 프로그램 이름과 한 줄 설명: 비어 있으면 예제의 이름과 설명을 씀 */
+const EX={name:'ZBC405_G00_EX07_ALV',desc:'Exercise 7 ALV를 위한 화면 준비'},MY={name:'',desc:''};
+const my=k=>MY[k]||EX[k];
+/* 페이지 곳곳의 프로그램 이름. 이름을 입력하면 myDraw가 함께 바꿈 */
+const pg=(sfx='')=>`<span data-pg="${sfx}">${esc(my('name')+sfx)}</span>`;
+const makeTpl=(name,desc)=>`*&---------------------------------------------------------------------*
+*& Report ${name}
 *&---------------------------------------------------------------------*
-*& Exercise 7 ALV를 위한 화면 준비
+*& ${desc}
 *&---------------------------------------------------------------------*
-REPORT ZBC405_G00_EX07_ALV.
+REPORT ${name}.
 
-INCLUDE ZBC405_G00_EX07_ALV_TOP.  " 1. 전역 변수 선언
-INCLUDE ZBC405_G00_EX07_ALV_SCR.  " 2. Selection Screen
-INCLUDE ZBC405_G00_EX07_ALV_PBO.  " 3. PBO Modules
-INCLUDE ZBC405_G00_EX07_ALV_PAI.  " 4. PAI Modules
-INCLUDE ZBC405_G00_EX07_ALV_F01.  " 5. Subroutines ( FORM )
+INCLUDE ${name}_TOP.  " 1. 전역 변수 선언
+INCLUDE ${name}_SCR.  " 2. Selection Screen
+INCLUDE ${name}_PBO.  " 3. PBO Modules
+INCLUDE ${name}_PAI.  " 4. PAI Modules
+INCLUDE ${name}_F01.  " 5. Subroutines ( FORM )
 
 *--------------------------------------------------------------------*
 INITIALIZATION.
@@ -660,7 +680,7 @@ START-OF-SELECTION.
 * Selection Screen을 종료하고, 본 ABAP Event를 실행한다.
 * 주로 데이터 조회 & 출력 등 프로그램의 주요 목적을 담당한다.
 *--------------------------------------------------------------------*`;
-const TPL_L=TPL.split('\n');
+const TPL_L=makeTpl(EX.name,EX.desc).split('\n');
 const noteOf=name=>{const i=TPL_L.findIndex(l=>l.trim()===name+'.');const out=[];for(let k=i+1;k<TPL_L.length&&!TPL_L[k].startsWith('*---');k++)out.push(TPL_L[k]);return out.join('\n');};
 
 const KW=new Set('REPORT INCLUDE INITIALIZATION AT SELECTION-SCREEN OUTPUT START-OF-SELECTION DATA TYPE TABLE OF PARAMETERS MODULE INPUT FORM SELECT-OPTIONS BEGIN BLOCK WITH FRAME FOR'.split(' '));
@@ -676,10 +696,33 @@ function hlLine(line){
   return out+esc(line.slice(i));
 }
 const codeHTML=src=>src.split('\n').map((l,i)=>`<span class="ln" data-i="${i}">${hlLine(l)}</span>`).join('\n');
-$('tplSrc').innerHTML=codeHTML(TPL);$('tplSrc2').innerHTML=codeHTML(TPL);
+let zCur='';
+/* \uE000 ~ \uE001: 입력한 값이 들어가는 자리(파란색) */
+function tplDraw(){const h=codeHTML(makeTpl(`\uE000${my('name')}\uE001`,`\uE000${my('desc')}\uE001`)).replace(/\uE000/g,'<b class="my">').replace(/\uE001/g,'</b>');
+  $('tplSrc').innerHTML=$('tplSrc2').innerHTML=h;zMark();}
+const nameErr=n=>!n?'':/[^A-Z0-9_]/.test(n)?'프로그램 이름에는 영문, 숫자, 밑줄(_)만 쓸 수 있습니다.':!/^[ZY]/.test(n)?'프로그램 이름은 Z 또는 Y로 시작해야 합니다.':n.length>26?`프로그램 이름은 26자까지 쓸 수 있습니다. 입력한 이름은 ${n.length}자입니다.`:'';
+document.querySelectorAll('.myform').forEach(f=>{f.innerHTML=`<p><b>내 프로그램 이름과 한 줄 설명을 입력하세요.</b> 소스의 파란색 자리가 입력한 값으로 바뀌고, 그대로 복사됩니다.</p>
+  <label>프로그램 이름<input data-my="name" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: ${EX.name}"></label>
+  <label>한 줄 설명<input data-my="desc" type="text" autocomplete="off" spellcheck="false" placeholder="예: ${EX.desc}"></label>
+  <p class="mynote" role="status"><span></span><button type="button" class="tipchip" data-tip="name26">왜 26자인가요?</button></p>`;});
+const myInputs=[...document.querySelectorAll('.myform input')];
+function myDraw(){
+  const err=nameErr(MY.name);
+  document.querySelectorAll('.mynote').forEach(p=>{p.classList.toggle('bad',!!err);p.firstElementChild.textContent=err||'프로그램 이름은 Z 또는 Y로 시작하고, 26자까지 쓸 수 있습니다.';});
+  myInputs.forEach(x=>{if(x.dataset.my==='name')x.setAttribute('aria-invalid',String(!!err));if(x!==document.activeElement)x.value=MY[x.dataset.my];});
+  document.querySelectorAll('[data-pg]').forEach(x=>x.textContent=my('name')+x.dataset.pg);
+  tplDraw();
+  try{sessionStorage.setItem('abap-template-my',JSON.stringify(MY));}catch(e){}
+}
+myInputs.forEach(x=>{const k=x.dataset.my;
+  x.oninput=()=>{const v=x.value.replace(/[\s\uE000\uE001]+/g,' ').trim();MY[k]=k==='name'?v.toUpperCase():v;myDraw();};
+  x.onblur=()=>{x.value=MY[k];};});
+try{const o=JSON.parse(sessionStorage.getItem('abap-template-my'))||{};['name','desc'].forEach(k=>{if(typeof o[k]==='string')MY[k]=o[k];});}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;
-  const done=()=>toast('템플릿 소스를 복사했습니다.');
-  if(navigator.clipboard)navigator.clipboard.writeText(TPL).then(done,()=>toast('복사하지 못했습니다. 소스를 드래그해서 복사해 주세요.'));});
+  if(nameErr(MY.name)){toast('프로그램 이름을 먼저 고쳐 주세요.');b.closest('.panel').querySelector('input[data-my=name]').focus();return;}
+  const left=[MY.name?'':'프로그램 이름',MY.desc?'':'한 줄 설명'].filter(Boolean).join('과 ');
+  const done=()=>toast('소스를 복사했습니다.'+(left?` ${left}은 예제 그대로입니다.`:''));
+  if(navigator.clipboard)navigator.clipboard.writeText(makeTpl(my('name'),my('desc'))).then(done,()=>toast('복사하지 못했습니다. 소스를 드래그해서 복사해 주세요.'));});
 
 /* ---------- 단계 · 문 열기 ---------- */
 const done=new Set();
@@ -698,13 +741,16 @@ const Z={
   in:{h:'① INCLUDE 영역 · 프로그램의 부품',cls:'in',p:'<p style="margin:0 0 6px">INCLUDE 다섯 줄입니다. 소스를 역할별로 다섯 개의 INCLUDE 프로그램에 나눠 두고, 메인 프로그램은 그것들을 불러오기만 합니다.</p><p style="margin:0">전역 변수 선언(TOP) → Selection Screen(SCR) → PBO Modules → PAI Modules → Subroutines(F01) 순서입니다. 1단계에서 자세히 봅니다.</p>'},
   ev:{h:'② ABAP Event 영역 · 실행 순서',cls:'ev',p:'<p style="margin:0 0 6px"><b>ABAP Event</b>는 프로그램이 실행되는 동안 정해진 때가 되면 ABAP 실행 환경이 자동으로 호출하는 처리 블록입니다.</p><p style="margin:0">INITIALIZATION · AT SELECTION-SCREEN OUTPUT · AT SELECTION-SCREEN · START-OF-SELECTION 4개가 있습니다. 진하게 표시된 줄이 Event 이름이고, 그 아래 주석이 그 Event의 설명입니다. 2 · 3단계에서 자세히 봅니다.</p>'}
 };
-function zShow(k){
-  const lines=[...$('tplSrc').querySelectorAll('.ln')];lines.forEach(l=>l.classList.remove('zin','zev','evname'));
-  $('zIn').setAttribute('aria-pressed',String(k==='in'));$('zEv').setAttribute('aria-pressed',String(k==='ev'));
+function zMark(){
+  const k=zCur,lines=[...$('tplSrc').querySelectorAll('.ln')];
   const first=TPL_L.findIndex(l=>l.trim()==='INITIALIZATION.')-1;
   lines.forEach((el,i)=>{const t=TPL_L[i];
     if(k==='in'&&/^INCLUDE /.test(t))el.classList.add('zin');
     if(k==='ev'&&i>=first&&t.trim()!==''){el.classList.add('zev');if(/^[A-Z]/.test(t))el.classList.add('evname');}});
+}
+function zShow(k){
+  zCur=k;tplDraw();
+  $('zIn').setAttribute('aria-pressed',String(k==='in'));$('zEv').setAttribute('aria-pressed',String(k==='ev'));
   const z=Z[k];$('zBox').className='zonebox '+z.cls;$('zBox').innerHTML=`<h4>${z.h}</h4>${z.p}`;
   zSeen.add(k);if(zSeen.size===2){openGate('g0');finish(0);}
 }
@@ -715,32 +761,32 @@ $('s0go').onclick=()=>{finish(0);location.hash='step1';};
    STEP 1 · INCLUDE
    ===================================================== */
 const INC=[
-  {k:'TOP',c:'#b07a00',name:'ZBC405_G00_EX07_ALV_TOP',t:'전역 변수 선언',
+  {k:'TOP',c:'#b07a00',t:'전역 변수 선언',
    body:'<b>전역 변수 선언</b> · 프로그램 전체에서 쓰는 변수 · 상수 · 타입을 선언합니다. (<code>DATA</code> · <code>TYPES</code> · <code>CONSTANTS</code> · <code>TABLES</code> 문장)',
    what:'프로그램 전체에서 쓰는 변수 · 상수 · 타입 선언',stm:'<code>DATA</code> · <code>TYPES</code> · <code>CONSTANTS</code> · <code>TABLES</code>',
    name2:'소스의 맨 위(top)에 오기 때문에 TOP이라고 부릅니다.',memo:'여기서 선언한 변수는 SCR · PBO · PAI · F01과 ABAP Event 어디에서나 쓸 수 있습니다.'},
-  {k:'SCR',c:'#1b4f8a',name:'ZBC405_G00_EX07_ALV_SCR',t:'Selection Screen',
+  {k:'SCR',c:'#1b4f8a',t:'Selection Screen',
    body:'<b>Selection Screen</b> · 프로그램을 실행하면 처음 나타나는 입력 화면을 정의합니다. (<code>PARAMETERS</code> · <code>SELECT-OPTIONS</code> · <code>SELECTION-SCREEN</code> 문장)',
    what:'프로그램을 실행하면 처음 나타나는 입력 화면(Selection Screen) 정의',stm:'<code>PARAMETERS</code> · <code>SELECT-OPTIONS</code> · <code>SELECTION-SCREEN</code> (BEGIN OF BLOCK, COMMENT, PUSHBUTTON 등)',
    name2:'Screen을 줄여서 SCR이라고 부릅니다.',memo:'SELECT-OPTIONS의 FOR처럼 TOP에서 선언한 변수를 사용할 때가 많아서, TOP 바로 다음에 둡니다.'},
-  {k:'PBO',c:'#743a99',name:'ZBC405_G00_EX07_ALV_PBO',t:'PBO Modules',
+  {k:'PBO',c:'#743a99',t:'PBO Modules',
    body:'<b>PBO Modules</b> · Screen이 출력되기 직전에 실행되는 Module을 모아 둡니다. (<code>MODULE … OUTPUT</code> ~ <code>ENDMODULE</code>)',
    what:'Screen이 출력되기 직전에 실행되는 Module',stm:'<code>MODULE … OUTPUT.</code> ~ <code>ENDMODULE.</code>',
    name2:'PBO는 Process Before Output(출력 전 처리)의 줄임말입니다.',memo:'예: GUI Status · GUI Title 설정. Screen(예: Screen 0100)을 만들 때 사용합니다.'},
-  {k:'PAI',c:'#0f766e',name:'ZBC405_G00_EX07_ALV_PAI',t:'PAI Modules',
+  {k:'PAI',c:'#0f766e',t:'PAI Modules',
    body:'<b>PAI Modules</b> · 사용자가 Screen에서 Enter나 버튼을 누른 뒤 실행되는 Module을 모아 둡니다. (<code>MODULE … INPUT</code> ~ <code>ENDMODULE</code>)',
    what:'사용자가 Screen에서 Enter나 버튼을 누른 뒤 실행되는 Module',stm:'<code>MODULE … INPUT.</code> ~ <code>ENDMODULE.</code>',
    name2:'PAI는 Process After Input(입력 후 처리)의 줄임말입니다.',memo:'예: BACK · EXIT · CANCEL 버튼 처리.'},
-  {k:'F01',c:'#555e6b',name:'ZBC405_G00_EX07_ALV_F01',t:'Subroutines ( FORM )',
+  {k:'F01',c:'#555e6b',t:'Subroutines ( FORM )',
    body:'<b>Subroutines</b> · <code>PERFORM</code>으로 호출하는 FORM을 모아 둡니다. (<code>FORM</code> ~ <code>ENDFORM</code>)',
    what:'PERFORM으로 호출하는 Subroutine(FORM)',stm:'<code>FORM … .</code> ~ <code>ENDFORM.</code>',
    name2:'FORM을 모아 두는 첫 번째 INCLUDE라는 뜻으로 F01이라고 부릅니다. 많아지면 F02, F03처럼 더 만들 수 있습니다.',memo:'예: 데이터를 조회하는 FORM. ABAP Event나 Module 안에서 PERFORM으로 호출합니다.'}
 ];
 let expN=0;
 function expDraw(){
-  $('exp').innerHTML=`<div class="row">REPORT ZBC405_G00_EX07_ALV.</div>`+INC.map((x,i)=>{
-    if(i<expN)return `<div class="row open" style="--c:${x.c}"><span class="src">INCLUDE ${x.name}. → 이 자리에 ${x.k}의 소스가 들어옴</span><span class="body">${x.body}</span></div>`;
-    return `<div class="row inc${i===expN?' cur':''}">INCLUDE ${x.name}.</div>`;}).join('')+`<div class="row" style="color:var(--muted)">INITIALIZATION. … (ABAP Event 영역)</div>`;
+  $('exp').innerHTML=`<div class="row">REPORT ${pg()}.</div>`+INC.map((x,i)=>{
+    if(i<expN)return `<div class="row open" style="--c:${x.c}"><span class="src">INCLUDE ${pg('_'+x.k)}. → 이 자리에 ${x.k}의 소스가 들어옴</span><span class="body">${x.body}</span></div>`;
+    return `<div class="row inc${i===expN?' cur':''}">INCLUDE ${pg('_'+x.k)}.</div>`;}).join('')+`<div class="row" style="color:var(--muted)">INITIALIZATION. … (ABAP Event 영역)</div>`;
   $('expCnt').textContent=`${expN} / 5`;$('expNext').disabled=expN>=5;
   if(expN>=5){$('expFb').textContent='다섯 줄을 모두 펼쳤습니다. 실행할 때는 이렇게 하나로 이어진 소스처럼 동작합니다. 위에서부터 읽기 때문에 TOP의 변수 선언이 가장 먼저 나옵니다.';openGate('g1a');}
   else $('expFb').textContent='';
@@ -753,7 +799,7 @@ const incSeen=new Set();let incCur=-1;
 function incDraw(){
   $('incTiles').innerHTML=INC.map((x,i)=>`<button type="button" style="--c:${x.c}" data-i="${i}" aria-pressed="${i===incCur}" class="${incSeen.has(i)?'seen':''}">${i+1}. ${x.k}<small>${esc(x.t)}</small></button>`).join('');
   if(incCur<0)return;const x=INC[incCur];const d=$('incDetail');d.hidden=false;d.style.setProperty('--c',x.c);
-  d.innerHTML=`<h4 style="color:${x.c}">${incCur+1}. ${x.k} · ${esc(x.t)}</h4><dl><dt>INCLUDE 이름</dt><dd><code>${x.name}</code></dd><dt>무엇을 쓰나</dt><dd>${x.what}</dd><dt>주로 쓰는 문장</dt><dd>${x.stm}</dd><dt>이름의 뜻</dt><dd>${x.name2}</dd><dt>메모</dt><dd>${x.memo}</dd></dl>`;
+  d.innerHTML=`<h4 style="color:${x.c}">${incCur+1}. ${x.k} · ${esc(x.t)}</h4><dl><dt>INCLUDE 이름</dt><dd><code>${pg('_'+x.k)}</code></dd><dt>무엇을 쓰나</dt><dd>${x.what}</dd><dt>주로 쓰는 문장</dt><dd>${x.stm}</dd><dt>이름의 뜻</dt><dd>${x.name2}</dd><dt>메모</dt><dd>${x.memo}</dd></dl>`;
 }
 $('incTiles').onclick=e=>{const b=e.target.closest('button');if(!b)return;incCur=+b.dataset.i;incSeen.add(incCur);incDraw();if(incSeen.size===5)openGate('g1b');};
 incDraw();
@@ -838,8 +884,8 @@ function countsHTML(cnt){return Object.keys(EV).map(k=>`<div style="--c:${EV[k].
 function flashCount(host,k){const d=host.querySelector(`[data-k="${k}"]`);if(!d)return;d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');}
 function scrHTML(o){
   // o: {state:'off'|'wait'|'end', air, hotAir, key, ask(직접 누를 버튼), status, statusErr, cb, date}
-  if(o.state==='end')return `<div class="sapwin"><div class="bar">항공편 조회 <small>ZBC405_G00_EX07_ALV</small></div><div class="body"><div class="result"><div>START-OF-SELECTION<small>Selection Screen이 종료되고, 데이터 조회 & 출력 등 프로그램의 주요 처리가 실행됩니다</small></div></div></div><div class="status"><span class="ic s">✓</span>프로그램의 주요 처리 실행 중</div></div>`;
-  return `<div class="sapwin${o.state==='off'?' off':''}"><div class="bar">항공편 조회 <small>ZBC405_G00_EX07_ALV</small></div><div class="fkeys">${[['enter','✓ Enter'],['f8','▶ Execute (F8)']].map(([k,t])=>o.ask?`<button type="button" data-key="${k}" class="${o.ask===k?'ask':''}">${t}</button>`:`<span class="${o.key===k?'press':''}">${t}</span>`).join('')}</div><div class="body"><div class="selrow"><b>Airline</b><i class="${o.hotAir?'hot':''}">${esc(o.air||'')}</i></div>${o.state==='off'?'<p style="margin:8px 2px 0;font-size:13px;color:var(--muted)">아직 화면에 출력되기 전입니다</p>':''}</div><div class="status${o.statusErr?' err':''}">${o.status||''}</div></div>`;
+  if(o.state==='end')return `<div class="sapwin"><div class="bar">항공편 조회 <small>${pg()}</small></div><div class="body"><div class="result"><div>START-OF-SELECTION<small>Selection Screen이 종료되고, 데이터 조회 & 출력 등 프로그램의 주요 처리가 실행됩니다</small></div></div></div><div class="status"><span class="ic s">✓</span>프로그램의 주요 처리 실행 중</div></div>`;
+  return `<div class="sapwin${o.state==='off'?' off':''}"><div class="bar">항공편 조회 <small>${pg()}</small></div><div class="fkeys">${[['enter','✓ Enter'],['f8','▶ Execute (F8)']].map(([k,t])=>o.ask?`<button type="button" data-key="${k}" class="${o.ask===k?'ask':''}">${t}</button>`:`<span class="${o.key===k?'press':''}">${t}</span>`).join('')}</div><div class="body"><div class="selrow"><b>Airline</b><i class="${o.hotAir?'hot':''}">${esc(o.air||'')}</i></div>${o.state==='off'?'<p style="margin:8px 2px 0;font-size:13px;color:var(--muted)">아직 화면에 출력되기 전입니다</p>':''}</div><div class="status${o.statusErr?' err':''}">${o.status||''}</div></div>`;
 }
 
 /* =====================================================
@@ -1056,7 +1102,8 @@ $('sumEv').innerHTML=EVD.map(d=>`<tr><td style="color:${EV[d.k].c};white-space:n
 const TIPS={
   evblock:['Event의 소스는 어디까지인가요?','<p>Event 이름(예: <code>INITIALIZATION.</code>) 아래부터 다음 Event 이름이 나오기 전까지가 그 Event의 소스입니다.</p><p>템플릿에서는 각 Event 아래에 주석만 있지만, 실제 프로그램에서는 그 자리에 소스를 작성합니다.</p>'],
   evorder:['Event를 적는 순서를 바꾸면?','<p>실행 순서는 바뀌지 않습니다. Event의 실행 순서는 소스에 적힌 순서가 아니라 ABAP 실행 환경이 정합니다.</p><p>다만 읽기 쉽도록 템플릿처럼 실행 순서대로 적습니다.</p>'],
-  incmake:['INCLUDE는 어떻게 만드나요?','<ol><li>메인 프로그램에 <code>INCLUDE ZBC405_G00_EX07_ALV_TOP.</code>처럼 INCLUDE 문장을 먼저 적습니다.</li><li>INCLUDE 이름을 더블클릭합니다.</li><li>INCLUDE 프로그램이 없다는 창에서 Yes를 눌러 새로 만듭니다.</li></ol>'],
+  name26:['왜 26자인가요?','<p>프로그램 이름과 INCLUDE 이름은 30자까지 쓸 수 있습니다.</p><p>INCLUDE 이름은 프로그램 이름 뒤에 <code>_TOP</code>처럼 네 글자를 붙여 만듭니다. 그래서 프로그램 이름은 26자까지 쓰는 것이 좋습니다.</p>'],
+  incmake:['INCLUDE는 어떻게 만드나요?','<ol><li>메인 프로그램에 <code>INCLUDE <span data-pg="_TOP"></span>.</code>처럼 INCLUDE 문장을 먼저 적습니다.</li><li>INCLUDE 이름을 더블클릭합니다.</li><li>INCLUDE 프로그램이 없다는 창에서 Yes를 눌러 새로 만듭니다.</li></ol>'],
   incrun:['INCLUDE만 따로 실행할 수 있나요?','<p>아니요. INCLUDE 프로그램은 혼자 실행할 수 없고, 메인 프로그램을 실행해야 합니다.</p><p>INCLUDE의 문법 점검도 메인 프로그램 안에 끼워 넣어진 상태를 기준으로 합니다.</p>'],
   err:['오류 메시지가 나오면 어떻게 되나요?','<p>AT SELECTION-SCREEN에서 오류 메시지(MESSAGE 유형 E)가 나오면 Selection Screen이 종료되지 않고 메시지와 함께 그대로 남습니다.</p><p>사용자는 값을 고친 뒤 다시 Enter나 실행을 누릅니다. START-OF-SELECTION은 실행되지 않습니다.</p><p>이때 AT SELECTION-SCREEN OUTPUT도 실행되지 않습니다. Selection Screen에서 AT SELECTION-SCREEN은 PAI 역할을, AT SELECTION-SCREEN OUTPUT은 PBO 역할을 합니다. 오류가 나면 PAI가 끝나지 않고 직전 화면으로 돌아가기 때문에 PBO 역할인 AT SELECTION-SCREEN OUTPUT은 실행되지 않습니다. 순서도에서 \'예\' 화살표가 OUTPUT을 거치지 않고 화면으로 바로 가는 이유입니다.</p><p>이 체험에서는 Airline에 없는 항공사를 입력하면 오류 메시지가 나오도록 만들어 두었습니다. 메시지 문장은 예시입니다.</p>'],
   initmis:['초기값을 AT SELECTION-SCREEN OUTPUT에 쓰면?','<p>AT SELECTION-SCREEN OUTPUT은 Selection Screen이 출력될 때마다 실행됩니다.</p><p>그래서 사용자가 값을 바꾸고 Enter를 누르면 화면이 다시 출력되기 전에 초기값으로 다시 바뀝니다. 사용자가 입력한 값이 사라집니다.</p><p>초기값은 단 한 번 실행되는 INITIALIZATION에서 설정합니다.</p>'],
@@ -1072,6 +1119,7 @@ function openPop(btn){
   closePop();
   const d=document.createElement('div');d.className='pop';d.setAttribute('role','dialog');d.setAttribute('aria-label',t[0]);
   d.innerHTML=`<button type="button" class="x" aria-label="닫기">✕</button><h5>${t[0]}</h5>${t[1]}`;
+  d.querySelectorAll('[data-pg]').forEach(x=>x.textContent=my('name')+x.dataset.pg);
   document.body.appendChild(d);
   const r=btn.getBoundingClientRect(),w=d.offsetWidth,vw=document.documentElement.clientWidth;
   let left=r.left+window.scrollX;if(left+w>window.scrollX+vw-12)left=window.scrollX+vw-12-w;if(left<window.scrollX+12)left=window.scrollX+12;
@@ -1141,6 +1189,7 @@ if($('openAll'))$('openAll').onclick=()=>{
   ['c1','c2','c3'].forEach(unlock);for(let i=0;i<4;i++)evSeen.add(i);evDraw();
   railDraw();toast('검토용: 모든 단계와 섹션을 열었습니다.');
 };
+myInputs.forEach(x=>x.value=MY[x.dataset.my]);myDraw();
 route();
 }
 </script>
