@@ -107,6 +107,9 @@ code,pre,.mono{
   display:flex;align-items:center;justify-content:center;
   font-weight:700;font-size:14px;letter-spacing:-0.02em;
 }
+a.brand-mark{flex:none;text-decoration:none}
+a.brand-mark:hover{filter:brightness(1.3)}
+a.brand-mark:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
 .brand h1{margin:0;font-size:17px;font-weight:700;line-height:1.25;}
 .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted);}
 .top-actions{display:flex;align-items:center;gap:10px;}
@@ -864,7 +867,7 @@ details.fold[open] summary::after{content:"접기 −";}
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark">ABAP</div>
+    <a class="brand-mark" href="materials/" title="교육자료 모음으로 가기" aria-label="ABAP · 교육자료 모음으로 가기">ABAP</a>
     <div>
       <h1>ABAP 프로그래밍 기초 랩</h1>
       <p>한 줄씩 천천히 · 변수 선언부터 반복문까지 13단계 자습 랩</p>

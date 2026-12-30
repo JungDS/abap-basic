@@ -282,6 +282,9 @@ button,input{font:inherit}
 .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
 .logo{height:38px;padding:0 10px;border-radius:10px;background:var(--navy);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px;flex:none}
+a.logo{flex:none;text-decoration:none}
+a.logo:hover{filter:brightness(1.3)}
+a.logo:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
 .brand h1{margin:0;font-size:18px;line-height:1.25}
 .brand p{margin:2px 0 0;font-size:13px;color:var(--muted);max-width:none}
 .prog{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--accent)}
@@ -971,7 +974,7 @@ span.tchip{border:0;background:none;padding:0 4px}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">ABAP</div><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 8단계 (한 줄 안에 Internal Table 넣기)</p></div></div>
+  <div class="brand"><a class="logo" href="../../materials/" title="교육자료 모음으로 가기" aria-label="ABAP · 교육자료 모음으로 가기">ABAP</a><div><h1>Internal Table 특별 세션</h1><p>ABAP 두 번째 발걸음 · 8단계 (한 줄 안에 Internal Table 넣기)</p></div></div>
   <nav class="pgs" aria-label="특별 세션의 다른 단계"><span>단계</span><a href="../itab/">0~1</a><a href="../itab-2/">2</a><a href="../itab-3/">3</a><a href="../itab-4/">4</a><a href="../itab-5/">5</a><a href="../itab-6/">6</a><a href="../itab-7/">7</a><a href="./" aria-current=page>8</a><a href="../itab-9/">9</a><a href="../itab-10/">10</a><a href="../itab-11/">11</a><a href="../itab-12/">12</a><a href="../itab-13/">13</a></nav>
   <label class="myno">내 번호 <input id="myno" type="text" inputmode="numeric" maxlength="2" placeholder="##" autocomplete="off" aria-label="내 번호 두 자리"></label>
   <div class="prog"><span id="progtxt"></span><div class="prog-bar"><i id="progbar"></i></div></div>

@@ -42,6 +42,9 @@ p code,li code,td code,dd code{font-size:.95em;background:var(--subtle);border-r
 .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{height:38px;padding:0 9px;border-radius:10px;background:var(--sap);color:#f4f7fb;display:flex;align-items:center;font-weight:700;font-size:14px}
+a.logo{flex:none;text-decoration:none}
+a.logo:hover{filter:brightness(1.3)}
+a.logo:focus-visible{outline:3px solid #7aa6d6;outline-offset:2px}
 .brand h1{margin:0;font-size:17px;line-height:1.25}
 .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
 .badge{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
@@ -326,7 +329,7 @@ svg.map{display:block;width:100%;min-width:640px;height:auto}
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="logo">BC410</div>
+    <a class="logo" href="../../materials/" title="교육자료 모음으로 가기" aria-label="BC410 · 교육자료 모음으로 가기">BC410</a>
     <div>
       <h1>BC410 실습 테이블 구조</h1>
       <p>Flight Data Model · 항공 예제 테이블 한눈에 보기</p>
