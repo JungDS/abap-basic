@@ -783,13 +783,13 @@ main{word-break:keep-all;overflow-wrap:break-word}
     <h2 id="t0">시작 · 오늘 만들 화면</h2>
     <p class="lead">ALV 기초 랩에서 만든 프로그램에 Field Catalog를 더해, 컬럼의 제목 · 순서 · 합계를 원하는 대로 바꿉니다. 위쪽 '내 번호'에 번호를 입력하면 페이지의 ##이 내 번호로 바뀝니다.</p>
     <div class="panel">
-      <h3 class="ptitle"><i>1</i>두 화면 비교 · 달라진 곳 다섯 군데 찾기</h3>
-      <p class="guide">탭으로 두 화면을 바꿔 보며 <b>달라진 곳을 눌러 보세요.</b> 옆으로 넘기면 나머지 컬럼도 보입니다. 다섯 군데를 모두 찾으면 2번이 나타납니다.</p>
+      <h3 class="ptitle"><i>1</i>두 화면 비교 · 달라진 곳 여섯 군데 찾기</h3>
+      <p class="guide">탭으로 두 화면을 바꿔 보며 <b>달라진 곳을 눌러 보세요.</b> 옆으로 넘기면 나머지 컬럼도 보입니다. 여섯 군데를 모두 찾으면 2번이 나타납니다.</p>
       <div class="scen" id="v-scen" role="group" aria-label="화면 고르기"></div>
       <div id="v-win"></div>
       <p class="fb" id="v-fb" role="status"></p>
       <ul class="missions found" id="v-list"></ul>
-    </div><p class="gatenote" id="s0gate">달라진 곳 다섯 군데를 모두 찾으면 2번이 나타납니다.</p>
+    </div><p class="gatenote" id="s0gate">달라진 곳 여섯 군데를 모두 찾으면 2번이 나타납니다.</p>
     <div id="s0rest" hidden>
       <div class="panel">
       <h3 class="ptitle"><i>2</i>시작 소스 · <span class="nm">YG##_ALV02</span> 준비</h3>
@@ -1045,7 +1045,7 @@ main{word-break:keep-all;overflow-wrap:break-word}
   <!-- ======================= STEP 06 ======================= -->
   <section class="step" id="step6" aria-labelledby="t6" hidden>
     <span class="tag">STEP 06</span><span class="mode m2">Field Catalog와 함께</span>
-    <h2 id="t6">새 컬럼 추가 · 항공사 이름과 잔여석</h2>
+    <h2 id="t6">새 컬럼 추가 · 항공사 이름 · 잔여석 · 출발 완료</h2>
     <p class="lead">SFLIGHT에 없는 컬럼은 세 가지를 합니다. <b>필드를 선언하고, 값을 넣고, Field Catalog에 추가합니다.</b></p>
     <div class="panel">
       <h3 class="ptitle"><i>1</i>소스 그림 · 필드 선언 → 값 넣기 → Field Catalog</h3>
@@ -1055,11 +1055,13 @@ main{word-break:keep-all;overflow-wrap:break-word}
       <div class="chiprow"><button type="button" class="tipchip" data-tip="corr">INTO CORRESPONDING FIELDS OF TABLE은 왜 쓰나요?</button><button type="button" class="tipchip" data-tip="bs">BINARY SEARCH는 무엇인가요?</button></div>
     </div><div class="panel">
       <h3 class="ptitle"><i>2</i>값 넣기 · make_display_data 재생</h3>
+      <p class="ask">출발 완료(DEPARTED)는 <b>오늘 날짜에 따라 달라지는 값</b>입니다. 그래서 DB Table에 저장하지 않고, 프로그램을 실행할 때마다 FLDATE와 sy-datum을 비교해서 정합니다.</p>
       <p class="guide">▶ 재생을 누르면 첫 번째 줄을 한 문장씩 실행하고, 나머지 줄은 이어서 실행합니다.</p>
       <div class="runbox wide">
         <pre class="code" id="n-code"></pre>
         <div>
           <div class="box db"><h4><code>gt_carr</code><small>SCARR에서 읽어 CARRID로 정렬함</small></h4><div class="gwrap" id="n-carr"></div></div>
+          <div class="box" style="margin-top:10px"><h4><code>sy-datum</code><small>오늘 날짜 · 이 그림에서는 2026.12.08</small></h4></div>
         </div>
       </div>
       <div class="box" style="margin-top:12px"><h4><code>gs_flight</code><small>지금 처리하는 한 줄 · 일부 필드만 표시</small></h4><div class="gwrap" id="n-wa"></div></div>
@@ -1070,20 +1072,21 @@ main{word-break:keep-all;overflow-wrap:break-word}
       <div class="panel">
       <h3 class="ptitle"><i>3</i>Field Catalog에도 넣기</h3>
       <div class="predict">
-          <p>gt_flight에 CARRNAME과 SEATSFREE 값을 넣었습니다. Field Catalog에 추가하지 않으면 ALV Grid에는 어떻게 나올까요?</p>
+          <p>gt_flight에 CARRNAME, SEATSFREE, DEPARTED 값을 넣었습니다. Field Catalog에 추가하지 않으면 ALV Grid에는 어떻게 나올까요?</p>
           <div class="opts" id="n-opts"></div>
           <p class="predres" id="n-pres"></p>
         </div>
-        <p class="guide">예측을 고른 뒤 스위치 세 개를 모두 켜면 4번이 나타납니다.</p>
+        <p class="guide">예측을 고른 뒤 스위치 다섯 개를 모두 켜면 4번이 나타납니다.</p>
         <div class="lswbox"><div class="lsw addm" id="n-sw"></div><pre class="code grow" id="n-fc"></pre></div>
         <div id="n-alv" class="alvgap"></div>
         <p class="say" id="n-say"></p>
-        <div class="anat" style="margin-top:14px">
+        <div class="anat three" style="margin-top:14px">
           <div style="--c:var(--accent)"><code>ref_table · ref_field</code><b>Dictionary에서 참조할 필드</b><span>컬럼 제목 · 길이 · 형식을 그 필드에서 가져옵니다.</span></div>
           <div style="--c:#743a99"><code>col_pos</code><b>넣을 위치</b><span>3을 쓰면 CARRID(2) 바로 뒤에 나옵니다.</span></div>
+          <div style="--c:#b5541f"><code>checkbox</code><b>체크박스로 표시</b><span>값이 'X'이면 체크된 모양, 공백이면 빈 모양입니다.</span></div>
         </div>
         <div class="chiprow" style="margin-top:10px"><button type="button" class="tipchip" data-tip="icon">아이콘 컬럼은 어떻게 만드나요?</button><button type="button" class="tipchip" data-tip="saved">새 컬럼이 안 보일 때</button></div>
-    </div><p class="gatenote" id="s6bgate">3번의 스위치 세 개를 모두 켜면 4번 연습이 나타납니다.</p>
+    </div><p class="gatenote" id="s6bgate">3번의 스위치 다섯 개를 모두 켜면 4번 연습이 나타납니다.</p>
     <div id="s6brest" hidden>
       <div class="panel">
       <h3 class="ptitle"><i>4</i>연습 · 줄 순서 맞추기</h3>
@@ -1142,8 +1145,8 @@ main{word-break:keep-all;overflow-wrap:break-word}
     </div><p class="gatenote" id="s7bgate">2번의 두 장면을 모두 눌러 보면 3번과 4번이 나타납니다.</p>
     <div id="s7brest" hidden>
       <div class="panel">
-      <h3 class="ptitle"><i>3</i>소스 그림 · 아홉 컬럼을 직접 넣기</h3>
-      <p class="ask small">파란 막대가 6단계 소스에서 바뀐 줄입니다. PBO에서는 <b>i_structure_name 줄(취소선)을 지웠고</b>, F01에서는 아홉 컬럼을 모두 넣었습니다.</p>
+      <h3 class="ptitle"><i>3</i>소스 그림 · 컬럼 10개를 직접 넣기</h3>
+      <p class="ask small">파란 막대가 6단계 소스에서 바뀐 줄입니다. PBO에서는 <b>i_structure_name 줄(취소선)을 지웠고</b>, F01에서는 컬럼 10개를 모두 넣었습니다.</p>
       <div id="p7-src"></div>
       <p class="rem"><b>다시 보기</b><span>ref_table · ref_field에는 Dictionary의 테이블과 필드 이름을 지정합니다. <a class="jump" href="#step6">6단계</a></span></p>
       <div class="chiprow"><button type="button" class="tipchip" data-tip="refomit">ref_field가 없는 컬럼은 왜 그런가요?</button><button type="button" class="tipchip" data-tip="keyx">key = 'X'는 왜 넣나요?</button><button type="button" class="tipchip" data-tip="pos10">col_pos는 왜 10씩 늘리나요?</button><button type="button" class="tipchip" data-tip="flagx">'X' 대신 abap_on을 써도 되나요?</button></div>
@@ -1605,6 +1608,7 @@ TYPES BEGIN OF ts_flight.
         INCLUDE STRUCTURE sflight.
 TYPES:  carrname  TYPE scarr-carrname,
         seatsfree TYPE sflight-seatsmax,
+        departed  TYPE c,              " 출발 완료 'X'
       END OF ts_flight.
 
 DATA: gt_flight    TYPE TABLE OF ts_flight,
@@ -1627,6 +1631,7 @@ DATA: BEGIN OF gs_display,
         carrname   LIKE scarr-carrname,
         connid     LIKE sflight-connid,
         fldate     LIKE sflight-fldate,
+        departed   TYPE c,             " 출발 완료 'X'
         seatsmax   LIKE sflight-seatsmax,
         seatsocc   LIKE sflight-seatsocc,
         seatsfree  LIKE sflight-seatsmax,
@@ -1696,6 +1701,10 @@ ENDFORM.`,
 
     gs_flight-seatsfree = gs_flight-seatsmax - gs_flight-seatsocc.
 
+    IF gs_flight-fldate < sy-datum.
+      gs_flight-departed = 'X'.
+    ENDIF.
+
     MODIFY gt_flight FROM gs_flight.
   ENDLOOP.
 ENDFORM.`,
@@ -1729,6 +1738,13 @@ ENDFORM.`,
   gs_fieldcat-ref_field = 'SEATSMAX'.
   gs_fieldcat-coltext   = '잔여석'(f04).
   APPEND gs_fieldcat TO gt_fieldcat.
+
+  CLEAR gs_fieldcat.
+  gs_fieldcat-fieldname = 'DEPARTED'.
+  gs_fieldcat-col_pos   = 4.           " CONNID(3) 바로 뒤
+  gs_fieldcat-coltext   = '출발 완료'(f06).
+  gs_fieldcat-checkbox  = 'X'.
+  APPEND gs_fieldcat TO gt_fieldcat.
 ENDFORM.`,
  fc7:`FORM set_alv_fieldcat_0100.
   REFRESH gt_fieldcat.
@@ -1761,15 +1777,22 @@ ENDFORM.`,
   APPEND gs_fieldcat TO gt_fieldcat.
 
   CLEAR gs_fieldcat.
-  gs_fieldcat-fieldname  = 'SEATSMAX'.
+  gs_fieldcat-fieldname  = 'DEPARTED'.
   gs_fieldcat-col_pos    = 50.
+  gs_fieldcat-coltext    = '출발 완료'(f06).
+  gs_fieldcat-checkbox   = 'X'.
+  APPEND gs_fieldcat TO gt_fieldcat.
+
+  CLEAR gs_fieldcat.
+  gs_fieldcat-fieldname  = 'SEATSMAX'.
+  gs_fieldcat-col_pos    = 60.
   gs_fieldcat-ref_table  = 'SFLIGHT'.
   gs_fieldcat-coltext    = '최대 좌석'(f02).
   APPEND gs_fieldcat TO gt_fieldcat.
 
   CLEAR gs_fieldcat.
   gs_fieldcat-fieldname  = 'SEATSOCC'.
-  gs_fieldcat-col_pos    = 60.
+  gs_fieldcat-col_pos    = 70.
   gs_fieldcat-ref_table  = 'SFLIGHT'.
   gs_fieldcat-coltext    = '예약 좌석'(f03).
   gs_fieldcat-do_sum     = 'X'.
@@ -1777,7 +1800,7 @@ ENDFORM.`,
 
   CLEAR gs_fieldcat.
   gs_fieldcat-fieldname  = 'SEATSFREE'.
-  gs_fieldcat-col_pos    = 70.
+  gs_fieldcat-col_pos    = 80.
   gs_fieldcat-ref_table  = 'SFLIGHT'.
   gs_fieldcat-ref_field  = 'SEATSMAX'.
   gs_fieldcat-coltext    = '잔여석'(f04).
@@ -1785,7 +1808,7 @@ ENDFORM.`,
 
   CLEAR gs_fieldcat.
   gs_fieldcat-fieldname  = 'PRICE'.
-  gs_fieldcat-col_pos    = 80.
+  gs_fieldcat-col_pos    = 90.
   gs_fieldcat-ref_table  = 'SFLIGHT'.
   gs_fieldcat-cfieldname = 'CURRENCY'.
   gs_fieldcat-coltext    = '요금'(f01).
@@ -1793,7 +1816,7 @@ ENDFORM.`,
 
   CLEAR gs_fieldcat.
   gs_fieldcat-fieldname  = 'CURRENCY'.
-  gs_fieldcat-col_pos    = 90.
+  gs_fieldcat-col_pos    = 100.
   gs_fieldcat-ref_table  = 'SFLIGHT'.
   APPEND gs_fieldcat TO gt_fieldcat.
 ENDFORM.`,
@@ -1818,6 +1841,10 @@ ENDFORM.`,
     ENDIF.
 
     gs_display-seatsfree = gs_display-seatsmax - gs_display-seatsocc.
+
+    IF gs_display-fldate < sy-datum.
+      gs_display-departed = 'X'.
+    ENDIF.
 
     IF gs_display-seatsocc >= gs_display-seatsmax.
       gs_display-light = '1'.
@@ -1879,6 +1906,9 @@ ENDFORM.`,
  fc8c:`FORM make_fieldcat_0100.
   LOOP AT gt_fieldcat INTO gs_fieldcat.
     CASE gs_fieldcat-fieldname.
+      WHEN 'DEPARTED'.
+        gs_fieldcat-coltext  = '출발 완료'(f06).
+        gs_fieldcat-checkbox = 'X'.
       WHEN 'SEATSMAX'.
         gs_fieldcat-coltext = '최대 좌석'(f02).
       WHEN 'SEATSOCC'.
@@ -1952,8 +1982,11 @@ const DB=[
 const CARR=[['AA','American Airlines'],['AZ','Alitalia'],['DL','Delta Airlines'],['JL','Japan Airlines'],['LH','Lufthansa'],['QF','Qantas Airways'],['SQ','Singapore Airlines'],['UA','United Airlines']];
 const NAME=Object.fromEntries(CARR);
 const lightOf=r=>r.seatsocc>=r.seatsmax?'1':r.seatsocc>=r.seatsmax*9/10?'2':'3';
+/* 그림에서 프로그램을 실행한 날짜(sy-datum) */
+const TODAY='2026.12.08';
+const depOf=r=>r.fldate<TODAY?'X':'';
 /* make_display_data까지 실행한 데이터 */
-const FULL=DB.map(r=>({...r,carrname:NAME[r.carrid],seatsfree:r.seatsmax-r.seatsocc,light:lightOf(r)}));
+const FULL=DB.map(r=>({...r,carrname:NAME[r.carrid],seatsfree:r.seatsmax-r.seatsocc,departed:depOf(r),light:lightOf(r)}));
 /* ALV에 정렬되어 나오는 순서: CARRID 오름차순, FLDATE 내림차순 */
 const byAlv=a=>a.slice().sort((x,y)=>x.carrid.localeCompare(y.carrid)||y.fldate.localeCompare(x.fldate));
 /* Dictionary: t = 컬럼 제목(Heading) · s = 짧은 제목 · l = 긴 제목 · num = 오른쪽 정렬 · cf = 통화 필드 */
@@ -1975,7 +2008,7 @@ const DD={
 };
 const DDREF=(tab,f)=>tab==='SFLIGHT'?DD[f]:tab==='SCARR'?({CARRNAME:{t:'Airline',l:'Airline',len:20},CARRID:DD.CARRID})[f]:undefined;
 /* 프로그램의 Structure에 있는 필드: Internal Table을 보고 타입 · 길이를 정함 */
-const HAS=new Set([...Object.keys(DD),'CARRNAME','SEATSFREE','LIGHT']);
+const HAS=new Set([...Object.keys(DD),'CARRNAME','SEATSFREE','DEPARTED','LIGHT']);
 const NUMF=new Set(['CONNID','PRICE','PAYMENTSUM','SEATSMAX','SEATSOCC','SEATSFREE','SEATSMAX_B','SEATSOCC_B','SEATSMAX_F','SEATSOCC_F']);
 const on=v=>v==='X';
 /* Field Catalog → 화면에 나오는 컬럼. o.struct: i_structure_name = 'SFLIGHT' */
@@ -2043,11 +2076,12 @@ const FC_END=[
  {fieldname:'CARRNAME',col_pos:20,ref_table:'SCARR'},
  {fieldname:'CONNID',col_pos:30,ref_table:'SFLIGHT',key:'X'},
  {fieldname:'FLDATE',col_pos:40,ref_table:'SFLIGHT',key:'X'},
- {fieldname:'SEATSMAX',col_pos:50,ref_table:'SFLIGHT',coltext:'최대 좌석'},
- {fieldname:'SEATSOCC',col_pos:60,ref_table:'SFLIGHT',coltext:'예약 좌석',do_sum:'X'},
- {fieldname:'SEATSFREE',col_pos:70,ref_table:'SFLIGHT',ref_field:'SEATSMAX',coltext:'잔여석'},
- {fieldname:'PRICE',col_pos:80,ref_table:'SFLIGHT',cfieldname:'CURRENCY',coltext:'요금'},
- {fieldname:'CURRENCY',col_pos:90,ref_table:'SFLIGHT'}];
+ {fieldname:'DEPARTED',col_pos:50,coltext:'출발 완료',checkbox:'X'},
+ {fieldname:'SEATSMAX',col_pos:60,ref_table:'SFLIGHT',coltext:'최대 좌석'},
+ {fieldname:'SEATSOCC',col_pos:70,ref_table:'SFLIGHT',coltext:'예약 좌석',do_sum:'X'},
+ {fieldname:'SEATSFREE',col_pos:80,ref_table:'SFLIGHT',ref_field:'SEATSMAX',coltext:'잔여석'},
+ {fieldname:'PRICE',col_pos:90,ref_table:'SFLIGHT',cfieldname:'CURRENCY',coltext:'요금'},
+ {fieldname:'CURRENCY',col_pos:100,ref_table:'SFLIGHT'}];
 
 /* ---------- 이 랩에서 함께 쓰는 도우미 ---------- */
 const bandCode=parts=>parts.map(([n,d,src])=>`@@ ${n} | ${d}\n${src}`).join('\n');
@@ -2082,15 +2116,16 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const V_LIST=[
  {q:'새로 생긴 컬럼 하나',t:'항공사 이름 컬럼이 추가되었습니다',s:'6단계',hit:(b,k)=>b&&k==='CARRNAME'},
  {q:'새로 생긴 컬럼 하나 더',t:'잔여석 컬럼이 추가되었습니다',s:'6단계',hit:(b,k)=>b&&k==='SEATSFREE'},
+ {q:'새로 생긴 체크박스 컬럼',t:'출발 완료 컬럼이 추가되었습니다',s:'6단계',hit:(b,k)=>b&&k==='DEPARTED'},
  {q:'제목이 바뀐 컬럼',t:'제목이 한글로 바뀌었습니다',s:'2단계',hit:(b,k)=>['PRICE','SEATSMAX','SEATSOCC'].includes(k)},
  {q:'맨 아래에 새로 생긴 줄',t:'예약 좌석 합계가 나옵니다',s:'4단계',hit:(b,k)=>b&&k==='TOT'},
  {q:"없어진 컬럼 ('기초 랩 화면' 탭에서 찾기)",t:'쓰지 않는 컬럼이 빠졌습니다',s:'5 · 7단계',hit:(b,k)=>!b&&['PLANETYPE','PAYMENTSUM','SEATSMAX_B','SEATSOCC_B','SEATSMAX_F','SEATSOCC_F'].includes(k)}];
 let vTab=0;const vGot=new Set();
 function vDraw(){
   $('v-scen').innerHTML=['기초 랩 화면','오늘 완성할 화면'].map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===vTab}">${t}</button>`).join('');
-  const hot=[];if(vGot.has(2))hot.push('PRICE','SEATSMAX','SEATSOCC');
-  if(vTab){if(vGot.has(0))hot.push('CARRNAME');if(vGot.has(1))hot.push('SEATSFREE');if(vGot.has(3))hot.push('TOT');}
-  else if(vGot.has(4))hot.push('PLANETYPE','PAYMENTSUM','SEATSMAX_B','SEATSOCC_B','SEATSMAX_F','SEATSOCC_F');
+  const hot=[];if(vGot.has(3))hot.push('PRICE','SEATSMAX','SEATSOCC');
+  if(vTab){if(vGot.has(0))hot.push('CARRNAME');if(vGot.has(1))hot.push('SEATSFREE');if(vGot.has(2))hot.push('DEPARTED');if(vGot.has(4))hot.push('TOT');}
+  else if(vGot.has(5))hot.push('PLANETYPE','PAYMENTSUM','SEATSMAX_B','SEATSOCC_B','SEATSMAX_F','SEATSOCC_F');
   const sl=$('v-win').querySelector('.gwrap'),x=sl?sl.scrollLeft:0;
   $('v-win').innerHTML=sapWin('비행 현황',alvF({cols:vTab?alvCols({fcat:FC_END}):alvCols({struct:1}),hot,pick:1}));
   $('v-win').querySelector('.gwrap').scrollLeft=x;
@@ -2195,7 +2230,7 @@ gateEx('e3');
 /* =====================================================
    STEP 4 · 컬럼 속성 모아 보기
    ===================================================== */
-const aTried=new Set(),A_NEED=['ct','cp','ol','cw','key','em','ju','ck','su','nz'];let aOpen=false;
+const aTried=new Set(),A_NEED=['ct','cp','ol','cw','key','em','ju','su','nz'];let aOpen=false;
 function aCheck(k){aTried.add(k);if(!aOpen&&A_NEED.every(x=>aTried.has(x))){aOpen=true;openRest('s4rest','s4gate','2번 연습이 나타났습니다.');}}
 /* 필드 하나의 소스: [속성, 값, 켜짐] */
 /* 켜진 속성이 하나도 없으면 그 필드는 소스에 없음 */
@@ -2213,16 +2248,14 @@ function a1Draw(){swDraw($('a1-sw'),A1_SW,A1,aTried);
 swOn($('a1-sw'),k=>{A1[k]=A1[k]?0:1;a1Last=k;a1Draw();
   if(k==='cw'){if(!A1.cw)aCheck('cw');aSay('a1-say',A1.cw?'컬럼 제목과 데이터 길이에 맞게 폭이 자동으로 맞춰집니다.':A1.ol?'이제 PLANETYPE의 폭이 outputlen에 쓴 20글자가 되었습니다.':'폭 자동 맞춤을 껐습니다. outputlen을 켜면 PLANETYPE의 폭이 넓어집니다.');}
   else{if(A1[k])aCheck(k);aSay('a1-say',A1[k]?(k==='ol'&&!A1.cw?'PLANETYPE의 폭이 20글자가 되었습니다.':A1_T[k]):'처음 모양으로 돌아왔습니다.');}a1Draw();});
-const A2={key:0,em:0,ju:0,ck:0,col:'C310'};const A2_SW=[{k:'key',code:"key = ' '",label:'키 컬럼 색 끄기 · CARRID'},{k:'em',code:"emphasize = 'C310'",label:'컬럼 색 · PRICE'},{k:'ju',code:"just = 'C'",label:'가운데 정렬 (L · C · R) · CURRENCY'},{k:'ck',code:"checkbox = 'X'",label:"체크박스 · 값이 'X' 또는 공백인 필드"}];
-const A2_T={key:"CARRID의 키 컬럼 색이 없어졌습니다.",em:'PRICE 컬럼에 색이 들어갔습니다. 아래에서 다른 색도 골라 보세요.',ju:'CURRENCY의 값이 가운데로 왔습니다.',ck:"SFLIGHT에는 'X'를 넣는 필드가 없어서, 예약 테이블 SBOOK의 SMOKER 컬럼으로 봅니다."};
+const A2={key:0,em:0,ju:0,col:'C310'};const A2_SW=[{k:'key',code:"key = ' '",label:'키 컬럼 색 끄기 · CARRID'},{k:'em',code:"emphasize = 'C310'",label:'컬럼 색 · PRICE'},{k:'ju',code:"just = 'C'",label:'가운데 정렬 (L · C · R) · CURRENCY'}];
+const A2_T={key:"CARRID의 키 컬럼 색이 없어졌습니다.",em:'PRICE 컬럼에 색이 들어갔습니다. 아래에서 다른 색도 골라 보세요.',ju:'CURRENCY의 값이 가운데로 왔습니다.'};
 const A2_COL=[['C310','노랑'],['C510','초록'],['C711','주황 글자']];let a2Last='';
-const SBK=[{bookid:'220',custname:'Johann Goelke',smoker:''},{bookid:'221',custname:'Chantal Ryan',smoker:'X'},{bookid:'256',custname:'Mathilde Lindwurm',smoker:''}];
-const sbk=on=>`<div class="box" style="margin-top:10px"><h4>예약 목록 <code>SBOOK</code><small>SMOKER 컬럼${on?" · checkbox = 'X'":''}</small></h4><div class="gwrap"><div class="alv zebra" style="display:inline-block"><table><thead><tr><th class="r">Booking</th><th>Customer name</th><th class="hotc mid">Smoker</th></tr></thead><tbody>${SBK.map(r=>`<tr><td class="r">${r.bookid}</td><td>${r.custname}</td><td class="hotc mid">${on?`<span class="chkb${r.smoker?' on':''}"></span>`:r.smoker}</td></tr>`).join('')}</tbody></table></div></div></div>`;
 function a2Draw(){A2_SW[1].code=`emphasize = '${A2.col}'`;swDraw($('a2-sw'),A2_SW,A2,aTried);
   $('a2-col').innerHTML=A2.em?A2_COL.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${A2.col===c[0]}"><span class="sw" style="${colorCss(c[0])}"></span>${c[0]} ${c[1]}</button>`).join(''):'';
-  liveSrc($('a2-code'),joinBlk(fcBlock('CARRID',[['key',"' '",A2.key]]),fcBlock('PRICE',[['emphasize',`'${A2.col}'`,A2.em]]),fcBlock('CURRENCY',[['just',"'C'",A2.ju]]),A2.ck?[{t:'" SBOOK을 출력하는 프로그램에서'},...fcBlock('SMOKER',[['checkbox',"'X'",1]])]:[]));
+  liveSrc($('a2-code'),joinBlk(fcBlock('CARRID',[['key',"' '",A2.key]]),fcBlock('PRICE',[['emphasize',`'${A2.col}'`,A2.em]]),fcBlock('CURRENCY',[['just',"'C'",A2.ju]])));
   const f=[];if(A2.key)f.push({fieldname:'CARRID',key:' '});if(A2.em)f.push({fieldname:'PRICE',emphasize:A2.col});if(A2.ju)f.push({fieldname:'CURRENCY',just:'C'});
-  $('a2-alv').innerHTML=sapWin('비행 현황',alvF({cols:alvCols({struct:1,fcat:f}),hot:{key:['CARRID'],em:['PRICE'],ju:['CURRENCY']}[a2Last]||[]}))+(A2.ck||a2Last==='ck'?sbk(A2.ck):'');}
+  $('a2-alv').innerHTML=sapWin('비행 현황',alvF({cols:alvCols({struct:1,fcat:f}),hot:{key:['CARRID'],em:['PRICE'],ju:['CURRENCY']}[a2Last]||[]}));}
 swOn($('a2-sw'),k=>{A2[k]=A2[k]?0:1;a2Last=k;if(A2[k])aCheck(k);a2Draw();aSay('a2-say',A2[k]?A2_T[k]:'처음 모양으로 돌아왔습니다.');});
 $('a2-col').onclick=e=>{const b=e.target.closest('button');if(!b)return;A2.col=b.dataset.c;a2Last='em';a2Draw();};
 const A3={su:0,nz:0};const A3_SW=[{k:'su',code:"do_sum = 'X'",label:'합계 · SEATSOCC'},{k:'nz',code:"no_zero = 'X'",label:'0이면 비워 두기 · SEATSOCC'}];let a3Last='';
@@ -2287,34 +2320,39 @@ sortQuiz($('h-quiz'),$('h-fb'),['no_out','tech'],[
    ===================================================== */
 const s6Tabs=incTabs($('p6-src'),diffSrc(S2,S6));
 let nBusy=false,nRows=[];
-const nT=(rows,cur,set)=>`<table class="t"><thead><tr><th>CARRID</th><th>CONNID</th><th class="r">SEATSMAX</th><th class="r">SEATSOCC</th><th class="newf">CARRNAME</th><th class="r newf">SEATSFREE</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i===cur?'hit':''}"><td>${r.carrid}</td><td>${r.connid}</td><td class="r">${r.seatsmax}</td><td class="r">${r.seatsocc}</td><td class="${set&&i===cur&&set.includes('carrname')?'setv':''}">${esc(r.carrname||'')}</td><td class="r${set&&i===cur&&set.includes('seatsfree')?' setv':''}">${r.seatsfree===undefined?'0':r.seatsfree}</td></tr>`).join('')}</tbody></table>`;
+const nT=(rows,cur,set)=>`<table class="t"><thead><tr><th>CARRID</th><th>CONNID</th><th>FLDATE</th><th class="r">SEATSMAX</th><th class="r">SEATSOCC</th><th class="newf">CARRNAME</th><th class="r newf">SEATSFREE</th><th class="newf">DEPARTED</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i===cur?'hit':''}"><td>${r.carrid}</td><td>${r.connid}</td><td>${r.fldate||''}</td><td class="r">${r.seatsmax}</td><td class="r">${r.seatsocc}</td><td class="${set&&i===cur&&set.includes('carrname')?'setv':''}">${esc(r.carrname||'')}</td><td class="r${set&&i===cur&&set.includes('seatsfree')?' setv':''}">${r.seatsfree===undefined?'0':r.seatsfree}</td><td class="${set&&i===cur&&set.includes('departed')?'setv':''}">${r.departed||''}</td></tr>`).join('')}</tbody></table>`;
 function nCarr(hit){$('n-carr').innerHTML=`<table class="t"><thead><tr><th>CARRID</th><th>CARRNAME</th></tr></thead><tbody>${CARR.map(c=>`<tr class="${c[0]===hit?'hit':''}"><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('')}</tbody></table>`;}
-function nReset(){nRows=DB.map(r=>({...r}));codeLines($('n-code'),SP.mk6);nCarr();$('n-wa').innerHTML=nT([{carrid:'',connid:'',seatsmax:0,seatsocc:0}]);$('n-tab').innerHTML=nT(nRows);}
-const N_L=(()=>{const l=SP.mk6.split('\n');return {loop:lineOf(l,'LOOP AT'),read:lineOf(l,'READ TABLE'),iff:lineOf(l,'IF sy-subrc'),nam:lineOf(l,'gs_flight-carrname'),fre:lineOf(l,'gs_flight-seatsfree'),mod:lineOf(l,'MODIFY'),end:lineOf(l,'ENDLOOP')};})();
+function nReset(){nRows=DB.map(r=>({...r}));codeLines($('n-code'),SP.mk6);nCarr();$('n-wa').innerHTML=nT([{carrid:'',connid:'',seatsmax:0,seatsocc:0}]);$('n-tab').innerHTML=nT(nRows);$('n-wa').scrollLeft=$('n-tab').scrollLeft=0;}
+/* 값이 바뀐 셀이 화면 밖에 있으면 보이도록 옆으로 이동 */
+const nSee=id=>{const b=$(id),c=[...b.querySelectorAll('.setv')].pop();if(c)b.scrollLeft=Math.max(0,c.offsetLeft+c.offsetWidth-b.clientWidth+8);};
+const N_L=(()=>{const l=SP.mk6.split('\n');return {loop:lineOf(l,'LOOP AT'),read:lineOf(l,'READ TABLE'),iff:lineOf(l,'IF sy-subrc'),nam:lineOf(l,'gs_flight-carrname'),fre:lineOf(l,'gs_flight-seatsfree'),cmp:lineOf(l,'IF gs_flight-fldate'),dep:lineOf(l,'gs_flight-departed'),mod:lineOf(l,'MODIFY'),end:lineOf(l,'ENDLOOP')};})();
 $('n-play').onclick=async()=>{const narr=narrIn(6);if(nBusy)return;nBusy=true;$('n-play').disabled=true;nReset();
-  const c=i=>codeLines($('n-code'),SP.mk6,i),wa=(w,s)=>{$('n-wa').innerHTML=nT([w],0,s);},tab=(i,s)=>{$('n-tab').innerHTML=nT(nRows,i,s);};
+  const c=i=>codeLines($('n-code'),SP.mk6,i),wa=(w,s)=>{$('n-wa').innerHTML=nT([w],0,s);nSee('n-wa');},tab=(i,s)=>{$('n-tab').innerHTML=nT(nRows,i,s);nSee('n-tab');};
   for(let i=0;i<nRows.length;i++){const f=i===0,t=f?900:170;let w={...nRows[i]};
-    c(N_L.loop);wa(w);tab(i);nCarr();if(f)await narr('LOOP가 gt_flight의 첫 번째 줄을 gs_flight에 넣습니다. CARRNAME은 비어 있고 SEATSFREE는 0입니다.',{tag:'LOOP AT'});await sleep(t);
+    c(N_L.loop);wa(w);tab(i);nCarr();if(f)await narr('LOOP가 gt_flight의 첫 번째 줄을 gs_flight에 넣습니다. CARRNAME과 DEPARTED는 비어 있고 SEATSFREE는 0입니다.',{tag:'LOOP AT'});await sleep(t);
     c(N_L.read);nCarr(w.carrid);if(f)await narr("READ TABLE이 gt_carr에서 CARRID가 'AA'인 줄을 찾아 gs_carr에 넣습니다.",{tag:'READ TABLE'});await sleep(t);
     if(f){c(N_L.iff);await sleep(700);}
     w.carrname=NAME[w.carrid];c(N_L.nam);wa(w,['carrname']);await sleep(t);
-    w.seatsfree=w.seatsmax-w.seatsocc;c(N_L.fre);wa(w,['seatsfree']);if(f)await narr('gs_flight에는 두 값이 들어갔지만, 아래 gt_flight의 줄은 아직 그대로입니다.',{tag:'값 넣기'});await sleep(t);
-    c(N_L.mod);nRows[i]=w;tab(i,['carrname','seatsfree']);if(f)await narr('MODIFY를 실행해야 gt_flight의 줄이 바뀝니다. 나머지 줄도 똑같이 처리합니다.',{tag:'MODIFY',cls:'green'});await sleep(f?900:320);}
+    w.seatsfree=w.seatsmax-w.seatsocc;c(N_L.fre);wa(w,['seatsfree']);await sleep(t);
+    c(N_L.cmp);if(f)await narr(`FLDATE ${w.fldate}이 오늘 날짜 sy-datum(${TODAY})보다 이전입니다. 출발한 항공편이므로 DEPARTED에 'X'를 넣습니다.`,{tag:'IF'});await sleep(t);
+    if(depOf(w)){w.departed='X';c(N_L.dep);wa(w,['departed']);}if(f)await narr('gs_flight에는 세 값이 들어갔지만, 아래 gt_flight의 줄은 아직 그대로입니다.',{tag:'값 넣기'});await sleep(t);
+    c(N_L.mod);nRows[i]=w;tab(i,['carrname','seatsfree','departed']);if(f)await narr('MODIFY를 실행해야 gt_flight의 줄이 바뀝니다. 나머지 줄도 똑같이 처리합니다.',{tag:'MODIFY',cls:'green'});await sleep(f?900:320);}
   c(N_L.end);$('n-tab').innerHTML=nT(nRows);nCarr();await sleep(400);codeLines($('n-code'),SP.mk6);
   nBusy=false;$('n-play').disabled=false;$('n-play').textContent='↺ 다시 재생';openRest('s6rest','s6gate','3번이 나타났습니다.');};
 nReset();
 let nReady=false; /* 답이 되는 ALV Grid는 예측을 고른 뒤에 표시 */
-const nPred=predictBox($('n-opts'),$('n-pres'),['두 컬럼이 맨 뒤에 나옴','런타임 오류(DUMP)','두 컬럼이 나오지 않음'],2,"i_structure_name = 'SFLIGHT'는 SFLIGHT에 있는 필드만 알고 있습니다. 새 필드는 Field Catalog에 직접 추가해야 나옵니다.",{lock:[$('n-sw')],onPick:()=>{nReady=true;nPred();nDraw();aSay('n-say','두 컬럼이 나오지 않습니다. 이제 스위치를 켜서 추가해 보세요.');}});
-const N={a:0,b:0,c:0};const N_SW=[{k:'a',code:"fieldname = 'CARRNAME' … APPEND",label:'항공사 이름 추가 · SCARR-CARRNAME 참조'},{k:'b',code:"fieldname = 'SEATSFREE' … APPEND",label:'잔여석 추가 · SFLIGHT-SEATSMAX 참조'},{k:'c',code:"coltext = '잔여석'(f04)",label:'SEATSFREE의 제목'}];let nLast='';
+const nPred=predictBox($('n-opts'),$('n-pres'),['세 컬럼이 맨 뒤에 나옴','런타임 오류(DUMP)','세 컬럼이 나오지 않음'],2,"i_structure_name = 'SFLIGHT'는 SFLIGHT에 있는 필드만 알고 있습니다. 새 필드는 Field Catalog에 직접 추가해야 나옵니다.",{lock:[$('n-sw')],onPick:()=>{nReady=true;nPred();nDraw();aSay('n-say','세 컬럼이 나오지 않습니다. 이제 스위치를 켜서 추가해 보세요.');}});
+const N={a:0,b:0,c:0,d:0,e:0};const N_SW=[{k:'a',code:"fieldname = 'CARRNAME' … APPEND",label:'항공사 이름 추가 · SCARR-CARRNAME 참조'},{k:'b',code:"fieldname = 'SEATSFREE' … APPEND",label:'잔여석 추가 · SFLIGHT-SEATSMAX 참조'},{k:'c',code:"coltext = '잔여석'(f04)",label:'SEATSFREE의 제목'},{k:'d',code:"fieldname = 'DEPARTED' … APPEND",label:'출발 완료 추가 · 참조할 필드가 없어 제목은 coltext로'},{k:'e',code:"checkbox = 'X'",label:'DEPARTED를 체크박스로 표시'}];let nLast='';
+const nF={a:'CARRNAME',b:'SEATSFREE',c:'SEATSFREE',d:'DEPARTED',e:'DEPARTED'};
 function nDraw(){swDraw($('n-sw'),N_SW,N);
   const blk=(on,rows)=>on?[{t:'CLEAR gs_fieldcat.'},...rows.map(r=>({t:`gs_fieldcat-${r[0].padEnd(9)} = ${r[1]}.`,cls:'add'})),{t:'APPEND gs_fieldcat TO gt_fieldcat.'}]:[];
-  liveSrc($('n-fc'),joinBlk(blk(N.a,[['fieldname',"'CARRNAME'"],['col_pos','3'],['ref_table',"'SCARR'"],['ref_field',"'CARRNAME'"]]),blk(N.b,[['fieldname',"'SEATSFREE'"],['col_pos','10'],['ref_table',"'SFLIGHT'"],['ref_field',"'SEATSMAX'"],...(N.c?[['coltext',"'잔여석'(f04)"]]:[])])));
-  const f=[{fieldname:'PRICE',coltext:'요금'}];if(N.a)f.push({fieldname:'CARRNAME',col_pos:3,ref_table:'SCARR',ref_field:'CARRNAME'});if(N.b)f.push({fieldname:'SEATSFREE',col_pos:10,ref_table:'SFLIGHT',ref_field:'SEATSMAX',coltext:N.c?'잔여석':''});
-  $('n-alv').innerHTML=!nReady?'<p class="ask small">예측을 고르면 ALV Grid가 나타납니다.</p>':sapWin('비행 현황',alvF({cols:alvCols({struct:1,fcat:f}),hot:nLast==='a'?['CARRNAME']:nLast?['SEATSFREE']:[]}));if(nLast)showCol($('n-alv'),nLast==='a'?'CARRNAME':'SEATSFREE');}
+  liveSrc($('n-fc'),joinBlk(blk(N.a,[['fieldname',"'CARRNAME'"],['col_pos','3'],['ref_table',"'SCARR'"],['ref_field',"'CARRNAME'"]]),blk(N.b,[['fieldname',"'SEATSFREE'"],['col_pos','10'],['ref_table',"'SFLIGHT'"],['ref_field',"'SEATSMAX'"],...(N.c?[['coltext',"'잔여석'(f04)"]]:[])]),blk(N.d,[['fieldname',"'DEPARTED'"],['col_pos','4'],['coltext',"'출발 완료'(f06)"],...(N.e?[['checkbox',"'X'"]]:[])])));
+  const f=[{fieldname:'PRICE',coltext:'요금'}];if(N.a)f.push({fieldname:'CARRNAME',col_pos:3,ref_table:'SCARR',ref_field:'CARRNAME'});if(N.b)f.push({fieldname:'SEATSFREE',col_pos:10,ref_table:'SFLIGHT',ref_field:'SEATSMAX',coltext:N.c?'잔여석':''});if(N.d)f.push({fieldname:'DEPARTED',col_pos:4,coltext:'출발 완료',checkbox:N.e?'X':''});
+  $('n-alv').innerHTML=!nReady?'<p class="ask small">예측을 고르면 ALV Grid가 나타납니다.</p>':sapWin('비행 현황',alvF({cols:alvCols({struct:1,fcat:f}),hot:nLast?[nF[nLast]]:[]}));if(nLast)showCol($('n-alv'),nF[nLast]);}
 let nOpen=false;const nTried=new Set();
 swOn($('n-sw'),k=>{N[k]=N[k]?0:1;nLast=k;nDraw();if(N[k])nTried.add(k);
-  aSay('n-say',!N[k]?'그 컬럼이나 제목이 다시 없어졌습니다.':k==='a'?"CARRID 바로 뒤에 항공사 이름이 나옵니다. 제목 'Airline'은 SCARR-CARRNAME에서 가져왔습니다.":k==='b'?(N.c?'잔여석 컬럼이 나옵니다.':"컬럼은 나왔지만 제목이 참조한 SEATSMAX의 제목과 같습니다. coltext로 제목을 정합니다."):N.b?"이제 제목이 '잔여석'으로 나옵니다.":'SEATSFREE를 먼저 추가해야 제목도 나옵니다.');
-  if(!nOpen&&N.a&&N.b&&N.c){nOpen=true;openRest('s6brest','s6bgate','4번 연습이 나타났습니다.');}});
+  aSay('n-say',!N[k]?(k==='e'&&N.d?"체크박스가 없어지고 글자 X가 그대로 나옵니다.":'그 컬럼이나 제목이 다시 없어졌습니다.'):k==='d'?(N.e?'출발 완료 컬럼이 체크박스로 나옵니다.':`${TODAY}보다 먼저 출발한 세 줄에 X가 나옵니다. checkbox도 켜 보세요.`):k==='e'?(N.d?'X인 줄은 체크된 체크박스, 공백인 줄은 빈 체크박스로 나옵니다.':'DEPARTED를 먼저 추가해야 체크박스가 나옵니다.'):k==='a'?"CARRID 바로 뒤에 항공사 이름이 나옵니다. 제목 'Airline'은 SCARR-CARRNAME에서 가져왔습니다.":k==='b'?(N.c?'잔여석 컬럼이 나옵니다.':"컬럼은 나왔지만 제목이 참조한 SEATSMAX의 제목과 같습니다. coltext로 제목을 정합니다."):N.b?"이제 제목이 '잔여석'으로 나옵니다.":'SEATSFREE를 먼저 추가해야 제목도 나옵니다.');
+  if(!nOpen&&N.a&&N.b&&N.c&&N.d&&N.e){nOpen=true;openRest('s6brest','s6bgate','4번 연습이 나타났습니다.');}});
 aSay('n-say','예측을 고른 뒤 스위치를 켜 보세요.');
 makeOrder($('e6-slots'),$('e6-pool'),$('e6-fb'),['SORT gt_carr BY carrid.','LOOP AT gt_flight INTO gs_flight.','READ TABLE gt_carr INTO gs_carr\n  WITH KEY carrid = gs_flight-carrid\n  BINARY SEARCH.','IF sy-subrc = 0.\n  gs_flight-carrname = gs_carr-carrname.\nENDIF.','MODIFY gt_flight FROM gs_flight.','ENDLOOP.'],[4,2,5,0,3,1],'정답입니다! 정렬 → 한 줄 꺼내기 → 찾기 → 값 넣기 → 되돌려 넣기를 모든 줄에 반복합니다.',()=>showKey(6));
 gateEx('e6');
@@ -2365,11 +2403,11 @@ gateEx('e7');
 const s8Tabs=incTabs($('p8-src'),diffSrc(S7,S8));
 const F_SRC=[SP.fc8a,SP.fc8b,SP.fc8c].join('\n\n');
 const F_L=F_SRC.split('\n'),fAt=(t,from)=>lineOf(F_L,t,from);
-const F_ROWS=['CARRID','CARRNAME','CONNID','FLDATE','SEATSMAX','SEATSOCC','SEATSFREE','PRICE','CURRENCY','PLANETYPE','LIGHT'];
-const F_CHG={SEATSMAX:{coltext:'최대 좌석'},SEATSOCC:{coltext:'예약 좌석',do_sum:'X'},SEATSFREE:{coltext:'잔여석'},PRICE:{coltext:'요금'},PLANETYPE:{tech:'X'},LIGHT:{coltext:'상태'}};
+const F_ROWS=['CARRID','CARRNAME','CONNID','FLDATE','DEPARTED','SEATSMAX','SEATSOCC','SEATSFREE','PRICE','CURRENCY','PLANETYPE','LIGHT'];
+const F_CHG={DEPARTED:{coltext:'출발 완료',checkbox:'X'},SEATSMAX:{coltext:'최대 좌석'},SEATSOCC:{coltext:'예약 좌석',do_sum:'X'},SEATSFREE:{coltext:'잔여석'},PRICE:{coltext:'요금'},PLANETYPE:{tech:'X'},LIGHT:{coltext:'상태'}};
 const F_REF={CARRNAME:['SCARR'],SEATSFREE:['SFLIGHT','SEATSMAX']};
 /* 함수가 만든 Field Catalog: LIKE로 선언해서 Dictionary 정보가 함께 들어있음 */
-const fCat=chg=>F_ROWS.map((k,i)=>({fieldname:k,col_pos:i+1,...(k==='LIGHT'?{}:{ref_table:(F_REF[k]||['SFLIGHT'])[0],ref_field:(F_REF[k]||[])[1]}),...(k==='PRICE'?{cfieldname:'CURRENCY'}:{}),...(chg?F_CHG[k]:{})}));
+const fCat=chg=>F_ROWS.map((k,i)=>({fieldname:k,col_pos:i+1,...(k==='LIGHT'||k==='DEPARTED'?{}:{ref_table:(F_REF[k]||['SFLIGHT'])[0],ref_field:(F_REF[k]||[])[1]}),...(k==='PRICE'?{cfieldname:'CURRENCY'}:{}),...(chg?F_CHG[k]:{})}));
 const F_TOP=SP.top8.split('\n').slice(2,SP.top8.split('\n').findIndex(l=>l.includes('END OF gs_display'))+1).join('\n');
 let fBusy=false;
 const fHead=(n,c)=>{$('f-name').textContent=n;$('f-cnt').textContent=c;};
@@ -2385,21 +2423,21 @@ $('f-play').onclick=async()=>{const narr=narrIn(8);if(fBusy)return;fBusy=true;$(
   c(fAt("CALL FUNCTION 'K_KKB"));await sleep(700);c(fAt('i_tabname'));fTopHit(/BEGIN OF gs_display/);
   await narr("i_tabname에 쓴 'GS_DISPLAY' 선언을 읽어서, 필드 하나를 한 줄로 만듭니다.",{tag:'① K_KKB_FIELDCAT_MERGE'});
   c(fAt('ct_fieldcat'));for(let i=1;i<=F_ROWS.length;i++){fHead('lt_fieldcat',i+'줄');fTab(F_ROWS.slice(0,i),i-1);await sleep(180);}
-  fTopHit(/cell_color/);await narr('선언한 필드는 12개인데 11줄입니다. 셀 색 정보인 CELL_COLOR는 줄이 되지 않습니다.',{tag:'① lt_fieldcat 11줄'});
+  fTopHit(/cell_color/);await narr('선언한 필드는 13개인데 12줄입니다. 셀 색 정보인 CELL_COLOR는 줄이 되지 않습니다.',{tag:'① lt_fieldcat 12줄'});
   c(fAt("CALL FUNCTION 'LVC"));fTopHit();await narr('lt_fieldcat의 타입은 kkblo_t_fieldcat이라서 ALV Grid에 바로 지정할 수 없습니다. ALV Grid용 타입인 gt_fieldcat으로 바꿉니다.',{tag:'② LVC_TRANSFER_FROM_KKBLO'});
-  c(fAt('et_fieldcat_lvc'));fHead('gt_fieldcat','11줄');fTab(F_ROWS,-1,done);await sleep(1200);
+  c(fAt('et_fieldcat_lvc'));fHead('gt_fieldcat','12줄');fTab(F_ROWS,-1,done);await sleep(1200);
   const L0=fAt('LOOP AT gt_fieldcat'),mod=fAt('MODIFY gt_fieldcat'),end=fAt('ENDLOOP');
   c(L0);await narr('이제 LOOP로 한 줄씩 꺼내서, CASE에 쓴 필드만 속성을 고칩니다.',{tag:'③ LOOP + CASE'});
   for(let i=0;i<F_ROWS.length;i++){const k=F_ROWS[i],w=F_CHG[k]?fAt(`WHEN '${k}'`):fAt('CASE');c(w);fTab(F_ROWS,i,done);await sleep(F_CHG[k]?600:260);
-    if(F_CHG[k]){c(w+1);await sleep(420);c(mod);done.add(k);fTab(F_ROWS,i,done);await sleep(k==='SEATSMAX'?300:260);if(k==='SEATSMAX')await narr('MODIFY를 실행해야 gt_fieldcat의 줄이 바뀝니다.',{tag:'MODIFY gt_fieldcat'});}}
+    if(F_CHG[k]){c(w+1);await sleep(420);c(mod);done.add(k);fTab(F_ROWS,i,done);await sleep(k==='DEPARTED'?300:260);if(k==='DEPARTED')await narr('MODIFY를 실행해야 gt_fieldcat의 줄이 바뀝니다.',{tag:'MODIFY gt_fieldcat'});}}
   c(end);await sleep(500);codeLines($('f-code'),F_SRC);fTab(F_ROWS,-1,done);
   $('f-alv').innerHTML=sapWin('비행 현황',alvF({cols:alvCols({fcat:fCat(1),auto:1}),light:'상태',cell:(r,x)=>x.k==='SEATSFREE'&&r.seatsfree===0?'C710':''}));
   await narr('APPEND를 한 번도 쓰지 않고 모든 컬럼을 만들었습니다. PLANETYPE는 tech로 빼서 나오지 않습니다.',{tag:'결과',cls:'green'});
   fBusy=false;$('f-play').disabled=false;$('f-play').textContent='↺ 다시 재생';openRest('s8rest','s8gate','2번과 3번이 나타났습니다.');};
 sortQuiz($('f-quiz'),$('f-fb'),['줄이 생김','안 생김'],[
- {t:'<code>price LIKE sflight-price,</code>',a:0,ok:'LIKE로 선언한 필드는 제목 · 길이 · 통화 필드까지 함께 들어갑니다.',no:'gs_display의 CARRID ~ PLANETYPE이 모두 이렇게 선언한 필드입니다.'},
+ {t:'<code>price LIKE sflight-price,</code>',a:0,ok:'LIKE로 선언한 필드는 제목 · 길이 · 통화 필드까지 함께 들어갑니다.',no:'gs_display에서 LIKE로 선언한 필드는 모두 줄이 되었습니다.'},
  {t:'<code>light TYPE c,</code>',a:0,ok:'TYPE c로 선언한 필드도 줄이 생깁니다.',no:'1번 표의 마지막 줄을 다시 확인해 보세요.'},
- {t:'<code>cell_color TYPE lvc_t_scol,</code>',a:1,ok:'셀 색 정보를 넣는 Internal Table이라서 컬럼이 되지 않습니다.',no:'1번에서 선언한 필드는 12개였지만 만들어진 줄은 11개였습니다.'},
+ {t:'<code>cell_color TYPE lvc_t_scol,</code>',a:1,ok:'셀 색 정보를 넣는 Internal Table이라서 컬럼이 되지 않습니다.',no:'1번에서 선언한 필드는 13개였지만 만들어진 줄은 12개였습니다.'},
  {t:'<code>INCLUDE STRUCTURE sflight.</code>로 넣은 필드',a:1,ok:'INCLUDE STRUCTURE로 넣은 필드는 Field Catalog에 추가되지 않습니다. 필드를 하나씩 적습니다.',no:'이렇게 넣은 필드는 Field Catalog에 추가되지 않습니다. 그래서 3번 소스는 필드를 하나씩 적었습니다.'}],
  '모두 맞았습니다! 함수로 만들 때는 필드를 LIKE로 하나씩 선언합니다.',()=>openRest('s8brest','s8bgate','4번 연습이 나타났습니다.'));
 makeOrder($('e8-slots'),$('e8-pool'),$('e8-fb'),["CALL FUNCTION 'K_KKB_FIELDCAT_MERGE'\n  EXPORTING i_callback_program = sy-repid\n            i_tabname          = 'GS_DISPLAY'\n            i_inclname         = sy-repid\n            i_bypassing_buffer = 'X'\n            i_buffer_active    = ' '\n  CHANGING  ct_fieldcat        = lt_fieldcat.","CALL FUNCTION 'LVC_TRANSFER_FROM_KKBLO'\n  EXPORTING it_fieldcat_kkblo = lt_fieldcat\n  IMPORTING et_fieldcat_lvc   = gt_fieldcat.",'LOOP AT gt_fieldcat INTO gs_fieldcat.',"CASE gs_fieldcat-fieldname.\n  WHEN 'PRICE'.\n    gs_fieldcat-coltext = '요금'(f01).\nENDCASE.",'MODIFY gt_fieldcat FROM gs_fieldcat.','ENDLOOP.'],[4,1,3,5,0,2],'정답입니다! 함수 두 개로 gt_fieldcat을 만든 다음, LOOP 안에서 고치고 MODIFY로 되돌려 넣습니다.',()=>showKey(8));
@@ -2491,7 +2529,7 @@ function wCmp(){$('w-cmp').hidden=false;$('w-cmp').innerHTML=`<table class="mini
  <tr><td><b>함수</b></td><td>없음</td><td>K_KKB_FIELDCAT_MERGE로 만듦</td><td>필드가 많음</td><td><a class="jump" href="#step8">8단계</a></td></tr></tbody></table>`;}
 /* 직접 쓴 소스를 한 문장씩 실행해서 gt_fieldcat을 만듦 */
 const FC_ATTR=new Set('row_pos col_pos fieldname tabname currency cfieldname quantity qfieldname ifieldname round exponent key key_sel icon symbol checkbox just lzero no_sign no_zero no_convext edit_mask emphasize fix_column do_sum no_sum no_out tech outputlen convexit seltext tooltip rollname datatype inttype intlen lowercase reptext hier_level reprep domname sp_group hotspot dfieldname col_id f4availabl auto_value checktable valexi web_field href_hndl style style2 style3 style4 drdn_hndl drdn_field no_merging h_ftype col_opt no_init_ch drdn_alias decfloat_style parameter0 parameter1 parameter2 parameter3 parameter4 parameter5 parameter6 parameter7 parameter8 parameter9 ref_field ref_table txt_field roundfield decimals_o decmlfield dd_outlen decimals coltext scrtext_l scrtext_m scrtext_s colddictxt selddictxt tipddictxt edit tech_col tech_form tech_comp hier_cpos h_col_key h_select dd_roll dragdropid mac indx_field indx_cfiel indx_qfiel indx_ifiel indx_round indx_decml get_style mark'.split(' '));
-const TSY={F01:'요금',F02:'최대 좌석',F03:'예약 좌석',F04:'잔여석',F05:'상태'};
+const TSY={F01:'요금',F02:'최대 좌석',F03:'예약 좌석',F04:'잔여석',F05:'상태',F06:'출발 완료'};
 const splitQ=(s,sep)=>{const o=[];let c='',q=false;for(const ch of s){if(ch==="'")q=!q;if(ch===sep&&!q){o.push(c);c='';}else c+=ch;}o.push(c);return o;};
 function eRun(src){
   const err=[],rows=[],W={GS_FIELDCAT:{}},fresh={GS_FIELDCAT:new Set()};let reset=false,late=false,quoteOdd=false;
@@ -2579,7 +2617,7 @@ function drawInit(){vDraw();kDraw();p2Draw();a1Draw();a2Draw();a3Draw();hDraw();
 const popCode=s=>`<pre class="code">${hl(s)}</pre>`;
 const TIPS={
 copy2:['YG##_ALV01을 YG##_ALV02로 복사하기',()=>`<ol><li>SE38에서 <code>YG##_ALV01</code>을 입력하고 Copy 버튼을 누릅니다.</li><li>Target Program에 <code>YG##_ALV02</code>를 입력합니다.</li><li>복사할 항목에서 <b>Screens · User Interface · Text Elements · Includes</b>를 체크합니다.</li><li>INCLUDE의 새 이름도 <code>YG##_ALV02_TOP</code>처럼 바꿉니다.</li><li>Main 프로그램의 REPORT와 INCLUDE 이름이 <code>_ALV02</code>인지 확인하고 모두 Activate합니다.</li></ol>`],
-fake:['그림과 실제 SAP 화면의 다른 점',`<ul><li>컬럼 제목과 데이터는 수업 SAP의 SFLIGHT · SCARR에서 가져왔습니다. 데이터는 7줄만 골랐습니다.</li><li>툴바는 버튼 몇 개만 그렸고, 색도 비슷하게만 그렸습니다.</li><li>날짜 모양(2026.12.06)은 SAP 사용자 설정에 따라 다르게 나옵니다.</li></ul>`],
+fake:['그림과 실제 SAP 화면의 다른 점',`<ul><li>컬럼 제목과 데이터는 수업 SAP의 SFLIGHT · SCARR에서 가져왔습니다. 데이터는 7줄만 골랐습니다.</li><li>툴바는 버튼 몇 개만 그렸고, 색도 비슷하게만 그렸습니다.</li><li>날짜 모양(2026.12.06)은 SAP 사용자 설정에 따라 다르게 나옵니다.</li><li>출발 완료는 2026.12.08에 실행한 모습입니다. 직접 실행하면 그날 날짜와 비교해서 나옵니다.</li></ul>`],
 lvc:['LVC는 무슨 뜻인가요?',`<p>List Viewer Control의 줄임말로, ALV Grid에서 쓰는 타입의 이름 앞에 붙습니다.</p><table class="mini"><tbody><tr><td><code>lvc_<b>t</b>_fcat</code></td><td><b>t</b>able · 전체</td></tr><tr><td><code>lvc_<b>s</b>_fcat</code></td><td><b>s</b>tructure · 한 줄</td></tr><tr><td><code>lvc_t_sort · lvc_s_sort</code></td><td>정렬 조건도 같은 규칙입니다</td></tr></tbody></table>`],
 head:['컬럼 제목은 어디에서 오나요?',`<p>필드의 <b>Data Element에 있는 Field Label</b>에서 옵니다.</p><div class="popflow"><span>SFLIGHT-CARRID</span>→<span>Data Element S_CARR_ID</span>→<span>Heading 'ID'</span></div><p>그래서 ALV에도 'Airline'이 아니라 'ID'로 나옵니다. 다른 제목이 필요하면 2단계의 coltext를 씁니다.</p>`],
 refresh:['REFRESH gt_fieldcat은 왜 있나요?',`<p>Internal Table의 모든 줄을 지웁니다. 없으면 이 FORM이 실행될 때마다 같은 줄이 <b>계속 쌓입니다.</b></p><div class="popcmp"><div><b>REFRESH 있음</b><table class="t"><tbody><tr><td>PRICE</td><td>요금</td></tr></tbody></table><small>두 번 실행해도 1줄</small></div><div><b>REFRESH 없음</b><table class="t"><tbody><tr><td>PRICE</td><td>요금</td></tr><tr class="new"><td>PRICE</td><td>요금</td></tr></tbody></table><small>두 번 실행하면 2줄</small></div></div>`],
@@ -2588,14 +2626,14 @@ saved:['소스를 바꿨는데 화면이 그대로일 때',()=>`<ol><li>고친 I
 colpos:['CARRID는 왜 2번부터인가요?',`<p>1번 위치에는 <b>MANDT</b>가 있습니다. TECH가 X라서 화면에 안 보일 뿐입니다.</p><table class="t"><thead><tr><th>COL_POS</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>FIELDNAME</td><td class="leftv">MANDT</td><td>CARRID</td><td>CONNID</td><td>FLDATE</td><td>PRICE</td></tr></tbody></table><p>맨 뒤로 옮길 때는 20처럼 마지막 위치보다 큰 숫자를 쓰면 됩니다.</p>`],
 scr:['scrtext_s · m · l은 무엇인가요?',`<table class="mini"><tbody><tr><td><code>scrtext_s</code></td><td>짧은 제목</td></tr><tr><td><code>scrtext_m</code></td><td>중간 제목</td></tr><tr><td><code>scrtext_l</code></td><td>긴 제목</td></tr></tbody></table><p>세 개를 넣어 두면 컬럼 폭에 맞는 제목이 나옵니다. <code>coltext</code>는 폭과 상관없이 하나로 정할 때 씁니다.</p>`],
 keycol:['키 컬럼에 색을 넣으려면?',()=>`<p>키 컬럼 색이 먼저 적용되어 emphasize 색이 보이지 않습니다. key를 끄고 색을 넣습니다.</p>${popCode("gs_fieldcat-fieldname = 'CARRID'.\ngs_fieldcat-key       = ' '.\ngs_fieldcat-emphasize = 'C510'.")}`],
-corr:['INTO CORRESPONDING FIELDS OF TABLE은 왜 쓰나요?',`<p><b>이름이 같은 필드끼리</b> 값을 넣으라는 뜻입니다.</p><table class="t"><thead><tr><th>SFLIGHT</th><th></th><th>gt_flight</th></tr></thead><tbody><tr><td>CARRID · PRICE …</td><td>→</td><td>같은 이름의 필드에 들어감</td></tr><tr><td>없음</td><td></td><td class="leftv">CARRNAME · SEATSFREE는 비어 있음</td></tr></tbody></table><p>비어 있는 두 필드는 make_display_data에서 값을 넣습니다.</p>`],
+corr:['INTO CORRESPONDING FIELDS OF TABLE은 왜 쓰나요?',`<p><b>이름이 같은 필드끼리</b> 값을 넣으라는 뜻입니다.</p><table class="t"><thead><tr><th>SFLIGHT</th><th></th><th>gt_flight</th></tr></thead><tbody><tr><td>CARRID · PRICE …</td><td>→</td><td>같은 이름의 필드에 들어감</td></tr><tr><td>없음</td><td></td><td class="leftv">CARRNAME · SEATSFREE · DEPARTED는 비어 있음</td></tr></tbody></table><p>비어 있는 세 필드는 make_display_data에서 값을 넣습니다.</p>`],
 bs:['BINARY SEARCH는 무엇인가요?',()=>`<p>정렬된 Internal Table에서 <b>가운데부터 반씩 좁혀 가며</b> 빨리 찾는 방법입니다.</p>${popCode("SORT gt_carr BY carrid.          \" 1. 찾을 필드로 정렬\n\nREAD TABLE gt_carr INTO gs_carr  \" 2. 찾기\n  WITH KEY carrid = gs_flight-carrid\n  BINARY SEARCH.")}<p>SORT를 하지 않으면 데이터가 있어도 못 찾을 수 있습니다.</p>`,'wide'],
 icon:['아이콘 컬럼은 어떻게 만드나요?',()=>`<p>새 컬럼과 순서가 같고, Field Catalog에 <code>icon = 'X'</code>를 더합니다.</p>${popCode("\" ① 필드 선언 (TOP)\nstatus TYPE icon-id,\n\n\" ② 값 넣기 (make_display_data)\ngs_flight-status = icon_okay.\n\n\" ③ Field Catalog\ngs_fieldcat-fieldname = 'STATUS'.\ngs_fieldcat-icon      = 'X'.\ngs_fieldcat-coltext   = '상태'(f05).")}<div class="popcmp"><div><b>icon = 'X' 있음</b><table class="t"><tbody><tr><td>${ICO.OK}</td></tr></tbody></table></div><div><b>icon = 'X' 없음</b><table class="t"><tbody><tr><td>@0V@</td></tr></tbody></table></div></div><p>아이콘 이름은 SE38에서 <b>SHOWICON</b> 프로그램을 실행하면 볼 수 있습니다.</p>`,'wide']
 };
 
 Object.assign(TIPS,{
 curr:['106,136엔이 왜 1,061.36으로 나오나요?',()=>`<p>금액(CURR) 필드는 DB Table에 <b>소수점 두 자리</b>로 저장합니다. 소수점이 없는 JPY · KRW도 같습니다.</p><table class="t"><thead><tr><th>실제 금액</th><th>DB Table의 값</th><th>통화를 알 때</th></tr></thead><tbody><tr><td>422.94 USD</td><td class="r">422.94</td><td class="r">422.94</td></tr><tr><td>106,136 JPY</td><td class="r leftv">1061.36</td><td class="r">106,136</td></tr></tbody></table><p>ALV Grid에 통화 필드를 알려 주면 통화에 맞는 자릿수로 바꿔서 보여 줍니다.</p>`],
-refomit:['ref_field가 없는 컬럼은 왜 그런가요?',()=>`<p>필드 이름이 같으면 <code>ref_table</code>만 써도 됩니다. 이름이 다를 때만 <code>ref_field</code>를 씁니다.</p><table class="t"><thead><tr><th>FIELDNAME</th><th>REF_TABLE</th><th>REF_FIELD</th></tr></thead><tbody><tr><td>CARRID</td><td>SFLIGHT</td><td>생략 (CARRID)</td></tr><tr><td>SEATSFREE</td><td>SFLIGHT</td><td><b>SEATSMAX</b></td></tr></tbody></table>`],
+refomit:['ref_field가 없는 컬럼은 왜 그런가요?',()=>`<p>필드 이름이 같으면 <code>ref_table</code>만 써도 됩니다. 이름이 다를 때만 <code>ref_field</code>를 씁니다.</p><table class="t"><thead><tr><th>FIELDNAME</th><th>REF_TABLE</th><th>REF_FIELD</th></tr></thead><tbody><tr><td>CARRID</td><td>SFLIGHT</td><td>생략 (CARRID)</td></tr><tr><td>SEATSFREE</td><td>SFLIGHT</td><td><b>SEATSMAX</b></td></tr><tr><td>DEPARTED</td><td>없음</td><td>없음</td></tr></tbody></table><p>DEPARTED는 참조할 Dictionary 필드가 없어서 둘 다 쓰지 않고, coltext로 제목만 정합니다.</p>`],
 keyx:["key = 'X'는 왜 넣나요?",()=>`<p>i_structure_name이 있으면 키필드의 색이 자동으로 들어갑니다. 직접 만들 때는 <code>key = 'X'</code>를 넣어야 키 컬럼 색이 나옵니다.</p><div class="popcmp"><div><b>key = 'X' 있음</b><div class="alv"><table><tbody><tr><td class="keyc">AA</td><td class="keyc">17</td></tr></tbody></table></div></div><div><b>key 없음</b><div class="alv"><table><tbody><tr><td>AA</td><td>17</td></tr></tbody></table></div></div></div>`],
 pos10:['col_pos는 왜 10씩 늘리나요?',`<p>나중에 중간에 컬럼을 넣기 쉽습니다. 10과 20 사이에는 15를 쓰면 되고, 다른 컬럼의 번호는 고치지 않아도 됩니다.</p><div class="popflow"><span>10 CARRID</span><span><b>15 새 컬럼</b></span><span>20 CARRNAME</span></div>`],
 flagx:["'X' 대신 abap_on을 써도 되나요?",`<p>같은 뜻입니다. <code>abap_on</code>은 값이 'X'인 상수이고, <code>abap_off</code>는 값이 ' '인 상수입니다.</p><div class="popflow"><span>do_sum = 'X'</span>=<span>do_sum = abap_on</span></div>`],
